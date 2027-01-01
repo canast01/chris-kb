@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KB site audit — 87 checks.
+KB site audit — 88 checks.
 
 Usage:
     python3 scripts/site_audit.py               # run all checks, print summary
@@ -2019,6 +2019,23 @@ for _p in all_md():
         continue
     if re.search(r'^\*Applies to: All products\.?\*\s*$', open(_p, encoding='utf-8').read(), re.M):
         warn(issues, os.path.relpath(_p, DOCS))
+# ── Check 88: diagrams with half-cut labels or equal parts in a chain ────────
+# Found 2026-12-31: a script from June 2026 had cut "(Cisco Nexus 9504)" to
+# "(Cisco Nexus 9504", and drew "Blade 1 -> Blade 2 -> Blade 3" for parts that
+# stand next to each other.
+issues = check(88, 'Diagrams with half-cut labels, or equal parts drawn as a chain')
+_PEER = re.compile(r'^(?:\w+ )?(?:Node|Blade|Switch|Controller|Host|Rack|Server|ToR)\s+(?:\d+|[A-Z])\b')
+for _p in all_md():
+    for _b in re.findall(r'^ *```d2\n(.*?)^ *```', open(_p, encoding='utf-8').read(), re.M | re.S):
+        _lab = dict(re.findall(r'^\s*([\w.-]+)\s*:\s*"((?:[^"\\]|\\.)*)"', _b, re.M))
+        for _l in _lab.values():
+            if _l.count('(') != _l.count(')'):
+                warn(issues, f'{os.path.relpath(_p, DOCS)}: "{_l}"')
+        for _x, _y in re.findall(r'^\s*([\w.-]+)\s*->\s*([\w.-]+)\s*$', _b, re.M):
+            _i, _j = _PEER.match(_lab.get(_x, '')), _PEER.match(_lab.get(_y, ''))
+            if _i and _j and _i[0] != _j[0] and re.sub(r'\S+$', '', _i[0]) == re.sub(r'\S+$', '', _j[0]):
+                warn(issues, f'{os.path.relpath(_p, DOCS)}: {_i[0]} -> {_j[0]}')
+
 # ── Report ────────────────────────────────────────────────────────────────────
 print('\n' + '='*70)
 print('KB SITE AUDIT REPORT')

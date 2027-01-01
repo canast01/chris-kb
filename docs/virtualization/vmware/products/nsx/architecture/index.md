@@ -4,29 +4,45 @@ tags:
   - nsx
   - nsx-4
   - vmware
-description: "NSX virtualises the network layer and enforces distributed security at the hypervisor."
+description: "How NSX is built: managers, hosts, Edge nodes, and Tier-0 and Tier-1 gateways."
 ---
 # NSX — Architecture
 
 <div class="kb-summary">
-NSX virtualises the network layer and enforces distributed security at the hypervisor. The 3-node NSX Manager cluster manages control and policy; Transport Nodes run the data plane; Edge Nodes handle north-south routing, NAT, and VPN.
+How NSX is built, and which part does what.
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
 </div>
 
-![NSX Architecture Planes](../../../../../assets/nsx-architecture-overview.svg)
-
-| Component | Location | Role |
-|---|---|---|
-| NSX Manager (3-node cluster) | Management VMs | Management, control, and policy plane |
-| Transport Nodes (ESXi hosts) | Every vSphere host | Data plane — overlay networking and DFW |
-| Edge Nodes | Dedicated VMs or bare metal | North-south routing, NAT, LB, VPN |
-| Tier-0 Gateway | Edge nodes | Physical network peering (BGP / static) |
-| Tier-1 Gateway | ESXi hosts (distributed) | Per-tenant routing; no Edge required for L3 |
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+v: "Virtual machine"
+f: "Firewall at its\nnetwork card"
+1: "Tier-1 gateway:\none team or app"
+0: "Tier-0 gateway"
+p: "Physical network"
+v -> f -> 1 -> 0 -> p
+```
 
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Manager cluster, transport nodes, Geneve encapsulation, T0/T1 gateways, DFW, segments, and VPN.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>vCenter, VCF, physical underlay, BGP, Active Directory, vDS, and SIEM.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Naming conventions, overlay design rules, firewall design, baselines, and version compatibility.</span></a>
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Tunnels, gateways, and the way of a packet.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Routers, Active Directory, vCenter and logs.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Gateways, Edge clusters and firewall rules.</span></a>
+<a class="kb-card" href="ports/"><strong>Ports</strong><span>Which firewall ports it needs.</span></a>
 </div>
 
+## The Parts
+
+| Part | Where it runs | What it does |
+|---|---|---|
+| NSX Manager | 3 virtual machines | Stores the settings, and sends them out |
+| Hosts | Each ESXi server | Networks, routing between them, and the firewall |
+| Edge nodes | 2 or more, virtual or physical | The way to the outside, NAT and VPN |
+| Tier-0 gateway | Edge nodes and hosts | Connects to your physical routers |
+| Tier-1 gateway | Hosts. With services such as NAT, also Edge nodes | Connects the networks of one team or application |
+
+**If all managers are down, traffic keeps flowing** with the last rules. You just can't change anything.

@@ -9,9 +9,9 @@ description: "Site Recovery Manager knowledge base — architecture, operations,
 # SRM (VMware Platform)
 
 <div class="kb-summary">
-Site Recovery Manager knowledge base — architecture, operations, deploy, CLI references, security, and troubleshooting.
+Site Recovery Manager (SRM) starts your virtual machines at a second site, in the right order, after a disaster.
 
-*Applies to: SRM 8.x*
+*Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
 
 ![SRM Capabilities Overview](../../../../assets/srm-capabilities-overview.svg)

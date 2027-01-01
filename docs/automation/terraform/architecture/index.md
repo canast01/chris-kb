@@ -2,46 +2,46 @@
 tags:
   - architecture
   - terraform
-description: "Declarative IaC tool with Go provider plugins for 1000+ APIs; single CLI binary drives init/plan/apply/destroy workflow."
+description: "How Terraform is built, and where to keep its state: AWS, Azure, Google Cloud or HCP Terraform."
 ---
 # Terraform — Architecture
 
 <div class="kb-summary">
-Declarative IaC tool with Go provider plugins for 1000+ APIs; single CLI binary drives init/plan/apply/destroy workflow; remote state backend with locking prevents concurrent mutations; modules package reusable infrastructure components.
+How Terraform is built, and where to keep its state.
 
 *Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
-![Terraform — Architecture — Diagram](../../../assets/automation-terraform-architecture-diagram.svg)
-![Terraform Architecture](../../../assets/terraform-architecture-overview.svg)
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+t: "Terraform"
+s: "State:\nwhat it manages"
+p: "Provider:\nknows one platform"
+a: "AWS, Azure,\nvSphere ..."
+t -> s: "reads, writes"
+t -> p -> a
+```
 
 <div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="how-it-works/">
-  <strong>How It Works</strong>
-  <span>CLI workflow, state backend, provider plugins, workspace model, and module registry.</span>
-</a>
-
-<a class="kb-card" href="integrations/">
-  <strong>Integrations</strong>
-  <span>Integration with other platforms and external systems.</span>
-</a>
-
-<a class="kb-card" href="design-standards/">
-  <strong>Design Standards</strong>
-  <span>Sizing guidelines, design standards, and best practices.</span>
-</a>
-
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Code, state, real objects, and what each command does.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>AWS, vSphere, Vault, GitHub and more.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Folders, names, versions and a review list.</span></a>
+<a class="kb-card" href="ports/"><strong>Ports</strong><span>What Terraform must reach.</span></a>
 </div>
 
-## State Backends
+## Where to Keep the State
 
-| Backend | State storage | Locking mechanism | Best for |
-|---|---|---|---|
-| S3 | AWS S3 | S3 lock file (`use_lockfile = true`, Terraform 1.11+); DynamoDB locking is deprecated ([S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3)) | AWS-primary organisations |
-| GCS | Google Cloud Storage | GCS object lock | GCP-primary organisations |
-| Azure Blob | Azure Storage Account | Blob lease | Azure-primary organisations |
-| HCP Terraform (formerly Terraform Cloud) / Terraform Enterprise | Hosted | Native | Multi-cloud, managed service |
+The state is Terraform's memory. In a team, keep it in one shared place that can be **locked**, so that two people can't change it at the same time.
 
-## High-Level Architecture
+| Place | How it locks |
+|---|---|
+| Amazon S3 | Set `use_lockfile = true`. The old way with DynamoDB is on its way out ([HashiCorp](https://developer.hashicorp.com/terraform/language/backend/s3)) |
+| Azure Storage | By itself |
+| Google Cloud Storage | By itself |
+| HCP Terraform (by HashiCorp) | By itself |
 
+Turn on versions in the storage, so that you can go back. The state can hold passwords, so few people should be able to read it.

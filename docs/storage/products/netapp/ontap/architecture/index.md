@@ -2,49 +2,47 @@
 tags:
   - architecture
   - netapp
-description: "ONTAP architecture reference — HA topology, WAFL filesystem engine, SVM design, cluster networking, protocol stack, and data protection built-ins."
+description: "How ONTAP is built: node pairs, local tiers, volumes and storage VMs, and which NetApp system is for what."
 ---
 # ONTAP — Architecture
 
 <div class="kb-summary">
-ONTAP architecture reference — HA topology, WAFL filesystem engine, SVM design, cluster networking, protocol stack, and data protection built-ins.
+How ONTAP is built, and which NetApp system is for what.
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
 
-![ONTAP — Architecture — Diagram](../../../../../assets/storage-netapp-ontap-architecture-diagram.svg)
-
 ```d2
-direction: right
-
-N1: "Node 1 (Controller" {shape: rectangle}
-N2: "Node 2 (Controller" {shape: rectangle}
-SHELVES: "Disk Shelves\nNVMe SSD / SAS HDD" {shape: rectangle}
-NAS: "NFS · SMB/CIFS" {shape: rectangle}
-SAN: "iSCSI · FC · NVMe-oF" {shape: rectangle}
-NC: "NAS Clients" {shape: rectangle}
-SC: "SAN Hosts" {shape: rectangle}
-
-N1 -> N2
-N2 -> SHELVES
-N1 -> NAS
-N1 -> SAN
-N2 -> NAS
-NAS -> SAN
-NAS -> NC
-SAN -> SC
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+c: "Servers\nand users"
+s: "Storage VM with its\nown addresses"
+v: "Volumes"
+a: "Node A and its\nlocal tier"
+b: "Node B and its\nlocal tier"
+c -> s -> v
+v -> a
+v -> b
+a <-> b: "takes over"
 ```
-![ONTAP Architecture](../../../../../assets/ontap-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>HA topology, WAFL engine, cluster networking, SVM architecture, protocols, and data protection.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>VMware, SnapCenter, Active Directory, Veeam, REST API, and cloud integrations.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Naming conventions, sizing guidelines, and configuration checklist.</span></a>
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Node pairs, writing data, volumes and copies.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>VMware, Active Directory, SnapCenter, Veeam and cloud.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Names, settings, free space and a final check.</span></a>
+<a class="kb-card" href="ports/"><strong>Ports</strong><span>Which firewall ports it needs.</span></a>
 </div>
 
-| Platform | Storage Type | Target Workload |
-|---|---|---|
-| AFF (All Flash FAS) | All-NVMe or all-SSD | Latency-sensitive databases, VDI, high-IOPS workloads |
-| FAS (Fabric-Attached Storage) | Hybrid flash/disk | Capacity-optimised, mixed, file, and backup workloads |
-| ONTAP Select | Software-defined on x86 | Edge, ROBO, dev/test; VMware or KVM hypervisor |
+If one node fails, its partner takes over the disks and addresses.
 
+## The Systems
+
+| System | Disks | Good for |
+|---|---|---|
+| AFF | Only flash | Fast files and disks: databases, virtual machines |
+| ASA | Only flash | Only block storage (iSCSI, FC, NVMe) |
+| FAS | Flash and slow disks | Much data at a low price, backups |
+| ONTAP Select | The disks of your server | Small sites. It runs as a virtual machine |

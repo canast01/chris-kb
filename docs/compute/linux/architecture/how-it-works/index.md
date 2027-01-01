@@ -40,20 +40,18 @@ n -> nic
 ## Storage Stack
 
 ```d2
-direction: right
-
-appLayer: "Application\n(read/write syscall" {shape: rectangle}
-vfsLayer: "VFS\nVirtual File System" {shape: rectangle}
-fsLayer: "Filesystem\nxfs / ext4" {shape: rectangle}
-blockLayer: "Block Layer\nI/O scheduler" {shape: rectangle}
-driverLayer: "Device Driver\nscsi / nvme" {shape: rectangle}
-diskLayer: "Physical Disk\nSSD / HDD / SAN LUN" {shape: rectangle}
-
-appLayer -> vfsLayer
-vfsLayer -> fsLayer
-fsLayer -> blockLayer
-blockLayer -> driverLayer
-driverLayer -> diskLayer
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "App reads or\nwrites a file"
+v: "VFS: one way in\nfor all filesystems"
+f: "Filesystem:\nxfs or ext4"
+b: "Block layer:\nsorts requests"
+d: "Driver"
+p: "Disk or LUN"
+a -> v -> f -> b -> d -> p
 ```
 
 ## Network Stack

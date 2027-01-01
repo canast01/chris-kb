@@ -4,49 +4,22 @@ tags:
   - vcenter
   - vmware
   - vsphere-8
-search:
-  boost: 2
-description: "Day-to-day operational reference for VMware vCenter Server. Covers CLI commands, health checks, routine procedures, lifecycle management, backup strategy, and automation scripts."
+description: "Daily work with vCenter Server: checks, tasks, commands, upgrades, backup and scripts."
 ---
-# vCenter — Operations
+# vCenter Server — Operations
 
 <div class="kb-summary">
-Day-to-day operational reference for VMware vCenter Server. Covers CLI commands, health checks, routine procedures, lifecycle management, backup strategy, and automation scripts.
+Daily work with vCenter: check it, back it up, update it, and manage hosts and machines.
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
 <div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="cli-reference/">
-  <strong>CLI Reference</strong>
-  <span>Commands, syntax, and quick reference.</span>
-</a>
-
-<a class="kb-card" href="health-checks/">
-  <strong>Health Checks</strong>
-  <span>Routine checks, service validation, and status verification.</span>
-</a>
-
-<a class="kb-card" href="procedures/">
-  <strong>Procedures</strong>
-  <span>Day-to-day operational tasks and how-to guides.</span>
-</a>
-
-<a class="kb-card" href="install-upgrade/">
-  <strong>Install & Upgrade</strong>
-  <span>Installation, upgrade, patching, and decommission.</span>
-</a>
-
-<a class="kb-card" href="backup-restore/">
-  <strong>Backup & Restore</strong>
-  <span>Backup configuration, restore procedures, and validation.</span>
-</a>
-
-<a class="kb-card" href="scripts/">
-  <strong>Scripts</strong>
-  <span>Automation scripts and reusable code.</span>
-</a>
-
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+<a class="kb-card" href="health-checks/"><strong>Health Checks</strong><span>Services, sign-in, disk space, DNS and time.</span></a>
+<a class="kb-card" href="procedures/"><strong>Procedures</strong><span>Hosts, moving machines, snapshots and tags.</span></a>
+<a class="kb-card" href="cli-reference/"><strong>CLI Reference</strong><span>PowerCLI and appliance commands.</span></a>
+<a class="kb-card" href="install-upgrade/"><strong>Install &amp; Upgrade</strong><span>The right order, the steps, and how to go back.</span></a>
+<a class="kb-card" href="backup-restore/"><strong>Backup &amp; Restore</strong><span>Restore it from its file backup.</span></a>
+<a class="kb-card" href="scripts/"><strong>Scripts</strong><span>Small read-only reports.</span></a>
+<a class="kb-card" href="faq/"><strong>Questions</strong><span>Short answers.</span></a>
 </div>

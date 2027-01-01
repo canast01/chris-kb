@@ -2,98 +2,73 @@
 tags:
   - learning-path
   - security
-description: "Recommended reading order for Venafi machine identity management. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn Venafi step by step: what to read, what to try on a test system, and how to check that you understand it."
 ---
 # Venafi — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Venafi machine identity management. Follow these stages in order to build a complete mental model before working with it in production.
+Learn Venafi step by step: what to read, what to try, and how to check that you understand it.
 
-*Applies to: Venafi TLS Protect*
+*Applies to: Venafi Trust Protection Foundation 24.1 to 26.2, self-hosted*
 </div>
 
+Learn this picture first. Everything else fits into it:
+
 ```d2
-direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+c: "CA"
+v: "Venafi"
+s: "Servers"
+p: "People and\nprograms"
+p -> v: "ask"
+c -> v: "gives\ncertificates"
+v -> s: "installs\nthem"
 ```
 
 ## Before you begin
 
-- **Access:** an administrator account for the system that you change
-- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
-- **Test:** try it on one test system first, and get approval for the real one
+First learn what a [certificate](../../../../networking/protocols/tls/index.md) is. Then use a test server with a test CA.
 
----
+## Step 1: how it works
 
-## Stage 1 — Architecture
+**Read:** [How It Works](../architecture/how-it-works/index.md), [Design Standards](../architecture/design-standards/index.md), [Integrations](../architecture/integrations/index.md) and [Ports](../architecture/ports.md)
 
-**Goal**: Understand how Venafi TLS Protect discovers, classifies, and enforces certificate policy across the enterprise, and how it integrates with CAs and downstream consumers.
+**Try:** follow one certificate from the request to the server
 
-**Read in this order**:
+**You're ready when** you can say what happens to your websites if Venafi is down for a day. (Nothing, unless a certificate ends.)
 
-- [How It Works](../architecture/how-it-works/) — The servers, the database, policy folders, and the way of a certificate from request to renewal
-- [Design Standards](../architecture/design-standards/) — A simple standard: folders, names, key types, how long certificates last, and when to renew
-- [Integrations](../architecture/integrations/) — Certificate authorities, Kubernetes, HashiCorp Vault, Terraform, ServiceNow and syslog
+## Step 2: build it
 
-**Why first**: Venafi's policy tree determines which CA issues which certificate type and who can approve requests — understanding this model before deployment prevents certificate issuance policy gaps.
+**Read:**  and [Install & Upgrade](../operations/install-upgrade/index.md)
 
----
+**Try:** read the list of supported versions, and find yours
 
-## Stage 2 — Deployment
+**You're ready when** you know which upgrades you can do directly.
 
-**Goal**: Install Venafi TPP, configure CA connectors, build the policy tree, and run initial certificate discovery.
+## Step 3: run it every day
 
-**Read**:
+**Read:** [Health Checks](../operations/health-checks/index.md), [Procedures](../operations/procedures/index.md), [Backup & Restore](../operations/backup-restore/index.md), [CLI Reference](../operations/cli-reference/index.md) and [Scripts](../operations/scripts/index.md)
 
-- [Install & Upgrade](../operations/install-upgrade/) — Supported versions, what a server needs, how to install and upgrade, and what can break
+**Try:** request, renew and revoke a certificate on a test server
 
----
+**You're ready when** you check the **real server** after a renewal, not only Venafi.
 
-## Stage 3 — Operations
+## Step 4: make it safe
 
-**Goal**: Run discovery, manage certificate requests and renewals, enforce policy violations, and report on machine identity inventory.
+**Read:** [Access Control](../security/access-control/index.md), [Authentication](../security/authentication/index.md), [Encryption](../security/encryption/index.md) and [Hardening](../security/hardening/index.md)
 
-**Read in this order**:
+**Try:** make a token that can only read
 
-- [Health Checks](../operations/health-checks/) — What to check each day, week and month
-- [CLI Reference](../operations/cli-reference/) — Request, renew and revoke certificates with `vcert`, and check the servers with the API
-- [Procedures](../operations/procedures/) — Request, renew, install and revoke a certificate, scan the network, and add a CA
-- [Backup & Restore](../operations/backup-restore/) — Back up the database **and the encryption key**, and restore them
-- [Scripts](../operations/scripts/) — A read-only report of certificates that end soon
+**You're ready when** you know where the encryption key of the database is, and that a backup without it is useless.
 
----
+## Step 5: fix it
 
-## Stage 4 — Security
+**Read:** [Common Issues](../troubleshooting/common-issues/index.md), [Diagnostics](../troubleshooting/diagnostics/index.md), [Known Issues](../troubleshooting/known-issues.md) and [Escalation](../troubleshooting/escalation/index.md)
 
-**Goal**: Enforce certificate policy, protect Venafi's own credentials, and ensure only authorised users can request or approve certificates.
+**Try:** find the stage at which a failed certificate stopped
 
-**Read**:
-
-- [Access Control](../security/access-control/) — System roles, permissions on folders, approvals and reviews
-- [Authentication](../security/authentication/) — Sign-in with MFA, tokens for programs, and the emergency account
-- [Encryption](../security/encryption/) — The software key and the HSM, private keys, and TLS versions
-- [Hardening](../security/hardening/) — A checklist to protect the servers
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose failed certificate requests, CA connector errors, missed renewals, and discovery gaps.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — A certificate is not renewed or installed, errors from the CA, no logs
-- [Diagnostics](../troubleshooting/diagnostics/) — Check the servers, the database, the events and the CA, step by step
-- [Escalation](../troubleshooting/escalation/) — Open a case in the new portal, and what to send
-
-**Why last**: Venafi troubleshooting maps errors back to policy tree configuration and CA connector state — context established in the Architecture and Operations stages.
+**You're ready when** you can say if the fault is at the CA, in Venafi, or on the server.

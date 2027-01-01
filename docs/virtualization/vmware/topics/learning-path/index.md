@@ -2,149 +2,58 @@
 tags:
   - learning-path
   - vmware
-description: "Recommended reading order for VMware. Start here to build a complete mental model — from the management plane down to hypervisor, storage, networking, and operations tooling."
+description: "In which order to learn the VMware products, what to understand in each, and where to start."
 ---
-# VMware Learning Path
+# VMware — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for VMware. Start here to build a complete mental model — from the management plane down to hypervisor, storage, networking, and operations tooling.
+In which order to learn the VMware products, and what you should understand in each.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 9.x and 8.0 U3*
 </div>
 
 ```d2
-direction: right
-
-step_1_vcenter_server: "Stage 1: vCenter Server" {shape: rectangle}
-step_2_esxi: "Stage 2: ESXi" {shape: rectangle}
-step_3_vsan: "Stage 3: vSAN" {shape: rectangle}
-step_4_nsx: "Stage 4: NSX" {shape: rectangle}
-step_5_aria_suite: "Stage 5: Aria Suite" {shape: rectangle}
-step_6_vxrail: "Stage 6: VxRail" {shape: rectangle}
-
-step_1_vcenter_server -> step_2_esxi: next
-step_2_esxi -> step_3_vsan: next
-step_3_vsan -> step_4_nsx: next
-step_4_nsx -> step_5_aria_suite: next
-step_5_aria_suite -> step_6_vxrail: next
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+v: "1. vCenter"
+e: "2. ESXi"
+s: "3. vSAN"
+n: "4. NSX"
+o: "5. VCF Operations"
+v -> e
+e -> s
+e -> n
+s -> o
+n -> o
 ```
 
-## Stage 1: vCenter Server
 
-vCenter is the management plane that everything else plugs into. Learn it first because every other product assumes you already understand it.
+vSAN and NSX both run inside ESXi. So learn ESXi first. Skip vSAN or NSX if you don't use them.
 
-**What to learn:**
+| Step | Understand this | Start here |
+|---|---|---|
+| 1. vCenter | Clusters, HA, DRS and rights. And what still works without it | [vCenter](../../products/vcenter/learning-path/index.md) |
+| 2. ESXi | How machines share processor, memory, network and storage | [ESXi](../../products/esxi/learning-path/index.md) |
+| 3. vSAN | Policies, copies, and why you wait before you restart a host | [vSAN](../../products/vsan/learning-path/index.md) |
+| 4. NSX | Networks, gateways, and the firewall at each machine | [NSX](../../products/nsx/learning-path/index.md) |
+| 5. VCF Operations | What is normal, what will be full, and which alarms count. Its old name is Aria Operations | [Operations](../../products/aria-operations/learning-path/index.md) |
 
-- Inventory model: Datacenter > Cluster > Host > VM — this hierarchy controls permissions, policies, and features
-- DRS: how it scores cluster balance and triggers vMotion automatically
-- HA: how it detects host failures and restarts VMs on surviving hosts
-- Lifecycle Manager (LCM): firmware and patch baselines for ESXi
-- vSphere Client: where 90% of day-to-day operations happen
-- Roles and permissions: how vCenter grants access to objects in the hierarchy
+Then, if you need them: [VMware Cloud Foundation](../../products/vmware-cloud-foundation/learning-path/index.md), [Site Recovery Manager](../../products/srm/learning-path/index.md), [VxRail](../../products/vxrail/learning-path/index.md), [Horizon](../../products/horizon/learning-path/index.md) and [PowerCLI](../../products/powercli/learning-path/index.md).
 
-**Why first:** NSX segments attach to vCenter objects. vSAN policies are assigned at vCenter. Aria Ops discovers inventory through vCenter. Without the management plane mental model, nothing else makes sense.
+## Check Yourself
 
----
+You know the basics when you can answer these:
 
-## Stage 2: ESXi
+- [ ] vCenter is down. What do you tell the users?
+- [ ] A host is grey in vCenter. Are its machines still running?
+- [ ] A host failed. When can you safely restart the next one?
+- [ ] Two machines can't reach each other. Is it the network or a firewall rule?
+- [ ] Which password or key do you need to restore everything from nothing?
 
-ESXi is the hypervisor that vCenter manages. You cannot troubleshoot a VM problem without understanding what the host is doing underneath it.
+## See also
 
-**What to learn:**
-
-- VMkernel OS: a purpose-built kernel, not Linux — understanding this explains why standard Linux tools do not apply
-- VMkernel ports (vmk0-vmkN): each port handles a specific traffic type (management, vMotion, vSAN, vSphere Replication)
-- vSwitches and vDS: how virtual networking is wired at the host level before NSX overlays it
-- Storage adapters: software iSCSI, FC HBA, NVMe — how ESXi sees physical storage
-- esxcli: the command-line tool for everything from NIC stats to vSAN configuration
-- esxtop: real-time host performance counters — CPU ready, memory balloon, disk latency
-- Lockdown mode: restricts direct host access; important for security posture
-- Host profiles: templated configuration enforcement across multiple hosts
-
-**Why before vSAN and NSX:** vSAN runs as a module inside ESXi. NSX kernel modules run inside ESXi. Understanding the host gives you the foundation to diagnose both.
-
----
-
-## Stage 3: vSAN
-
-vSAN is distributed storage built into ESXi — no external storage array required. Storage issues are the most common production incidents in VMware environments.
-
-**What to learn:**
-
-- OSA vs ESA: Original Storage Architecture (disk groups with cache + capacity tiers) vs Express Storage Architecture (single-tier NVMe, vSAN 8+)
-- Disk groups: how OSA organises cache and capacity devices per host
-- SPBM (Storage Policy-Based Management): policies define FTT, RAID level, and I/O reservation per VM
-- FTT (Failures to Tolerate): FTT=1 with RAID-1 requires 3 hosts; FTT=1 with RAID-5 needs 4 fault domains on OSA, while ESA can use RAID-5 with 3 fault domains (Broadcom VCF 9.0 vSAN documentation)
-- RAID-5 vs RAID-6: erasure coding; less overhead than mirroring at the cost of rebuild time
-- vSAN health checks: the built-in service that validates disk, network, and data integrity
-- Rebuild operations: what happens when a disk or host fails and how long rebuilds take
-- Stretched clusters: witness appliance placement, preferred site, split-brain recovery
-
-**Why before NSX:** vSAN uses VMkernel ports for its storage traffic — understanding ESXi VMkernel ports first makes vSAN networking configuration legible.
-
----
-
-## Stage 4: NSX
-
-NSX is software-defined networking overlaid on top of ESXi hosts. The Distributed Firewall runs in the hypervisor kernel, making it invisible to traditional network teams — and capable of silently blocking traffic in ways that look like application problems.
-
-**What to learn:**
-
-- T0 router: the border router — connects NSX overlay to the physical underlay; handles BGP with upstream switches
-- T1 router: the tenant router — connects workload segments to T0; handles NAT and load balancer services
-- Segments: the overlay networks VMs attach to (replaces VLANs for east-west traffic)
-- DFW (Distributed Firewall): stateful firewall rules enforced at the vNIC level on every host — rules follow the VM regardless of host
-- NAT: T1 SNAT/DNAT for north-south traffic
-- Load balancer: active/standby or active/active; runs on T1 or dedicated Service Router
-- Edge nodes: dedicated VMs (or bare metal) that host T0/T1 Service Router components for north-south traffic
-- BGP configuration: how T0 peers with physical ToR switches for routing
-
-**Why NSX must come after ESXi and vSAN:** NSX data plane modules are loaded into the ESXi kernel. DFW rules can drop vSAN replication traffic. You must understand the layers underneath to diagnose cross-layer problems.
-
----
-
-## Stage 5: Aria Suite
-
-Aria Suite is the observability and automation layer. Once you understand the infrastructure, Aria shows you what it is doing in real time. Learn it after you understand what it is measuring.
-
-**What to learn:**
-
-- In VCF 9 these are named VCF Operations, VCF Operations for logs and VCF Operations for networks
-- Aria Operations (formerly vROps): collects metrics from vCenter, ESXi, vSAN, and NSX; generates capacity and alert analysis
-- Alerts and symptoms: how Aria Ops builds alert chains from raw metrics through symptom definitions
-- Capacity analytics: headroom reports, time-to-exhaustion projections, what-if modelling
-- Aria Operations for Logs (formerly vRLI): log ingestion from ESXi syslog, vCenter events, NSX appliances; structured search and dashboards
-- Aria Operations for Networks (formerly vRNI): network topology discovery, flow analysis (IPFIX), DFW path trace, BGP adjacency visibility
-
-**Why after everything else:** Aria Ops alerts reference vCenter objects, ESXi metrics, vSAN health states, and NSX flows. You need to understand those objects before the alerts mean anything.
-
----
-
-## Stage 6: VxRail
-
-VxRail is a Dell HCI appliance that bundles ESXi, vSAN, and vCenter with a unified lifecycle manager. Most Dell enterprise VMware deployments use VxRail, and it changes how you perform upgrades and hardware management compared to a standard VMware deployment.
-
-**What to learn:**
-
-- First Run Wizard: the initial cluster configuration wizard that configures ESXi, vSAN, and vCenter in sequence
-- VxRail Manager: the vCenter plugin that provides VxRail-specific cluster health and lifecycle operations
-- LCM bundles: composite update packages that upgrade ESXi firmware, drivers, vSAN, and VxRail software together — individual component upgrades are not supported
-- iDRAC: Dell's out-of-band management interface; used for hardware health, remote console, and crash dump collection
-- OMIVV (OpenManage Integration for VMware vCenter): the Dell plugin for hardware inventory and firmware visibility inside vCenter
-
-**Why last:** VxRail is a packaging of everything in Stages 1-3. Troubleshooting VxRail issues requires you to know whether a problem is at the ESXi layer, the vSAN layer, the vCenter layer, or the Dell hardware layer. You need all three stages first to make that determination.
-
----
-
-## How the Products Connect in Practice
-
-| Scenario | Product chain |
-|---|---|
-| **VM is slow** | Aria Ops detects latency alert → ESXi esxtop confirms CPU ready or disk latency → vSAN health checks identify rebuild or capacity issue → NSX DFW path trace rules out firewall drops |
-| **Host fails** | ESXi goes offline → vCenter HA agent detects missed heartbeat → HA restarts VMs on surviving hosts → vSAN begins component rebuild → Aria Ops raises host down and vSAN degraded alerts |
-| **Patching a cluster** | LCM baseline in vCenter identifies patch → ESXi host enters maintenance mode (DRS evacuates VMs) → patch applies → host exits maintenance mode → VxRail LCM used instead on HCI nodes |
-| **Provisioning a workload** | vCenter creates VM, places on cluster → vSAN SPBM policy assigned (FTT, RAID level) → NSX segment attached to VM NIC → Aria Ops discovers VM and applies monitoring policy |
-
----
-
-Next: work through the Scenarios section to see these products interact under real conditions.
+- [VMware — Questions](../../operations/faq.md)
+- [VMware — Runbooks](../../operations/runbooks/index.md)

@@ -2,37 +2,22 @@
 tags:
   - powershell
   - security
-description: "PowerShell hardening — execution policy, JEA, script signing, constrained language mode, and script block logging."
+description: "Make PowerShell safer: sign-in, limited rights, passwords in scripts, logging and approved scripts."
 ---
 # PowerShell — Security
 
 <div class="kb-summary">
-PowerShell hardening — execution policy, JEA, script signing, constrained language mode, and script block logging.
+Make PowerShell harder to misuse, without stopping your own work.
 
 *Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
 <div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="authentication/">
-  <strong>Authentication</strong>
-  <span>Credential management and authentication methods.</span>
-</a>
-
-<a class="kb-card" href="access-control/">
-  <strong>Access Control</strong>
-  <span>Execution policy, roles, and least privilege access.</span>
-</a>
-
-<a class="kb-card" href="encryption/">
-  <strong>Encryption</strong>
-  <span>SecureString, credential encryption, and secure communication.</span>
-</a>
-
-<a class="kb-card" href="hardening/">
-  <strong>Hardening</strong>
-  <span>Security baselines and PowerShell hardening configuration.</span>
-</a>
-
+<a class="kb-card" href="authentication/"><strong>Authentication</strong><span>How remote sessions check you, and how scripts get passwords.</span></a>
+<a class="kb-card" href="access-control/"><strong>Access Control</strong><span>Who may use remote sessions, and which commands.</span></a>
+<a class="kb-card" href="encryption/"><strong>Encryption</strong><span>What is encrypted, and what isn't.</span></a>
+<a class="kb-card" href="hardening/"><strong>Hardening</strong><span>Logs, limits, and only approved scripts.</span></a>
 </div>
 
+!!! note "The execution policy isn't a security border"
+    It stops you from starting a script by accident. An attacker can go around it. See [Hardening](hardening/index.md).

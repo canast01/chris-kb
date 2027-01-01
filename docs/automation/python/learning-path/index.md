@@ -2,123 +2,71 @@
 tags:
   - learning-path
   - python
-description: "Recommended reading order for Python infrastructure automation. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn Python step by step: what to read, what to try on a test system, and how to check that you understand it."
 ---
 # Python — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Python infrastructure automation. Follow these stages in order to build a complete mental model before working with it in production.
+Learn Python step by step: what to read, what to try, and how to check that you understand it.
 
-*Applies to: Python 3.x*
+*Applies to: Python 3.11 to 3.15, checked on 2026-12-31*
 </div>
 
+Learn this picture first. Everything else fits into it:
+
 ```d2
-direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+s: "Your script"
+e: "Its own environment\nwith fixed versions"
+p: "Secrets come\nfrom outside"
+t: "Servers and\nweb services"
+e -> s
+p -> s
+s -> t: "asks, changes"
 ```
-| Stage | Focus | Time investment |
-|-------|-------|----------------|
-| 1 — Architecture | Interpreter model, venvs, library selection | 2–3 h |
-| 2 — Deployment | Packaging, CI runners, scheduled jobs | 1–2 h |
-| 3 — Operations | Log review, exit codes, library upgrades | ongoing |
-| 4 — Security | Credential handling, TLS, bandit scanning | 2 h |
-| 5 — Troubleshooting | Tracebacks, pdb, API error diagnosis | as needed |
 
----
+You need Python 3.14 or 3.15 on your own computer. If you have never written code, do the [official tutorial](https://docs.python.org/3/tutorial/) up to chapter 5 first.
 
-## Stage 1 — Architecture
+## Step 1: how it works
 
-**Goal**: Understand Python's role in infrastructure automation — how scripts interact with remote systems and APIs, and how to structure reusable code that others can maintain.
+**Read:** [How It Works](../architecture/how-it-works/index.md), [Design Standards](../architecture/design-standards/index.md), [Integrations](../architecture/integrations/index.md) and [Ports](../architecture/ports.md)
 
-**Read in this order**:
+**Try:** write a script that reads a list of names from a file, and prints them sorted
 
-- [How It Works](../architecture/how-it-works/) — runtime architecture model, when to use `asyncio` (with an `aiohttp` example), and a Docker image pattern for automation
-- [Design Standards](../architecture/design-standards/) — type-hinted functions, `structlog` structured logging, domain exceptions, pinned requirements, pre-commit/ruff configuration, and pytest with `responses`
-- [Integrations](../architecture/integrations/) — `requests` REST call patterns: pagination, retry sessions with `urllib3` `Retry`, HTTP error handling, and auth patterns
+**You're ready when** you can say why each project gets its own environment.
 
-**Key concepts before moving on**:
+## Step 2: build it
 
-- Always use a virtual environment — global `pip install` will cause version conflicts across projects on shared servers
-- `requests` raises exceptions only on network errors; HTTP 4xx/5xx responses must be checked with `response.raise_for_status()`
-- `paramiko` requires explicit host key verification — disable it only in fully trusted, air-gapped lab environments
-- Log at `DEBUG` level for diagnostic details, `INFO` for normal operations, and `ERROR` for failures — never use `print()` in production scripts
+**Read:** [Deploy](../deploy/index.md) and [Install & Upgrade](../operations/install-upgrade/index.md)
 
-**Why first**: Infrastructure Python scripts run against production systems. A consistent project structure and dependency management strategy prevents environment drift and makes scripts maintainable by others.
+**Try:** make an environment, install `requests`, and get the same versions on a second computer
 
----
+**You're ready when** you can delete the environment and build it again in a minute.
 
-## Stage 2 — Deployment
+## Step 3: run it every day
 
-**Goal**: Package and deploy Python automation so it runs reliably in CI pipelines, scheduled jobs, and operator workstations.
+**Read:** [Health Checks](../operations/health-checks/index.md), [Procedures](../operations/procedures/index.md), [Backup & Restore](../operations/backup-restore/index.md), [CLI Reference](../operations/cli-reference/index.md) and [Scripts](../operations/scripts/index.md)
 
-**Read**:
+**Try:** run a script on a schedule, with a log
 
-- [Deploy](../deploy/) — installing Python, virtual environment creation and activation, `pip install -r requirements.txt`, `.env` secrets with `python-dotenv`, VS Code setup, and a GitHub Actions CI workflow
-- [Install & Upgrade](../operations/install-upgrade/) — Python version management with `pyenv`, `pip-audit` for vulnerability scanning, library upgrades and compatibility testing, Poetry updates, and Python 2 to 3 migration tools
+**You're ready when** you notice the next morning if it did **not** run.
 
-**Deployment principles**:
+## Step 4: make it safe
 
-- Pin all dependencies in a lock file (`requirements.txt` generated by `pip-compile`) to ensure reproducible installs
-- Test scripts against the same Python version that runs in production — use `pyenv` to manage multiple versions locally
-- Run `bandit -r src/` in CI to catch common security issues before scripts reach production
+**Read:** [Access Control](../security/access-control/index.md), [Authentication](../security/authentication/index.md), [Encryption](../security/encryption/index.md) and [Hardening](../security/hardening/index.md)
 
----
+**Try:** move a password out of a script, into a protected file or a vault
 
-## Stage 3 — Operations
+**You're ready when** none of your scripts holds a password, and none turns off certificate checks.
 
-**Goal**: Run, monitor, and maintain Python automation scripts in production without silent failures or undetected errors.
+## Step 5: fix it
 
-**Read in this order**:
+**Read:** [Common Issues](../troubleshooting/common-issues/index.md), [Diagnostics](../troubleshooting/diagnostics/index.md), [Known Issues](../troubleshooting/known-issues.md) and [Escalation](../troubleshooting/escalation/index.md)
 
-- [Health Checks](../operations/health-checks/) — run the routine first on every shift; scheduled script exit codes (non-zero = failure), log output review for ERROR/WARNING entries, and API endpoint connectivity checks
-- [CLI Reference](../operations/cli-reference/) — common infrastructure packages, `pip`, environment variables, running and debugging scripts, logging, Windows `py` launcher usage, and `requirements.txt` practices
-- [Procedures](../operations/procedures/) — change readiness and maintenance-window steps, job scheduling and logging, lock files and idempotency, reports (pandas, Jinja2, email), packaging to PyPI, and pytest
-- [Backup & Restore](../operations/backup-restore/) — script repository backup (Git remote), virtual environment recreation from lock file, and API credential backup in a secret store
-- [Scripts](../operations/scripts/) — Windows Python environment setup flow
+**Try:** break something on purpose, and read the error from the bottom up
 
-**Daily rhythm**: Review overnight job logs → check exit codes → validate API credential expiry dates → run `pip-audit` weekly.
-
----
-
-## Stage 4 — Security
-
-**Goal**: Prevent credentials from appearing in code or logs, and ensure scripts fail safely on unexpected conditions.
-
-**Read**:
-
-- [Access Control](../security/access-control/) — least-privilege model for automation service accounts, checking AWS IAM permissions with `simulate-principal-policy`, and access-policy principles
-- [Authentication](../security/authentication/) — reading credentials from environment variables and `.env` files, the OAuth 2.0 client-credentials flow with `requests`, and where to store each kind of secret
-- [Encryption](../security/encryption/) — secrets and encryption architecture, Fernet file encryption with the `cryptography` library, and TLS verification (`verify=True`)
-- [Hardening](../security/hardening/) — secure script development checklist, restrictive file permissions for secrets, and a hardening checklist including `pip-audit` dependency scanning
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose script failures, API errors, and environment issues without destructive re-runs against production systems.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — `ModuleNotFoundError` (wrong venv activated), SSL certificate verification failure, `JSONDecodeError`, and `requests` connect/read timeouts
-- [Diagnostics](../troubleshooting/diagnostics/) — full `traceback` analysis, environment and import checks, `pdb` and `breakpoint()`, DEBUG logging, and profiling with `py-spy` and `memory_profiler`
-- [Escalation](../troubleshooting/escalation/) — internal severity levels, pre-escalation triage checklist, data collection (environment, traceback, dependency, HTTP debug logging), and what not to do
-
-**Why last**: Troubleshooting makes most sense once you understand the script's dependencies, the target API contract, and what a successful run produces end to end.
-
----
-
-## See also
-
-- [Python — Deploy](../deploy/)
-- [Python — Procedures](../operations/procedures/)
-- [Python — Common Issues](../troubleshooting/common-issues/)
+**You're ready when** you find the line and the cause without help.

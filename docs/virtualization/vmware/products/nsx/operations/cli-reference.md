@@ -464,7 +464,7 @@ summarize-dvfilter | grep -c <vm_name>
 vsipioctl getrules -f <filter_name> -s | grep <rule_id>
 
 # Add VM to DFW exclusion list (NSX Manager only, not CLI)
-# System → Fabric → Nodes → Host Transport Nodes → DFW Exclusion List
+# Security → Distributed Firewall → Settings → User Excluded Groups → Manage Exclusion List
 ```
 
 ```bash

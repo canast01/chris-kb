@@ -69,30 +69,20 @@ The passive node is warm and ready but does not serve traffic until a failover e
 A failure domain is the set of components that share a single point of failure. HA design means distributing workloads across independent failure domains so that no single event takes down a complete service.
 
 ```d2
-direction: right
-
-Site: "Site Failure Domain" {shape: rectangle}
-PDU_A: "PDU A" {shape: rectangle}
-PDU_B: "PDU B" {shape: rectangle}
-Rack_A: "Rack A" {shape: rectangle}
-Rack_B: "Rack B" {shape: rectangle}
-Rack_C: "Rack C (different PDU" {shape: rectangle}
-SW_ToR_A: "ToR Switch A" {shape: rectangle}
-SW_ToR_B: "ToR Switch B" {shape: rectangle}
-Host1: "ESXi Host 1" {shape: rectangle}
-Host2: "ESXi Host 2" {shape: rectangle}
-Host3: "ESXi Host 3" {shape: rectangle}
-
-Site -> PDU_A
-Site -> PDU_B
-PDU_A -> Rack_A
-PDU_A -> Rack_B
-PDU_B -> Rack_C
-Rack_A -> SW_ToR_A
-Rack_B -> SW_ToR_B
-SW_ToR_A -> Host1
-SW_ToR_A -> Host2
-SW_ToR_B -> Host3
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+p: "Power A"
+q: "Power B"
+1: "Rack 1:\nswitch, hosts"
+2: "Rack 2:\nswitch, hosts"
+c: "Cluster: HA restarts\nmachines in the other rack"
+p -> 1
+q -> 2
+1 -> c
+2 -> c
 ```
 ```text
 ┌─────────────────────────────── Architecture — High Availability Design ───────────────────────────────┐

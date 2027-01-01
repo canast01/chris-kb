@@ -2,47 +2,44 @@
 tags:
   - architecture
   - powershell
-description: "Cross-platform automation shell on .NET; execution engine processes input through parser → AST → runspace → pipeline; remoting via WinRM (5985/5986) or SSH."
+description: "How PowerShell is built, and the difference between Windows PowerShell 5.1 and PowerShell 7."
 ---
 # PowerShell — Architecture
 
 <div class="kb-summary">
-Cross-platform automation shell on .NET; execution engine processes input through parser → AST → runspace → pipeline; remoting via WinRM (5985/5986) or SSH; module system with PSGallery distribution; runspace pools for parallelism.
+How PowerShell is built, and which of its two kinds you have.
 
 *Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
-![PowerShell — Architecture — Diagram](../../../assets/automation-powershell-architecture-diagram.svg)
-![PowerShell Architecture](../../../assets/powershell-architecture-overview.svg)
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+y: "Your computer"
+w: "Windows server"
+l: "Linux server"
+y -> w: "WinRM:\n5985, 5986"
+y -> l: "SSH: 22"
+```
 
 <div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="how-it-works/">
-  <strong>How It Works</strong>
-  <span>Execution engine, pipeline, remoting (WinRM/SSH), module system, and runspace model.</span>
-</a>
-
-<a class="kb-card" href="integrations/">
-  <strong>Integrations</strong>
-  <span>Integration with other platforms and external systems.</span>
-</a>
-
-<a class="kb-card" href="design-standards/">
-  <strong>Design Standards</strong>
-  <span>Sizing guidelines, design standards, and best practices.</span>
-</a>
-
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Commands, objects, modules and remote sessions.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>VMware, Windows services, disks and event logs.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Names, errors, logs and tests for your scripts.</span></a>
+<a class="kb-card" href="ports/"><strong>Ports</strong><span>Which ports remote sessions need.</span></a>
 </div>
 
-## PowerShell Core vs Windows PowerShell
+## Two Kinds of PowerShell
 
-| Attribute | Windows PowerShell | PowerShell 7+ |
+| | Windows PowerShell | PowerShell 7 |
 |---|---|---|
-| Runtime | .NET Framework 4.x | .NET 10 (7.6 LTS) / .NET 11 (7.7) — cross-platform |
-| Platforms | Windows only | Windows, Linux, macOS |
-| Version | 5.1 (Windows component; deprecated beginning Windows Server 2028 preview) | 7.6 LTS / 7.7 (active development) |
-| Remoting | WinRM only | WinRM + SSH |
-| Release cadence | Security patches only | Active feature releases |
+| Program | `powershell.exe` | `pwsh` |
+| Version | 5.1, part of Windows | 7.6 (LTS) and 7.7, you install it |
+| Runs on | Windows | Windows, Linux, macOS |
+| Built on | .NET Framework 4 | .NET 10 (7.6) or .NET 11 (7.7) |
+| Gets | Only fixes | New features |
 
-## Execution Engine
-
+Both can be on the same server. Some old modules only work in 5.1. To see yours, type `$PSVersionTable`.

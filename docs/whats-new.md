@@ -17,6 +17,16 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ![What's New](assets/whats-new.svg)
 
+## January 2027
+
+### 2027-01-01 — Learning paths and overview pages rewritten
+
+- **13 learning paths** are now short: what to read, what to try on a test system, and how to know that you're ready. Start with [VMware](virtualization/vmware/topics/learning-path/index.md), [Terraform](automation/terraform/learning-path/index.md), [Python](automation/python/learning-path/index.md) or [PowerShell](automation/powershell/learning-path/index.md).
+- **35 overview pages** for PowerShell, Terraform, ONTAP, ESXi, vCenter, vSAN and NSX say what each page is really about. New: links to ports and known issues.
+- **Old pictures replaced:** 18 pictures showed licence versions that no longer exist, old product names, or nothing useful. Small new diagrams took their place.
+- **10 more pages** had diagrams with half-cut names or wrong arrows. All are drawn again.
+- **NSX:** the first NSX Manager isn't protected from your own firewall rules by itself. The [NSX security page](virtualization/vmware/products/nsx/security/index.md) says what to do.
+
 ## December 2026
 
 ### 2026-12-31 — Networking, security and questions pages rewritten

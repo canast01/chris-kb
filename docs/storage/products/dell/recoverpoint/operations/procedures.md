@@ -120,24 +120,19 @@ For planned DR tests, use Image Access. Invoke a full failover only on declared 
 ### Bookmark-Based Recovery Flow
 
 ```d2
-direction: right
-
-listBookmarks: "List Available Bookmarks\nget_images group=cgname" {shape: rectangle}
-selectBookmark: "Select Target Bookmark\n(or timestamp" {shape: rectangle}
-enableImageAccess: "Enable Image Access\nRecovery > Test a Copy" {shape: rectangle}
-confirmImageAccess: "Confirm Image Access Active\nget_group_state group=cgname" {shape: rectangle}
-mountVolumes: "Mount DR Volumes\n(host-level step — SAN zoning / masking" {shape: rectangle}
-validateApp: "Validate Application Data\n(app team confirms" {shape: rectangle}
-disableImageAccess: "Disable Image Access\nManage Recovery > Finish Testing" {shape: rectangle}
-confirmActive: "Confirm CG Returns to ACTIVE\nget_groups" {shape: rectangle}
-
-listBookmarks -> selectBookmark
-selectBookmark -> enableImageAccess
-enableImageAccess -> confirmImageAccess
-confirmImageAccess -> mountVolumes
-mountVolumes -> validateApp
-validateApp -> disableImageAccess
-disableImageAccess -> confirmActive
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+l: "List the\nbookmarks"
+s: "Choose one,\nor a time"
+e: "Test a Copy:\nturn on image access"
+m: "Give the disks to\nthe test server"
+v: "App team checks\nthe data"
+d: "Finish Testing"
+c: "Group is\nACTIVE again"
+l -> s -> e -> m -> v -> d -> c
 ```
 
 ### Post-Failover Validation

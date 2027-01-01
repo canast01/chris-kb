@@ -15,22 +15,20 @@ Scale-out software-defined object storage on commodity x86 nodes. Exposes S3, Sw
 ![Dell ECS — Architecture — Diagram](../../../../../assets/storage-dell-ecs-architecture-diagram.svg)
 
 ```d2
-direction: right
-
-CLT: "S3 / Swift / Atmos Clients" {shape: rectangle}
-GW: "Load Balancer\n(optional" {shape: rectangle}
-N1: "ECS Node 1" {shape: rectangle}
-N2: "ECS Node 2" {shape: rectangle}
-N3: "ECS Node 3" {shape: rectangle}
-NN: "Node N…" {shape: rectangle}
-RING: "Object Ring\ndistributed erasure coding" {shape: rectangle}
-
-CLT -> GW
-GW -> N1
-N1 -> N2
-N2 -> N3
-N3 -> NN
-NN -> RING
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+c: "Clients: S3,\nSwift, Atmos"
+l: "Load balancer"
+1: "Node 1"
+2: "Node 2"
+3: "More nodes"
+c -> l
+l -> 1
+l -> 2
+l -> 3
 ```
 ![Dell ECS Architecture](../../../../../assets/ecs-architecture-overview.svg)
 

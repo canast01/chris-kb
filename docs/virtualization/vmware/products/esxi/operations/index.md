@@ -4,47 +4,22 @@ tags:
   - operations
   - vmware
   - vsphere-8
-description: "Day-to-day operational reference for VMware ESXi. Covers CLI commands, health checks, routine procedures, lifecycle management, backup strategy, and automation scripts."
+description: "Daily work with ESXi: checks, tasks, commands, upgrades, backup and scripts."
 ---
 # ESXi — Operations
 
 <div class="kb-summary">
-Day-to-day operational reference for VMware ESXi. Covers CLI commands, health checks, routine procedures, lifecycle management, backup strategy, and automation scripts.
+Daily work on ESXi hosts: check them, update them, and change them safely.
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
 
 <div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="cli-reference/">
-  <strong>CLI Reference</strong>
-  <span>Commands, syntax, and quick reference.</span>
-</a>
-
-<a class="kb-card" href="health-checks/">
-  <strong>Health Checks</strong>
-  <span>Routine checks, service validation, and status verification.</span>
-</a>
-
-<a class="kb-card" href="procedures/">
-  <strong>Procedures</strong>
-  <span>Day-to-day operational tasks and how-to guides.</span>
-</a>
-
-<a class="kb-card" href="install-upgrade/">
-  <strong>Install & Upgrade</strong>
-  <span>Installation, upgrade, patching, and decommission.</span>
-</a>
-
-<a class="kb-card" href="backup-restore/">
-  <strong>Backup & Restore</strong>
-  <span>Backup configuration, restore procedures, and validation.</span>
-</a>
-
-<a class="kb-card" href="scripts/">
-  <strong>Scripts</strong>
-  <span>Automation scripts and reusable code.</span>
-</a>
-
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+<a class="kb-card" href="health-checks/"><strong>Health Checks</strong><span>Hardware, storage paths, network and time.</span></a>
+<a class="kb-card" href="procedures/"><strong>Procedures</strong><span>Maintenance, network ports and storage.</span></a>
+<a class="kb-card" href="cli-reference/"><strong>CLI Reference</strong><span>Commands by topic.</span></a>
+<a class="kb-card" href="install-upgrade/"><strong>Install &amp; Upgrade</strong><span>Update with an image, and go back.</span></a>
+<a class="kb-card" href="backup-restore/"><strong>Backup &amp; Restore</strong><span>Save and restore the settings of a host.</span></a>
+<a class="kb-card" href="scripts/"><strong>Scripts</strong><span>One script that checks all hosts.</span></a>
+<a class="kb-card" href="faq/"><strong>Questions</strong><span>Short answers.</span></a>
 </div>

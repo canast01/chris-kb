@@ -4715,4 +4715,7 @@ RULES = [{'pattern': '\\bget tunnel (?:status|endpoints)\\b',
  {'scope': '', 'pattern': '/var/log/duo/|duoproxy\\.cfg', 'wrong': '/var/log/duo/|duoproxy\\.cfg', 'right': 'Duo writes to /opt/duoauthproxy/log, and the file is authproxy.cfg', 'source': 'https://duo.com/docs/authproxy-reference'},
  {'scope': '', 'pattern': 'sc query CyberArk_CPM', 'wrong': 'sc query CyberArk_CPM', 'right': 'look for the service by its display name: CyberArk Password Manager', 'source': 'https://docs.cyberark.com'},
  {'scope': '', 'pattern': 'console\\.bluexp\\.netapp\\.com', 'wrong': 'console\\.bluexp\\.netapp\\.com', 'right': 'BlueXP is called NetApp Console now', 'source': 'https://docs.netapp.com/us-en/console-family/'},
+ # paths lp1, 2026-12-31
+ {'scope': 'virtualization/vmware', 'pattern': 'Host Transport Nodes → DFW Exclusion List', 'wrong': 'Host Transport Nodes → DFW Exclusion List', 'right': 'Security → Distributed Firewall → Settings', 'source': 'https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/manage-a-firewall-exclusion-list.html'},
+ {'scope': 'virtualization/vmware', 'pattern': '≥5 hosts for RAID-5', 'wrong': '≥5 hosts for RAID-5', 'right': 'RAID-5 needs 4 hosts with OSA and 3 with ESA', 'source': 'https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/building-a-virtual-san-cluster/vsan-deployment-options.html'},
 ]

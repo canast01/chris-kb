@@ -49,19 +49,20 @@ PAM platform with Digital Vault as the encrypted credential store, CPM for autom
 ## PAM Component Topology
 
 ```d2
-direction: right
-
-PVWA: "PVWA\n(web interface" {shape: rectangle}
-PSM: "PSM\n(session proxy" {shape: rectangle}
-CPM: "CPM\n(rotation engine" {shape: rectangle}
-VAULT: "CyberArk Vault\n(encrypted credential store" {shape: rectangle}
-USER: "Privileged User" {shape: rectangle}
-TARGET: "Target Servers" {shape: rectangle}
-
-PVWA -> PSM
-PSM -> CPM
-CPM -> VAULT
-USER -> PVWA
-PSM -> TARGET
-CPM -> TARGET
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+u: "Administrator"
+w: "PVWA:\nweb page"
+s: "PSM: opens and\nrecords the session"
+v: "Vault:\nall passwords"
+c: "CPM: changes\npasswords"
+t: "Servers"
+u -> w -> v
+u -> s -> t
+s -> v: "gets password"
+c -> v
+c -> t
 ```

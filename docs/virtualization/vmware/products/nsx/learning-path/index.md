@@ -4,105 +4,74 @@ tags:
   - nsx
   - nsx-4
   - vmware
-description: "Recommended reading order for NSX (NSX 9.x in VCF 9; NSX 4.2.x in VCF 5.x). Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn NSX step by step: what to read, what to try on a test system, and how to check that you understand it."
 ---
 # NSX — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for NSX (NSX 9.x in VCF 9; NSX 4.2.x in VCF 5.x). Follow these stages in order to build a complete mental model before working with it in production.
+Learn NSX step by step: what to read, what to try, and how to check that you understand it.
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
 </div>
 
+Learn this picture first. Everything else fits into it:
+
 ```d2
-direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+v: "Virtual machine"
+f: "Firewall at its\nnetwork card"
+1: "Tier-1 gateway"
+0: "Tier-0 gateway\non Edge nodes"
+p: "Physical network"
+v -> f -> 1 -> 0 -> p
 ```
 
-## Stage 1 — Architecture
+You need a **test system**. A small lab can run inside virtual machines. Never practice on real systems. Learn [ESXi](../../esxi/learning-path/index.md) and the basics of routing first.
 
-**Goal**: Understand the management/control/data plane split, how Geneve tunnels carry overlay traffic between hosts, and where T0/T1 routers fit.
+## Step 1: how it works
 
-**Read in this order**:
+**Read:** [How It Works](../architecture/how-it-works.md), [Design Standards](../architecture/design-standards.md), [Integrations](../architecture/integrations.md) and [Ports](../architecture/ports.md)
 
-- [How It Works](../architecture/how-it-works/) — NSX Manager cluster (management plane), Central Control Plane (CCP), Local Control Plane (LCP) on each host, the distributed switch, TEP addressing, and Geneve encapsulation
-- [Design Standards](../architecture/design-standards/) — T0 per-rack vs shared T0, T1 service router vs distributed router placement, Edge cluster sizing, and BGP peer design with physical fabric
-- [Integrations](../architecture/integrations/) — NSX integration with vCenter for transport node preparation, integration with vSAN for storage policy tagging, and Aria Operations for Networks flow visibility
+**Try:** draw the way of a packet between two machines on different hosts
 
-**Why first**: NSX's three-plane architecture means that a management plane outage (NSX Manager down) does not affect existing data plane traffic — but does prevent any policy changes. Understanding this separation prevents panic responses that make outages worse, and explains why Edge node sizing and BGP design matter so much at deployment time.
+**You're ready when** you can explain why traffic keeps flowing when all managers are down.
 
----
+## Step 2: build it
 
-## Stage 2 — Deployment
+**Read:** [Deploy](../deploy/index.md) and [Install & Upgrade](../operations/install-upgrade.md)
 
-**Goal**: Know the transport node preparation sequence, Edge cluster sizing, and BGP neighbour configuration before any traffic flows over the overlay.
+**Try:** test the packet size between two hosts before you build a network on top
 
-**Read**:
+**You're ready when** you know why the physical switches need an MTU of at least 1600, better 9000.
 
-- [Deploy](../deploy/) — NSX Manager OVA deployment (3-node cluster), transport zone creation, host transport node preparation via vCenter, Edge node deployment, and T0/T1 router creation sequence
-- [Install & Upgrade](../operations/install-upgrade/) — NSX upgrade coordinator workflow, MPA/CCP upgrade order, Edge node rolling upgrade, and compatibility with vSphere and VCF versions
+## Step 3: run it every day
 
-**Why second**: Transport node preparation modifies the ESXi host networking by installing the NSX kernel modules and configuring TEP vmk ports. Doing this in the wrong order, or without validating MTU end-to-end, causes Geneve tunnel failures that take the overlay down for all VMs on the affected host.
+**Read:** [Health Checks](../operations/health-checks.md), [Procedures](../operations/procedures.md), [Backup & Restore](../operations/backup-restore.md), [CLI Reference](../operations/cli-reference.md) and [Scripts](../operations/scripts.md)
 
----
+**Try:** make a network, connect two machines, and follow a packet with *Traceflow*
 
-## Stage 3 — Operations
+**You're ready when** you can see in one minute if a firewall rule drops something.
 
-**Goal**: Monitor tunnel health, DFW rule hit counts, and Edge BGP state as part of daily operations, and know how to modify policies safely.
+## Step 4: make it safe
 
-**Read in this order**:
+**Read:** [Access Control](../security/access-control.md), [Authentication](../security/authentication.md), [Encryption](../security/encryption.md) and [Hardening](../security/hardening.md)
 
-- [Health Checks](../operations/health-checks/) — start here every shift; run the routine covering NSX Manager cluster health, transport node tunnel state, Edge BGP neighbour status, and DFW rule publish errors
-- [CLI Reference](../operations/cli-reference/) — NSX Manager CLI (`get logical-routers`, `get bgp neighbor`), Edge node debug commands, and `net-vdl2` on ESXi hosts for tunnel inspection
-- [Procedures](../operations/procedures/) — adding a new transport node, expanding an Edge cluster, modifying T0 BGP peers, and emergency DFW rule bypass for a locked-out application
-- [Backup & Restore](../operations/backup-restore/) — NSX Manager file-based backup configuration, SFTP schedule, restore procedure for a failed Manager cluster, and what is not included in the backup
-- [Scripts](../operations/scripts/) — API scripts for bulk DFW rule export, transport node health polling, and BGP prefix count monitoring
+**Try:** put vCenter and the **first** NSX Manager on the exclusion list
 
-**Why third**: NSX DFW rules are applied in priority order and a misconfigured rule can black-hole application traffic silently. Understanding rule processing and the default-deny posture before modifying any security policy prevents production outages caused by policy changes.
+**You're ready when** you can write a last rule that says "drop", and still get in.
 
----
+## Step 5: fix it
 
-## Stage 4 — Security
+**Read:** [Common Issues](../troubleshooting/common-issues.md), [Diagnostics](../troubleshooting/diagnostics.md), [Known Issues](../troubleshooting/known-issues.md) and [Escalation](../troubleshooting/escalation.md)
 
-**Goal**: Design and enforce microsegmentation with DFW, manage role-based access to NSX Manager, and harden the management cluster.
+**Try:** stop one Edge node in the lab, and watch the other take over
 
-**Read**:
+**You're ready when** you can tell apart: tunnel down, routing down, firewall rule.
 
-- [Access Control](../security/access-control/) — NSX RBAC roles (Enterprise Admin, Network Engineer, Security Engineer), vIDM integration for SSO, and the audit role for read-only compliance access
-- [Authentication](../security/authentication/) — vIDM/Workspace ONE integration for NSX Manager authentication, local admin account management, and certificate replacement for NSX Manager nodes
-- [Encryption](../security/encryption/) — TLS enforcement between NSX components, IPsec for T0 VPN services, and encrypting management traffic between NSX Manager and Edge nodes
-- [Hardening](../security/hardening/) — disabling default admin via vIDM, API rate limiting, audit log export to syslog, and minimising NSX Manager external attack surface
+## What next
 
-**Why fourth**: DFW microsegmentation policy is the most consequential security control in the environment. Designing it correctly requires knowing the application traffic flows first (from operations) before attempting to restrict them. Applying DFW rules without this knowledge is the most common cause of application-level outages in NSX environments.
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose broken overlay connectivity, DFW rules blocking legitimate traffic, Edge node BGP flaps, and transport node preparation failures.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — Geneve tunnel down between hosts, DFW rule unintentionally blocking application traffic, T0 BGP peer flapping, and transport node preparation stuck or failed
-- [Diagnostics](../troubleshooting/diagnostics/) — Traceflow for overlay path testing, `get logical-routers` on Edge CLI, `net-vdl2 -l` on ESXi hosts, and NSX Manager central CLI for cross-node queries
-- [Escalation](../troubleshooting/escalation/) — NSX support bundle collection (Manager + Edge + host), required BGP and DFW rule exports before opening a GSS case, and physical network team coordination checklist
-
-**Why last**: Troubleshooting makes most sense once you know the normal operating state.
-
----
-
-## See also
-
-- [NSX — Deploy](../deploy/)
-- [NSX — Procedures](../operations/procedures/)
-- [NSX — Common Issues](../troubleshooting/common-issues/)
+[VCF Operations for networks](../../aria-operations-for-networks/index.md) shows all connections, which helps before you write firewall rules.

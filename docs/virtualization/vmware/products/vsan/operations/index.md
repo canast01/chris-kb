@@ -4,49 +4,22 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-search:
-  boost: 2
-description: "Day-to-day operational reference for VMware vSAN. Covers CLI commands, health checks, routine procedures, lifecycle management, backup strategy, and automation scripts."
+description: "Daily work with vSAN: checks, tasks, commands, upgrades, backup and scripts."
 ---
 # vSAN — Operations
 
 <div class="kb-summary">
-Day-to-day operational reference for VMware vSAN. Covers CLI commands, health checks, routine procedures, lifecycle management, backup strategy, and automation scripts.
+Daily work with vSAN: check it, replace disks, watch the space, and update.
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
 <div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="cli-reference/">
-  <strong>CLI Reference</strong>
-  <span>Commands, syntax, and quick reference.</span>
-</a>
-
-<a class="kb-card" href="health-checks/">
-  <strong>Health Checks</strong>
-  <span>Routine checks, service validation, and status verification.</span>
-</a>
-
-<a class="kb-card" href="procedures/">
-  <strong>Procedures</strong>
-  <span>Day-to-day operational tasks and how-to guides.</span>
-</a>
-
-<a class="kb-card" href="install-upgrade/">
-  <strong>Install & Upgrade</strong>
-  <span>Installation, upgrade, patching, and decommission.</span>
-</a>
-
-<a class="kb-card" href="backup-restore/">
-  <strong>Backup & Restore</strong>
-  <span>Backup configuration, restore procedures, and validation.</span>
-</a>
-
-<a class="kb-card" href="scripts/">
-  <strong>Scripts</strong>
-  <span>Automation scripts and reusable code.</span>
-</a>
-
-  <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
+<a class="kb-card" href="health-checks/"><strong>Health Checks</strong><span>Disks, objects, network and speed.</span></a>
+<a class="kb-card" href="procedures/"><strong>Procedures</strong><span>Daily tasks, step by step.</span></a>
+<a class="kb-card" href="cli-reference/"><strong>CLI Reference</strong><span>Commands for hosts and PowerCLI.</span></a>
+<a class="kb-card" href="install-upgrade/"><strong>Install &amp; Upgrade</strong><span>Updates, and the move to ESA.</span></a>
+<a class="kb-card" href="backup-restore/"><strong>Backup &amp; Restore</strong><span>Back up and restore machines.</span></a>
+<a class="kb-card" href="scripts/"><strong>Scripts</strong><span>One script that also notices its own faults.</span></a>
+<a class="kb-card" href="faq/"><strong>Questions</strong><span>Short answers.</span></a>
 </div>

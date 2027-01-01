@@ -2,123 +2,74 @@
 tags:
   - learning-path
   - terraform
-description: "Recommended reading order for HashiCorp Terraform. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn Terraform step by step: what to read, what to try on a test system, and how to check that you understand it."
 ---
 # Terraform — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for HashiCorp Terraform. Follow these stages in order to build a complete mental model before working with it in production.
+Learn Terraform step by step: what to read, what to try, and how to check that you understand it.
 
 *Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
+Learn this picture first. Everything else fits into it:
+
 ```d2
-direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+c: "Code:\nwhat you want"
+p: "plan:\nshows the changes"
+a: "apply:\nmakes them"
+s: "State:\nwhat Terraform manages"
+c -> p -> a -> s
+s -> p: "compares"
 ```
-| Stage | Focus | Time investment |
-|-------|-------|----------------|
-| 1 — Architecture | Provider-resource-state model, dependency graph | 3–4 h |
-| 2 — Deployment | Backend setup, CI/CD pipeline, version pinning | 2–3 h |
-| 3 — Operations | Drift detection, state management, CLI | ongoing |
-| 4 — Security | State encryption, OIDC, Sentinel policies | 2–3 h |
-| 5 — Troubleshooting | State corruption, provider errors, import | as needed |
 
----
+You can start without a cloud account: the provider `local` only makes files on your computer. Never practice on real servers.
 
-## Stage 1 — Architecture
+## Step 1: how it works
 
-**Goal**: Understand Terraform's provider-resource-state model and how plan/apply/destroy translate into API calls against real infrastructure.
+**Read:** [How It Works](../architecture/how-it-works/index.md), [Design Standards](../architecture/design-standards/index.md), [Integrations](../architecture/integrations/index.md) and [Ports](../architecture/ports.md)
 
-**Read in this order**:
+**Try:** install Terraform, make a file with `local_file`, change its text, and read the plan each time
 
-- [How It Works](../architecture/how-it-works/) — providers, resources, data sources, the state file lifecycle (refresh → plan → apply), and the resource dependency graph that determines operation order
-- [Design Standards](../architecture/design-standards/) — module structure and calling conventions, workspace conventions, remote state backends (S3, HCP Terraform, AzureRM), and variable/output patterns
-- [Integrations](../architecture/integrations/) — HCP Terraform / Terraform Enterprise as a remote execution backend, VCS-driven run triggers, and Sentinel policy-as-code enforcement on every plan
+**You're ready when** you can say what happens if someone deletes the real object, and what happens if you lose the state.
 
-**Key concepts before moving on**:
+## Step 2: build it
 
-- The state file is Terraform's source of truth — if it diverges from reality, `plan` will try to converge, potentially destroying resources
-- `terraform plan` never changes infrastructure; `terraform apply` does — always review the plan output before confirming
-- Modules are reusable units of configuration; root modules call child modules and pass inputs via variables
-- State locking (S3 lock file via `use_lockfile`; DynamoDB locking is deprecated) prevents concurrent `apply` operations from corrupting the state file
+**Read:** [Deploy](../deploy/index.md) and [Install & Upgrade](../operations/install-upgrade/index.md)
 
-**Why first**: Terraform's state model is the source of truth for everything it manages. Understanding it before writing code prevents drift, accidental destroys, and state corruption that is difficult to recover from.
+**Try:** store the state in a shared place with locking, and turn on versions there
 
----
+**You're ready when** two people can work on the same project, and the second one is told to wait.
 
-## Stage 2 — Deployment
+## Step 3: run it every day
 
-**Goal**: Bootstrap a Terraform project with a safe remote backend and a working CI/CD pipeline before writing production modules.
+**Read:** [Health Checks](../operations/health-checks/index.md), [Procedures](../operations/procedures/index.md), [Backup & Restore](../operations/backup-restore/index.md), [CLI Reference](../operations/cli-reference/index.md) and [Scripts](../operations/scripts/index.md)
 
-**Read**:
+**Try:** rename an object with a `moved` block, and check that the plan deletes nothing
 
-- [Deploy](../deploy/) — backend configuration (`terraform { backend "s3" {} }`), provider version pinning with `required_providers`, workspace initialisation, and first `terraform apply` with a plan review gate
-- [Install & Upgrade](../operations/install-upgrade/) — Terraform version management with `tfenv`, provider upgrade procedures (`terraform init -upgrade`), and state migration after major Terraform version changes
+**You're ready when** you read each plan to the end, and you know what `must be replaced` means.
 
-**Deployment principles**:
+## Step 4: make it safe
 
-- Always use a remote backend for team environments — local state files cause conflicts and are not recoverable after disk loss
-- Pin both Terraform CLI and provider versions with `required_version` and `required_providers` constraints
-- Run `terraform plan` in CI and require a human review/approval before `terraform apply` executes against production
+**Read:** [Access Control](../security/access-control/index.md), [Authentication](../security/authentication/index.md), [Encryption](../security/encryption/index.md) and [Hardening](../security/hardening/index.md)
 
----
+**Try:** find all people who can read your state
 
-## Stage 3 — Operations
+**You're ready when** no password is in your code, and you know which ones are in the state.
 
-**Goal**: Run Terraform plans and applies safely, detect configuration drift, and manage the state file without corruption.
+## Step 5: fix it
 
-**Read in this order**:
+**Read:** [Common Issues](../troubleshooting/common-issues/index.md), [Diagnostics](../troubleshooting/diagnostics/index.md), [Known Issues](../troubleshooting/known-issues.md) and [Escalation](../troubleshooting/escalation/index.md)
 
-- [Health Checks](../operations/health-checks/) — run the routine first on every shift; `terraform plan` for drift detection, workspace state consistency checks, backend connectivity verification, and HCP Terraform workspace run history
-- [CLI Reference](../operations/cli-reference/) — `init`, `plan`, `apply`, `destroy`, `state list`, `state show`, `state mv`, `state rm`, `import`, `output`, and `workspace` command patterns (`taint` is deprecated in favour of `terraform apply -replace=ADDRESS`)
-- [Procedures](../operations/procedures/) — importing existing resources with `terraform import`, removing orphaned state entries with `state rm`, targeted applies with `-target`, and module refactoring without destroying resources
-- [Backup & Restore](../operations/backup-restore/) — S3 versioning for state file backup, HCP Terraform state history, manual state file backup before risky operations, and state recovery from S3 versions
-- [Scripts](../operations/scripts/) — a Windows plan/apply batch wrapper and a PowerShell state-audit script
+**Try:** change an object by hand, and find the difference with `terraform plan`
 
-**Daily rhythm**: Check workspace run history → `terraform plan` for drift → review any pending applies → verify state backend health.
+**You're ready when** you know when `force-unlock` is safe: only if nobody else is working.
 
----
+## What next
 
-## Stage 4 — Security
-
-**Goal**: Protect sensitive state data, enforce code review for all infrastructure changes, and prevent unauthorised applies.
-
-**Read**:
-
-- [Access Control](../security/access-control/) — HCP Terraform team permissions (read/plan/apply), remote state access policies (S3 bucket policy), variable set scoping to specific workspaces
-- [Authentication](../security/authentication/) — provider credential injection via environment variables, OIDC for GitHub Actions and GitLab CI runners (no long-lived keys), and HashiCorp Vault dynamic credentials for AWS/Azure
-- [Encryption](../security/encryption/) — state file encryption at rest in S3 (SSE-KMS) or HCP Terraform, sensitive variable masking in HCP Terraform, and `sensitive = true` on outputs that contain secrets
-- [Hardening](../security/hardening/) — Sentinel policies for mandatory tagging and resource type allowlisting, `required_providers` version constraints to prevent supply chain surprises, and `prevent_destroy` lifecycle guards on critical resources
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Resolve plan failures, state inconsistencies, and provider API errors without corrupting the state file.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — state lock timeout (DynamoDB lock stuck after crash), provider authentication failure, `resource already exists` requiring `import`, dependency cycle errors, and provider version incompatibility
-- [Diagnostics](../troubleshooting/diagnostics/) — `TF_LOG=DEBUG` trace output, `terraform show` to inspect state, `terraform state list` to audit managed resources, and provider-side API error codes in the plan output
-- [Escalation](../troubleshooting/escalation/) — HashiCorp support for Terraform Enterprise, GitHub issues for open-source provider bugs, community Terraform forum for configuration questions, and state recovery specialists for corrupt backends
-
-**Why last**: Troubleshooting makes most sense once you understand the state model and can distinguish between a Terraform logic error, a provider API error, and a state drift issue.
-
----
-
-## See also
-
-- [Terraform — Deploy](../deploy/)
-- [Terraform — Procedures](../operations/procedures/)
-- [Terraform — Common Issues](../troubleshooting/common-issues/)
+[Terraform labs](https://developer.hashicorp.com/terraform/tutorials), free from HashiCorp.

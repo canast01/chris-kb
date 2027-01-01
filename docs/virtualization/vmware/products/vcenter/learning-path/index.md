@@ -4,105 +4,73 @@ tags:
   - vcenter
   - vmware
   - vsphere-8
-description: "Recommended reading order for vCenter Server (VCSA). Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn vCenter Server step by step: what to read, what to try on a test system, and how to check that you understand it."
 ---
 # vCenter Server — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for vCenter Server (VCSA). Follow these stages in order to build a complete mental model before working with it in production.
+Learn vCenter Server step by step: what to read, what to try, and how to check that you understand it.
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
+Learn this picture first. Everything else fits into it:
+
 ```d2
-direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+u: "You"
+v: "vCenter"
+h: "ESXi hosts"
+m: "Virtual machines"
+u -> v -> h -> m
 ```
 
-## Stage 1 — Architecture
+You need a **test system**. A small lab can run inside virtual machines. Never practice on real systems.
 
-**Goal**: Understand how VCSA acts as the management plane for all vSphere and why every other product depends on it being healthy.
+## Step 1: how it works
 
-**Read in this order**:
+**Read:** [How It Works](../architecture/how-it-works.md), [Design Standards](../architecture/design-standards.md), [Integrations](../architecture/integrations.md) and [Ports](../architecture/ports.md)
 
-- [How It Works](../architecture/how-it-works/) — VCSA appliance internals, PSC consolidation, vPostgres, vSphere Client, and the inventory service
-- [Design Standards](../architecture/design-standards/) — sizing, HA topology choices, linked-mode vs enhanced linked-mode, and SSO domain naming
-- [Integrations](../architecture/integrations/) — how VCSA connects to ESXi, vSAN, NSX, SRM, Aria Operations, and external identity providers
+**Try:** find a machine, its host, its cluster and its datastore in the vSphere Client
 
-**Why first**: vCenter is the management plane for the entire vSphere stack. Every operational action — VM placement, DRS, HA, vLCM patching — flows through it. Understanding the SSO domain, the inventory hierarchy, and the certificate chain before touching any host prevents a class of hard-to-diagnose auth and certificate failures later.
+**You're ready when** you can say what still works when vCenter is down.
 
----
+## Step 2: build it
 
-## Stage 2 — Deployment
+**Read:** [Deploy](../deploy/index.md) and [Install & Upgrade](../operations/install-upgrade.md)
 
-**Goal**: Know how to deploy a new VCSA and understand the decisions that are difficult to change post-deployment.
+**Try:** install a test vCenter, and check its name in DNS **before** you start
 
-**Read**:
+**You're ready when** you know why the name of vCenter must be right from the first day.
 
-- [Deploy](../deploy/) — OVA deployment, Stage 1 vs Stage 2, network pre-requisites, and DNS/NTP validation
-- [Install & Upgrade](../operations/install-upgrade/) — in-place upgrade paths, pre-upgrade checker, snapshot requirements, and rollback window
+## Step 3: run it every day
 
-**Why second**: Deployment decisions such as SSO domain name, embedded vs external PSC (legacy), and vCenter HA sizing are permanent or expensive to change. Reading architecture first means these decisions make sense in context.
+**Read:** [Health Checks](../operations/health-checks.md), [Procedures](../operations/procedures.md), [Backup & Restore](../operations/backup-restore.md), [CLI Reference](../operations/cli-reference.md) and [Scripts](../operations/scripts.md)
 
----
+**Try:** set up the daily backup, and restore it to a second appliance in the lab
 
-## Stage 3 — Operations
+**You're ready when** you have seen a restore work with your own eyes.
 
-**Goal**: Build the daily operational muscle memory for keeping VCSA healthy and responding to issues before they escalate.
+## Step 4: make it safe
 
-**Read in this order**:
+**Read:** [Access Control](../security/access-control.md), [Authentication](../security/authentication.md), [Encryption](../security/encryption.md) and [Hardening](../security/hardening.md)
 
-- [Health Checks](../operations/health-checks/) — start here every shift; run the routine covering services, certificate expiry, disk usage, and vPostgres replication
-- [CLI Reference](../operations/cli-reference/) — vCenter shell commands, service control via `service-control`, `vmon-cli`, and `dcli` for scripted operations
-- [Procedures](../operations/procedures/) — VCHA failover, linked-mode re-registration, SSO password rotation, and inventory cleanup
-- [Backup & Restore](../operations/backup-restore/) — file-based backup configuration, SFTP schedule, retention policy, and restore procedure from a cold state
-- [Scripts](../operations/scripts/) — PowerCLI and REST API scripts for certificate reporting, orphaned VM cleanup, and bulk permission audits
+**Try:** make a role that can only switch machines on and off
 
-**Why third**: Operations builds on architecture. Knowing why VCHA exists before learning how to fail it over, or why the certificate chain matters before running cert rotation, prevents operational errors that are common when admins learn procedures without context.
+**You're ready when** you know who can delete a machine, and who can change rights.
 
----
+## Step 5: fix it
 
-## Stage 4 — Security
+**Read:** [Common Issues](../troubleshooting/common-issues.md), [Diagnostics](../troubleshooting/diagnostics.md), [Known Issues](../troubleshooting/known-issues.md) and [Escalation](../troubleshooting/escalation.md)
 
-**Goal**: Understand the full RBAC model, the certificate chain, and how to harden VCSA without breaking integrations.
+**Try:** look at all services with `service-control --status --all`, and find the log of one of them
 
-**Read**:
+**You're ready when** you check disk space, time, DNS and certificates before anything else.
 
-- [Access Control](../security/access-control/) — global vs local permissions, propagation rules, roles, and the minimum-privilege service account model
-- [Authentication](../security/authentication/) — SSO identity sources (AD, LDAP), smart card authentication, and session timeout policy
-- [Encryption](../security/encryption/) — VM Encryption key provider (KMS/KMIP) configuration, encrypted vMotion, and vTPM
-- [Hardening](../security/hardening/) — VCSA hardening guide alignment, disabling unused services, TLS version enforcement, and audit logging
+## What next
 
-**Why fourth**: Security configuration assumes you already know which service accounts and roles are required for integrations. Hardening too early — before understanding how NSX, SRM, or Aria connect — risks locking out legitimate service accounts.
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose and resolve the most common VCSA failure modes: auth failures, certificate errors, and service crashes.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — SSO lockout, certificate expiry, vPostgres disk full, and VCHA split-brain scenarios
-- [Diagnostics](../troubleshooting/diagnostics/) — log locations (`/var/log/vmware/`), `vimtop`, support bundle collection, and interpreting STATSd output
-- [Escalation](../troubleshooting/escalation/) — what to collect before opening a VMware GSS case, SR severity guidance, and KB cross-reference checklist
-
-**Why last**: Troubleshooting makes most sense once you know the normal operating state.
-
----
-
-## See also
-
-- [vCenter — Deploy](../deploy/)
-- [vCenter — Procedures](../operations/procedures/)
-- [vCenter — Common Issues](../troubleshooting/common-issues/)
+[ESXi](../../esxi/learning-path/index.md), then [vSAN](../../vsan/learning-path/index.md) or [NSX](../../nsx/learning-path/index.md).

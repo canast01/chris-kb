@@ -30,24 +30,18 @@ Architecture reference for Pure Storage FlashBlade. Covers the scale-out blade m
 | HDFS | Hadoop/Spark workloads without a dedicated Hadoop cluster |
 
 ```d2
-direction: right
-
-B1: "Blade 1" {shape: rectangle}
-B2: "Blade 2" {shape: rectangle}
-B3: "Blade 3" {shape: rectangle}
-BN: "Blade N…" {shape: rectangle}
-FMM: "Fabric Management Module\n(NVMe-oF internal fabric" {shape: rectangle}
-ETH: "10 / 25 / 100 GbE\nData Ports" {shape: rectangle}
-NFS: "NFS v3/v4.1 Clients" {shape: rectangle}
-S3: "S3 / Object Clients" {shape: rectangle}
-SMB: "SMB Clients" {shape: rectangle}
-
-B1 -> B2
-B2 -> B3
-B3 -> BN
-BN -> FMM
-FMM -> ETH
-ETH -> NFS
-ETH -> S3
-ETH -> SMB
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+c: "Clients:\nNFS, SMB, S3"
+f: "Fabric modules\nconnect everything"
+1: "Blade 1"
+2: "Blade 2"
+3: "More blades"
+c -> f
+f -> 1
+f -> 2
+f -> 3
 ```

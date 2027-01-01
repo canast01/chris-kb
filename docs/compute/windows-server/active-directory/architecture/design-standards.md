@@ -154,22 +154,22 @@ Disable RC4 via GPO: **Computer Config > Windows Settings > Security Settings > 
 ## Tiered Administration Model
 
 ```d2
-direction: right
-
-admTier0: "adm0-* accounts\n(Tier 0 admin" {shape: rectangle}
-tier0: "Tier 0 — Identity Infrastructure\nDCs · ADCS · AAD Connect · CyberArk Vault · DNS" {shape: rectangle}
-admTier1: "adm1-* accounts\n(Tier 1 admin" {shape: rectangle}
-tier1: "Tier 1 — Servers and Services\nApp servers · SQL · ESXi hypervisors · Storage" {shape: rectangle}
-admTier2: "Helpdesk accounts" {shape: rectangle}
-tier2: "Tier 2 — Workstations and End-user Devices\nDesktops · Laptops · VDI" {shape: rectangle}
-paw0: "Tier 0 PAW\n(air-gapped, hardened" {shape: rectangle}
-paw1: "Jump Server / Tier 1 PAW" {shape: rectangle}
-
-admTier0 -> tier0
-admTier1 -> tier1
-admTier2 -> tier2
-paw0 -> tier0
-paw1 -> tier1
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "adm0 account"
+b: "adm1 account"
+c: "Help desk\naccount"
+p: "Tier 0 admin\ncomputer"
+q: "Tier 1 jump\nserver"
+0: "Tier 0: domain\ncontrollers, ADCS"
+1: "Tier 1:\nservers"
+2: "Tier 2:\nPCs"
+a -> p -> 0
+b -> q -> 1
+c -> 2
 ```
 
 ## Privileged Access Model (Tiering)

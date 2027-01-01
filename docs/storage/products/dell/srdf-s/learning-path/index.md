@@ -2,94 +2,74 @@
 tags:
   - dell
   - learning-path
-description: "Recommended reading order for Dell SRDF/S. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn SRDF/S step by step: what to read, what to try on a test system, and how to check that you understand it."
 ---
-# Dell SRDF/S (Synchronous) — Learning Path
+# SRDF/S — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for Dell SRDF/S. Follow these stages in order to build a complete mental model before working with it in production.
+Learn SRDF/S step by step: what to read, what to try, and how to check that you understand it.
 
 *Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
+Learn this picture first. Everything else fits into it:
+
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-s1: "Learn how writes and links work" {shape: rectangle}
-s2: "Deploy without erasing data" {shape: rectangle}
-s3: "Check and protect every copy" {shape: rectangle}
-s4: "Limit who can make changes" {shape: rectangle}
-s5: "Troubleshoot safely" {shape: rectangle}
-
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+h: "The server writes"
+1: "Storage A (R1)"
+2: "Storage B (R2)"
+o: "The server gets\nits OK"
+h -> 1 -> 2
+2 -> o: "only now"
 ```
 
-## Stage 1: Architecture
+**Never practice on real pairs.** One command in the wrong direction overwrites the good copy. Queries are safe.
 
-**Goal:** explain how SRDF/S protects writes, and what can happen when a link fails.
+## Step 1: how it works
 
-1. [How It Works](../architecture/how-it-works.md): states, consistency and link settings
-2. [Design Standards](../architecture/design-standards.md): delays and failure choices
-3. [Ports](../architecture/ports.md) and [Integrations](../architecture/integrations.md): safe connections, and how Metro is different
+**Read:** [How It Works](../architecture/how-it-works.md), [Design Standards](../architecture/design-standards.md), [Integrations](../architecture/integrations.md) and [Ports](../architecture/ports.md)
 
-**Check yourself:** why can domino mode stop an app?
+**Try:** explain why distance makes every write slower
 
----
+**You're ready when** you can explain why a mistake, such as a deleted table, is on both sides at once.
 
-## Stage 2: Deploy
+## Step 2: build it
 
-**Goal:** set up pairs without erasing the wrong data.
+**Read:** [Deploy](../deploy/index.md) and [Install & Upgrade](../operations/install-upgrade.md)
 
-1. [Deploy](../deploy/index.md): prove that R2 has no data you need
-2. [Install and Upgrade](../operations/install-upgrade.md): check the whole path
+**Try:** write down the direction of the first copy, and let a second person check it
 
-**Check yourself:** why isn't adaptive copy full protection?
+**You're ready when** you know which side gets overwritten.
 
----
+## Step 3: run it every day
 
-## Stage 3: Operations
+**Read:** [Health Checks](../operations/health-checks.md), [Procedures](../operations/procedures.md), [Backup & Restore](../operations/backup-restore.md), [CLI Reference](../operations/cli-reference.md) and [Scripts](../operations/scripts.md)
 
-**Goal:** check every pair and protect the right copy.
+**Try:** run the read-only queries, and save the output on a good day
 
-1. [SRDF safety steps](../../srdf-a/operations/procedures.md#before-any-srdf-change): learn these first
-2. [Health Checks](../operations/health-checks.md): check modes and states separately
-3. [Procedures](../operations/procedures.md) and [Backup and Restore](../operations/backup-restore.md): plan repairs and recovery
-4. [CLI Reference](../operations/cli-reference.md) and [Scripts](../operations/scripts.md): avoid false passes
+**You're ready when** you notice if a pair is **missing** from the list, not only if one is broken.
 
-**Check yourself:** what must you check before someone repairs a failed link?
+## Step 4: make it safe
 
----
+**Read:** [Access Control](../security/access-control.md), [Authentication](../security/authentication.md), [Encryption](../security/encryption.md) and [Hardening](../security/hardening.md)
 
-## Stage 4: Security
+**Try:** list everybody who can change the pairs
 
-**Goal:** limit risky changes without losing emergency access.
+**You're ready when** there are few of them, and one can always be reached.
 
-1. [Access Control](../security/access-control.md) and [Authentication](../security/authentication.md)
-2. [Encryption](../security/encryption.md) and [Hardening](../security/hardening.md)
+## Step 5: fix it
 
-**Check yourself:** why isn't `ready r1` a read-only check?
+**Read:** [Common Issues](../troubleshooting/common-issues.md), [Diagnostics](../troubleshooting/diagnostics.md), [Known Issues](../troubleshooting/known-issues.md) and [Escalation](../troubleshooting/escalation.md)
 
----
+**Try:** take an old state from both sites, and say what you'd do first
 
-## Stage 5: Troubleshoot
+**You're ready when** your first answer is "find out which copy is right", not "resume".
 
-**Goal:** protect every copy while you find the problem.
+## What next
 
-1. [Common Issues](../troubleshooting/common-issues.md) and [Known Issues](../troubleshooting/known-issues.md)
-2. [Diagnostics](../troubleshooting/diagnostics.md) and [Escalation](../troubleshooting/escalation.md)
-
-**Check yourself:** why doesn't `Partitioned` show which copy is right?
-
-This path builds working knowledge. **It doesn't cover every exam topic.** Use Dell's
-official exam guide and hands-on practice too.
-
----
-
-## See also
-
-- [Srdf S — Deploy](../deploy/)
-- [Srdf S — Procedures](../operations/procedures/)
-- [Srdf S — Common Issues](../troubleshooting/common-issues/)
+[SRDF/A](../../srdf-a/index.md) for long distances.

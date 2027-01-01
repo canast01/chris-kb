@@ -4,105 +4,79 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-description: "Recommended reading order for vSAN. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn vSAN step by step: what to read, what to try on a test system, and how to check that you understand it."
 ---
 # vSAN — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for vSAN. Follow these stages in order to build a complete mental model before working with it in production.
+Learn vSAN step by step: what to read, what to try, and how to check that you understand it.
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
+Learn this picture first. Everything else fits into it:
+
 ```d2
-direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+p: "Policy: how many\nfailures to survive"
+o: "The disk of\na machine"
+1: "Copy on host 1"
+2: "Copy on host 2"
+w: "Vote on host 3"
+p -> o
+o -> 1
+o -> 2
+o -> w
 ```
 
-## Stage 1 — Architecture
+This is a mirror, the simplest policy. The third host has no data. Its vote decides who is right if the other two lose contact.
 
-**Goal**: Understand how vSAN distributes storage across hosts using disk groups, SPBM policies, and the CLOM/CLOMD resync engine.
+You need a **test system**. A small lab can run inside virtual machines. Never practice on real systems. Learn [ESXi](../../esxi/learning-path/index.md) first.
 
-**Read in this order**:
+## Step 1: how it works
 
-- [How It Works](../architecture/how-it-works/) — OSA vs ESA architecture, disk groups, CRUSH-based placement, the CLOM daemon, and how SPBM policies translate to component layouts
-- [Design Standards](../architecture/design-standards/) — FTT/RAID-5/RAID-6 policy selection, witness node sizing for stretched clusters, and minimum host counts per failure domain
-- [Integrations](../architecture/integrations/) — vSAN as the default datastore in vSphere, integration with vCenter HA, NSX storage policies, and HCI Mesh cross-cluster mounts
+**Read:** [How It Works](../architecture/how-it-works.md), [Design Standards](../architecture/design-standards.md), [Integrations](../architecture/integrations.md), [Ports](../architecture/ports.md), [Component States](../architecture/component-states.md) and [Resync](../architecture/resync-mechanics.md)
 
-**Why first**: vSAN's behaviour during a host failure or disk failure is entirely determined by the SPBM policy applied at VM creation. Understanding FTT, component states, and the resync queue before modifying any policy or adding capacity prevents data unavailability events caused by policy mismatches.
+**Try:** look at a machine under *Monitor → vSAN → Virtual Objects*, and find the hosts with its copies
 
----
+**You're ready when** you can say what happens if one host fails, and what happens if a second one follows.
 
-## Stage 2 — Deployment
+## Step 2: build it
 
-**Goal**: Know the network, disk, and host pre-requisites that must be validated before enabling vSAN, and the correct cluster bring-up sequence.
+**Read:** [Deploy](../deploy/index.md) and [Install & Upgrade](../operations/install-upgrade.md)
 
-**Read**:
+**Try:** build a cluster with 3 hosts, and run all health checks
 
-- [Deploy](../deploy/) — vSAN network design (dedicated vmk, MTU 9000), disk group creation, witnessed vs non-witnessed topologies, and two-node ROBO configuration
-- [Install & Upgrade](../operations/install-upgrade/) — vSAN on-disk format upgrades, ESA migration from OSA, rolling upgrade sequence with CLOM monitoring, and compatibility matrix validation
+**You're ready when** you know why 4 hosts are better than 3.
 
-**Why second**: vSAN network requirements (dedicated VMkernel, jumbo frames, low-latency links) must be validated before the cluster is enabled. Correcting the network after vSAN is active risks component object degradation and triggers resync storms.
+## Step 3: run it every day
 
----
+**Read:** [Health Checks](../operations/health-checks.md), [Procedures](../operations/procedures.md), [Backup & Restore](../operations/backup-restore.md), [CLI Reference](../operations/cli-reference.md) and [Scripts](../operations/scripts.md)
 
-## Stage 3 — Operations
+**Try:** put a host into maintenance mode with *Ensure accessibility*, and watch *Resyncing Objects* afterwards
 
-**Goal**: Monitor cluster health, understand resync behaviour, and manage capacity without creating unintended policy compliance failures.
+**You're ready when** you never restart a second host while vSAN is still copying.
 
-**Read in this order**:
+## Step 4: make it safe
 
-- [Health Checks](../operations/health-checks/) — start here every shift; run the routine covering cluster health service checks, component states, resync queue depth, and capacity utilisation
-- [CLI Reference](../operations/cli-reference/) — `esxcli vsan`, `cmmds-tool`, `vdq`, and RVC commands for component-level inspection and live object tracing
-- [Procedures](../operations/procedures/) — disk replacement workflow, removing a host from a vSAN cluster safely, evacuating capacity before maintenance, and rebalancing after expansion
-- [Backup & Restore](../operations/backup-restore/) — vSAN is not a backup target; covers snapshot limitations, Veeam/Avamar integration patterns, and object-level restore limitations
-- [Scripts](../operations/scripts/) — PowerCLI scripts for policy compliance reporting, resync monitoring, and cluster capacity forecasting
+**Read:** [Access Control](../security/access-control.md), [Authentication](../security/authentication.md), [Encryption](../security/encryption.md) and [Hardening](../security/hardening.md)
 
-**Why third**: vSAN operations require you to understand component state transitions (active/absent/degraded) and the resync priority model before making any capacity change. Acting without this knowledge can cause an FTT=1 cluster to drop below the rebuild threshold.
+**Try:** list everybody who can change a storage policy
 
----
+**You're ready when** you know why your encryption keys must not be on the vSAN they protect.
 
-## Stage 4 — Security
+## Step 5: fix it
 
-**Goal**: Enable vSAN encryption at rest or in transit and understand the key provider dependency chain.
+**Read:** [Common Issues](../troubleshooting/common-issues.md), [Diagnostics](../troubleshooting/diagnostics.md), [Known Issues](../troubleshooting/known-issues.md) and [Escalation](../troubleshooting/escalation.md)
 
-**Read**:
+**Try:** pull a disk in the lab, and follow the repair
 
-- [Access Control](../security/access-control/) — vSAN cluster and datastore permissions, SPBM policy administration roles, and service account requirements for VCF Operations (formerly Aria Operations) integration
-- [Authentication](../security/authentication/) — vCenter SSO dependency for vSAN management operations and the impact of SSO downtime on vSAN cluster configuration changes
-- [Encryption](../security/encryption/) — Data-at-rest encryption (D@RE) with KMIP key provider, in-transit encryption between hosts, key rotation procedure, and impact on deduplication/compression
-- [Hardening](../security/hardening/) — vSAN iSCSI target hardening, CHAP authentication, audit log review for policy changes, and disabling management access from guest VMs
+**You're ready when** you can tell apart `absent` and `degraded`, and know what vSAN does in each case.
 
-**Why fourth**: vSAN encryption introduces a hard dependency on the external KMS or vCenter native key provider. Enabling encryption before understanding the key rotation and KMS HA requirements risks an unrecoverable encrypted cluster if the key provider fails.
+## What next
 
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose component degradation, resync stalls, stretched cluster split-brain, and capacity alarm root causes.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — component objects stuck in absent/degraded, resync not progressing, capacity alarm with sufficient free space, and witness appliance unreachable
-- [Diagnostics](../troubleshooting/diagnostics/) — `cmmds-tool find`, vSAN health service logs, `vsan.check_state` RVC command (legacy; RVC is deprecated starting with VCF 9.0), and interpreting proactive tests output
-- [Escalation](../troubleshooting/escalation/) — support bundle collection for vSAN (vc-support and per-host vm-support), CLOMD log extraction, and when to engage VMware GSS vs Dell/HPE storage teams
-
-**Why last**: Troubleshooting makes most sense once you know the normal operating state.
-
----
-
-## See also
-
-- [vSAN — Deploy](../deploy/)
-- [vSAN — Procedures](../operations/procedures/)
-- [vSAN — Common Issues](../troubleshooting/common-issues/)
+[NSX](../../nsx/learning-path/index.md)

@@ -2,123 +2,73 @@
 tags:
   - learning-path
   - powershell
-description: "Recommended reading order for PowerShell infrastructure automation. Follow these stages in order to build a complete mental model before working with it in production."
+description: "Learn PowerShell step by step: what to read, what to try on a test system, and how to check that you understand it."
 ---
 # PowerShell — Learning Path
 
 <div class="kb-summary">
-Recommended reading order for PowerShell infrastructure automation. Follow these stages in order to build a complete mental model before working with it in production.
+Learn PowerShell step by step: what to read, what to try, and how to check that you understand it.
 
 *Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
+Learn this picture first. Everything else fits into it:
+
 ```d2
-direction: right
-
-S1: "Architecture" {shape: rectangle}
-S2: "Deploy" {shape: rectangle}
-S3: "Operations" {shape: rectangle}
-S4: "Security" {shape: rectangle}
-S5: "Troubleshoot" {shape: rectangle}
-
-S1 -> S2
-S2 -> S3
-S3 -> S4
-S4 -> S5
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "Get: read\nsomething"
+b: "Where: keep only\nwhat you need"
+c: "Select: choose\nthe columns"
+d: "Export or change"
+a -> b -> c -> d
 ```
-| Stage | Focus | Time investment |
-|-------|-------|----------------|
-| 1 — Architecture | Object pipeline, module system, remoting | 3–4 h |
-| 2 — Deployment | Module distribution, Gallery, scheduled tasks | 2 h |
-| 3 — Operations | Transcripts, remoting, scheduled execution | ongoing |
-| 4 — Security | JEA, SecureString, PSScriptAnalyzer, signing | 2–3 h |
-| 5 — Troubleshooting | $Error, -Verbose, WinRM events, transcripts | as needed |
 
----
+You need a Windows computer or a test server, with PowerShell 7.6 or newer. `Get-` commands only read, so they are safe to try.
 
-## Stage 1 — Architecture
+## Step 1: how it works
 
-**Goal**: Understand PowerShell's object pipeline model, module system, and remoting transport before writing scripts that run against production systems.
+**Read:** [How It Works](../architecture/how-it-works/index.md), [Design Standards](../architecture/design-standards/index.md), [Integrations](../architecture/integrations/index.md) and [Ports](../architecture/ports.md)
 
-**Read in this order**:
+**Try:** `Get-Command`, `Get-Help Get-Service -Examples` and `Get-Service | Get-Member`
 
-- [How It Works](../architecture/how-it-works/) — pipeline object model (passing .NET objects, not text), cmdlet verb-noun convention, module loading order (`$env:PSModulePath`), and the difference between Windows PowerShell 5.1 and PowerShell 7+ (cross-platform)
-- [Design Standards](../architecture/design-standards/) — script and module structure (`ScriptModule.psm1` + `ModuleManifest.psd1`), parameter validation attributes (`[ValidateSet]`, `[ValidateNotNullOrEmpty]`, `[ValidateRange]`), comment-based help (`Get-Help`-compatible), and `$PSCmdlet.ShouldProcess()` for `-WhatIf` support
-- [Integrations](../architecture/integrations/) — WS-Man (HTTP/HTTPS) and SSH remoting backends, integration with Active Directory (`ActiveDirectory` module), Azure (`Az` module), VMware PowerCLI, and REST APIs via `Invoke-RestMethod`
+**You're ready when** you can find a command you've never used, without the internet.
 
-**Key concepts before moving on**:
+## Step 2: build it
 
-- The pipeline passes objects — `Get-Service | Where-Object Status -eq Running` passes `ServiceController` objects, not text lines
-- `$ErrorActionPreference = 'Stop'` turns all non-terminating errors into terminating errors; critical for reliable error handling in automation scripts
-- PowerShell 5.1 (Windows PowerShell) and PowerShell 7+ are different products; modules written for 5.1 may not work on 7+ due to API differences
-- Remoting (`Invoke-Command`) copies the script block to the remote session and deserialises return objects — complex .NET types become `PSObject` on return
+**Read:** [Deploy](../deploy/index.md) and [Install & Upgrade](../operations/install-upgrade/index.md)
 
-**Why first**: PowerShell's object pipeline and remoting model have important security and correctness implications. Misunderstanding either leads to incorrect output handling and unintended remote execution scope.
+**Try:** install version 7 next to 5.1, and look at `$PSVersionTable` in both
 
----
+**You're ready when** you know which of the two runs your script.
 
-## Stage 2 — Deployment
+## Step 3: run it every day
 
-**Goal**: Distribute scripts and modules reliably to operator workstations and automation servers.
+**Read:** [Health Checks](../operations/health-checks/index.md), [Procedures](../operations/procedures/index.md), [Backup & Restore](../operations/backup-restore/index.md), [CLI Reference](../operations/cli-reference/index.md) and [Scripts](../operations/scripts/index.md)
 
-**Read**:
+**Try:** write a script with `-WhatIf`, and run it as a scheduled task
 
-- [Deploy](../deploy/) — PowerShell Gallery module publication, internal NuGet feed (ProGet, Azure Artifacts) setup, and module deployment via DSC or Ansible `win_psmodule`
-- [Install & Upgrade](../operations/install-upgrade/) — PowerShell version management, `#Requires -Modules` and `#Requires -Version` in scripts, and cross-platform compatibility testing with `$PSVersionTable`
+**You're ready when** a failed script gives an exit code, and somebody notices it.
 
-**Deployment principles**:
+## Step 4: make it safe
 
-- Publish modules to an internal NuGet feed rather than copying `.psm1` files manually — this enables versioning and `Install-Module -Repository` installation
-- Use `#Requires -Modules ModuleName` at the top of every script that depends on an external module
-- Test scripts on both 5.1 and 7+ if they must run on both — PowerShell 7's Windows PowerShell Compatibility feature (`Import-Module -UseWindowsPowerShell`) helps but is not perfect ([about_Windows_PowerShell_Compatibility](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_windows_powershell_compatibility))
+**Read:** [Access Control](../security/access-control/index.md), [Authentication](../security/authentication/index.md), [Encryption](../security/encryption/index.md) and [Hardening](../security/hardening/index.md)
 
----
+**Try:** store a password for a script without writing it down in the script
 
-## Stage 3 — Operations
+**You're ready when** you can explain why the execution policy isn't a security border.
 
-**Goal**: Run PowerShell automation reliably with proper logging, credential handling, and scheduled execution on every shift.
+## Step 5: fix it
 
-**Read in this order**:
+**Read:** [Common Issues](../troubleshooting/common-issues/index.md), [Diagnostics](../troubleshooting/diagnostics/index.md), [Known Issues](../troubleshooting/known-issues.md) and [Escalation](../troubleshooting/escalation/index.md)
 
-- [Health Checks](../operations/health-checks/) — run the routine first on every shift; scheduled task exit codes and last run result, transcript log review for errors, remoting connectivity checks, and module version currency
-- [CLI Reference](../operations/cli-reference/) — `Get-Command`, `Get-Help`, `Get-Member`, `Invoke-Command`, `Enter-PSSession`, `Start-Job`, `Get-Job` patterns for daily operations (`Register-ScheduledJob` is Windows PowerShell 5.1 only — the PSScheduledJob module isn't in PowerShell 7; use Task Scheduler cmdlets such as `Register-ScheduledTask`)
-- [Procedures](../operations/procedures/) — adding a new module to a production server, rotating script credentials in the Windows Credential Manager, updating scheduled tasks, and managing execution policy via GPO
-- [Backup & Restore](../operations/backup-restore/) — script repository backup (Git remote), module version snapshot to internal feed, and credential store recovery procedure
-- [Scripts](../operations/scripts/) — reusable function library: bulk `Invoke-Command` runner, AD object reporter, REST API wrapper with `Invoke-RestMethod`, and Pester unit test stubs for module validation
+**Try:** connect to a server with a wrong name, a wrong password and a closed port, and compare the errors
 
-**Daily rhythm**: Scheduled task history → transcript log review → remote connectivity tests → module update check.
+**You're ready when** you can tell the three apart by the message.
 
----
+## What next
 
-## Stage 4 — Security
-
-**Goal**: Enforce safe execution policies, protect credentials, and audit all remote command execution end to end.
-
-**Read**:
-
-- [Access Control](../security/access-control/) — JEA (Just Enough Administration) role capability files and session configurations, constrained language mode, script signing requirements, and PSRemoting endpoint restrictions
-- [Authentication](../security/authentication/) — `PSCredential` and `SecureString` creation and safe handling, Windows Credential Manager via `CredentialManager` module, certificate-based PSRemoting authentication, and Kerberos vs NTLM for WS-Man
-- [Encryption](../security/encryption/) — HTTPS-only PSRemoting (`UseSSL = $true`), `ConvertTo-SecureString` for in-memory protection, Secret Management module (`Microsoft.PowerShell.SecretManagement`) with a vault backend, and script block logging encryption
-- [Hardening](../security/hardening/) — `AllSigned` or `RemoteSigned` execution policy enforced via GPO, PSScriptAnalyzer rules in CI (`Invoke-ScriptAnalyzer`), script block logging via Group Policy (`EnableScriptBlockLogging`), and AMSI integration for malware scanning of script blocks
-
----
-
-## Stage 5 — Troubleshooting
-
-**Goal**: Diagnose script errors, remoting failures, and module conflicts without destructive re-runs against production systems.
-
-**Read**:
-
-- [Common Issues](../troubleshooting/common-issues/) — WinRM `Access is denied` or connection refused, execution policy blocking a script, module not found on remote host, `PSCredential` null or expired, and object deserialisation loss of methods
-- [Diagnostics](../troubleshooting/diagnostics/) — `$Error[0] | Format-List * -Force` for full error detail, `-Verbose` and `-Debug` switches, `Start-Transcript` for full session logging, WinRM event log (`Microsoft-Windows-WinRM/Operational`) analysis, and `Test-WSMan` for connectivity
-- [Escalation](../troubleshooting/escalation/) — Microsoft Support for PowerShell and WinRM bugs, PowerShell GitHub repository for open-source issues, and community PowerShell forums (Reddit, PowerShell.org) for configuration questions
-
-**Why last**: Troubleshooting makes most sense once you understand the execution policy model, the remoting transport, and the module loading sequence under normal conditions.
-
----
-
-## See also
-
-- [PowerShell — Deploy](../deploy/)
-- [PowerShell — Procedures](../operations/procedures/)
-- [PowerShell — Common Issues](../troubleshooting/common-issues/)
+[Learn PowerShell](https://learn.microsoft.com/en-us/training/browse/?terms=powershell), free from Microsoft. For VMware, see [PowerCLI](../../../virtualization/vmware/products/powercli/index.md).

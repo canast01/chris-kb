@@ -133,23 +133,23 @@ iscsiadm --mode session --rescan
 ## SAN Multipath Data Path
 
 ```d2
-direction: right
-
-app: "Application\n/opt/app" {shape: rectangle}
-dm: "Device Mapper\n/dev/mapper/mpathX" {shape: rectangle}
-path1: "Path 1\n/dev/sdb (HBA0" {shape: rectangle}
-fab1: "FC Fabric A" {shape: rectangle}
-san: "SAN Storage\nPowerMax · Pure" {shape: rectangle}
-path2: "Path 2\n/dev/sdc (HBA1" {shape: rectangle}
-fab2: "FC Fabric B" {shape: rectangle}
-
-app -> dm
-dm -> path1
-path1 -> fab1
-fab1 -> san
-dm -> path2
-path2 -> fab2
-fab2 -> san
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "App"
+m: "Multipath device:\n/dev/mapper/mpatha"
+1: "/dev/sdb\nover HBA 0"
+2: "/dev/sdc\nover HBA 1"
+f: "Fabric A"
+g: "Fabric B"
+s: "Storage"
+a -> m
+m -> 1
+m -> 2
+1 -> f -> s
+2 -> g -> s
 ```
 
 ## Multipath Configuration

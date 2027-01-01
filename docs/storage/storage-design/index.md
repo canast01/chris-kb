@@ -119,18 +119,17 @@ Over-subscription ratio (thin provisioning): PowerMax supports up to 3:1 over-su
 Data protection is layered. Each layer addresses a different failure mode; none of the layers alone is sufficient.
 
 ```d2
-direction: right
-
-P1: "Layer 1: RAID\n(protects against drive failure" {shape: rectangle}
-P2: "Layer 2: Snapshots\n(protects against accidental deletion\nand application errors" {shape: rectangle}
-P3: "Layer 3: Replication\n(protects against site failure" {shape: rectangle}
-P4: "Layer 4: Backup\n(protects against ransomware,\ncorruption, long-term recovery" {shape: rectangle}
-P5: "Layer 5: Immutable Backup Copy\n(protects against backup deletion/encryption" {shape: rectangle}
-
-P1 -> P2
-P2 -> P3
-P3 -> P4
-P4 -> P5
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+1: "RAID:\na disk fails"
+2: "Snapshots: someone\ndeletes a file"
+3: "Replication:\nthe site is gone"
+4: "Backup: attack, or\ndamage seen late"
+5: "Locked backup copy:\nattack on the backup"
+1 -> 2 -> 3 -> 4 -> 5: "not enough?"
 ```
 
 | Layer | Technology Examples | Protects Against | Limitations |
