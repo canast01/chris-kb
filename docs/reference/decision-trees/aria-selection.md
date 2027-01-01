@@ -1,65 +1,57 @@
 ---
 tags:
-  - aria-operations
-  - aria-logs
-  - aria-automation
-  - aria-networks
-  - aria-suite-lifecycle
-  - operations
-description: "Choose the right Aria product for your need: performance monitoring, log management, infrastructure automation, network visibility, or lifecycle management of the Aria Suite itself."
+  - vmware
+  - aria
+  - decision-tree
+description: "Which VMware Aria product does what, what each one is called in VCF 9, and when support for version 8.18 ends."
 ---
 # Aria Product Selection Decision Tree
 
-*Applies to: All products*
-
 <div class="kb-summary">
-Choose the right Aria product for your need: performance monitoring, log management, infrastructure automation, network visibility, or lifecycle management of the Aria Suite itself.
+Which Aria product do you need, and what is it called in VCF 9?
+
+*Applies to: VMware Aria 8.18 · VCF 9.x*
 </div>
 
 ```d2
-direction: right
-
-q: "What do you need?" {shape: diamond}
-o: "Aria Operations" {shape: rectangle}
-l: "Aria Operations for Logs" {shape: rectangle}
-a: "Aria Automation" {shape: rectangle}
-n: "Aria Operations\nfor Networks" {shape: rectangle}
-s: "Aria Suite Lifecycle" {shape: rectangle}
-
-q -> o: "performance, alerts, capacity"
-q -> l: "search logs"
-q -> a: "self-service deployment"
-q -> n: "network paths and flows"
-q -> s: "install or upgrade Aria products"
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+q: "What do you\nneed?" {shape: diamond}
+o: "Operations"
+l: "Logs"
+a: "Automation"
+q -> o: "graphs"
+q -> l: "logs"
+q -> a: "self-\nservice"
+n: "Networks"
+q -> n: "paths"
 ```
 
-## Product summary
+## Old and New Names
 
-| Product | Purpose | Key API | Replaces |
+| You need | Aria name (8.x) | Older name | In VCF 9 |
 |---|---|---|---|
-| Aria Operations | Performance monitoring, alerting, capacity | `suite-api/api` | vRealize Operations (vROps) |
-| Aria Logs | Log aggregation and search | REST `/api/v1` + liagent | vRealize Log Insight |
-| Aria Automation | Self-service IaaS catalog | `/deployment/api` | vRealize Automation (vRA) |
-| Aria Networks | Network visibility and path analysis | `/api/ni` | vRealize Network Insight (vRNI) |
-| Aria Suite Lifecycle | Deploy and upgrade Aria Suite | `lcm/api/v2` | vRealize Suite Lifecycle Manager (LCM) |
-| Workspace ONE Access | SSO and identity for Aria | SAML / LDAP | VMware Identity Manager (vIDM) |
+| Graphs, alerts, capacity | [Aria Operations](../../virtualization/vmware/products/aria-operations/index.md) | vRealize Operations | VCF Operations |
+| Collect and search logs | [Aria Operations for Logs](../../virtualization/vmware/products/aria-operations-for-logs/index.md) | vRealize Log Insight | VCF Operations for logs |
+| Network paths and flows | [Aria Operations for Networks](../../virtualization/vmware/products/aria-operations-for-networks/index.md) | vRealize Network Insight | VCF Operations for networks |
+| Users order VMs themselves | [Aria Automation](../../virtualization/vmware/products/aria-automation/index.md) | vRealize Automation | VCF Automation |
+| Install and update these products | [Aria Suite Lifecycle](../../virtualization/vmware/products/aria-suite-lifecycle/index.md) | vRealize Suite Lifecycle Manager | Part of VCF Operations |
 
-## Deployment order when installing the full suite
+## New Today?
 
-1. **Workspace ONE Access** — must be first; all other products register with it for SSO
-2. **Aria Operations** — connect vCenter and NSX adapters immediately after deploy
-3. **Aria Logs** — configure liagent on VMs and forward vCenter/NSX syslog
-4. **Aria Automation** — add vCenter and NSX cloud accounts after deploy
-5. **Aria Networks** — add NSX and vCenter as data sources after deploy
+- **Plan with VCF 9,** not with Aria 8. General support for Aria Operations 8.18 ends on **11 October 2027** ([KB 422643](https://knowledge.broadcom.com/external/article/422643))
+- **VCF Operations is required** in VCF 9. Automation is optional
+- Start with Operations and Logs. Automation needs the most work, so begin only when somebody has time to look after it
 
-All steps are orchestrated by **Aria Suite Lifecycle** when deploying via LCM.
+## You Have Version 8?
+
+1. Aria Suite Lifecycle has no version 9. In 9.0, the *fleet management* appliance takes over its work
+2. **Update Operations first,** then Automation, Logs and Networks
+3. The exact path depends on your versions: [upgrade to 9.0](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/deployment/upgrading-cloud-foundation/preparing-your-vcf-9-management-components/upgrading-management-components.html), [upgrade to 9.1](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/deployment/upgrading-cloud-foundation.html)
 
 ## See also
 
-- [Aria Operations Cheat Sheet](../../cheat-sheets/aria-operations/)
-- [Aria Logs Cheat Sheet](../../cheat-sheets/aria-logs/)
-- [Aria Automation Cheat Sheet](../../cheat-sheets/aria-automation/)
-- [Aria Networks Cheat Sheet](../../cheat-sheets/aria-networks/)
-- [Aria Suite Lifecycle Cheat Sheet](../../cheat-sheets/aria-suite-lifecycle/)
-- [Automation Interaction Map](../../interaction-map/automation/)
-- [Back to Decision Trees](index.md)
+- [Automation map](../interaction-map/automation.md)
+- [Decision trees](index.md)

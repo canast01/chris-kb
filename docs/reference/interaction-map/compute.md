@@ -1,56 +1,66 @@
 ---
 tags:
-  - esxi
-  - vcenter
-  - compute
+  - vmware
   - architecture
-description: "How ESXi, vCenter, and PowerCLI interact — vSphere API protocols, hostd, govmomi, and integration with NSX, vSAN, VCF, and Tanzu."
+description: "How ESXi, vCenter, PowerCLI and other tools talk to each other: ports, APIs, and what works when vCenter is down."
 ---
-# Compute Domain — Interaction Map
-
-*Applies to: All products*
+# Compute — Interaction Map
 
 <div class="kb-summary">
-How ESXi, vCenter, and PowerCLI interact — vSphere API protocols, hostd, govmomi, and integration with NSX, vSAN, VCF, and Tanzu.
+How the hosts, vCenter and your tools talk to each other.
+
+*Applies to: vSphere 8. In VCF 9, some names have changed*
 </div>
 
-![Compute Domain Interaction Map](../../assets/interaction-map-compute.svg)
-
-## Integration summary
-
-| From | To | Protocol / API | Notes |
-|---|---|---|---|
-| ESXi | vCenter | vSphere API (hostd on :443) | ESXi host agent reports state to vpxd |
-| vCenter | ESXi | vSphere API (vpxd → hostd) | vCenter pushes config, DRS decisions |
-| vCenter | vSAN | SPBM / kernel module | Policies assigned at vCenter; enforced in ESXi |
-| vCenter | NSX | NSX Manager REST | NSX plugin registers with vCenter; DFW sync |
-| PowerCLI | vCenter | govmomi / SDK over :443 | `Connect-VIServer`; SSO session token |
-| VCF | vCenter | SDDC Manager REST API | VCF deploys, patches, and manages vCenter lifecycle |
-| Tanzu | vCenter | WCP / vSphere API | Supervisor cluster registers with vCenter; `kubectl vsphere login` |
-
-## Key API endpoints
-
-```bash
-# vCenter REST API (new, preferred)
-GET https://vcenter/api/vcenter/vm
-GET https://vcenter/api/vcenter/host
-
-# vCenter SOAP API (legacy, used by older tools)
-https://vcenter/sdk
-
-# ESXi host agent (direct host access)
-https://esxi-host/sdk                         # hostd API
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+t: "PowerCLI, backup,\nmonitoring"
+c: "vSphere Client\n(browser)"
+v: "vCenter"
+h: "ESXi hosts"
+m: "VMs"
+t -> v: "443"
+c -> v: "443"
+v -> h: "443, 902"
+h -> v: "UDP 902:\nI'm alive"
+h -> m: "runs"
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `HTTP/1.1 401 Unauthorized` | Authenticate with valid vCenter credentials using `-u username` or by obtaining a session token via the `/api/session` endpoint first. |
+## Who Talks to Whom
+
+| From | To | Port | For |
+|---|---|---|---|
+| Browser, PowerCLI, tools | vCenter | TCP 443 | Everything |
+| vCenter | Hosts | TCP 443 and 902 | Give orders, read data |
+| Hosts | vCenter | **UDP 902** | "I'm alive", every 10 seconds |
+| Browser, PowerCLI | One host | TCP 443 | Only when vCenter is down |
+
+Does vCenter hear nothing for 60 seconds? Then the host is *Not Responding*, **although its VMs may be fine**. A firewall that blocks UDP 902 is a common cause ([KB 318647](https://knowledge.broadcom.com/external/article/318647)).
+
+The full list: [vCenter ports](../../virtualization/vmware/products/vcenter/architecture/ports.md).
+
+## Two APIs
+
+vCenter has two, and both are in use:
+
+| API | Address | Used by |
+|---|---|---|
+| Web Services (SOAP) | `https://<vcenter>/sdk` | PowerCLI, pyVmomi, most backup products |
+| Automation (REST) | `https://<vcenter>/api` | New tools and scripts |
+
+Hosts have only the first one: `https://<host>/sdk`. So a script for the REST API can't work with a single host.
+
+## Rules
+
+- **Work through vCenter,** not on the host. vCenter doesn't always notice direct changes at once
+- Each tool gets **its own account** with only the rights that it needs
+- **Never switch off the certificate check.** Give the tool the CA certificate instead
 
 ## See also
 
-- [ESXi Cheat Sheet](../../cheat-sheets/esxi/)
-- [vCenter Cheat Sheet](../../cheat-sheets/vcenter/)
-- [PowerCLI Cheat Sheet](../../cheat-sheets/powercli/)
-- [Back to Interaction Map](index.md)
+- [Management map](management.md)
+- [PowerCLI cheat sheet](../cheat-sheets/powercli.md)
+- [vCenter architecture](../../virtualization/vmware/products/vcenter/architecture/index.md)

@@ -3,131 +3,91 @@ tags:
   - vmware
   - nsx
   - quick-start
-description: "What to do in your first hour with a new NSX-T environment. Covers manager orientation, transport layer health, edge cluster status, and the first network tasks."
+description: "Your first hour with an NSX environment that you take over: version, health, routing, firewall and backups, using read-only checks."
 ---
-# NSX-T Day 1 — New Environment Checklist
-
-*Applies to: All products*
+# NSX Day 1 — New Environment Checklist
 
 <div class="kb-summary">
-What to do in your first hour with a new NSX-T environment. Covers manager orientation, transport layer health, edge cluster status, and the first network tasks.
+Your first hour with an NSX that you take over: what is it, is it healthy, and what does the firewall really do?
+
+*Applies to: NSX 4.2 · NSX 9.x*
 </div>
 
-![NSX-T Day 1](../../assets/reference-quick-start-nsx-day1.svg)
-
----
-
-## 1. Orient
-
-Start in the NSX Manager UI and build a mental map of the overlay network.
-
-| What | Where in NSX Manager |
-|------|----------------------|
-| Manager version | **System** → **Overview** → Appliance Details |
-| Transport zones | **Networking** → **Network Settings** → **Transport Zones** |
-| Edge clusters | **System** → **Fabric** → **Edge Clusters** |
-| Segment list | **Networking** → **Segments** — note count and attached gateways |
-| T0 / T1 gateways | **Networking** → **Tier-0 Gateways** / **Tier-1 Gateways** |
-| DFW rule count | **Security** → **Distributed Firewall** — note section and rule count |
-
-Key questions to answer:
-
-- How many NSX Manager nodes? Is the cluster in STABLE state?
-- Are there multiple transport zones (overlay and VLAN)?
-- How many edge nodes and edge clusters? Are they mapped to T0 gateways?
-- Is BGP configured on T0? Who are the upstream peers?
-
----
-
-## 2. First Health Checks
-
-### NSX Manager Cluster
-
-```text
-System → Appliances
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+w: "1. What is it?"
+h: "2. Is it healthy?"
+u: "3. Who uses it?"
+r: "4. Could you get\nit back?"
+n: "5. Write it down"
+w -> h -> u -> r -> n
 ```
 
-All manager nodes should show **Node Status: UP** and **Manager Role: Active or Standby**. A degraded node breaks API HA.
+**In the first hour, only look.** A small change in NSX can cut off many VMs at once.
 
-### Transport Node Status
+## Before you begin
 
-```text
-System → Fabric → Nodes → Host Transport Nodes
-```
+- **Access:** your own account with the *Auditor* role. It can read everything, and change nothing
+- **CA file:** the CA certificate that signed the NSX Manager's certificate
+- **People:** who looked after it before? Which changes are planned?
 
-All hosts should show:
+## 1. What Is It?
 
-- **Configuration State: Success**
-- **Node Status: Up**
+| Question | Where |
+|---|---|
+| Version, and how many managers? | **System → Appliances**. Three is normal in production |
+| Which hosts and Edge nodes? | **System → Fabric** |
+| Which gateways? | **Networking → Tier-0 Gateways** and **Tier-1 Gateways** |
+| Which networks? | **Networking → Segments** |
+| Is it part of VCF? | Ask. In VCF, updates and passwords go through VCF, not by hand |
 
-Any host showing `Failed` or `In Progress` has an incomplete NSX preparation — this blocks overlay traffic on that host.
+Is the version [still supported](../../virtualization/vmware/products/nsx/operations/install-upgrade.md)?
 
-### Edge Node Health
+## 2. Is It Healthy?
 
-```text
-System → Fabric → Nodes → Edge Transport Nodes
-```
+Run the [NSX health check](../../virtualization/vmware/products/nsx/operations/health-checks.md). It looks at the managers, nodes, alarms, BGP, certificates and backups. Write down everything that it shows, **also the old problems**.
 
-Each edge node should show **Node Status: Up**. Check the datapath uplink status — a missing uplink means north-south traffic may be broken.
+An empty answer doesn't mean "healthy". Check that you can see any nodes and backups at all.
 
-### DFW Rule Count
+## 3. Who Uses It?
 
-```text
-Security → Distributed Firewall → Statistics
-```
+**The firewall is the most important part.** Open **Security → Distributed Firewall**:
 
-Note total rule count. If this is unexpectedly low (&lt; 10 rules) on a production environment, confirm all sections and policies are loaded.
+- What does the **last rule** do? If it allows everything, the rules above it may protect less than people think
+- Which VMs are on the **exclusion list**? The firewall doesn't protect them
+- Which rules have no name, no owner or no hits?
 
-### BGP Peer State
+Then the way out: does the Tier-0 gateway use BGP or static routes? Who looks after the router on the other side?
 
-```text
-Networking → Tier-0 Gateways → <T0 name> → Routing → BGP
-```
+## 4. Could You Get It Back?
 
-All configured BGP peers should show **Established**. An `Idle` or `Active` state means north-south routing is broken for that peer.
+- When was the last good backup? Is it on **another** system?
+- Do you have the **passphrase** of the backup? Without it, the backup is worthless
+- When do the certificates end?
 
----
+More: [NSX backup and restore](../../virtualization/vmware/products/nsx/operations/backup-restore.md).
 
-## 3. Common First Tasks
+## 5. Write It Down
 
-### Create a Segment
+| What | Why |
+|---|---|
+| Managers, their shared address, version | You need them for every support case |
+| Edge nodes, and on which hosts they run | Two Edge nodes on one host fail together |
+| BGP neighbors, with a contact | The other side belongs to another team |
+| Where the `admin` password and the passphrase are | Password store |
+| Every open alarm, with a ticket | So that nobody is surprised later |
 
-1. Navigate to **Networking** → **Segments** → **Add Segment**
-2. Set **Connectivity**: Tier-1 gateway (for east-west) or Tier-0 (for direct L3)
-3. Set **Transport Zone**: overlay transport zone
-4. Set **Subnets**: gateway IP/prefix (e.g. `10.10.10.1/24`)
-5. Save and verify segment shows **Admin State: Up**
+## Verify
 
-Verify connectivity from a connected VM:
+- You can say which apps stop if the Edge nodes stop
+- You know what the last firewall rule does
+- Each problem from step 2 has a ticket
 
-```bash
-ping <gateway-ip>
-```
+## See also
 
-### Add a Firewall Rule
-
-1. Navigate to **Security** → **Distributed Firewall**
-2. Select or create a **Policy** (policy = section container)
-3. Click **Add Rule**
-4. Set: Name, Source (group), Destination (group), Service, Action (Allow/Drop/Reject)
-5. **Publish** — rules are not active until published
-
-!!! warning "Publish immediately reloads rules on all hosts"
-    Publishing applies the ruleset across all prepared hosts. Verify rule intent before publishing in production.
-
-### Check DFW Statistics
-
-```text
-Security → Distributed Firewall → select rule → Statistics
-```
-
-Per-rule packet/byte counters confirm whether traffic is matching. Zero counters on a rule expected to have traffic indicates a topology or grouping issue.
-
----
-
-## See Also
-
-- [NSX Cheat Sheet](../../cheat-sheets/nsx/) — top CLI and API commands
-- [NSX-T Architecture Overview](../../../virtualization/vmware/products/nsx/architecture/)
-- [NSX-T Health Check Runbook](../../../virtualization/vmware/products/nsx/operations/health-checks/)
-- [vSphere Day 1](../vsphere-day1/) — start here if vSphere is also new
+- [NSX procedures](../../virtualization/vmware/products/nsx/operations/procedures.md)
+- [Network map](../interaction-map/network.md)
+- [vSphere Day 1](vsphere-day1.md)

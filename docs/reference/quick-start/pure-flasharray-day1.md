@@ -1,188 +1,102 @@
 ---
 tags:
-  - pure-storage
-  - flasharray
+  - storage
+  - pure
   - quick-start
-description: "What to do in your first hour with a new Pure Storage FlashArray. Covers array orientation, drive and hardware health, protection group schedules, SafeMode status, and the first operational tasks."
+description: "Your first hour with a FlashArray that you take over: version, health, connected hosts, snapshots, SafeMode and replication, using read-only commands."
 ---
 # Pure FlashArray Day 1 — New Environment Checklist
 
-*Applies to: All products*
-
 <div class="kb-summary">
-What to do in your first hour with a new Pure Storage FlashArray. Covers array orientation, drive and hardware health, protection group schedules, SafeMode status, and the first operational tasks.
+Your first hour with a FlashArray that you take over: what is it, is it healthy, and are its snapshots protected?
+
+*Applies to: Everpure (formerly Pure Storage) FlashArray, Purity//FA 6.x*
 </div>
 
-![Pure FlashArray Day 1](../../assets/reference-quick-start-pure-flasharray-day1.svg)
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+w: "1. What is it?"
+h: "2. Is it healthy?"
+u: "3. Who uses it?"
+r: "4. Could you get\nit back?"
+n: "5. Write it down"
+w -> h -> u -> r -> n
+```
 
----
+**In the first hour, only look.** All commands on this page read, and change nothing.
 
-## 1. Orient
+## Before you begin
 
-Start in the Purity GUI (https://`<array-ip>`) or via SSH as `pureuser`.
+- **Access:** your own account with the role *readonly*. Don't share `pureuser`
+- **Sign in** with SSH, or open the array's address in a browser
+- **Pure1:** ask for access. It shows all arrays of your company, with support cases
 
-| What | Where |
-|------|-------|
-| Array name and model | **Dashboard** → top banner; or `purearray list` |
-| Purity version | **Settings** → **System** → Software; or `purearray list --field version` |
-| Capacity used/total | **Dashboard** → Capacity widget |
-| Volume count | **Storage** → **Volumes** → count |
-| Host connections | **Storage** → **Hosts** |
-| Protection groups | **Protection** → **Protection Groups** |
-| Pure1 connection | **Settings** → **System** → Pure1; should show **Connected** |
-
-Key questions to answer:
-
-- Is this array in an ActiveCluster pair or standalone?
-- Is SafeMode enabled? (Requires Pure Support to disable — affects snapshot deletion)
-- What replication target is configured for protection groups?
-- Are hosts connected via FC, iSCSI, or NVMe-oF?
-
----
-
-## 2. First Health Checks
-
-### Array Health
+## 1. What Is It?
 
 ```bash
 purearray list
+purearray list --controller
+purearray list --space
+purearray list --connect
 ```
 
-Key fields: `array_name`, `version`, `id`. No output means SSH connectivity issue.
+You see the name and version, both controllers, the used space, and the arrays that it's connected to. One controller is primary and one is secondary. That's normal.
+
+## 2. Is It Healthy?
 
 ```bash
-purearray list --all
-```
-
-Shows all array properties including `SafeMode` status.
-
-### Drive Health
-
-```text
-GUI: Storage → Drives
-```
-
-All drives should show **Healthy**. Drives in **Failed**, **Unhealthy**, or **Evacuating** state need immediate attention — the array may be in a degraded RAID state.
-
-CLI:
-
-```bash
-puredrive list
-```
-
-Sort by `status`. Any status other than `healthy` is actionable.
-
-### Hardware Component Status
-
-```bash
+purealert list
 purehw list
+puredrive list
+pureport list
 ```
 
-Check all hardware components — controllers, power supplies, fans, NVRAM. Any component showing `not_installed` that should be present, or `failed`, warrants a support case.
+What's good and what isn't: [Health checks](../../storage/products/pure/flasharray/operations/health-checks.md). Write down **old problems** too.
 
-### Protection Group Schedules
-
-```text
-GUI: Protection → Protection Groups → select group → Schedule tab
-```
-
-Verify:
-
-- Snapshot schedule is enabled and at the expected frequency
-- Replication schedule is enabled (if replicating to a remote array or cloud)
-- Retention policy matches your RPO/RTO requirements
-
-CLI:
-
-```bash
-purepgroup list
-purepgroup list --schedule
-```
-
-### SafeMode Status
-
-SafeMode prevents snapshot deletion without Pure Support authorization — critical for ransomware protection.
-
-```bash
-purearray list --all | grep -i safemode
-```
-
-If SafeMode is enabled, confirm who holds the authorization contact — disabling requires a support call.
-
-### Pure1 Connection
-
-```text
-GUI: Settings → System → Pure1
-```
-
-The array should show **Connected** with a recent heartbeat timestamp. A disconnected array loses call-home alerting and proactive support.
-
----
-
-## 3. Common First Tasks
-
-### List Volumes with Space Consumption
+## 3. Who Uses It?
 
 ```bash
 purevol list --space
+pureaudit list
 ```
 
-Key columns: `name`, `size`, `total_used`, `data_reduction`, `unique`. Note any volume consuming significantly more unique space than expected (low data reduction ratio may indicate uncompressible data).
+In the browser, look at the hosts and their connections. Each host needs paths to **both** controllers. Otherwise it stops during an update.
 
-### Check Replication Lag
+## 4. Could You Get the Data Back?
 
 ```bash
-purepgroup list --replication
+purevol list --snap
+purepod list
 ```
 
-The `lag` field shows how far behind the remote copy is from the source. For synchronous replication (ActiveCluster), lag should be near-zero.
+- **Which volumes aren't in a protection group?** They have no scheduled snapshots. Ask the owner whether that's right
+- **Is SafeMode on?** Without it, somebody with the admin password can delete the snapshots for good
+- **Who may ask Everpure to change SafeMode?** Check that these people still work here
+- **ActiveCluster** writes to both arrays at once. **ActiveDR** is a little behind. They aren't the same
 
-For asynchronous protection groups:
+A copy on another array isn't a backup: deleted or encrypted data is copied too. More: [Backup and restore](../../storage/products/pure/flasharray/operations/backup-restore.md).
 
-```bash
-purepgroup list --transfer
-```
+## 5. Write It Down
 
-Shows current in-flight replication transfer status and estimated completion.
+| What | Where from |
+|---|---|
+| Name, address, version | `purearray list` |
+| Used space | `purearray list --space`. Do it again in a month, and you know how fast it grows |
+| Important volumes, with their owner | Ask. The array doesn't know |
+| Who gets the alerts | The array's settings, and Pure1 |
+| Support contract and SafeMode contacts | Pure1, or your Everpure contact |
 
-### Verify Snapshot Schedule
+## Verify
 
-```bash
-purepgroup list --schedule
-purepgroup listsnaps <pgroup-name>
-```
+- You can say which apps stop if this array stops
+- You get a test alert yourself
+- Each problem from step 2 has a ticket
 
-Confirm:
+## See also
 
-1. Snapshots exist for the expected time periods (hourly, daily, weekly)
-2. The oldest retained snapshot matches the retention policy
-3. No `ERROR` status on any snapshot
-
-### Add a Host and Connect a Volume
-
-```bash
-# Create host entry
-purehost create <hostname> --iqnlist <iqn> # iSCSI
-# or
-purehost create <hostname> --wwnlist <wwn> # FC
-
-# Connect volume to host
-purehost connect <hostname> --vol <volume-name>
-
-# Verify
-purehost list --connection
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Host 'host-prod-01' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
----
-
-## See Also
-
-- [Pure FlashArray Cheat Sheet](../../cheat-sheets/pure-flasharray-cli/) — top CLI commands
-- [Pure FlashArray Architecture](../../../storage/products/pure/flasharray/architecture/)
-- [Pure FlashArray Health Check Runbook](../../../storage/products/pure/flasharray/operations/health-checks/)
-- [ONTAP Day 1](../ontap-day1/) — if NetApp is also in the environment
+- [FlashArray CLI reference](../../storage/products/pure/flasharray/operations/cli-reference.md)
+- [FlashArray procedures](../../storage/products/pure/flasharray/operations/procedures.md)
+- [ONTAP Day 1](ontap-day1.md)

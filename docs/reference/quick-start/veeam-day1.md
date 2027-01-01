@@ -1,167 +1,95 @@
 ---
 tags:
-  - veeam
   - backup
+  - veeam
   - quick-start
-description: "What to do in your first hour with a new Veeam Backup & Replication environment. Covers server orientation, job health, repository capacity, and the first hands-on tasks."
+description: "Your first hour with a Veeam backup server that you take over: version, failed jobs, missing machines, free space, protected copies and restore tests."
 ---
 # Veeam Day 1 — New Environment Checklist
 
-*Applies to: All products*
-
 <div class="kb-summary">
-What to do in your first hour with a new Veeam Backup & Replication environment. Covers server orientation, job health, repository capacity, and the first hands-on tasks.
+Your first hour with a Veeam server that you take over: do the backups work, and is there a copy that an attacker can't delete?
+
+*Applies to: Veeam Backup & Replication 13.x*
 </div>
 
-![Veeam Day 1](../../assets/reference-quick-start-veeam-day1.svg)
-
----
-
-## 1. Orient
-
-Open the Veeam Backup & Replication console and build a map of the environment.
-
-| What | Where in Console |
-|------|-----------------|
-| VBR version | **Help** → **About** |
-| Managed servers | **Backup Infrastructure** → **Managed Servers** |
-| Backup repositories | **Backup Infrastructure** → **Backup Repositories** |
-| Scale-out repositories | **Backup Infrastructure** → **Scale-out Repositories** |
-| Active jobs | **Home** → **Jobs** → filter by **Running** |
-| All jobs (status overview) | **Home** → **Jobs** → **Backup** — sort by Last Result |
-| Tape libraries | **Backup Infrastructure** → **Tape Infrastructure** |
-
-Key questions to answer:
-
-- What version of VBR? (Latest supported version for the protected infrastructure?)
-- How many backup repositories and what type (Windows, Linux, SMB, object storage)?
-- Are there Scale-out Backup Repositories (SOBR) with capacity tier offload configured?
-- What is the backup copy topology — local only, or remote copy jobs?
-- Are there any replication jobs (VM-to-VM) in addition to backup jobs?
-
----
-
-## 2. First Health Checks
-
-### Last Job Status
-
-```text
-Home → Jobs → Backup
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+w: "1. What is it?"
+h: "2. Is it healthy?"
+u: "3. Who uses it?"
+r: "4. Could you get\nit back?"
+n: "5. Write it down"
+w -> h -> u -> r -> n
 ```
 
-Sort by **Last Result**. Any job showing **Failed** or **Warning** needs investigation before assuming the environment is healthy.
+**In the first hour, only look.** Don't start, change or delete a job. A job that seems useless can hold the only copy of something.
 
-For each failed job:
+## Before you begin
 
-1. Right-click → **Statistics** → review the last session log
-2. Note the error category: connectivity (proxy/repo), VMware (snapshot), or storage (space)
-3. Check if the job has been failing for multiple consecutive runs — this indicates a persistent issue, not a transient one
+- **Access:** your own account with the role *Backup Viewer*
+- **People:** who looked after it before? Who may ask for a restore?
 
-### Repository Free Space
+## 1. What Is It?
 
-```text
-Backup Infrastructure → Backup Repositories → select each → General tab
-```
+| Question | Where in the console |
+|---|---|
+| Which version? | The menu's **Help → About** |
+| Where are the backups stored? | **Backup Infrastructure → Backup Repositories** |
+| Which servers belong to it? | **Backup Infrastructure → Managed Servers** |
+| Which jobs are there? | **Home → Jobs** |
 
-| Threshold | Action |
-|-----------|--------|
-| &lt; 20% free | Alert — run capacity planning |
-| &lt; 10% free | Critical — risk of job failures; clean up or expand |
-| &lt; 5% free | Emergency — jobs will start failing |
+Is the version current? Veeam servers are a favorite target, so old versions are a real risk: [Release notes](../../backup/products/veeam/release-notes.md).
 
-For SOBR, check both the performance tier and the capacity tier separately.
+## 2. Is It Healthy?
 
-### Backup Copy Job Health
-
-```text
-Home → Jobs → Backup Copy
-```
-
-Backup copy jobs maintain off-site restore points. A failed backup copy job means you have no offsite copy — treat the same urgency as a primary job failure.
-
-### Tape Library Status
-
-```text
-Backup Infrastructure → Tape Infrastructure → Tape Libraries
-```
-
-If tape is used, verify:
-
-- Library shows **Online**
-- Tape drives are not stuck in **Locked** or **Ejected** state
-- Media pool has available free tapes
-
----
-
-## 3. Common First Tasks
-
-### Check Latest Restore Point Per VM
-
-Use the **Restore Points** view to confirm coverage:
-
-```text
-Home → Restore Points
-```
-
-Filter or search by VM name. Check:
-
-- Latest restore point date (should be within your RPO window)
-- Restore point type (full vs. incremental)
-- Repository location
-
-For a quick CLI check via PowerShell:
+Do the [morning check](../../backup/products/veeam/operations/morning-health-check/index.md). Then look back further: which jobs have failed for weeks?
 
 ```powershell
-Import-Module Veeam.Backup.PowerShell
-Get-VBRBackup | ForEach-Object {
-    $backup = $_
-    Get-VBRRestorePoint -Backup $backup | Group-Object -Property Name |
-    ForEach-Object {
-        $latest = $_.Group | Sort-Object CreationTime -Descending | Select-Object -First 1
-        [PSCustomObject]@{
-            VM          = $_.Name
-            LatestRP    = $latest.CreationTime
-            Type        = $latest.GetBackupType()
-            JobName     = $backup.JobName
-        }
-    }
-} | Sort-Object LatestRP | Format-Table -AutoSize
+# Sessions of the last 7 days that didn't end well, counted for each job
+$since = (Get-Date).AddDays(-7)
+Get-VBRBackupSession |
+  Where-Object { $_.CreationTime -ge $since -and "$($_.Result)" -ne 'Success' } |
+  Group-Object JobName | Sort-Object Count -Descending | Format-Table Count, Name
 ```
 
-### Run a Backup Job On-Demand
+An empty list can also mean that **no job ran**.
 
-1. Navigate to **Home** → **Jobs** → **Backup**
-2. Right-click the job → **Start**
-3. Monitor progress in **Home** → **Running**
-4. Review session log on completion: right-click job → **Statistics**
+## 3. Who Uses It?
 
-### Verify a Restore (SureBackup or Instant Recovery)
+**Which machines have no backup?** This is the most important question of the day. Compare the list from vCenter with **Home → Backups**, and ask about each machine that's missing.
 
-**Instant Recovery** — verifies the restore point is bootable:
+## 4. Could You Get the Data Back?
 
-1. Right-click a restore point in **Home** → **Restore Points**
-2. Select **Instant Recovery to VMware vSphere**
-3. Choose target host/datastore (use an isolated network for testing)
-4. Power on the recovered VM and verify application startup
-5. Remove the recovered VM from the Veeam console when done
+- **Is there a second copy,** in another place?
+- **Is there a copy that can't be changed or deleted,** also not by an admin?
+- **Is the backup encrypted?** Then you need the password. Check that it's in the password store
+- **Is there a backup of Veeam's own configuration,** and is it on another server?
+- **When was the last restore test?** Not "the job is green", but a machine that really started
 
-**SureBackup** (automated, if configured):
+If nobody knows, plan a [test restore](../../backup/products/veeam/operations/backup-restore/index.md) this week.
 
-```text
-Home → Jobs → SureBackup → right-click → Start
-```
+## 5. Write It Down
 
-SureBackup boots VMs in an isolated sandbox and runs application verification tests automatically. Review the last SureBackup report:
+| What | Why |
+|---|---|
+| Servers, addresses, version | You need them when Veeam itself is down |
+| Repositories, free space today | Look again in a week, and you know how fast it grows |
+| Machines without a backup, with a reason | Somebody will ask |
+| Where the encryption password is | **Without it, the backups are worthless** |
+| License: end date | Look now, not when a job stops |
 
-```text
-Home → Last 24 Hours → select SureBackup session → Statistics
-```
+## Verify
 
----
+- You know the newest restore point of your three most important machines
+- You get a message yourself when a job fails
+- Each failed job has a ticket
 
-## See Also
+## See also
 
-- [Veeam Cheat Sheet](../../cheat-sheets/veeam-powershell/) — top CLI and PowerShell commands
-- [Veeam Architecture Overview](../../../backup/products/veeam/architecture/)
-- [Veeam Health Check Runbook](../../../backup/products/veeam/operations/health-checks/)
-- [vSphere Day 1](../vsphere-day1/) — start here if vSphere is also new
+- [Veeam health checks](../../backup/products/veeam/operations/health-checks/index.md)
+- [Veeam PowerShell](../cheat-sheets/veeam-powershell.md)
+- [vSphere Day 1](vsphere-day1.md)

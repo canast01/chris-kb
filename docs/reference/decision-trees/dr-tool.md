@@ -1,58 +1,65 @@
 ---
 tags:
-  - srm
-  - vsphere-replication
-  - backup-dr
-  - architecture
-description: "Choose the right DR tool for your environment: SRM, vSphere Replication, or backup-based DR — based on RPO, RTO, application requirements, and licensing."
+  - disaster-recovery
+  - vmware
+  - decision-tree
+description: "Choose between storage replication, vSphere Replication and restore from backup for disaster recovery, by how much data and time you can lose."
 ---
 # DR Tool Selection Decision Tree
 
-*Applies to: All products*
-
 <div class="kb-summary">
-Choose the right DR tool for your environment: SRM, vSphere Replication, or backup-based DR — based on RPO, RTO, application requirements, and licensing.
+Which tool brings your VMs back at another site? It depends on how much data, and how much time, you can lose.
+
+*Applies to: VMware Live Site Recovery 9.x / Site Recovery Manager 8.8, vSphere Replication*
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-q: "How much data\ncan you lose?" {shape: diamond}
-a: "Do you have array\nreplication?" {shape: diamond}
-s: "Array replication\nadd SRM to automate failover" {shape: rectangle}
-b: "Look at synchronous replication\nbefore you go on" {shape: rectangle}
-r: "vSphere Replication\nadd SRM to automate failover" {shape: rectangle}
-k: "Backup-based recovery" {shape: rectangle}
-
-q -> a: "almost none"
-q -> r: "minutes to 24 hours"
-q -> k: "more than 24 hours"
-a -> s: "Yes"
-a -> b: "No"
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+q: "How much data\nmay you lose?" {shape: diamond}
+a: "Synchronous\nstorage replication"
+r: "vSphere Replication,\nor storage replication"
+k: "Restore from\nbackup"
+s: "Many VMs? Add\nLive Site Recovery"
+q -> a: "nothing"
+q -> r: "minutes"
+q -> k: "a day"
+a -> s
+r -> s
 ```
 
-## Tool comparison
+## Two Different Jobs
 
-| Criterion | SRM | vSphere Replication | Backup-based DR |
+People often mix these up:
+
+- **Copying the data** to the other site: storage replication, vSphere Replication or a backup copy
+- **Starting the VMs there** in the right order, with the right network: **Live Site Recovery** (formerly Site Recovery Manager, SRM). It doesn't copy data itself
+
+## Compare
+
+| | Storage replication | vSphere Replication | Restore from backup |
 |---|---|---|---|
-| RPO | Near-zero (array) or 5 min+ | 5 min – 24 h (1 min with enhanced replication) | Hours – days |
-| RTO | 15–30 min (automated) | 30–60 min (manual) | 1–4 h (restore) |
-| Orchestration | Full (ordered, scripted) | None (manual per VM) | Limited |
-| Cost | Per-VM license | Included in vSphere | Backup tool license |
-| Storage dependency | Array SRA (array rep) or none (vSphere Rep) | None | None |
-| App consistency | Via quiescing / scripts | Via quiescing | VSS / agents |
+| Data you can lose | None if synchronous, otherwise minutes or more | 1 minute to 24 hours, as you set it | Since the last backup, often a day |
+| Works per | Volume or datastore | VM | VM |
+| Same storage at both sites? | Normally the same maker | No | No |
+| Time until VMs run | Short with Live Site Recovery | Short with Live Site Recovery, longer by hand | Depends on the amount of data. **Measure it** |
+| Protects against ransomware? | No, damage is copied | Hardly | **Yes,** if a copy can't be changed |
 
-## Key constraints
+**You always need the backup too.** Replication also copies mistakes.
 
-- **SRM array-based replication** requires a Storage Replication Adapter (SRA) from the storage vendor — Pure Storage, NetApp, Dell all provide one.
-- **vSphere Replication minimum RPO** is normally 5 minutes. With enhanced replication and the right license it can be 1 minute. See [Configure a Replication](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/replicating-virtual-machines/configure-a-replication.html).
-- **SRM without array replication** uses vSphere Replication as its replication engine, so the same limits apply.
-- **Backup-based DR** has no guaranteed RTO — restore time depends on data volume and network/storage throughput.
-- For **Tier-1 databases**, combine SRM for failover orchestration with app-consistent snapshots from the backup tool.
+## Rules
+
+- vSphere Replication can go down to **1 minute**. Less than 5 minutes needs a subscription for Live Recovery or Site Recovery Manager ([Broadcom](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/live-site-recovery/9-0/how-the-recovery-point-objective-affects-replication-scheduling.html))
+- Storage replication with Live Site Recovery needs a *Storage Replication Adapter* (SRA) from the storage maker
+- **Don't use vSphere Replication for a VM on a datastore that the array already replicates** ([Broadcom](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/live-site-recovery/9-0/how-do-i-protect-my-environment/replicating-virtual-machines/using-array-based-replication-and-vsphere-replication-with-srm.html))
+- Virtual Volumes are deprecated from vSphere 9.0. Don't build something new on them
+- **A plan that nobody has tested isn't a plan.** Test it at least twice a year
 
 ## See also
 
-- [SRM Cheat Sheet](../../cheat-sheets/srm/)
-- [vSphere Replication Cheat Sheet](../../cheat-sheets/vsphere-replication/)
-- [SRM Architecture](../../../virtualization/vmware/products/srm/architecture/)
-- [Back to Decision Trees](index.md)
+- [How much can you lose? Storage choices](index.md#storage-that-loses-nothing)
+- [Site Recovery Manager](../../virtualization/vmware/products/srm/index.md)
+- [vSphere Replication](../../virtualization/vmware/products/vsphere-replication/index.md)
+- [Decision trees](index.md)

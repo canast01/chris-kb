@@ -1,65 +1,71 @@
 ---
 tags:
+  - vmware
   - vsan
-  - storage
-  - architecture
-description: "Choose the right vSAN storage policy: FTT level, RAID type (mirror vs erasure coding), encryption, and dedup/compression based on cluster size and requirements."
+  - decision-tree
+description: "Choose a vSAN storage policy: how many failures it survives, RAID type, number of hosts and space needed, for OSA and ESA clusters."
 ---
 # vSAN Storage Policy Decision Tree
 
-*Applies to: All products*
-
 <div class="kb-summary">
-Choose the right vSAN storage policy: FTT level, RAID type (mirror vs erasure coding), encryption, and dedup/compression based on cluster size and requirements.
+Which vSAN policy fits? It depends on the architecture, the number of hosts, and how many failures a VM must survive.
+
+*Applies to: vSAN 8 and 9, OSA and ESA*
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-q: "How many failures\nmust it survive?" {shape: diamond}
-a: "Architecture?" {shape: diamond}
-e: "RAID-5\n3 or more hosts" {shape: rectangle}
-o: "4 or more hosts,\nall-flash?" {shape: diamond}
-r5: "RAID-5\n1.33x space" {shape: rectangle}
-r1: "RAID-1\n3 or more hosts, 2x space" {shape: rectangle}
-b: "6 or more hosts,\nall-flash?" {shape: diamond}
-r6: "RAID-6\n1.5x space" {shape: rectangle}
-m2: "RAID-1\n5 or more hosts, 3x space" {shape: rectangle}
-m3: "RAID-1\n7 or more hosts, 4x space" {shape: rectangle}
-
-q -> a: "1"
-q -> b: "2"
-q -> m3: "3"
-a -> e: "ESA"
-a -> o: "OSA"
-o -> r5: "Yes"
-o -> r1: "No"
-b -> r6: "Yes"
-b -> m2: "No"
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+q: "ESA or OSA?" {shape: diamond}
+e: "6 or more\nhosts?" {shape: diamond}
+o: "6 or more hosts,\nall-flash?" {shape: diamond}
+e6: "RAID-6\nsurvives 2"
+e5: "RAID-5\nsurvives 1"
+o6: "RAID-6\nsurvives 2"
+o1: "RAID-1, or RAID-5\nfrom 4 hosts"
+q -> e: "ESA"
+q -> o: "OSA"
+e -> e6: "yes"
+e -> e5: "no"
+o -> o6: "yes"
+o -> o1: "no"
 ```
 
-## Quick reference
+*Survives* is what vSphere calls **failures to tolerate** (FTT). Look up the architecture at the cluster: **Configure → vSAN → Services**.
 
-| FTT | RAID | Min hosts | Overhead | Use case |
-|---|---|---|---|---|
-| 1 | RAID-1 Mirror | 3 | 2× | Small clusters, dev/test |
-| 1 | RAID-5 EC (OSA) | 4 | 1.33× | Production, ≥4 nodes, all-flash |
-| 1 | RAID-5 EC (ESA) | 3 | 1.5× (2+1), or 1.25× (4+1) with 6 or more hosts | Production |
-| 2 | RAID-1 Mirror | 5 | 3× | Critical workloads, small cluster |
-| 2 | RAID-6 EC | 6 | 1.5× | Production, best efficiency |
-| 3 | RAID-1 Mirror | 7 | 4× | Mission-critical only |
+## How Much Space, How Many Hosts?
 
-## Key rules
+| Survives | Type | Fewest hosts | 100 GB of data needs |
+|---|---|---|---|
+| 1 | RAID-1 (mirror) | 3 | 200 GB |
+| 1 | RAID-5 on **OSA** (3+1) | 4 | 133 GB |
+| 1 | RAID-5 on **ESA** (2+1) | 3 | 150 GB |
+| 1 | RAID-5 on **ESA** (4+1) | 6 | 125 GB |
+| 2 | RAID-6 (4+2) | 6 | 150 GB |
+| 2 | RAID-1 | 5 | 300 GB |
+| 3 | RAID-1 | 7 | 400 GB |
 
-- **FTT=1 + RAID-5** needs at least 4 hosts on OSA (3 data + 1 parity). ESA can use 2 data + 1 parity, which needs at least 3 hosts.
-- **FTT=2 + RAID-6** needs at least 6 hosts (4 data + 2 parity).
-- **Data-at-rest encryption** on vSAN OSA **works with deduplication and compression**. vSAN deduplicates and compresses the data first, then encrypts it. See [vSAN Data-At-Rest Encryption](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/vsan-deployment-administration-and-monitoring/administering-vmware-vsan/using-encryption-in-a-vsan-cluster-1/vsan-data-at-rest-encryption.html).
-- **vSAN ESA** 8.x has compression but no deduplication. Global deduplication is generally available from VCF 9.1, where it also works with data-at-rest encryption.
-- Policies are applied per-VM or per-VMDK via SPBM in vCenter → Policies and Profiles.
+On ESA, vSAN chooses between 2+1 and 4+1 itself. In VCF 9.1 with *Auto-RAID*, RAID-5 is always 2+1 ([VMware](https://www.vmware.com/docs/vmw-vsan-space-efficiency)).
+
+**Plan one host more than the table says.** Then vSAN can repair itself when a host fails.
+
+## Rules
+
+- **ESA:** RAID-5 and RAID-6 are as fast as a mirror. So there's hardly a reason for RAID-1
+- **OSA:** RAID-5 and RAID-6 need all-flash. They cost more work for each write. For databases that write a lot, compare with RAID-1
+- **Survives 0** is only for data that you can lose
+- **A policy change rebuilds the data.** That needs free space and time. Try it with one VM, not with the default policy of the cluster
+- **Encryption:** on OSA it works together with deduplication and compression. Turning it on later rewrites all the data
+- **Deduplication on ESA** needs VCF 9.1. Version 8 has only compression there
+
+## Sources
+
+[RAID types and hosts](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/vsan-deployment-administration-and-monitoring/administering-vmware-vsan/increasing-space-efficiency-in-a-vsan-cluster/using-raid-5-6-erasure-coding-in-vsan-cluster.html), [vSAN questions and answers](https://www.vmware.com/docs/vmw-vsan-faqs).
 
 ## See also
 
-- [vSAN Cheat Sheet](../../cheat-sheets/vsan/)
-- [vSAN Architecture](../../../virtualization/vmware/products/vsan/architecture/)
-- [vSAN Operations](../../../virtualization/vmware/products/vsan/operations/procedures/)
-- [Back to Decision Trees](index.md)
+- [Create and apply a policy](../../virtualization/vmware/products/vsan/operations/procedures.md)
+- [vSAN capacity check](../../virtualization/vmware/operations/runbooks/vsan-capacity-check.md)
+- [Decision trees](index.md)

@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Day-one guides and decision pages rewritten
+
+- **Day-one guides** for [NSX](reference/quick-start/nsx-day1.md), [Pure FlashArray](reference/quick-start/pure-flasharray-day1.md) and [Veeam](reference/quick-start/veeam-day1.md): what to look at in the first hour, without changing anything.
+- **Important correction:** Pure **ActiveDR** is asynchronous. The page for [choosing a design](reference/decision-trees/index.md#storage-that-loses-nothing) said that it loses no data. That's ActiveCluster.
+- **Checked again:** [vSAN policies](reference/decision-trees/vsan-policy.md), [NSX topology](reference/decision-trees/nsx-topology.md), [recovery tools](reference/decision-trees/dr-tool.md), [Aria products](reference/decision-trees/aria-selection.md) with their names in VCF 9, the [maps](reference/interaction-map/index.md), and the [security questions](security/operations/faq.md).
+
 ### 2026-12-31 — Emergency playbooks rewritten
 
 - **Five playbooks** for the first minutes: [ransomware](reference/incident-response/ransomware-detection.md), [vCenter down](reference/incident-response/vcenter-unreachable.md), [host disconnected](reference/incident-response/host-disconnected.md), [storage full](reference/incident-response/storage-array-full.md) and [replication behind](reference/incident-response/replication-lag-alert.md). Each says what to do first, and what not to do.

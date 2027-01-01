@@ -1,59 +1,79 @@
 ---
 tags:
   - security
+  - siem
   - faq
-  - operations
-description: "Common questions about Security Operations operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about log retention, new log sources, too many alerts, slow searches and backup of rules in a SIEM."
 ---
 # Security Operations — Frequently Asked Questions
 
-*Applies to: All products (Security)*
-
 <div class="kb-summary">
-Common questions about Security Operations operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers about logs, alerts and the SIEM, the system that collects and searches them.
+
+*Applies to: Any SIEM, such as Splunk, Microsoft Sentinel or Graylog*
 </div>
 
-## General
+## Logs
 
-**Q: How do I check the version and health of core security tooling?**
-A: Check SIEM version in the platform admin UI. Verify EDR agent versions on endpoints via your EDR console (target: 100% of managed endpoints on current version). Check firewall firmware versions against vendor advisories.
+**Q: How long should we keep logs?**
 
-**Q: How do I check the current Security Operations version?**
-A: `Check SIEM → Admin → System Health; EDR console → Endpoints → Agent Version`
+As long as your rules say. PCI DSS, for example, asks for **12 months**, with the last 3 months ready to search. GDPR gives no number: keep personal data only as long as you need it. Ask your data protection contact, then write it down. See [Log Retention](log-retention/index.md).
 
-## Configuration
+**Q: Which logs do we need first?**
 
-**Q: What is the default log retention period and when should it change?**
-A: 90 days hot storage is a common default. Increase to 12 months for PCI-DSS, SOX, or GDPR compliance. Archive to cold storage (S3 Glacier) for 3-7 years. Define retention per log type in your data classification policy.
+Sign-ins (Active Directory, VPN, cloud), changes to admin rights, firewalls, and the backup system. Start with these four, and do them well.
 
-**Q: How do I enable UEBA (User and Entity Behaviour Analytics) in the SIEM?**
-A: Most modern SIEMs (Splunk UBA, Microsoft Sentinel) include UEBA. Enable via Admin → Settings → Analytics. Requires minimum 30 days of baseline data before generating meaningful anomaly alerts. Tune initial alert thresholds to reduce noise.
+**Q: How do I add a new source?**
 
-## Operations
+1. Ask what the logs are for. A log that nobody uses only costs money
+2. Send it encrypted, if the source can do that
+3. Check that time, computer name and user are read correctly
+4. Do something on the source that must show up, such as a failed sign-in, and look for it
+5. **Create an alarm for silence:** no log from this source for some hours
 
-**Q: How do I upgrade SIEM infrastructure without losing log ingestion?**
-A: Deploy the new SIEM version in parallel. Redirect log sources incrementally (10% at a time). Monitor ingestion gaps. Once validated, redirect all sources. Decommission the old SIEM after 2 weeks of parallel run.
+**Q: How do I notice that a source has stopped?**
 
-**Q: What is the correct procedure to add a new log source to the SIEM?**
-A: Identify the log format (syslog, CEF, JSON). Configure the source to forward logs to the SIEM collector. Create a parsing rule for the log format. Build detection rules for the source's key events. Test with sample log injection.
+Only with an alarm for it. A quiet source looks the same as a healthy one. This is the most common gap.
 
-## Troubleshooting
+## Alerts
 
-**Q: SIEM alert volume spiked 10x overnight. What does it mean?**
-A: Either a real security event or a detection rule producing false positives (misconfigured threshold, new system added). Check the alert source — if a single rule is generating all alerts, tune the rule. If multiple rules, investigate as potential incident.
+**Q: There are ten times more alerts since last night. What now?**
 
-**Q: SIEM search queries are timing out — where do I start?**
-A: Optimise queries: narrow time range, use indexed fields, avoid wildcards at the start of search terms. Check ingestion rate — if above capacity, scale out indexers. Review dashboard queries — auto-refreshing wide-range searches are common culprits.
+Don't switch anything off yet.
 
-## Backup and Recovery
+1. Is it **one rule** or many? One user, or one computer?
+2. What changed yesterday: a new rule, a new system, an update?
+3. Can't you explain it? Treat it as a real incident: [Incident handling](../incident-handling/index.md)
+4. If it's a false alarm, make the rule more exact. Write down why, and who agreed
 
-**Q: How often should I back up SIEM configuration?**
-A: Export SIEM configuration (detection rules, dashboards, saved searches) weekly via API or config-as-code (Splunk: `.conf` files in Git; Sentinel: ARM templates). Log data itself is protected by the SIEM's storage replication.
+**Q: May I switch off a rule that's always wrong?**
 
-**Q: Can I restore deleted detection rules without a full SIEM restore?**
-A: Yes — if rules are version-controlled in Git, restore with `git checkout`. For Splunk, rules in `$SPLUNK_HOME/etc/apps/` can be restored from backup. Microsoft Sentinel rules can be redeployed from exported ARM/Bicep templates.
+Repair it first. If you have to switch it off, set an end date and tell the team. Otherwise nobody remembers it.
 
-## See Also
+**Q: What does UEBA mean?**
 
-- [Security Operations Operations](index.md)
-- [Security Operations Troubleshooting](../troubleshooting/index.md)
+*User and entity behavior analytics.* The system learns what's normal for a person or computer, and reports what's unusual. It needs some weeks to learn. It doesn't replace fixed rules.
+
+## Running It
+
+**Q: Searches are very slow. Where do I start?**
+
+Shorten the time range first. Then search in fields instead of the whole text, and don't begin a word with `*`. Look for dashboards that repeat a big search every minute.
+
+**Q: How do I update the SIEM without losing logs?**
+
+Follow the maker's order. Before you start, check whether the senders keep their logs while the SIEM is down, and for how long. Plain syslog over UDP keeps nothing. Afterwards, look for a gap in the time.
+
+**Q: What do I back up?**
+
+Rules, dashboards, saved searches and user roles. Best keep them as files in Git, so that you can also see who changed what. The logs need their own protected copy. **Copies inside the SIEM cluster aren't a backup:** if somebody deletes data, it's gone in all of them.
+
+**Q: Can I get back one deleted rule?**
+
+Yes, if you have it in Git or in an export. Without one, you may have to restore the whole system. So export the rules before every change.
+
+## See also
+
+- [Event Correlation](event-correlation/index.md)
+- [Security runbooks](runbooks/index.md)
+- [Security operations](index.md)
