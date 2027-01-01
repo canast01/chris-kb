@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KB site audit — 81 checks.
+KB site audit — 83 checks.
 
 Usage:
     python3 scripts/site_audit.py               # run all checks, print summary
@@ -1964,6 +1964,25 @@ for _p in all_md():
     for _c, _r in _vmware_problems(open(_p, encoding='utf-8').read()):
         warn(issues, f'{os.path.relpath(_p, DOCS)}: {_r}: {_c}')
 
+
+# ── Check 82: NSX API addresses ──────────────────────────────────────────────
+# Found 2026-12-31: health checks that looped over a list that the answer doesn't have,
+# so they printed nothing and looked healthy, and a virtual IP step with the wrong method.
+issues = check(82, "NSX API addresses and fields Broadcom doesn't list")
+from nsx_api_check import problems as _nsx_problems, load as _nsx_load
+_nsx_table = _nsx_load()
+for _p in all_md():
+    for _c, _r in _nsx_problems(open(_p, encoding='utf-8').read(), _nsx_table):
+        warn(issues, f'{os.path.relpath(_p, DOCS)}: {_r}: {_c}')
+
+# ── Check 83: unsafe or broken code ──────────────────────────────────────────
+# Found 2026-12-31: scripts with the certificate check or host key check switched off,
+# a password in the code, and a Python script that could never start.
+issues = check(83, 'Code with security checks off, a password, or Python that cannot run')
+from code_safety_check import problems as _code_problems
+for _p in all_md():
+    for _c, _r in _code_problems(open(_p, encoding='utf-8').read()):
+        warn(issues, f'{os.path.relpath(_p, DOCS)}: {_r}: {_c}')
 
 # ── Report ────────────────────────────────────────────────────────────────────
 print('\n' + '='*70)

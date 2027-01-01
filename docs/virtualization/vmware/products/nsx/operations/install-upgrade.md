@@ -81,7 +81,7 @@ get services
 # Transport node health
 curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/transport-nodes/status"
-# Check: up_count equals total_count
+# Check: down_count, degraded_count and unknown_count are 0, and up_count is the number of nodes you expect
 
 # Edge cluster health and BGP
 # SSH to each Edge node

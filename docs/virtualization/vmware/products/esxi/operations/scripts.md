@@ -4,427 +4,189 @@ tags:
   - operations
   - vmware
   - vsphere-8
-description: "Scripts for ESXi: storage paths, logs, time settings and basic setup, for Linux, Ansible and Windows."
+description: "A read-only PowerCLI script that checks every ESXi host of a vCenter: status, sensors, storage paths, datastores, services and clock."
 ---
 # ESXi — Scripts
 
 <div class="kb-summary">
-Scripts for ESXi: storage paths, logs, time settings and basic setup, for Linux, Ansible and Windows.
+One read-only PowerCLI script that checks all the ESXi hosts of a vCenter. It needs no SSH and no root password.
 
-*Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
+*Applies to: ESX 9.x · ESXi 8.0 U3*
 </div>
-
-ESXi Automation Scripts — Tool Selection
-
----
 
 ## Before you begin
 
-- **Access:** *Read-only* in vCenter is enough to look. `esxcli` needs SSH to the host
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
+- **Access:** *Read-only* in vCenter, on all hosts and datastores
+- **Computer:** PowerShell 7 with VCF PowerCLI or VMware PowerCLI
+- **Certificate:** your computer must trust the vCenter certificate. The script stops if it doesn't
+- **Tested:** with fake commands that answer in the documented format, not with a real vCenter. Try it in a lab first
 
 ---
 
-## Storage Path Health Check (Bash / esxcli)
-
-Run on an ESXi host via SSH. Report per-device path counts (active / standby / dead) and exit non-zero if any dead paths exist.
-
-```bash
-#!/bin/bash
-# esxi_path_health.sh
-# Usage: ssh root@esxi-host 'bash -s' < esxi_path_health.sh
-
-CRIT=0
-TS=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
-
-echo "==================================="
-echo " ESXi Storage Path Health Check"
-echo " $TS"
-echo "==================================="
-printf "%-40s %8s %8s %8s %8s %s\n" "Device" "Active" "Standby" "Dead" "Total" "Status"
-printf "%-40s %8s %8s %8s %8s %s\n" "------" "------" "-------" "----" "-----" "------"
-
-declare -A path_active path_standby path_dead
-
-while IFS= read -r line; do
-    if [[ $line =~ ^[[:space:]]Device:\ (.*) ]]; then
-        dev="${BASH_REMATCH[1]// /}"
-    elif [[ $line =~ State:\ (active|standby|dead|disabled) ]]; then
-        state="${BASH_REMATCH[1]}"
-        case "$state" in
-            active)   (( path_active["$dev"]++  )) ;;
-            standby)  (( path_standby["$dev"]++ )) ;;
-            dead)     (( path_dead["$dev"]++    )) ;;
-        esac
-    fi
-done < <(esxcli storage core path list 2>/dev/null)
-
-for dev in $(echo "${!path_active[@]} ${!path_standby[@]} ${!path_dead[@]}" | tr ' ' '\n' | sort -u); do
-    a="${path_active[$dev]:-0}"
-    s="${path_standby[$dev]:-0}"
-    d="${path_dead[$dev]:-0}"
-    t=$(( a + s + d ))
-    if (( d > 0 )); then
-        status="DEAD_PATHS"
-        CRIT=1
-    elif (( a == 0 )); then
-        status="NO_ACTIVE"
-        CRIT=1
-    else
-        status="OK"
-    fi
-    printf "%-40s %8d %8d %8d %8d %s\n" "$dev" "$a" "$s" "$d" "$t" "$status"
-done
-
-echo
-if [ $CRIT -eq 1 ]; then
-    echo "RESULT: CRITICAL — dead or missing paths detected"
-else
-    echo "RESULT: PASS — all paths healthy"
-fi
-exit $CRIT
-```
-
-### How to run this script — step by step
-
-**Before you start — what you need**
-- SSH must be enabled on the ESXi host: vSphere Client → select the host → Manage → Services → SSH → click Start
-- An SSH client on your Windows PC — Git Bash, PuTTY, or WSL
-- The root password for your ESXi host
-
-**Run it**
-
-Replace `192.168.1.100` with your ESXi host's IP:
-
-```bash
-ssh root@192.168.1.100 'bash -s' < ~/Desktop/esxi_path_health.sh
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connection refused` | Ensure the ESXi host is reachable and SSH is enabled by pinging the host and checking the SSH service status in the ESXi Host Client (Host → Manage → Services). |
-
----
-
-## ESXi Syslog and Event Collector (Python)
-
-Connect to vCenter via pyVmomi, retrieve events from the last 24 hours filtered by severity, and report NMP/storage errors.
-
-```python
-#!/usr/bin/env python3
-"""
-esxi_event_collector.py
-Usage: python3 esxi_event_collector.py
-Deps: pip install pyVmomi
-"""
-
-import os, ssl, sys
-from datetime import datetime, timedelta, timezone
-from pyVim.connect import SmartConnect, Disconnect
-from pyVmomi import vim
-
-VCENTER_HOST = os.environ.get("VCENTER_HOST", "vcenter.local")
-VC_USER      = os.environ.get("VC_USER",      "administrator@vsphere.local")
-VC_PASS      = os.environ.get("VC_PASS",      "")
-HOURS_BACK   = int(os.environ.get("HOURS_BACK", "24"))
-
-WARN_TYPES = {
-    vim.event.EventEx,
-    vim.event.GeneralHostWarningEvent,
-    vim.event.GeneralHostErrorEvent,
-    vim.event.VmFailedToSuspendEvent,
-    vim.event.DatastoreCapacityIncreasedEvent,
-}
-
-NMP_PATTERNS = ["NMP", "Dead path", "SCSI", "storage", "LUN", "vmhba"]
-
-def connect_vcenter():
-    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-    context.check_hostname = False
-    context.verify_mode = ssl.CERT_NONE
-    si = SmartConnect(host=VCENTER_HOST, user=VC_USER, pwd=VC_PASS, sslContext=context)
-    return si
-
-def collect_events(si):
-    content = si.RetrieveContent()
-    em = content.eventManager
-    start_time = datetime.now(timezone.utc) - timedelta(hours=HOURS_BACK)
-    filter_spec = vim.event.EventFilterSpec(
-        time=vim.event.EventFilterSpec.ByTime(beginTime=start_time),
-    )
-    return em.QueryEvents(filter=filter_spec)
-
-si = connect_vcenter()
-events = collect_events(si)
-
-print(f"Events from last {HOURS_BACK}h on {VCENTER_HOST}")
-print(f"Total events retrieved: {len(events)}")
-
-issues = []
-for e in sorted(events, key=lambda x: x.createdTime):
-    msg = getattr(e, 'fullFormattedMessage', str(e))
-    lvl = "INFO"
-    if isinstance(e, (vim.event.GeneralHostErrorEvent,)):
-        lvl = "ERROR"
-    elif isinstance(e, (vim.event.GeneralHostWarningEvent,)):
-        lvl = "WARNING"
-    if lvl in ("ERROR", "WARNING"):
-        ts = e.createdTime.strftime('%Y-%m-%dT%H:%M:%SZ')
-        host = getattr(e.host, 'name', 'N/A') if hasattr(e, 'host') else 'N/A'
-        issues.append(f"  [{lvl}] {ts}  host={host}  {msg[:120]}")
-
-if issues:
-    print(f"Host events (WARNING/ERROR):")
-    for i in issues:
-        print(i)
-else:
-    print("No WARNING/ERROR host events found.")
-
-Disconnect(si)
-sys.exit(1 if issues else 0)
-```
-
-**Before you start:** Python 3.8+ and `pip install pyVmomi`. Set `VCENTER_HOST`, `VC_USER`, `VC_PASS` as environment variables then run `python3 esxi_event_collector.py`.
-
----
-
-## NTP Configuration Audit (Bash)
-
-SSH to each ESXi host (or run locally), verify NTP service state, configured servers, and time offset.
-
-```bash
-#!/bin/bash
-# esxi_ntp_audit.sh
-# Usage: ESXI_HOSTS="host1 host2 host3" ./esxi_ntp_audit.sh
-# Requires passwordless SSH to each host as root.
-
-ESXI_HOSTS="${ESXI_HOSTS:-esxi01 esxi02 esxi03}"
-SSH_OPTS="-o StrictHostKeyChecking=no -o ConnectTimeout=10 -o BatchMode=yes"
-OFFSET_WARN_MS=500
-OFFSET_CRIT_MS=2000
-overall=0
-
-printf "%-25s %-20s %-10s %-12s %s\n" "Hostname" "NTP Server(s)" "Service" "Offset(ms)" "Status"
-printf "%-25s %-20s %-10s %-12s %s\n" "--------" "-------------" "-------" "----------" "------"
-
-for host in $ESXI_HOSTS; do
-    run() { ssh $SSH_OPTS "root@${host}" "$1" 2>/dev/null; }
-
-    svc_status=$(run "/etc/init.d/ntpd status" | grep -io 'running\|stopped\|not running' | head -1)
-    svc_status="${svc_status:-unknown}"
-
-    ntp_servers=$(run "esxcli system ntp get" | awk '/NTP Servers:/{for(i=3;i<=NF;i++) printf $i" "; print ""}' | xargs)
-    [ -z "$ntp_servers" ] && ntp_servers="NOT_CONFIGURED"
-
-    offset_raw=$(run "ntpq -p 2>/dev/null | awk 'NR>2{print \$9}' | head -1")
-    if [[ "$offset_raw" =~ ^-?[0-9]+(\.[0-9]+)?$ ]]; then
-        offset_ms=$(printf "%.0f" "$offset_raw")
-        abs_offset=${offset_ms#-}
-    else
-        offset_ms="N/A"
-        abs_offset=0
-    fi
-
-    status="OK"
-    if [[ "$svc_status" != "running" ]]; then
-        status="SVC_DOWN"; overall=2
-    elif [[ "$ntp_servers" == "NOT_CONFIGURED" ]]; then
-        status="NO_NTP_SERVER"; overall=2
-    elif (( abs_offset >= OFFSET_CRIT_MS )); then
-        status="HIGH_DRIFT"; overall=2
-    elif (( abs_offset >= OFFSET_WARN_MS )); then
-        status="WARN_DRIFT"
-        [ $overall -lt 1 ] && overall=1
-    fi
-
-    printf "%-25s %-20s %-10s %-12s %s\n" "$host" "${ntp_servers:0:20}" "$svc_status" "${offset_ms}ms" "$status"
-done
-
-echo
-case $overall in
-    0) echo "Overall: PASS"    ;;
-    1) echo "Overall: WARNING" ;;
-    2) echo "Overall: CRITICAL";;
-esac
-exit $overall
-```
-
-**Usage:** `ESXI_HOSTS="192.168.1.101 192.168.1.102" ./esxi_ntp_audit.sh`
-
----
-
-## Ansible ESXi Configuration Playbook
-
-Use the `community.vmware` collection to verify NTP, DNS, syslog, and SSH security profile compliance across all ESXi hosts in a cluster.
-
-```yaml
----
-# esxi_compliance.yml
-# Usage: ansible-playbook -i inventory esxi_compliance.yml
-# Deps: ansible-galaxy collection install community.vmware
-
-- name: ESXi Host Configuration Compliance Check
-  hosts: localhost
-  gather_facts: false
-  vars:
-    vcenter_hostname: vcenter.local
-    datacenter_name:  Production
-    cluster_name:     Cluster-01
-    vc_username:      "{{ lookup('env','VC_USER') }}"
-    vc_password:      "{{ lookup('env','VC_PASS') }}"
-    ntp_servers:
-      - 192.168.1.1
-      - 192.168.1.2
-    dns_servers:
-      - 192.168.1.53
-    syslog_host: "udp://syslog.local:514"
-
-  tasks:
-
-    - name: Gather ESXi host facts
-      community.vmware.vmware_host_facts:
-        hostname:   "{{ vcenter_hostname }}"
-        username:   "{{ vc_username }}"
-        password:   "{{ vc_password }}"
-        cluster:    "{{ cluster_name }}"
-        validate_certs: false
-      register: host_facts
-
-    - name: Check NTP configuration per host
-      community.vmware.vmware_host_ntp:
-        hostname:   "{{ vcenter_hostname }}"
-        username:   "{{ vc_username }}"
-        password:   "{{ vc_password }}"
-        esxi_hostname: "{{ item }}"
-        ntp_servers: "{{ ntp_servers }}"
-        validate_certs: false
-        state: present
-      loop: "{{ host_facts.hosts_facts.keys() | list }}"
-
-    - name: Check syslog target per host
-      community.vmware.vmware_host_config_manager:
-        hostname:   "{{ vcenter_hostname }}"
-        username:   "{{ vc_username }}"
-        password:   "{{ vc_password }}"
-        esxi_hostname: "{{ item }}"
-        options:
-          'Syslog.global.logHost': "{{ syslog_host }}"
-        validate_certs: false
-      loop: "{{ host_facts.hosts_facts.keys() | list }}"
-
-    - name: Check SSH security profile (SSH should be disabled in production)
-      community.vmware.vmware_host_service:
-        hostname:   "{{ vcenter_hostname }}"
-        username:   "{{ vc_username }}"
-        password:   "{{ vc_password }}"
-        esxi_hostname: "{{ item }}"
-        service_name: TSM-SSH
-        state: stopped
-        validate_certs: false
-      loop: "{{ host_facts.hosts_facts.keys() | list }}"
-      register: ssh_result
-      failed_when: false
-
-    - name: Assert compliance summary
-      ansible.builtin.assert:
-        that:
-          - host_facts.hosts_facts | length > 0
-        fail_msg: "No hosts found in cluster {{ cluster_name }}"
-        success_msg: "Compliance check complete for {{ host_facts.hosts_facts | length }} hosts"
-```
-
-**Before you start:** Install Ansible via WSL (`sudo apt install -y ansible`), then `ansible-galaxy collection install community.vmware` and `pip3 install pyVmomi requests`. Set `VC_USER` and `VC_PASS` environment variables before running.
-
----
-
-## Windows: ESXi Host Health via REST API (PowerShell)
-
-Use the ESXi Embedded Host Client REST API (available on ESXi 6.x and newer) to check system health and list services — no extra modules needed.
+## Run It
 
 ```powershell
-# esxi_rest_health.ps1
+./esxi_health.ps1 -Server vc.example.com
+"code: $LASTEXITCODE"
+```
+
+| Result | Code | What to do |
+|---|---|---|
+| `OK` | 0 | These checks found nothing. Other faults are still possible |
+| `PROBLEM` | 2 | Read the `PROBLEM` lines and start with the first one |
+| `UNKNOWN` | 3, or any other code | A check got no clear answer. **Never read this as healthy** |
+
+## The Script
+
+Save it as `esxi_health.ps1`:
+
+```powershell
+<#
+.SYNOPSIS
+Read-only check of the ESXi hosts that a vCenter manages. It never changes a host.
+Result codes: 0 = OK, 2 = PROBLEM, 3 = UNKNOWN. Treat any other code as UNKNOWN.
+Run it in a new PowerShell 7 window.
+#>
 param(
-    [string]$EsxiHost = "192.168.1.100",
-    [string]$EsxiUser = "root",
-    [string]$EsxiPass = "YourRootPasswordHere"
+    [Parameter(Mandatory)] [string] $Server,
+    [ValidateRange(1, 3600)] [int] $MaxDriftSeconds = 5,
+    [pscredential] $Credential
 )
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest   # a field that doesn't exist is an error, not an empty value
+$problems = [System.Collections.Generic.List[string]]::new()
+$unknowns = [System.Collections.Generic.List[string]]::new()
+$conn = $null
 
-Add-Type @"
-using System.Net;
-using System.Security.Cryptography.X509Certificates;
-public class TrustAll : ICertificatePolicy {
-    public bool CheckValidationResult(ServicePoint sp, X509Certificate cert, WebRequest req, int prob) { return true; }
-}
-"@
-[System.Net.ServicePointManager]::CertificatePolicy = New-Object TrustAll
-[System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
-
-$BaseUrl = "https://$EsxiHost/rest"
-$authBytes = [System.Text.Encoding]::ASCII.GetBytes("${EsxiUser}:${EsxiPass}")
-$authB64   = [System.Convert]::ToBase64String($authBytes)
-$authHeaders = @{ Authorization = "Basic $authB64" }
-
-$sessionResp = Invoke-RestMethod -Uri "$BaseUrl/com/vmware/cis/session" -Method POST -Headers $authHeaders
-$sessionToken = $sessionResp.value
-$apiHeaders = @{ "vmware-api-session-id" = $sessionToken }
-
-$health = Invoke-RestMethod -Uri "$BaseUrl/appliance/health/system" -Method GET -Headers $apiHeaders
-Write-Host "System Health: $($health.value.ToUpper())"
-
-$services = Invoke-RestMethod -Uri "$BaseUrl/appliance/vmon/service" -Method GET -Headers $apiHeaders
-foreach ($svc in ($services.value | Sort-Object { $_.key })) {
-    Write-Host ("{0,-40} {1,-15} {2}" -f $svc.key, $svc.value.state, $svc.value.startup_type)
+function Test-Part([string] $Name, [scriptblock] $Code) {
+    try { . $Code } catch { $unknowns.Add("${Name}: $($_.Exception.Message)") }
 }
 
-Invoke-RestMethod -Uri "$BaseUrl/com/vmware/cis/session" -Method DELETE -Headers $apiHeaders | Out-Null
+try {
+    # This session only: never connect if the certificate isn't valid
+    Set-PowerCLIConfiguration -Scope Session -InvalidCertificateAction Fail -Confirm:$false | Out-Null
+    $login = @{ Server = $Server; NotDefault = $true; ErrorAction = 'Stop' }
+    if ($Credential) { $login.Credential = $Credential }
+    $conn = Connect-VIServer @login
+    if (@($conn).Count -ne 1 -or -not $conn.IsConnected) { throw 'not connected to exactly one server' }
+    $on = @{ Server = $conn; ErrorAction = 'Stop' }
+
+    $all = @(Get-VMHost @on)
+    if ($all.Count -eq 0) { throw 'no hosts were listed. Check your access' }
+
+    foreach ($h in $all) {
+        $n = $h.Name
+        if ("$($h.ConnectionState)" -notin 'Connected', 'Maintenance') { $problems.Add("${n}: $($h.ConnectionState)"); continue }
+        "Reading $n ($($h.ConnectionState), $($h.Version) build $($h.Build))"
+        $view = $h.ExtensionData
+
+        Test-Part "$n status" {
+            $s = "$($view.OverallStatus)"
+            if ($s -in 'yellow', 'red') { $problems.Add("${n}: vCenter shows $s") }
+            elseif ($s -ne 'green') { $unknowns.Add("${n}: vCenter has no clear status ('$s')") }
+            if ($view.Summary.RebootRequired) { $problems.Add("${n}: needs a reboot") }
+        }
+        Test-Part "$n sensors" {
+            $sensors = @($view.Runtime.HealthSystemRuntime.SystemHealthInfo.NumericSensorInfo | Where-Object { $_ })
+            if ($sensors.Count -eq 0) { $unknowns.Add("${n}: no hardware sensors were listed") }
+            foreach ($x in $sensors) {
+                if ($x.HealthState -and $x.HealthState.Key -in 'yellow', 'red') { $problems.Add("${n}: sensor $($x.Name) is $($x.HealthState.Key)") }
+            }
+            $read = @($sensors | Where-Object { $_.HealthState -and $_.HealthState.Key -in 'green', 'yellow', 'red' }).Count
+            "  Sensors with a known state: $read of $($sensors.Count)"
+            if ($sensors.Count -and -not $read) { $unknowns.Add("${n}: no sensor has a known state") }
+        }
+        Test-Part "$n paths" {
+            $paths = @($view.Config.StorageDevice.MultipathInfo.Lun | Where-Object { $_ } | ForEach-Object { $_.Path } | Where-Object { $_ })
+            if ($paths.Count -eq 0) { $unknowns.Add("${n}: no storage paths were listed") }
+            foreach ($p in $paths) {
+                if ($p.State -eq 'dead') { $problems.Add("${n}: path $($p.Name) is dead") }
+                elseif ($p.State -notin 'active', 'standby') { $unknowns.Add("${n}: path $($p.Name) is '$($p.State)'") }
+            }
+            "  Storage paths: $($paths.Count)"
+        }
+        Test-Part "$n datastores" {
+            $stores = @(Get-Datastore -VMHost $h @on)
+            if ($stores.Count -eq 0) { $unknowns.Add("${n}: no datastores were listed") }
+            foreach ($d in $stores) {
+                $mount = @($d.ExtensionData.Host | Where-Object { "$($_.Key)" -eq "$($view.MoRef)" })
+                if ($mount.Count -ne 1 -or $null -eq $mount[0].MountInfo.Accessible) { $unknowns.Add("${n}: datastore $($d.Name) gave no answer") }
+                elseif (-not $mount[0].MountInfo.Accessible) { $problems.Add("${n}: can't reach datastore $($d.Name)") }
+            }
+        }
+        Test-Part "$n services" {
+            $services = @(Get-VMHostService -VMHost $h @on)
+            $time = @($services | Where-Object { $_.Key -in 'ntpd', 'ptpd' })
+            if ($time.Count -eq 0) { $unknowns.Add("${n}: no time service was listed") }
+            elseif (-not @($time | Where-Object { $_.Running }).Count) { $problems.Add("${n}: no time service is running") }
+            foreach ($x in $services | Where-Object { $_.Key -in 'TSM', 'TSM-SSH' -and $_.Running }) { $problems.Add("${n}: $($x.Label) is running. Is someone using it?") }
+        }
+        Test-Part "$n clock" {
+            $before = [datetime]::UtcNow
+            $clock = (Get-View -Id $view.ConfigManager.DateTimeSystem @on).QueryDateTime()
+            $after = [datetime]::UtcNow
+            # vSphere answers in UTC. Without a time zone in the answer, read it as UTC
+            $clock = if ($clock.Kind -eq 'Unspecified') { [datetime]::SpecifyKind($clock, 'Utc') } else { $clock.ToUniversalTime() }
+            $drift = if ($clock -lt $before) { ($before - $clock).TotalSeconds } elseif ($clock -gt $after) { ($clock - $after).TotalSeconds } else { 0 }
+            if ($drift -gt $MaxDriftSeconds) { $problems.Add(('{0}: clock differs {1:N0} seconds from this computer' -f $n, $drift)) }
+        }
+    }
+}
+catch { $unknowns.Add("the check stopped: $($_.Exception.Message)") }
+finally {
+    # Close only this script's connection
+    if ($conn) {
+        try { Disconnect-VIServer -Server $conn -Confirm:$false -ErrorAction Stop | Out-Null }
+        catch { $unknowns.Add('could not disconnect. Check for an open session') }
+    }
+}
+
+foreach ($x in $problems) { "PROBLEM: $x" }
+foreach ($x in $unknowns) { "UNKNOWN: $x" }
+if ($problems.Count) { 'RESULT: PROBLEM' + $(if ($unknowns.Count) { ' (some checks are also UNKNOWN)' }); exit 2 }
+if ($unknowns.Count) { "RESULT: UNKNOWN. Don't treat this as healthy"; exit 3 }
+'RESULT: OK (these checks only)'
+exit 0
 ```
 
-**Usage:** Update `$EsxiHost`, `$EsxiUser`, `$EsxiPass` then run `.\esxi_rest_health.ps1` from an elevated PowerShell prompt.
+## What It Checks
 
----
+| Check | Problem when |
+|---|---|
+| Connection | vCenter has lost the host |
+| Status | vCenter shows yellow or red, or the host needs a reboot |
+| Sensors | a hardware sensor is yellow or red |
+| Storage paths | a path is dead |
+| Datastores | the host can't reach one |
+| Services | no time service runs, or SSH or the ESXi Shell is on |
+| Clock | it differs by over 5 seconds from your computer |
 
-## Windows: ESXi ESXCLI Commands via Plink (CMD)
+The clock check is only as good as your computer's own clock.
 
-```batch
-@echo off
-REM esxi_esxcli_check.bat — ESXi diagnostic commands via SSH (plink)
-REM Download plink from https://www.putty.org
+**Not checked:** network cards, patch level, certificates and VMs.
 
-set ESXI_HOST=192.168.1.100
-set SSH_USER=root
-set PLINK="C:\Program Files\PuTTY\plink.exe"
+## Why Not over SSH?
 
-echo === ESXi ESXCLI Diagnostic Check: %ESXI_HOST% ===
-echo.
-echo --- ESXi Version ---
-%PLINK% -ssh -l %SSH_USER% -batch %ESXI_HOST% "esxcli system version get"
-echo.
-echo --- Storage Multipath Devices ---
-%PLINK% -ssh -l %SSH_USER% -batch %ESXI_HOST% "esxcli storage nmp device list | head -40"
-echo.
-echo --- Network NICs ---
-%PLINK% -ssh -l %SSH_USER% -batch %ESXI_HOST% "esxcli network nic list"
-echo.
-echo --- System Uptime ---
-%PLINK% -ssh -l %SSH_USER% -batch %ESXI_HOST% "esxcli system stats uptime get"
-echo.
-echo === Diagnostic check complete ===
-```
+- SSH needs `root` or another strong account. *Read-only* in vCenter is enough here.
+- SSH should normally be off on ESXi hosts.
+- One host at a time is slow, and a host that doesn't answer is easy to miss.
 
-**Before first use:** Accept the SSH fingerprint once by running `plink.exe -ssh root@<esxi-ip>` and typing `y`.
+To look at **one** host with a fault, use the [ESXi command line](cli-reference.md).
+
+## Change Settings
+
+This script never changes a host. To set time servers or logging, follow the [ESXi procedures](procedures.md). For many hosts, use vSphere Configuration Profiles or host profiles.
+
+## Verify
+
+- The script shows a `Reading` line for each host that you expect
+- Turn on SSH on a test host: the script must show `PROBLEM`. Turn it off again
 
 ---
 
 ## See also
 
-- [ESXi CLI Reference](../cli-reference/)
-- [ESXi — Procedures](../procedures/)
-
-## Verify
-
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier
+- [ESXi — Health Checks](health-checks.md)
+- [ESXi — CLI Reference](cli-reference.md)
+- [ESXi — Procedures](procedures.md)
+- [vCenter — Scripts](../../vcenter/operations/scripts.md)

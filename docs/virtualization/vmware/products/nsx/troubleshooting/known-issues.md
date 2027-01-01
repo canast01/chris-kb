@@ -59,7 +59,7 @@ Catalog of known NSX-T / NSX 4.x bugs, error codes, and workarounds covering man
 
 | Error / Symptom | Affected Versions | Cause | Workaround / Fix | Fixed In |
 |---|---|---|---|---|
-| NSX Manager API certificate expired — UI inaccessible | NSX-T 3.x | Default self-signed cert expires after 3 years | Replace certificate via `POST /api/v1/trust-management/certificates` (KB 77523) | N/A |
+| NSX Manager API certificate expired — UI inaccessible | NSX-T 3.x | Default self-signed cert expires after 3 years | Import a new certificate and apply it to the API service. See [NSX: encryption](../security/encryption.md) | N/A |
 
 ## See also
 

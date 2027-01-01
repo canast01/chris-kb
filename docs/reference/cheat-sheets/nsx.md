@@ -50,8 +50,8 @@ api $BASE/policy/api/v1/infra/tier-0s | python3 -m json.tool
 # Firewall rules (DFW)
 api $BASE/policy/api/v1/infra/domains/default/security-policies | python3 -m json.tool
 
-# BGP route table on Edge
-api "$BASE/api/v1/logical-routers/<lr-id>/routing/bgp/neighbors" | python3 -m json.tool
+# BGP sessions of a Tier-0 gateway
+api "$BASE/policy/api/v1/infra/tier-0s/<tier0-id>/locale-services/<locale-service-id>/bgp/neighbors/status" | python3 -m json.tool
 unset PW
 ```
 

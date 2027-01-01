@@ -42,7 +42,7 @@ Run these steps at the start of any virtualization operations shift or before a 
    # curl asks for the password (-u with a user name only), so it stays out of the command and history
    curl -s --cacert "$CA" -u admin https://<nsx>/api/v1/cluster/status
    ```
-   **Expected output:** JSON with `"mgmt_cluster_status": {"status": "STABLE"}` and all member nodes showing `"status": "UP"`.
+   **Expected output:** in `detailed_cluster_status`, the `overall_status` and each `group_status` are `STABLE`.
 5. **VM alarm count** — vCenter → **Alarms → Active Alarms** → review count by severity; investigate any P1 (red) or P2 (yellow) alarms before proceeding with any change work.
 6. **DRS/HA status** — vCenter → **Cluster → Summary** → verify HA is Enabled with no admission control failures, and DRS is Enabled and not in manual-override mode.
 7. **vMotion queue** — vCenter → **Recent Tasks** → filter for vMotion tasks; any task running longer than 30 minutes indicates a stalled migration that needs investigation.

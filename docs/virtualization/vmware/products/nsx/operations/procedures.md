@@ -581,79 +581,54 @@ Replaces the TLS certificate presented by NSX Manager. Run when the existing cer
 4. Verify the new certificate is served.
 
 ```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Step 1 — Generate a CSR on NSX Manager
-curl -s --cacert "$CA" -u admin \
-  -X POST \
-  -H "Content-Type: application/json" \
-  -d '{
-    "key_size": "RSA_2048",
-    "subject": {
-      "attributes": [
-        {"key": "CN", "value": "nsx-manager.example.com"},
-        {"key": "O",  "value": "Example Corp"},
-        {"key": "C",  "value": "AU"}
-      ]
-    },
-    "extensions": {
-      "subject_alt_names": {
-        "dns_names": ["nsx-manager.example.com"],
-        "ip_addresses": ["192.168.1.10"]
-      }
-    }
-  }' \
-  "https://<nsx-manager>/api/v1/trust-management/csrs"
+# Step 1: make the request (CSR) on NSX. The private key stays inside NSX
+curl -sS --fail --cacert "$CA" -u admin -H "Content-Type: application/json" -d '{
+    "display_name": "nsx-api-cert",
+    "subject": {"attributes": [
+      {"key": "CN", "value": "nsx-manager.example.com"},
+      {"key": "O",  "value": "Example Corp"},
+      {"key": "OU", "value": "Infrastructure"},
+      {"key": "C",  "value": "US"},
+      {"key": "ST", "value": "CA"},
+      {"key": "L",  "value": "Palo Alto"}
+    ]},
+    "key_size": "4096",
+    "algorithm": "RSA",
+    "is_ca": false,
+    "extensions": {"subject_alt_names": {"dns_names": ["nsx-manager.example.com"]}}
+  }' "https://<nsx-manager>/api/v1/trust-management/csrs" > csr.json
+
+jq -r .id csr.json                       # the CSR ID, needed in step 3
+jq -r .pem_encoded csr.json > nsx.csr    # send this file to your CA
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+**Step 2:** your CA signs `nsx.csr`. Ask for the full chain in PEM format, with the server certificate first.
 
 ```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Step 2 — Import the signed certificate (PEM format)
-CERT_PEM=$(cat /path/to/signed.crt)
-KEY_PEM=$(cat /path/to/private.key)
+# Step 3: import the signed chain for that CSR. You need no private key here
+jq -n --rawfile pem signed-chain.pem '{pem_encoded: $pem}' |
+  curl -sS --fail --cacert "$CA" -u admin -H "Content-Type: application/json" -d @- \
+  "https://<nsx-manager>/api/v1/trust-management/csrs/<csr-id>?action=import" |
+  jq -r '.results[] | "\(.id)  \(.display_name)"'    # the certificate ID, needed in step 4
 
-curl -s --cacert "$CA" -u admin \
-  -X POST \
-  -H "Content-Type: application/json" \
-  -d "{
-    \"pem_encoded\": \"${CERT_PEM}\",
-    \"private_key\": \"${KEY_PEM}\",
-    \"display_name\": \"nsx-mgr-cert-2026\"
-  }" \
-  "https://<nsx-manager>/api/v1/trust-management/certificates?action=import"
+# Step 4: check the certificate first
+curl -sS --fail --cacert "$CA" -u admin \
+  "https://<nsx-manager>/api/v1/trust-management/certificates/<cert-id>?action=validate"
+
+# Step 5: use it for the API and web page of ONE manager node. Repeat for each node
+curl -sS --fail --cacert "$CA" -u admin -X POST \
+  "https://<nsx-manager>/api/v1/trust-management/certificates/<cert-id>?action=apply_certificate&service_type=API&node_id=<node-id>"
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+- **Names:** the certificate must contain the name or address of the node. A certificate for one node doesn't fit another one.
+- **Virtual IP:** its certificate has `service_type=MGMT_CLUSTER` and no `node_id`. Set the virtual IP first.
+- **Afterwards:** other systems that saved the old certificate, such as vCenter plug-ins and backup tools, can need the new one.
 
 ```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Step 3 — Apply the certificate to the NSX Manager node
-# Obtain the certificate ID from the import response, then:
-curl -s --cacert "$CA" -u admin \
-  -X POST \
-  "https://<nsx-manager>/api/v1/node/services/http?action=apply_certificate&certificate_id=<cert-id>"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-# Step 4 — Verify the new certificate is live
+# Step 6: check that the new certificate is used
 echo | openssl s_client -connect <nsx-manager>:443 2>/dev/null | openssl x509 -noout -dates -subject
 ```
 
@@ -838,7 +813,7 @@ get bgp neighbor summary
 # Pre-change — capture transport node state
 curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/transport-nodes/status" | \
-  python3 -c "import sys,json; [print(n['node_id'], n['host_node_deployment_status']) for n in json.load(sys.stdin)['results']]"
+  jq .   # up_count, down_count, degraded_count and unknown_count
 
 # Pre-change — capture DFW rule count per policy
 curl -s --cacert "$CA" -u admin \

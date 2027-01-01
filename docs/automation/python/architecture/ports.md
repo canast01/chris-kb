@@ -59,18 +59,19 @@ Python automation scripts connect to APIs and infrastructure. Open from the host
 ## Verify
 
 ```python
-# Test HTTPS API reachability
-import requests
-r = requests.get('https://<api-host>/api/v1/health', verify=False, timeout=5)
-print(r.status_code)
+# Is the port open? This sends no password and needs no login
+import socket
+for host, port in (("api.example.com", 443), ("linux01.example.com", 22)):
+    try:
+        with socket.create_connection((host, port), timeout=5):
+            print(host, port, "open")
+    except OSError as error:
+        print(host, port, "not reachable:", error)
 
-# Test SSH reachability
-import paramiko
-c = paramiko.SSHClient()
-c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-c.connect('<linux-host>', username='ansible', timeout=5)
-print("SSH OK")
-c.close()
+# Does HTTPS work, with the certificate check on?
+import requests
+r = requests.get("https://api.example.com/", timeout=5, verify="/path/to/corp-ca.pem")
+print(r.status_code)   # any number means that the connection works
 ```
 
 ## See also

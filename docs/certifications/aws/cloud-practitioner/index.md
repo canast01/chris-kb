@@ -3678,7 +3678,7 @@ Connect:     Cloud contact center
 
 ??? question "Q42. What is Amazon Forecast?"
 
-    ```python
+    ```text
     ML time-series forecasting. Demand, staffing, energy predictions.
     Closed to new customers since July 2024. New projects: SageMaker Canvas.
     ```
@@ -3708,7 +3708,7 @@ Connect:     Cloud contact center
 
 ??? question "Q47. REVIEW: Which S3 class is cheapest with 12-hour retrieval?"
 
-    ```python
+    ```text
     S3 Glacier Deep Archive — $0.00099/GB/month. 12-hour retrieval. 180-day min.
     Storage class order (cheapest last):
     Standard → Intelligent → Standard-IA → One Zone-IA → Glacier Instant

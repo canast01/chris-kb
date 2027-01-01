@@ -40,8 +40,8 @@ From the [Broadcom Support Portal](https://support.broadcom.com/): search **NSX-
 ```bash
 CA=/path/to/appliance-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # Wait ~5-10 min, then test from workstation
-curl --cacert "$CA" https://192.168.1.20/api/v1/cluster/status
-# Expect: {"mgmt_cluster_status":{"status":"STABLE"}}
+curl -s --cacert "$CA" -u admin https://192.168.1.20/api/v1/cluster/status
+# Expect: "overall_status": "STABLE". curl asks for the password
 ```
 
 !!! warning "Common errors"

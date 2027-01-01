@@ -31,16 +31,8 @@ CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certifica
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # List all imported certificates
 curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/api/v1/trust-management/certificates" | \
-  python3 -c "
-import sys, json
-d = json.load(sys.stdin)
-for c in d.get('results', []):
-    cid   = c.get('id', '?')
-    name  = c.get('display_name', '?')
-    expiry = c.get('not_after', '?')
-    print(f'  {cid:<40} {name:<30} expires={expiry}')
-"
+  "https://<nsx-manager>/api/v1/trust-management/certificates?details=true" | \
+  jq -r '.results[] | "\(.id)  \(.display_name)  ends \([.details[].not_after] | min / 1000 | todate)  in use: \((.used_by // []) | length > 0)"'
 
 # Thumbprint of the API certificate (used for vCenter trust)
 nsxcli
@@ -55,68 +47,49 @@ get certificate api thumbprint
 ```bash
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Step 1 — Generate a CSR on NSX Manager
-curl -s --cacert "$CA" -u admin \
-  -X POST \
-  -H "Content-Type: application/json" \
-  -d '{
-    "resource_type": "CsrProperties",
+# Step 1: make the request (CSR) on NSX. The private key stays inside NSX
+curl -sS --fail --cacert "$CA" -u admin -H "Content-Type: application/json" -d '{
     "display_name": "nsx-api-cert",
-    "subject": {
-      "attributes": [
-        {"key": "CN", "value": "nsx-manager.example.local"},
-        {"key": "O",  "value": "Corp Inc"},
-        {"key": "C",  "value": "GB"}
-      ]
-    },
-    "key_size": "2048",
+    "subject": {"attributes": [
+      {"key": "CN", "value": "nsx-manager.example.com"},
+      {"key": "O",  "value": "Example Corp"},
+      {"key": "OU", "value": "Infrastructure"},
+      {"key": "C",  "value": "US"},
+      {"key": "ST", "value": "CA"},
+      {"key": "L",  "value": "Palo Alto"}
+    ]},
+    "key_size": "4096",
     "algorithm": "RSA",
-    "extensions": {
-      "dns_names": ["nsx-manager.example.local"],
-      "ip_addresses": ["10.0.0.50"]
-    }
-  }' \
-  "https://<nsx-manager>/api/v1/trust-management/csrs" | python3 -m json.tool
+    "is_ca": false,
+    "extensions": {"subject_alt_names": {"dns_names": ["nsx-manager.example.com"]}}
+  }' "https://<nsx-manager>/api/v1/trust-management/csrs" > csr.json
+
+jq -r .id csr.json                       # the CSR ID, needed in step 3
+jq -r .pem_encoded csr.json > nsx.csr    # send this file to your CA
 ```
+
+**Step 2:** your CA signs `nsx.csr`. Ask for the full chain in PEM format, with the server certificate first.
 
 ```bash
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Step 2 — Import the signed certificate
-CERT_PEM=$(cat nsx-api-signed.crt | awk '{printf "%s\\n", $0}')
-KEY_PEM=$(cat nsx-api.key | awk '{printf "%s\\n", $0}')
+# Step 3: import the signed chain for that CSR. You need no private key here
+jq -n --rawfile pem signed-chain.pem '{pem_encoded: $pem}' |
+  curl -sS --fail --cacert "$CA" -u admin -H "Content-Type: application/json" -d @- \
+  "https://<nsx-manager>/api/v1/trust-management/csrs/<csr-id>?action=import" |
+  jq -r '.results[] | "\(.id)  \(.display_name)"'    # the certificate ID, needed in step 4
 
-curl -s --cacert "$CA" -u admin \
-  -X POST \
-  -H "Content-Type: application/json" \
-  -d "{
-    \"pem_encoded\": \"${CERT_PEM}\",
-    \"private_key\": \"${KEY_PEM}\"
-  }" \
-  "https://<nsx-manager>/api/v1/trust-management/certificates?action=import"
-# Returns the certificate ID
+# Step 4: check the certificate first
+curl -sS --fail --cacert "$CA" -u admin \
+  "https://<nsx-manager>/api/v1/trust-management/certificates/<cert-id>?action=validate"
+
+# Step 5: use it for the API and web page of ONE manager node. Repeat for each node
+curl -sS --fail --cacert "$CA" -u admin -X POST \
+  "https://<nsx-manager>/api/v1/trust-management/certificates/<cert-id>?action=apply_certificate&service_type=API&node_id=<node-id>"
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Step 3 — Apply the certificate to the API endpoint
-curl -s --cacert "$CA" -u admin \
-  -X POST \
-  "https://<nsx-manager>/api/v1/node/services/http?action=apply_certificate&certificate_id=<cert-id>"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":400,"error_message":"Certificate ID not found or invalid"}` | Verify the certificate exists on the NSX Manager by running `curl -s --cacert "$CA" -u admin https://<nsx-manager>/api/v1/trust-management/certificates` and confirm the certificate_id value. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Confirm the NSX Manager hostname/IP is correct and the API service is running with `curl -s --cacert "$CA" -u admin https://<nsx-manager>/api/v1/node/services/http`. |
+- **Names:** the certificate must contain the name or address of the node. A certificate for one node doesn't fit another one.
+- **Virtual IP:** its certificate has `service_type=MGMT_CLUSTER` and no `node_id`. Set the virtual IP first.
+- **Afterwards:** other systems that saved the old certificate, such as vCenter plug-ins and backup tools, can need the new one.
 
 ```bash
 CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
@@ -124,20 +97,7 @@ CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certifica
 # Check expiry of all NSX-managed certificates
 curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/trust-management/certificates?details=true" | \
-  python3 -c "
-import sys, json
-from datetime import datetime, timezone
-d = json.load(sys.stdin)
-now = datetime.now(timezone.utc)
-for c in d.get('results', []):
-    name   = c.get('display_name', c.get('id','?'))
-    expiry = c.get('not_after','')
-    if expiry:
-        exp_dt = datetime.fromisoformat(expiry.replace('Z','+00:00'))
-        days   = (exp_dt - now).days
-        flag   = '' if days > 60 else '  *** EXPIRING SOON' if days > 14 else '  *** EXPIRED/CRITICAL'
-        print(f'  {name:<40} expires={expiry[:10]}  days_remaining={days}{flag}')
-"
+  jq -r '.results[] | "\(.id)  \(.display_name)  ends \([.details[].not_after] | min / 1000 | todate)  in use: \((.used_by // []) | length > 0)"'
 ```
 
 !!! warning "Common errors"

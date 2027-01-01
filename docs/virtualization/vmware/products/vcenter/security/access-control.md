@@ -81,7 +81,7 @@ The LDAP bind account needs only read-only access to AD:
 New-ADUser -Name "svc-vcenter-ldap" -SamAccountName "svc-vcenter-ldap" `
     -UserPrincipalName "svc-vcenter-ldap@corp.example.com" `
     -Path "OU=Service Accounts,DC=corp,DC=example,DC=com" `
-    -AccountPassword (ConvertTo-SecureString "P@ssw0rd123!" -AsPlainText -Force) `
+    -AccountPassword (Read-Host "Password for the account" -AsSecureString) `
     -Enabled $true -PasswordNeverExpires $true
 
 # Deny all group memberships except Domain Users

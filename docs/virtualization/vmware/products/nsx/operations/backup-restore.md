@@ -93,18 +93,9 @@ CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certifica
 # Query the last successful backup timestamp
 curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/cluster/backups/history" | \
-  python3 -c "
-import sys, json
-data = json.load(sys.stdin)
-backups = data.get('results', [])
-if backups:
-    latest = sorted(backups, key=lambda x: x.get('end_time', 0), reverse=True)[0]
-    import datetime
-    ts = datetime.datetime.fromtimestamp(latest['end_time']/1000)
-    print(f'Last backup: {ts}  Status: {latest.get(\"status\",\"?\")}'  )
-else:
-    print('No backups found')
-"
+  jq '{cluster: .cluster_backup_statuses, node: .node_backup_statuses}
+      | map_values([.[]? | {success, error_message, end: ((.end_time // 0) / 1000 | todate)}] | sort_by(.end) | reverse | .[0:3])'
+# An empty list means that there is no backup
 ```
 
 !!! warning "Common errors"

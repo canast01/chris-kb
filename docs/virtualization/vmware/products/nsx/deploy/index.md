@@ -164,7 +164,7 @@ CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certifica
 # curl asks for the password (-u with a user name only), so it stays out of the command and history
 # From NSX Manager UI: System → Appliances → Set Virtual IP
 # Or via API:
-curl -s --cacert "$CA" -u admin -X PUT \
+curl -s --cacert "$CA" -u admin -X POST \
   "https://10.10.0.11/api/v1/cluster/api-virtual-ip?action=set_virtual_ip&ip_address=10.10.0.10"
 
 # Verify VIP is reachable

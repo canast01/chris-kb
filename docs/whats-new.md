@@ -19,6 +19,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — VMware: safer NSX and ESXi scripts
+
+- **NSX:** several health checks read fields that don't exist. They printed nothing, and that looked healthy. The [NSX health checks](virtualization/vmware/products/nsx/operations/health-checks.md) are new, with one tested [read-only script](virtualization/vmware/products/nsx/operations/scripts.md).
+- **ESXi:** the old scripts switched off the certificate check or signed in as `root`. One [read-only script](virtualization/vmware/products/esxi/operations/scripts.md) replaces them.
+- **NSX certificates:** the steps asked for a private key that you never get, because it stays inside NSX. The [new steps](virtualization/vmware/products/nsx/security/encryption.md) work without it.
+- **NSX virtual IP:** the API step used the wrong method. It's [corrected](virtualization/vmware/products/nsx/deploy/index.md).
+- **Two new checks** now find wrong NSX API addresses and unsafe code on every page.
+
 ### 2026-12-31 — VMware: PowerCLI and esxcli commands checked
 
 - **Every PowerCLI and `esxcli` command in a code block** was compared with Broadcom's own list. `esxcli` was nearly all right. About 30 PowerCLI lines used options or fields that don't exist. They're fixed, and a new check finds such errors from now on.
