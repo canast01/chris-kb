@@ -4,73 +4,78 @@ tags:
   - powershell
   - backup
   - cli-reference
-description: "Essential Veeam Backup &amp; Replication PowerShell cmdlets for server connection, job management, repository operations, restores, backup copy, tape, and reporting."
+description: "Veeam Backup & Replication PowerShell commands to connect, look at jobs and results, start jobs, find restore points and handle Instant Recovery."
 ---
 # Veeam PowerShell Cheat Sheet
 
-*Applies to: All products*
-
 <div class="kb-summary">
-Essential Veeam Backup &amp; Replication PowerShell cmdlets for server connection, job management, repository operations, restores, backup copy, tape, and reporting.
+The Veeam PowerShell commands for daily work: connect, look at jobs, find failures, start a job and check restore points. Each one is in the Veeam 13.2 command list.
+
+*Applies to: Veeam Backup & Replication 13.x*
 </div>
 
-## Connect & Setup
+## Connect
 
-| Command | Description | Example |
-|---|---|---|
-| `Connect-VBRServer` | Connect to a Veeam Backup & Replication server | `Connect-VBRServer -Server vbr01 -Credential (Get-Credential)` |
-| `Disconnect-VBRServer` | Disconnect the current VBR session | `Disconnect-VBRServer` |
-| `Get-VBRServerSession` | Show the current server session details | `Get-VBRServerSession` |
+| Command | What it does |
+|---|---|
+| `Connect-VBRServer -Server vbr01.example.com -Credential (Get-Credential)` | Signs in to a backup server |
+| `Get-VBRServerSession` | Shows which server you're connected to |
+| `Disconnect-VBRServer` | Signs out |
 
-## Jobs
+Don't use `-ForceAcceptTlsCertificate`. It accepts a certificate without a check.
 
-| Command | Description | Example |
-|---|---|---|
-| `Get-VBRJob` | List all backup jobs | `Get-VBRJob` |
-| `Start-VBRJob` | Start a backup job immediately | `Start-VBRJob -Job (Get-VBRJob -Name "Daily Backup")` |
-| `Stop-VBRJob` | Stop a running backup job | `Stop-VBRJob -Job (Get-VBRJob -Name "Daily Backup")` |
-| `Get-VBRJobSession` | List sessions for a job | `Get-VBRJobSession -Job (Get-VBRJob -Name "Daily Backup")` |
-| `Get-VBRTaskSession` | Get task-level detail for a job session | `Get-VBRJobSession -Last | Get-VBRTaskSession` |
+## Look
 
-## Backup Repositories
+| Command | What it shows |
+|---|---|
+| `Get-VBRJob` | Backup, replication and copy jobs |
+| `Get-VBRJob -Name "Daily Backup"` | One job |
+| `Get-VBRComputerBackupJob` | Veeam Agent jobs for physical servers |
+| `Get-VBRBackupCopyJob` | Backup copy jobs |
+| `Get-VBRTapeJob` | Tape jobs |
+| `Get-VBRTapeMedium` | Tapes |
+| `Get-VBRBackupRepository` | Where backups are stored |
+| `Get-VBRBackup` | Backups on the repositories |
+| `Get-VBRRestorePoint -Name "vm01"` | Restore points of one VM |
 
-| Command | Description | Example |
-|---|---|---|
-| `Get-VBRBackupRepository` | List all configured backup repositories | `Get-VBRBackupRepository` |
-| `Add-VBRBackupRepository` | Add a new backup repository | `Add-VBRBackupRepository -Name "Repo1" -Server $srv -Folder "D:\Backups" -Type WinLocal` |
+## Find What Failed
+
+```powershell
+# Sessions of the last 24 hours that didn't end well
+$since = (Get-Date).AddHours(-24)
+$bad = Get-VBRBackupSession | Where-Object { $_.CreationTime -ge $since -and "$($_.Result)" -ne 'Success' }
+$bad | Sort-Object CreationTime | Format-Table JobName, State, Result, CreationTime
+
+# Which VMs in those sessions?
+$bad | ForEach-Object { Get-VBRTaskSession -Session $_ } | Format-Table Name, Status
+```
+
+A job that is still running has no result yet, so it's in the list too. An empty list can also mean that **no job ran**. Compare it with the jobs that you expect.
+
+Agent jobs have their own command: `Get-VBRComputerBackupJobSession`.
+
+## Start and Stop
+
+| Command | What it does |
+|---|---|
+| `Start-VBRJob -Job (Get-VBRJob -Name "Daily Backup")` | Starts a job now. Add `-RunAsync` to get the prompt back at once |
+| `Start-VBRJob -Job (Get-VBRJob -Name "Daily Backup") -RetryBackup` | Tries the failed VMs again |
+| `Start-VBRComputerBackupJob -Job (Get-VBRComputerBackupJob -Name "Servers")` | Starts an agent job |
+| `Sync-VBRBackupCopyJob -Job (Get-VBRBackupCopyJob -Name "Offsite") -ImmediateCopyLastRestorePoint` | Starts a backup copy job |
+| `Stop-VBRJob -Job (Get-VBRJob -Name "Daily Backup")` | Stops a running job |
 
 ## Restore
 
-| Command | Description | Example |
-|---|---|---|
-| `Get-VBRRestorePoint` | List available restore points | `Get-VBRRestorePoint -Name "vm01"` |
-| `Start-VBRRestoreVM` | Start a full VM restore. **It can overwrite the live VM.** | No example: protect current data, get approval and use Veeam's guide |
-| `Stop-VBRRestoreVM` | Stop an in-progress VM restore | `Stop-VBRRestoreVM -Session $session` |
-| `Get-VBRViInstantRecovery` | List active Instant Recovery sessions | `Get-VBRViInstantRecovery` |
+| Command | What it does |
+|---|---|
+| `Get-VBRInstantRecovery` | Shows the Instant Recoveries that are running |
+| `Stop-VBRInstantRecovery -InstantRecovery $ir` | Ends one. **Changes in the recovered VM are lost** if you didn't migrate it |
+| `Get-VBRRestoreSession` | Shows past restores |
 
-## Backup Copy
+There's no copy-and-paste line for a full restore here, because it can overwrite the live VM. Follow [Veeam: standard procedures](../../backup/products/veeam/operations/procedures/index.md).
 
-| Command | Description | Example |
-|---|---|---|
-| `Get-VBRBackupCopyJob` | List all backup copy jobs | `Get-VBRBackupCopyJob` |
-| `Start-VBRBackupCopyJob` | Start a backup copy job immediately | `Start-VBRBackupCopyJob -Job (Get-VBRBackupCopyJob -Name "Offsite Copy")` |
+## See also
 
-## Tape
-
-| Command | Description | Example |
-|---|---|---|
-| `Get-VBRTapeJob` | List all tape backup jobs | `Get-VBRTapeJob` |
-| `Get-VBRTapeMedium` | List tape media and status | `Get-VBRTapeMedium` |
-
-## Reporting
-
-| Command | Description | Example |
-|---|---|---|
-| `Get-VBRBackup` | List all backups on repositories | `Get-VBRBackup` |
-| `Get-VBRComputerBackup` | List agent-based (physical) backups | `Get-VBRComputerBackup` |
-
-## See Also
-
-- [Veeam Operations](../../../backup/products/veeam/operations/procedures/)
-- [Veeam Health Checks](../../../backup/products/veeam/operations/health-checks/)
-- [Veeam Troubleshooting](../../../backup/products/veeam/troubleshooting/common-issues/)
+- [Veeam: health checks](../../backup/products/veeam/operations/health-checks/index.md)
+- [Veeam: common issues](../../backup/products/veeam/troubleshooting/common-issues/index.md)
+- [All commands (Veeam)](https://helpcenter.veeam.com/docs/vbr/powershell/cmdlets.html)

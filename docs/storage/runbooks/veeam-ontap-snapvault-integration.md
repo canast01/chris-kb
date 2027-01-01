@@ -7,303 +7,175 @@ tags:
   - backup
   - data-protection
   - runbook
-description: "Cross-product runbook for integrating Veeam Backup &amp; Replication with NetApp ONTAP SnapVault."
+description: "How to back up VMware VMs with Veeam from the SnapVault copy on a second NetApp ONTAP system, so that the production storage has less work."
 ---
-
 # Veeam Backup with ONTAP SnapVault Integration
 
-*Applies to: Storage (multi-vendor)*
-
 <div class="kb-summary">
-Cross-product runbook for integrating Veeam Backup &amp; Replication with NetApp ONTAP SnapVault. Covers ONTAP SnapVault source/destination configuration, Veeam storage system registration, backup job creation with NFS datastore, SnapVault offload, restore testing, and RPO/RTO targets.
+How to let Veeam read VM backups from the SnapVault copy on a second ONTAP system, so that the production storage has less work. With limits, setup, a restore test and a safe way back.
+
+*Applies to: Veeam Backup & Replication 13.x · VMware vSphere · NetApp ONTAP 9*
 </div>
 
-![Veeam Backup with ONTAP SnapVault Integration — Diagram](../../assets/storage-runbooks-veeam-ontap-snapvault-integration-diagram.svg)
+## How It Works
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
-
-A -> B: Phase 1 ONTAP SnapVault Configuration
-B --> A: OK
-A -> B: Phase 2 Veeam Configuration
-B --> A: OK
-A -> B: Phase 3 Restore Testing
-B --> A: OK
-A -> B: RPO / RTO Reference
-B --> A: OK
-A -> B: Rollback
-B --> A: OK
-
-@enduml
+```d2
+direction: down
+vm: "VMs on the first ONTAP system"
+vault: "Snapshot copy on the second ONTAP system\nkept for the days you set"
+proxy: "Veeam proxy"
+repo: "Veeam repository\nsecond copy, for restores"
+vm -> vault: "SnapVault copies the snapshot"
+vault -> proxy: "reads the VM data here"
+proxy -> repo: "writes the backup"
 ```
 
-## Before You Begin
+1. Veeam takes a short VMware snapshot of the VMs.
+2. ONTAP takes a storage snapshot of the volume, and the VMware snapshot is removed.
+3. ONTAP copies the storage snapshot to the second system.
+4. Veeam reads the data from the **second** system and writes it to its repository.
+5. The snapshot stays on the second system for the number of days that you set.
 
-**Prerequisites:**
+You get two copies: the snapshot on the second ONTAP system and the backup in the Veeam repository.
 
-| Component | Requirement |
+## Before you begin
+
+Check these limits first. Each one can make the job fail:
+
+- **One relationship per volume:** Veeam doesn't support a source volume with several SnapMirror or SnapVault relationships
+- **Different names:** the SVMs and volumes must have different names on the two systems
+- **Mount path:** the NFS volume on the second system needs a junction path. Without it, Veeam says `Cannot find snapshot replication relationships`
+- **Snapshot folder:** `.snapshot` must be visible in the NFS volumes
+- **Not supported as the second copy:** MetroCluster, SVM-DR, synchronous SnapMirror and SnapMirror active sync
+- **No SnapLock** on these volumes
+- **ONTAPI (ZAPI):** the built-in integration needs it. Before an ONTAP upgrade, check that your version still has it
+- **Licences:** check the Veeam edition and the ONTAP licences with both vendors
+- **Peering:** the two clusters and SVMs are already peered. See [SnapMirror: procedures](../products/netapp/snapmirror/operations/procedures.md)
+
+Use an ONTAP account of its own for Veeam, with only the [rights that Veeam lists](https://helpcenter.veeam.com/docs/vbr/userguide/netapp_ontap_permissions.html). Don't use `admin`.
+
+---
+
+## Step 1: Make the SnapVault Relationship
+
+Run these on the **destination** cluster:
+
+```text
+volume create -vserver svm_vault -volume ds01_vault -aggregate aggr1 -size 20TB -type DP
+
+snapmirror create -source-path svm_vmware:nfs_ds01 -destination-path svm_vault:ds01_vault -type XDP -policy XDPDefault
+snapmirror initialize -destination-path svm_vault:ds01_vault
+```
+
+The first copy can take hours. Wait until the state is `Snapmirrored`:
+
+```text
+snapmirror show -destination-path svm_vault:ds01_vault -fields state,status,healthy,lag-time
+```
+
+Then give the volume its mount path:
+
+```text
+volume mount -vserver svm_vault -volume ds01_vault -junction-path /ds01_vault
+volume show -vserver svm_vault -volume ds01_vault -fields type,junction-path
+```
+
+There's no schedule here, because Veeam starts the copy when the job runs.
+
+## Step 2: Add Both Systems to Veeam
+
+1. Open **Storage Infrastructure** and select **Add Storage**.
+2. Select **NetApp**, then **Data ONTAP**.
+3. Enter the name of the **first** system. Select **Block or file storage for VMware vSphere**.
+4. Select the account for Veeam.
+5. Select the protocol and the backup proxies that can reach the storage.
+6. Do the same for the **second** system.
+
+Veeam reads the volumes and relationships from both. To do that again after a change:
+
+```powershell
+Get-NetAppHost                                              # both systems must be in the list
+Sync-NetAppHost -Host (Get-NetAppHost -Name "ontap-b")      # gives no message if it fails
+```
+
+`Sync-NetAppHost` doesn't tell you about a failure. Look at the volumes in the console afterwards.
+
+## Step 3: Set Up the Job
+
+In a new or existing VMware backup job:
+
+1. **Storage:** choose a proxy that you selected in step 2, a repository and the retention.
+2. **Storage → Advanced → Integration:** keep **Enable backup from storage snapshots** on.
+3. Decide what happens when a snapshot fails:
+
+    | Setting | Effect |
+    |---|---|
+    | Failover to primary storage snapshot | Reads from the production storage. The backup works, with more load there |
+    | Failover to standard backup | Makes a normal backup without a storage snapshot |
+
+    With both off, the VMs are **not backed up** when the snapshot fails.
+
+4. **Storage:** select **Configure secondary destinations for this job**.
+5. **Secondary Target:** add NetApp SnapVault. Set the number of days, and select **Use as the data source**.
+
+Veeam removes its own old snapshots on the second system. ONTAP allows only a [limited number of snapshots](../products/netapp/ontap/index.md) in a volume, so don't keep more than you need.
+
+## Step 4: Run and Check
+
+```powershell
+$job = Get-VBRJob -Name "VMware from SnapVault"
+Start-VBRJob -Job $job
+```
+
+Then check both copies:
+
+- **Veeam:** open the job session. It must say that the data was read from the storage snapshot on the second system
+- **ONTAP, second system:** the new snapshot is there
+
+```text
+volume snapshot show -vserver svm_vault -volume ds01_vault
+```
+
+## Step 5: Test a Restore
+
+A backup that you haven't restored isn't proven. This starts a copy of the VM with its **network off**, so it can't disturb the real one:
+
+```powershell
+$point = Get-VBRRestorePoint -Name "app01" | Sort-Object CreationTime -Descending | Select-Object -First 1
+$esx   = Get-VBRServer -Name "esx-test01.example.com"
+
+$ir = Start-VBRInstantRecovery -RestorePoint $point -VMName "app01-RESTORE-TEST" -Server $esx -PowerUp -Reason "Restore test"
+```
+
+Don't add `-NICsEnabled`: it connects the network. Open the VM's console and check that the system and the app start. Then remove the test copy:
+
+```powershell
+Stop-VBRInstantRecovery -InstantRecovery $ir
+```
+
+Write down how long it took. That's your real recovery time. Test a restore from the snapshot on the second system too, in the Veeam console.
+
+---
+
+## If Something Goes Wrong
+
+| What you see | Check |
 |---|---|
-| Veeam B&R | Version 12+ with Enterprise or above licence (SnapVault integration requires Enterprise) |
-| ONTAP Primary | ONTAP 9.10+; SnapMirror/SnapVault licence active; SVM with NFS datastore volume |
-| ONTAP Destination | Separate ONTAP cluster (or different SVM on same cluster) with SnapVault dest volume |
-| Cluster Peering | ONTAP cluster peer and SVM peer relationships established between primary and destination |
-| Network | Veeam server has IP connectivity to ONTAP management LIFs; intercluster LIFs peered |
-| Credentials | ONTAP vsadmin (per-SVM) or cluster-admin for Veeam storage registration |
+| `Cannot find snapshot replication relationships` | Is the volume on the second system mounted? Rescan the storage and run the job again |
+| The job reads from the production storage | Is the failover setting on? Look for the first warning in the session |
+| Normal backup without a storage snapshot | Is the proxy in the storage system's own list of proxies? |
+| `aggregate … is not in aggr-list of Vserver` | You added an SVM and not the cluster. Add the aggregate to the SVM's list |
 
-**Verify cluster peering before starting:**
+!!! danger "Don't run SnapMirror commands just to clear an error"
+    `break`, `resync`, `delete` and `release` can leave you without a good second copy. Find the cause first. See the [SnapMirror procedures](../products/netapp/snapmirror/operations/procedures.md).
 
-```bash
-# On primary ONTAP cluster
-cluster peer show
-vserver peer show
+## Go Back
 
-# On destination cluster
-cluster peer show
-vserver peer show
+Clear **Configure secondary destinations for this job** in the job. Veeam then reads from the production storage again. Run the job once and check the result. Keep the SnapVault relationship and its snapshots until you've decided about them.
 
-# Confirm intercluster LIFs are up
-network interface show -service-policy default-intercluster
-```
+## See also
 
----
-
-## Phase 1: ONTAP SnapVault Configuration
-
-### 1.1 Prepare Destination SVM and Volume
-
-```bash
-# On DESTINATION ONTAP cluster
-# Create destination SVM (if not already existing)
-vserver create -vserver svm_vault -rootvolume svm_vault_root \
-  -rootvolume-security-style unix -language C.UTF-8
-
-# Create SnapVault destination volume (DP type)
-volume create -vserver svm_vault -volume vol_vault_vmware \
-  -aggregate aggr1_vault_node01 -size 20T \
-  -type DP
-
-# Verify
-volume show -vserver svm_vault -volume vol_vault_vmware -fields type,state
-```
-
-### 1.2 Create SnapVault Policy and Schedule
-
-```bash
-# On PRIMARY ONTAP cluster — create a SnapVault policy
-snapmirror policy create -vserver svm_vmware \
-  -policy vault_policy_daily -type vault \
-  -comment "Daily SnapVault to DR cluster"
-
-# Add retention rules
-snapmirror policy add-rule -vserver svm_vmware \
-  -policy vault_policy_daily -snapmirror-label daily \
-  -keep 30
-
-snapmirror policy add-rule -vserver svm_vmware \
-  -policy vault_policy_daily -snapmirror-label weekly \
-  -keep 12
-
-# Create snapshot schedule on primary (to generate labelled snapshots)
-job schedule cron create -name daily_vault_snap \
-  -dayofweek * -hour 22 -minute 0
-
-snapshot policy create -vserver svm_vmware \
-  -policy vault_snap_policy -enabled true \
-  -schedule1 daily_vault_snap -count1 2 \
-  -snapmirror-label1 daily
-
-volume modify -vserver svm_vmware -volume vol_nfs_ds01 \
-  -snapshot-policy vault_snap_policy
-```
-
-### 1.3 Initialise SnapVault Relationship
-
-```bash
-# On PRIMARY cluster — create and initialise SnapVault relationship
-snapmirror create -source-path svm_vmware:vol_nfs_ds01 \
-  -destination-path svm_vault:vol_vault_vmware \
-  -policy vault_policy_daily -type XDP
-
-# Trigger initial baseline transfer (can take hours for large volumes)
-snapmirror initialize -destination-path svm_vault:vol_vault_vmware
-
-# Monitor transfer progress
-snapmirror show -destination-path svm_vault:vol_vault_vmware \
-  -fields state,transfer-bytes,progress
-
-# Confirm relationship is healthy once complete
-snapmirror show -destination-path svm_vault:vol_vault_vmware \
-  -fields state,lag-time,newest-snapshot
-```
-
----
-
-## Phase 2: Veeam Configuration
-
-### 2.1 Add ONTAP Storage System to Veeam
-
-```powershell
-# Veeam PowerShell — add NetApp ONTAP as managed storage
-Add-VBRStorageSystem -Name "ontap-primary" `
-  -Type NetAppOntap `
-  -Ip "<ontap-mgmt-ip>" `
-  -Credentials (Get-VBRCredentials -Name "ontap-vsadmin")
-
-# Verify the storage system is visible and volumes are discovered
-Get-VBRStorageSystem | Where-Object { $_.Name -eq "ontap-primary" }
-```
-
-> **Note:** In the Veeam console you can also navigate to **Storage Infrastructure > Add Storage > NetApp ONTAP** and use the wizard.
-
-### 2.2 Rescan Storage to Discover NFS Datastore
-
-```powershell
-# Rescan storage system to pick up vol_nfs_ds01
-$storage = Get-VBRStorageSystem -Name "ontap-primary"
-Sync-VBRStorageSystem -StorageSystem $storage
-```
-
-### 2.3 Create Backup Job with NFS Datastore Source
-
-```powershell
-# Create a new VMware backup job
-$repo       = Get-VBRBackupRepository -Name "Veeam-Repo-01"
-$vmList     = Find-VBRViEntity -Name "Production-Cluster" -VMsAndTemplates
-$storSys    = Get-VBRStorageSystem -Name "ontap-primary"
-
-$job = Add-VBRViBackupJob `
-  -Name "ONTAP-NFS-VMBackup" `
-  -Entity $vmList `
-  -BackupRepository $repo
-
-# Enable application-aware processing
-$jobOptions = Get-VBRJobOptions -Job $job
-$jobOptions.ViSourceOptions.SetStorageSnapshotOptions(
-    [Veeam.Backup.Core.BackupOptions+StorageSnapshotOptions]::SnapProvider_NetApp
-)
-Set-VBRJobOptions -Job $job -Options $jobOptions
-
-# Set schedule — daily at 23:00
-$schedule = New-VBRJobScheduleOptions -Type Daily -DailyTime "23:00"
-Set-VBRJobSchedule -Job $job -ScheduleOptions $schedule
-
-Write-Host "Job created: $($job.Name)"
-```
-
-### 2.4 Enable SnapVault Offload in Veeam
-
-SnapVault offload configuration is done through **Backup Job Properties > Storage > Secondary Target** in the Veeam console:
-
-1. Open the backup job properties.
-2. Go to **Storage** tab > click **Advanced**.
-3. Select **Integration** tab.
-4. Enable **Failover to storage snapshots** and **Keep SnapVault secondary copy**.
-5. Select the SnapVault destination SVM (`svm_vault`) and volume (`vol_vault_vmware`).
-6. Set retention to match the SnapVault policy rules (30 daily, 12 weekly).
-
-```powershell
-# Alternatively — verify SnapVault integration is active after config:
-$job = Get-VBRJob -Name "ONTAP-NFS-VMBackup"
-$job.GetStorageOptions() | Select-Object -ExpandProperty SnapVaultEnabled
-```
-
----
-
-## Phase 3: Restore Testing
-
-### 3.1 Instant VM Recovery from Veeam
-
-```powershell
-# Locate the latest restore point
-$restorePoint = Get-VBRRestorePoint -Name "app-server-01" |
-  Sort-Object CreationTime -Descending | Select-Object -First 1
-
-# Start instant VM recovery (VM runs directly from backup)
-Start-VBRInstantRecovery -RestorePoint $restorePoint `
-  -VMName "app-server-01-TEST" `
-  -Server (Get-VBRServer -Name "vcenter.corp.local") `
-  -ResourcePool (Get-VBRViResourcePool -Name "Resources") `
-  -Datastore (Get-VBRViDatastore -Name "ONTAP-NFS-DS01") `
-  -PowerUp
-
-# Monitor recovery
-Get-VBRInstantRecoverySession | Select-Object VMName,State,Duration
-```
-
-### 3.2 Granular File Restore from SnapVault Snapshot
-
-```bash
-# On DESTINATION cluster — list available SnapVault snapshots
-snapshot show -vserver svm_vault -volume vol_vault_vmware
-
-# Mount a specific snapshot as read-only clone for file browse
-volume clone create -vserver svm_vault \
-  -flexclone vol_vault_browse \
-  -parent-volume vol_vault_vmware \
-  -parent-snapshot <snapshot-name> \
-  -junction-path /vol_vault_browse
-
-# Mount the clone on a Linux recovery host (NFS)
-# mount -t nfs <vault-lif-ip>:/vol_vault_browse /mnt/restore
-```
-
-Mount it **read-only** on the recovery host, and copy out only the files that you need. Remove the clone later, in a separate step. Check the exact name with a second person first, because a clone is deleted like any other volume. [Delete a volume](../products/netapp/ontap/operations/procedures.md#delete-a-volume)
-
-```powershell
-# Or use Veeam Explorer for granular file-level restore
-Start-VBRRestoreVMFiles -RestorePoint $restorePoint `
-  -Server (Get-VBRServer -Name "vcenter.corp.local") `
-  -Reason "Granular restore test $(Get-Date -Format yyyy-MM-dd)"
-```
-
----
-
-## RPO / RTO Reference
-
-| Restore Type | RPO | RTO | Notes |
-|---|---|---|---|
-| Veeam instant VM recovery | Up to 24h (daily job) | 5–15 min | VM runs from backup repo; migrate to production when ready |
-| Veeam full VM restore | Up to 24h | 30–90 min | Depends on VM disk size and network throughput |
-| Veeam file-level restore | Up to 24h | 10–30 min | Granular; uses Veeam Explorer |
-| SnapVault clone mount | Up to 22h (snapshot schedule) | 5–10 min | Read-only; fastest for bulk file recovery |
-| SnapVault full restore | Up to 22h | 1–4h | Restores entire volume from SnapVault copy |
-
-> **RPO notes:** SnapVault snapshots are taken at 22:00 daily, giving a worst-case RPO of ~22 hours. Veeam jobs run at 23:00. To tighten RPO, add a mid-day snapshot label (e.g. `hourly`, keep 4) and a corresponding Veeam job or increase Veeam job frequency.
-
----
-
-## Rollback
-
-**If SnapVault initialisation fails:**
-
-!!! danger "Delete and retry steps removed: they could remove a backup relationship"
-    Find the cause first. Don't run `break`, `resync`, `initialize`, `delete`, `release` or `abort` just to clear an error. Some of these can replace or remove data, or leave you without a working DR copy. Keep the data and snapshots at **both** sites. Work out which copy is correct, then contact the storage team and NetApp support. Use [the SnapMirror steps](../products/netapp/snapmirror/operations/procedures.md#resync-procedure) for your exact situation. This is a general safety rule, not a vendor procedure.
-
-**If Veeam job fails due to storage snapshot errors:**
-
-```powershell
-# Disable NetApp integration and fall back to standard CBT-based backup
-$job = Get-VBRJob -Name "ONTAP-NFS-VMBackup"
-$opts = Get-VBRJobOptions -Job $job
-$opts.ViSourceOptions.UseChangeTracking = $true
-# Disable SnapVault secondary target in job properties (UI or SDK)
-Set-VBRJobOptions -Job $job -Options $opts
-```
-
----
-
-## See Also
-
-- [ONTAP Operations](/storage/products/netapp/ontap/operations/)
-- [SnapMirror Operations](/storage/products/netapp/snapmirror/operations/)
-- [SnapMirror Architecture](/storage/products/netapp/snapmirror/architecture/)
-- [Veeam Operations](/backup/products/veeam/operations/)
-- [Veeam Architecture](/backup/products/veeam/architecture/)
-- [Veeam Deploy](/backup/products/veeam/deploy/)
-- [Storage Runbooks Index](/storage/runbooks/)
+- [Veeam: architecture](../../backup/products/veeam/architecture/index.md)
+- [Veeam PowerShell cheat sheet](../../reference/cheat-sheets/veeam-powershell.md)
+- [Backup from secondary storage (Veeam)](https://helpcenter.veeam.com/docs/vbr/userguide/storage_secondary_backup_perform.html)
+- [Limits for NetApp ONTAP (Veeam)](https://helpcenter.veeam.com/docs/vbr/userguide/storage_limitations_netapp.html)

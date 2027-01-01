@@ -175,13 +175,13 @@ drive's key.
 
 ```powershell
 # Weekly check: Veeam jobs with restore points older than policy allows
-$jobs = Get-VBRJob -Type Backup
-foreach ($job in $jobs) {
-    $oldPoints = Get-VBRRestorePoint -Job $job | Where-Object {
+$backups = Get-VBRBackup
+foreach ($backup in $backups) {
+    $oldPoints = @(Get-VBRRestorePoint -Backup $backup | Where-Object {
         $_.CreationTime -lt (Get-Date).AddDays(-365)
-    }
-    if ($oldPoints) {
-        Write-Warning "Job '$($job.Name)' has $($oldPoints.Count) restore points older than 1 year — review retention policy"
+    })
+    if ($oldPoints.Count) {
+        Write-Warning "Backup '$($backup.Name)' has $($oldPoints.Count) restore points older than 1 year — review retention policy"
     }
 }
 ```

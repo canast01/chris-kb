@@ -108,7 +108,8 @@ Pattern: `ENV-SCOPE-PURPOSE`
 
 ```powershell
 # Set a GPO description / comment
-Set-GPO -Name "PROD-SERVERS-SecBaseline" -Comment "CIS L1 baseline. Last reviewed 2025-11-01. Owner: infra-sec."
+$gpo = Get-GPO -Name "PROD-SERVERS-SecBaseline"
+$gpo.Description = "CIS L1 baseline. Last reviewed 2026-12-31. Owner: infra-sec."
 
 # Generate an HTML report for a GPO before changes
 Get-GPOReport -Name "PROD-SERVERS-SecBaseline" -ReportType Html -Path "C:\Temp\pre-change-report.html"

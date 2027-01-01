@@ -19,6 +19,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — PowerShell: Windows and Veeam commands checked
+
+- **Windows:** all PowerShell commands in code blocks were compared with Microsoft's own pages. Only one of them doesn't exist, and it's fixed.
+- **Veeam:** eleven commands on two pages don't exist. The [Veeam PowerShell cheat sheet](reference/cheat-sheets/veeam-powershell.md) is new.
+- **Veeam with ONTAP SnapVault:** the [runbook](storage/runbooks/veeam-ontap-snapvault-integration.md) is rewritten from Veeam's guide, with the limits that make a job fail and a safe restore test.
+- **A new check** finds such commands and options from now on.
+
 ### 2026-12-31 — VMware: safer NSX and ESXi scripts
 
 - **NSX:** several health checks read fields that don't exist. They printed nothing, and that looked healthy. The [NSX health checks](virtualization/vmware/products/nsx/operations/health-checks.md) are new, with one tested [read-only script](virtualization/vmware/products/nsx/operations/scripts.md).

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KB site audit — 83 checks.
+KB site audit — 84 checks.
 
 Usage:
     python3 scripts/site_audit.py               # run all checks, print summary
@@ -1983,6 +1983,15 @@ from code_safety_check import problems as _code_problems
 for _p in all_md():
     for _c, _r in _code_problems(open(_p, encoding='utf-8').read()):
         warn(issues, f'{os.path.relpath(_p, DOCS)}: {_r}: {_c}')
+
+# ── Check 84: PowerShell commands of Microsoft and Veeam ─────────────────────
+# Found 2026-12-31: eleven Veeam commands that don't exist on two pages, and Set-GPO.
+issues = check(84, "PowerShell commands and options Microsoft or Veeam doesn't list")
+from powershell_cli_check import problems as _ps_problems, load as _ps_load
+_ps_ref = _ps_load()
+for _p in all_md():
+    for _c, _r in dict.fromkeys(_ps_problems(open(_p, encoding='utf-8').read(), _ps_ref)):
+        warn(issues, f'{os.path.relpath(_p, DOCS)}: {_c} {_r}')
 
 # ── Report ────────────────────────────────────────────────────────────────────
 print('\n' + '='*70)
