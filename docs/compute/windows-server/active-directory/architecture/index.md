@@ -43,15 +43,15 @@ Windows Server Active Directory forest with multi-site domain controllers, Kerbe
 
 </div>
 
-## FSMO Roles
+## The Five Special Roles
 
-| FSMO Role | Scope | Recommended DC |
+Only one domain controller at a time has each of these jobs. See [how it works](how-it-works.md#the-five-special-roles).
+
+| Role | One per | Where to put it |
 |---|---|---|
-| Schema Master | Forest-wide | Forest root DC 1 |
-| Domain Naming Master | Forest-wide | Forest root DC 1 |
-| PDC Emulator | Per domain | Most capable DC; close to users (time source) |
-| RID Master | Per domain | Same site as PDC Emulator preferred |
-| Infrastructure Master | Per domain | Not a GC DC (if single-domain, can be GC) |
-
-## Forest and Domain Hierarchy
+| PDC emulator | Domain | A fast, reliable DC at the main site |
+| RID master | Domain | The same DC |
+| Infrastructure master | Domain | Any DC, if all DCs are global catalogs |
+| Schema master | Forest | A DC in the first domain |
+| Domain naming master | Forest | The same DC as the schema master |
 

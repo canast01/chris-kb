@@ -246,7 +246,7 @@ netstat -an > C:\Logs\netstat.txt
 ## Verify resolution
 
 - `dcdiag /c /v /s:<dc-fqdn>` returns no FAILED tests
-- `repadmin /replsummary` shows 0 failures and delta < 15 minutes for all DC pairs
+- `repadmin /replsummary` shows 0 failures. Between sites, the delta may be as long as the interval of the site link (180 minutes by default)
 - `nltest /sc_query:<domain>` returns `Status = 0 0x0 NERR_Success`
 - `klist purge` then re-authenticate the affected user — login succeeds
 - `Get-WinEvent -LogName 'Directory Service' -MaxEvents 20` shows no new Error events

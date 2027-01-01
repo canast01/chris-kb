@@ -19,6 +19,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — How Active Directory, Windows and Linux work, checked again
+
+- **[How Active Directory works](compute/windows-server/active-directory/architecture/how-it-works.md)** is new and shorter. A change reaches another site only every **3 hours** by default. So a new user who is missing in a branch isn't always a fault.
+- The *infrastructure master* may be on any domain controller when all of them are global catalogs. The old page said it may not.
+- **[How Windows Server works](compute/windows-server/architecture/how-it-works/index.md):** what to look at first, and why you can't change from Server Core to the desktop later.
+- **[How Linux works](compute/linux/architecture/how-it-works/index.md):** where a start can stop, and what the numbers for memory and load really mean.
+
 ### 2027-01-01 — How PowerMax, ONTAP and Ceph work, checked again
 
 - **[How PowerMax works](storage/products/dell/powermax/architecture/how-it-works.md)** now describes the 2500 and 8500. The old page described the parts of much older models.
