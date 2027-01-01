@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Design your NSX topology: overlay vs VLAN transport, T0/T1 gateway placement, Edge cluster sizing, HA model, and north-south routing type.">
+        <meta name="description" content="Choose an NSX design: one or more Tier-0 gateways, active-active or active-standby, Edge node size and number, BGP or static routes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX Topology Decision Tree", "url": "https://chrisanastasiadis.com/reference/decision-trees/nsx-topology/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Design your NSX topology: overlay vs VLAN transport, T0/T1 gateway placement, Edge cluster sizing, HA model, and north-south routing type.", "dateModified": "2026-12-22", "datePublished": "2026-06-18"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX Topology Decision Tree", "url": "https://chrisanastasiadis.com/reference/decision-trees/nsx-topology/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Choose an NSX design: one or more Tier-0 gateways, active-active or active-standby, Edge node size and number, BGP or static routes.", "dateModified": "2027-01-01", "datePublished": "2026-06-18"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NSX Topology Decision Tree - Chris KB" />
-<meta property="og:description" content="Design your NSX topology: overlay vs VLAN transport, T0/T1 gateway placement, Edge cluster sizing, HA model, and north-south routing type." />
+<meta property="og:description" content="Choose an NSX design: one or more Tier-0 gateways, active-active or active-standby, Edge node size and number, BGP or static routes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/reference/decision-trees/nsx-topology.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/reference/decision-trees/nsx-topology/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NSX Topology Decision Tree - Chris KB" />
-<meta property="twitter:description" content="Design your NSX topology: overlay vs VLAN transport, T0/T1 gateway placement, Edge cluster sizing, HA model, and north-south routing type." />
+<meta property="twitter:description" content="Choose an NSX design: one or more Tier-0 gateways, active-active or active-standby, Edge node size and number, BGP or static routes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/reference/decision-trees/nsx-topology.png" />
 </head>
   
@@ -6160,10 +6160,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#key-design-decisions" class="md-nav__link">
+  <a href="#active-active-or-active-standby" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key design decisions
+        Active-Active or Active-Standby?
       
     </span>
   </a>
@@ -6171,10 +6171,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#important-constraints" class="md-nav__link">
+  <a href="#how-big-are-the-edge-nodes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Important constraints
+        How Big Are the Edge Nodes?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rules
       
     </span>
   </a>
@@ -6834,14 +6845,7 @@
       
       
       
-        <span class="md-tag">architecture</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">networking</span>
+        <span class="md-tag">decision-tree</span>
       
     
       
@@ -6849,6 +6853,13 @@
       
       
         <span class="md-tag">nsx</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">vmware</span>
       
     
   </nav>
@@ -6859,62 +6870,94 @@
 
 
 <h1 id="nsx-topology-decision-tree">NSX Topology Decision Tree<a class="headerlink" href="#nsx-topology-decision-tree" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: All products</em></p>
 <div class="kb-summary">
-<p>Design your NSX topology: overlay vs VLAN transport, T0/T1 gateway placement, Edge cluster sizing, HA model, and north-south routing type.</p>
+<p>How should traffic leave NSX? Choose the gateways, the mode and the size of the Edge nodes.</p>
+<p><em>Applies to: NSX 4.x and 9.x</em></p>
 </div>
-<p><img alt="NSX Topology Decision Tree diagram: Do tenants need separate routing?, One Tier-0 Tier-1 for each zone, Must they also have separate Edge nodes?" src="kroki-generated-608536d9-3f3a-3108-bfe1-01502ac2d284.svg" /></p>
-<h2 id="key-design-decisions">Key design decisions<a class="headerlink" href="#key-design-decisions" title="Permanent link">&para;</a></h2>
+<p><img alt="NSX Topology Decision Tree diagram: Must customers be separate?, One Tier-0, and one Tier-1 per zone, Own Edge nodes too?, VRF gateways on one Tier-0" src="kroki-generated-d1b64657-7b3c-3959-9941-20705877d1ad.svg" /></p>
+<p><strong>Start simple.</strong> One Tier-0 with a few Tier-1 gateways is enough for most companies. You can add more later.</p>
+<h2 id="active-active-or-active-standby">Active-Active or Active-Standby?<a class="headerlink" href="#active-active-or-active-standby" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Decision</th>
-<th>Option A</th>
-<th>Option B</th>
-<th>Tiebreaker</th>
+<th></th>
+<th>Active-active</th>
+<th>Active-standby</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Tenant model</td>
-<td>VRF-Lite (shared T0)</td>
-<td>Dedicated T0 per tenant</td>
-<td>Strict compliance → dedicated</td>
+<td>Edge nodes that carry traffic</td>
+<td>All, up to 8</td>
+<td>One. The other one waits</td>
 </tr>
 <tr>
-<td>Routing</td>
-<td>Static routes</td>
-<td>eBGP to ToR</td>
-<td>Production → always BGP</td>
+<td>Good for</td>
+<td>A lot of traffic in and out</td>
+<td>VPN, or simple setups</td>
 </tr>
 <tr>
-<td>Edge size</td>
-<td>VM: Medium (under 2 Gbps), Large (2–10 Gbps), Extra Large (more, or Layer 7 services)</td>
-<td>Bare-metal</td>
-<td>Small is for proof of concept only</td>
-</tr>
-<tr>
-<td>T0 HA</td>
-<td>Active/Standby</td>
-<td>Active/Active (ECMP)</td>
-<td>Stateful NAT → Active/Standby, or stateful Active/Active</td>
+<td>NAT and firewall on the Tier-0</td>
+<td>Only in <em>stateful</em> mode, from 4.0.1.1</td>
+<td>Yes</td>
 </tr>
 </tbody>
 </table>
-<h2 id="important-constraints">Important constraints<a class="headerlink" href="#important-constraints" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>ECMP</strong> needs an active-active T0. It works with BGP <strong>and</strong> with static routes, up to 8 paths. See the <a href="https://nsx.techzone.vmware.com/resource/nsx-reference-design-guide">NSX Reference Design Guide</a>.</li>
-<li><strong>Stateful services</strong> normally run on one active Edge, so put them on an active-standby gateway. NSX 4.0.1.1 and later can also run some of them, such as NAT and firewall, on stateful active-active gateways.</li>
-<li><strong>Bare-metal Edge</strong> requires a dedicated physical server — cannot share with ESXi hypervisor workloads.</li>
-<li><strong>VRF-Lite</strong> on a T0 requires NSX 3.1+ and separate uplink interfaces per VRF.</li>
-<li>Minimum Edge cluster size for production: <strong>2 nodes</strong> (HA). For ECMP: <strong>2–8 nodes</strong>.</li>
+<li><strong>The usual design:</strong> Tier-0 active-active, and NAT or firewall on the <strong>Tier-1</strong></li>
+<li><em>Stateful</em> active-active needs an <strong>even</strong> number of Edge nodes. It can't do VPN (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/advanced-network-management/tier-0-gateways/stateful-services-on-tier-0-and-tier-1-gateways.html">Broadcom</a>)</li>
+<li>You can't change the mode easily later. Decide before you build</li>
+</ul>
+<h2 id="how-big-are-the-edge-nodes">How Big Are the Edge Nodes?<a class="headerlink" href="#how-big-are-the-edge-nodes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Size</th>
+<th>CPU, memory</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Small</td>
+<td>2, 4 GB</td>
+<td>Tests only</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>4, 8 GB</td>
+<td>Less than 2 Gbit/s, without layer 7</td>
+</tr>
+<tr>
+<td>Large</td>
+<td>8, 32 GB</td>
+<td>2 to 10 Gbit/s. <strong>Good default for production</strong></td>
+</tr>
+<tr>
+<td>Extra Large</td>
+<td>16, 64 GB</td>
+<td>Several Gbit/s with layer 7 load balancer or VPN</td>
+</tr>
+<tr>
+<td>Physical server</td>
+<td></td>
+<td>The most traffic, and the fastest failover</td>
+</tr>
+</tbody>
+</table>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-0/installation-guide/preparing-for-installation/system-requirements/nsx-edge-vm-system-requirements.html">Edge requirements</a>.</p>
+<h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>At least two Edge nodes, on two different hosts.</strong> Otherwise one failed host stops all traffic</li>
+<li><strong>BGP in production.</strong> It notices a broken path. Static routes are fine for small sites</li>
+<li>The network between hosts needs an MTU of at least 1600</li>
+<li>Load balancer and VPN don't work on a VRF gateway. Put them on a Tier-1</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../cheat-sheets/nsx/">NSX Cheat Sheet</a></li>
-<li><a href="../../../virtualization/vmware/products/nsx/architecture/">NSX Architecture</a></li>
-<li><a href="../../interaction-map/network/">NSX Network Interaction Map</a></li>
-<li><a href="../">Back to Decision Trees</a></li>
+<li><a href="../../../virtualization/vmware/products/nsx/architecture/design-standards/">NSX design standards</a></li>
+<li><a href="../../interaction-map/network/">Network map</a></li>
+<li><a href="../">Decision trees</a></li>
 </ul>
 
 
@@ -6938,7 +6981,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 07:36:18 UTC"><span class="timeago" datetime="2026-12-22T07:36:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 07:36:18 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 03:41:50 UTC"><span class="timeago" datetime="2027-01-01T03:41:50+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 03:41:50 UTC">2027-01-01</span>
   </span>
 
     

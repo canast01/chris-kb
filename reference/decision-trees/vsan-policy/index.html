@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Choose the right vSAN storage policy: FTT level, RAID type (mirror vs erasure coding), encryption, and dedup/compression based on cluster size and requirements.">
+        <meta name="description" content="Choose a vSAN storage policy: how many failures it survives, RAID type, number of hosts and space needed, for OSA and ESA clusters.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN Storage Policy Decision Tree", "url": "https://chrisanastasiadis.com/reference/decision-trees/vsan-policy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Choose the right vSAN storage policy: FTT level, RAID type (mirror vs erasure coding), encryption, and dedup/compression based on cluster size and requirements.", "dateModified": "2027-01-01", "datePublished": "2026-06-18"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN Storage Policy Decision Tree", "url": "https://chrisanastasiadis.com/reference/decision-trees/vsan-policy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Choose a vSAN storage policy: how many failures it survives, RAID type, number of hosts and space needed, for OSA and ESA clusters.", "dateModified": "2027-01-01", "datePublished": "2026-06-18"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSAN Storage Policy Decision Tree - Chris KB" />
-<meta property="og:description" content="Choose the right vSAN storage policy: FTT level, RAID type (mirror vs erasure coding), encryption, and dedup/compression based on cluster size and requirements." />
+<meta property="og:description" content="Choose a vSAN storage policy: how many failures it survives, RAID type, number of hosts and space needed, for OSA and ESA clusters." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/reference/decision-trees/vsan-policy.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/reference/decision-trees/vsan-policy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSAN Storage Policy Decision Tree - Chris KB" />
-<meta property="twitter:description" content="Choose the right vSAN storage policy: FTT level, RAID type (mirror vs erasure coding), encryption, and dedup/compression based on cluster size and requirements." />
+<meta property="twitter:description" content="Choose a vSAN storage policy: how many failures it survives, RAID type, number of hosts and space needed, for OSA and ESA clusters." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/reference/decision-trees/vsan-policy.png" />
 </head>
   
@@ -6188,10 +6188,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#quick-reference" class="md-nav__link">
+  <a href="#how-much-space-how-many-hosts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Quick reference
+        How Much Space, How Many Hosts?
       
     </span>
   </a>
@@ -6199,10 +6199,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-rules" class="md-nav__link">
+  <a href="#rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key rules
+        Rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
       
     </span>
   </a>
@@ -6834,14 +6845,14 @@
       
       
       
-        <span class="md-tag">architecture</span>
+        <span class="md-tag">decision-tree</span>
       
     
       
       
       
       
-        <span class="md-tag">storage</span>
+        <span class="md-tag">vmware</span>
       
     
       
@@ -6859,81 +6870,85 @@
 
 
 <h1 id="vsan-storage-policy-decision-tree">vSAN Storage Policy Decision Tree<a class="headerlink" href="#vsan-storage-policy-decision-tree" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: All products</em></p>
 <div class="kb-summary">
-<p>Choose the right vSAN storage policy: FTT level, RAID type (mirror vs erasure coding), encryption, and dedup/compression based on cluster size and requirements.</p>
+<p>Which vSAN policy fits? It depends on the architecture, the number of hosts, and how many failures a VM must survive.</p>
+<p><em>Applies to: vSAN 8 and 9, OSA and ESA</em></p>
 </div>
-<p><img alt="vSAN Storage Policy Decision Tree diagram: How many failures must it survive?, Architecture?, RAID-5 3 or more hosts, 4 or more hosts, all-flash?" src="kroki-generated-6dede5dc-22d6-35e7-983c-997df04285f4.svg" /></p>
-<h2 id="quick-reference">Quick reference<a class="headerlink" href="#quick-reference" title="Permanent link">&para;</a></h2>
+<p><img alt="vSAN Storage Policy Decision Tree diagram: ESA or OSA?, 6 or more hosts?, 6 or more hosts, all-flash?, RAID-6 survives 2, RAID-5 survives 1" src="kroki-generated-4f306007-c161-33a8-9e1c-754c940ae6d3.svg" /></p>
+<p><em>Survives</em> is what vSphere calls <strong>failures to tolerate</strong> (FTT). Look up the architecture at the cluster: <strong>Configure → vSAN → Services</strong>.</p>
+<h2 id="how-much-space-how-many-hosts">How Much Space, How Many Hosts?<a class="headerlink" href="#how-much-space-how-many-hosts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>FTT</th>
-<th>RAID</th>
-<th>Min hosts</th>
-<th>Overhead</th>
-<th>Use case</th>
+<th>Survives</th>
+<th>Type</th>
+<th>Fewest hosts</th>
+<th>100 GB of data needs</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1</td>
-<td>RAID-1 Mirror</td>
+<td>RAID-1 (mirror)</td>
 <td>3</td>
-<td>2×</td>
-<td>Small clusters, dev/test</td>
+<td>200 GB</td>
 </tr>
 <tr>
 <td>1</td>
-<td>RAID-5 EC (OSA)</td>
+<td>RAID-5 on <strong>OSA</strong> (3+1)</td>
 <td>4</td>
-<td>1.33×</td>
-<td>Production, ≥4 nodes, all-flash</td>
+<td>133 GB</td>
 </tr>
 <tr>
 <td>1</td>
-<td>RAID-5 EC (ESA)</td>
+<td>RAID-5 on <strong>ESA</strong> (2+1)</td>
 <td>3</td>
-<td>1.5× (2+1), or 1.25× (4+1) with 6 or more hosts</td>
-<td>Production</td>
+<td>150 GB</td>
 </tr>
 <tr>
-<td>2</td>
-<td>RAID-1 Mirror</td>
-<td>5</td>
-<td>3×</td>
-<td>Critical workloads, small cluster</td>
-</tr>
-<tr>
-<td>2</td>
-<td>RAID-6 EC</td>
+<td>1</td>
+<td>RAID-5 on <strong>ESA</strong> (4+1)</td>
 <td>6</td>
-<td>1.5×</td>
-<td>Production, best efficiency</td>
+<td>125 GB</td>
+</tr>
+<tr>
+<td>2</td>
+<td>RAID-6 (4+2)</td>
+<td>6</td>
+<td>150 GB</td>
+</tr>
+<tr>
+<td>2</td>
+<td>RAID-1</td>
+<td>5</td>
+<td>300 GB</td>
 </tr>
 <tr>
 <td>3</td>
-<td>RAID-1 Mirror</td>
+<td>RAID-1</td>
 <td>7</td>
-<td>4×</td>
-<td>Mission-critical only</td>
+<td>400 GB</td>
 </tr>
 </tbody>
 </table>
-<h2 id="key-rules">Key rules<a class="headerlink" href="#key-rules" title="Permanent link">&para;</a></h2>
+<p>On ESA, vSAN chooses between 2+1 and 4+1 itself. In VCF 9.1 with <em>Auto-RAID</em>, RAID-5 is always 2+1 (<a href="https://www.vmware.com/docs/vmw-vsan-space-efficiency">VMware</a>).</p>
+<p><strong>Plan one host more than the table says.</strong> Then vSAN can repair itself when a host fails.</p>
+<h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>FTT=1 + RAID-5</strong> needs at least 4 hosts on OSA (3 data + 1 parity). ESA can use 2 data + 1 parity, which needs at least 3 hosts.</li>
-<li><strong>FTT=2 + RAID-6</strong> needs at least 6 hosts (4 data + 2 parity).</li>
-<li><strong>Data-at-rest encryption</strong> on vSAN OSA <strong>works with deduplication and compression</strong>. vSAN deduplicates and compresses the data first, then encrypts it. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/vsan-deployment-administration-and-monitoring/administering-vmware-vsan/using-encryption-in-a-vsan-cluster-1/vsan-data-at-rest-encryption.html">vSAN Data-At-Rest Encryption</a>.</li>
-<li><strong>vSAN ESA</strong> 8.x has compression but no deduplication. Global deduplication is generally available from VCF 9.1, where it also works with data-at-rest encryption.</li>
-<li>Policies are applied per-VM or per-VMDK via SPBM in vCenter → Policies and Profiles.</li>
+<li><strong>ESA:</strong> RAID-5 and RAID-6 are as fast as a mirror. So there's hardly a reason for RAID-1</li>
+<li><strong>OSA:</strong> RAID-5 and RAID-6 need all-flash. They cost more work for each write. For databases that write a lot, compare with RAID-1</li>
+<li><strong>Survives 0</strong> is only for data that you can lose</li>
+<li><strong>A policy change rebuilds the data.</strong> That needs free space and time. Try it with one VM, not with the default policy of the cluster</li>
+<li><strong>Encryption:</strong> on OSA it works together with deduplication and compression. Turning it on later rewrites all the data</li>
+<li><strong>Deduplication on ESA</strong> needs VCF 9.1. Version 8 has only compression there</li>
 </ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<p><a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/vsan-deployment-administration-and-monitoring/administering-vmware-vsan/increasing-space-efficiency-in-a-vsan-cluster/using-raid-5-6-erasure-coding-in-vsan-cluster.html">RAID types and hosts</a>, <a href="https://www.vmware.com/docs/vmw-vsan-faqs">vSAN questions and answers</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../cheat-sheets/vsan/">vSAN Cheat Sheet</a></li>
-<li><a href="../../../virtualization/vmware/products/vsan/architecture/">vSAN Architecture</a></li>
-<li><a href="../../../virtualization/vmware/products/vsan/operations/procedures/">vSAN Operations</a></li>
-<li><a href="../">Back to Decision Trees</a></li>
+<li><a href="../../../virtualization/vmware/products/vsan/operations/procedures/">Create and apply a policy</a></li>
+<li><a href="../../../virtualization/vmware/operations/runbooks/vsan-capacity-check/">vSAN capacity check</a></li>
+<li><a href="../">Decision trees</a></li>
 </ul>
 
 
@@ -6957,7 +6972,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 03:41:50 UTC"><span class="timeago" datetime="2027-01-01T03:41:50+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 03:41:50 UTC">2027-01-01</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How ESXi, vCenter, and PowerCLI interact — vSphere API protocols, hostd, govmomi, and integration with NSX, vSAN, VCF, and Tanzu.">
+        <meta name="description" content="How ESXi, vCenter, PowerCLI and other tools talk to each other: ports, APIs, and what works when vCenter is down.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Compute Domain — Interaction Map - Chris KB</title>
+        <title>Compute — Interaction Map - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Compute Domain — Interaction Map", "url": "https://chrisanastasiadis.com/reference/interaction-map/compute/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How ESXi, vCenter, and PowerCLI interact — vSphere API protocols, hostd, govmomi, and integration with NSX, vSAN, VCF, and Tanzu.", "dateModified": "2026-12-22", "datePublished": "2026-06-18"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Compute — Interaction Map", "url": "https://chrisanastasiadis.com/reference/interaction-map/compute/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How ESXi, vCenter, PowerCLI and other tools talk to each other: ports, APIs, and what works when vCenter is down.", "dateModified": "2027-01-01", "datePublished": "2026-06-18"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Compute Domain — Interaction Map - Chris KB" />
-<meta property="og:description" content="How ESXi, vCenter, and PowerCLI interact — vSphere API protocols, hostd, govmomi, and integration with NSX, vSAN, VCF, and Tanzu." />
+<meta property="og:title" content="Compute — Interaction Map - Chris KB" />
+<meta property="og:description" content="How ESXi, vCenter, PowerCLI and other tools talk to each other: ports, APIs, and what works when vCenter is down." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/reference/interaction-map/compute.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/reference/interaction-map/compute/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Compute Domain — Interaction Map - Chris KB" />
-<meta property="twitter:description" content="How ESXi, vCenter, and PowerCLI interact — vSphere API protocols, hostd, govmomi, and integration with NSX, vSAN, VCF, and Tanzu." />
+<meta property="twitter:title" content="Compute — Interaction Map - Chris KB" />
+<meta property="twitter:description" content="How ESXi, vCenter, PowerCLI and other tools talk to each other: ports, APIs, and what works when vCenter is down." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/reference/interaction-map/compute.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#compute-domain-interaction-map" class="md-skip">
+        <a href="#compute-interaction-map" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Compute Domain — Interaction Map
+              Compute — Interaction Map
             
           </span>
         </div>
@@ -6251,7 +6251,7 @@
   <span class="md-ellipsis">
     
   
-    Automation Domain — Interaction Map
+    Automation — Interaction Map
   
 
     
@@ -6288,7 +6288,7 @@
   <span class="md-ellipsis">
     
   
-    Compute Domain — Interaction Map
+    Compute — Interaction Map
   
 
     
@@ -6306,7 +6306,7 @@
   <span class="md-ellipsis">
     
   
-    Compute Domain — Interaction Map
+    Compute — Interaction Map
   
 
     
@@ -6332,10 +6332,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#integration-summary" class="md-nav__link">
+  <a href="#who-talks-to-whom" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Integration summary
+        Who Talks to Whom
       
     </span>
   </a>
@@ -6343,10 +6343,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-api-endpoints" class="md-nav__link">
+  <a href="#two-apis" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key API endpoints
+        Two APIs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rules
       
     </span>
   </a>
@@ -6836,7 +6847,7 @@
     
     <a href="../automation/" class="kb-topnav__link kb-topnav__link--prev" id="kb-prev-link">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Automation Domain — Interaction Map</span>
+      <span class="kb-topnav__title">Automation — Interaction Map</span>
     </a>
     
 
@@ -6869,21 +6880,7 @@
       
       
       
-        <span class="md-tag">compute</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">esxi</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">vcenter</span>
+        <span class="md-tag">vmware</span>
       
     
   </nav>
@@ -6893,105 +6890,86 @@
   
 
 
-<h1 id="compute-domain-interaction-map">Compute Domain — Interaction Map<a class="headerlink" href="#compute-domain-interaction-map" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: All products</em></p>
+<h1 id="compute-interaction-map">Compute — Interaction Map<a class="headerlink" href="#compute-interaction-map" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How ESXi, vCenter, and PowerCLI interact — vSphere API protocols, hostd, govmomi, and integration with NSX, vSAN, VCF, and Tanzu.</p>
+<p>How the hosts, vCenter and your tools talk to each other.</p>
+<p><em>Applies to: vSphere 8. In VCF 9, some names have changed</em></p>
 </div>
-<p><img alt="Compute Domain Interaction Map" src="../../../assets/interaction-map-compute.svg" /></p>
-<h2 id="integration-summary">Integration summary<a class="headerlink" href="#integration-summary" title="Permanent link">&para;</a></h2>
+<p><img alt="Compute — Interaction Map diagram: PowerCLI, backup, monitoring, vSphere Client (browser), vCenter, ESXi hosts, VMs, UDP 902: I&#x27;m alive, runs" src="kroki-generated-b106aa0b-5623-306d-b3ac-e7cd28b66896.svg" /></p>
+<h2 id="who-talks-to-whom">Who Talks to Whom<a class="headerlink" href="#who-talks-to-whom" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>From</th>
 <th>To</th>
-<th>Protocol / API</th>
-<th>Notes</th>
+<th>Port</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>ESXi</td>
+<td>Browser, PowerCLI, tools</td>
 <td>vCenter</td>
-<td>vSphere API (hostd on :443)</td>
-<td>ESXi host agent reports state to vpxd</td>
+<td>TCP 443</td>
+<td>Everything</td>
 </tr>
 <tr>
 <td>vCenter</td>
-<td>ESXi</td>
-<td>vSphere API (vpxd → hostd)</td>
-<td>vCenter pushes config, DRS decisions</td>
+<td>Hosts</td>
+<td>TCP 443 and 902</td>
+<td>Give orders, read data</td>
 </tr>
 <tr>
+<td>Hosts</td>
 <td>vCenter</td>
-<td>vSAN</td>
-<td>SPBM / kernel module</td>
-<td>Policies assigned at vCenter; enforced in ESXi</td>
+<td><strong>UDP 902</strong></td>
+<td>"I'm alive", every 10 seconds</td>
 </tr>
 <tr>
-<td>vCenter</td>
-<td>NSX</td>
-<td>NSX Manager REST</td>
-<td>NSX plugin registers with vCenter; DFW sync</td>
-</tr>
-<tr>
-<td>PowerCLI</td>
-<td>vCenter</td>
-<td>govmomi / SDK over :443</td>
-<td><code>Connect-VIServer</code>; SSO session token</td>
-</tr>
-<tr>
-<td>VCF</td>
-<td>vCenter</td>
-<td>SDDC Manager REST API</td>
-<td>VCF deploys, patches, and manages vCenter lifecycle</td>
-</tr>
-<tr>
-<td>Tanzu</td>
-<td>vCenter</td>
-<td>WCP / vSphere API</td>
-<td>Supervisor cluster registers with vCenter; <code>kubectl vsphere login</code></td>
+<td>Browser, PowerCLI</td>
+<td>One host</td>
+<td>TCP 443</td>
+<td>Only when vCenter is down</td>
 </tr>
 </tbody>
 </table>
-<h2 id="key-api-endpoints">Key API endpoints<a class="headerlink" href="#key-api-endpoints" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># vCenter REST API (new, preferred)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>GET<span class="w"> </span>https://vcenter/api/vcenter/vm
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>GET<span class="w"> </span>https://vcenter/api/vcenter/host
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># vCenter SOAP API (legacy, used by older tools)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>https://vcenter/sdk
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># ESXi host agent (direct host access)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>https://esxi-host/sdk<span class="w">                         </span><span class="c1"># hostd API</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>Does vCenter hear nothing for 60 seconds? Then the host is <em>Not Responding</em>, <strong>although its VMs may be fine</strong>. A firewall that blocks UDP 902 is a common cause (<a href="https://knowledge.broadcom.com/external/article/318647">KB 318647</a>).</p>
+<p>The full list: <a href="../../../virtualization/vmware/products/vcenter/architecture/ports/">vCenter ports</a>.</p>
+<h2 id="two-apis">Two APIs<a class="headerlink" href="#two-apis" title="Permanent link">&para;</a></h2>
+<p>vCenter has two, and both are in use:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>API</th>
+<th>Address</th>
+<th>Used by</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td>Web Services (SOAP)</td>
+<td><code>https://&lt;vcenter&gt;/sdk</code></td>
+<td>PowerCLI, pyVmomi, most backup products</td>
 </tr>
 <tr>
-<td><code>HTTP/1.1 401 Unauthorized</code></td>
-<td>Authenticate with valid vCenter credentials using <code>-u username</code> or by obtaining a session token via the <code>/api/session</code> endpoint first.</td>
+<td>Automation (REST)</td>
+<td><code>https://&lt;vcenter&gt;/api</code></td>
+<td>New tools and scripts</td>
 </tr>
 </tbody>
 </table>
-</div>
+<p>Hosts have only the first one: <code>https://&lt;host&gt;/sdk</code>. So a script for the REST API can't work with a single host.</p>
+<h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Work through vCenter,</strong> not on the host. vCenter doesn't always notice direct changes at once</li>
+<li>Each tool gets <strong>its own account</strong> with only the rights that it needs</li>
+<li><strong>Never switch off the certificate check.</strong> Give the tool the CA certificate instead</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../cheat-sheets/esxi/">ESXi Cheat Sheet</a></li>
-<li><a href="../../cheat-sheets/vcenter/">vCenter Cheat Sheet</a></li>
-<li><a href="../../cheat-sheets/powercli/">PowerCLI Cheat Sheet</a></li>
-<li><a href="../">Back to Interaction Map</a></li>
+<li><a href="../management/">Management map</a></li>
+<li><a href="../../cheat-sheets/powercli/">PowerCLI cheat sheet</a></li>
+<li><a href="../../../virtualization/vmware/products/vcenter/architecture/">vCenter architecture</a></li>
 </ul>
 
 
@@ -7015,7 +6993,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 03:41:50 UTC"><span class="timeago" datetime="2027-01-01T03:41:50+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 03:41:50 UTC">2027-01-01</span>
   </span>
 
     
@@ -7052,7 +7030,7 @@
     
     <a href="../automation/" class="kb-topnav__link kb-topnav__link--prev">
       <span class="kb-topnav__arrow">&#8592;</span>
-      <span class="kb-topnav__title">Automation Domain — Interaction Map</span>
+      <span class="kb-topnav__title">Automation — Interaction Map</span>
     </a>
     
 
@@ -7072,7 +7050,7 @@
   
   <nav class="kb-mobile-nav" aria-label="Mobile navigation">
     
-    <a href="../automation/" class="kb-mobile-nav__btn" title="Previous: Automation Domain — Interaction Map">
+    <a href="../automation/" class="kb-mobile-nav__btn" title="Previous: Automation — Interaction Map">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
     </a>
     
@@ -7104,7 +7082,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../automation/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Automation Domain — Interaction Map">
+          <a href="../automation/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Automation — Interaction Map">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -7114,7 +7092,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Automation Domain — Interaction Map
+                Automation — Interaction Map
               </div>
             </div>
           </a>

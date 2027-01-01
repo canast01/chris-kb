@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common questions about Security Operations operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.">
+        <meta name="description" content="Short answers about log retention, new log sources, too many alerts, slow searches and backup of rules in a SIEM.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Security Operations — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/security/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common questions about Security Operations operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section.", "dateModified": "2026-12-31", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Security Operations — Frequently Asked Questions", "url": "https://chrisanastasiadis.com/security/operations/faq/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Short answers about log retention, new log sources, too many alerts, slow searches and backup of rules in a SIEM.", "dateModified": "2027-01-01", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Security Operations — Frequently Asked Questions - Chris KB" />
-<meta property="og:description" content="Common questions about Security Operations operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="og:description" content="Short answers about log retention, new log sources, too many alerts, slow searches and backup of rules in a SIEM." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/operations/faq.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/operations/faq/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Security Operations — Frequently Asked Questions - Chris KB" />
-<meta property="twitter:description" content="Common questions about Security Operations operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section." />
+<meta property="twitter:description" content="Short answers about log retention, new log sources, too many alerts, slow searches and backup of rules in a SIEM." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/operations/faq.png" />
 </head>
   
@@ -3568,10 +3568,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#general" class="md-nav__link">
+  <a href="#logs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        General
+        Logs
       
     </span>
   </a>
@@ -3579,10 +3579,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#configuration" class="md-nav__link">
+  <a href="#alerts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Configuration
+        Alerts
       
     </span>
   </a>
@@ -3590,32 +3590,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#operations" class="md-nav__link">
+  <a href="#running-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Operations
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#troubleshooting" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Troubleshooting
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#backup-and-recovery" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Backup and Recovery
+        Running It
       
     </span>
   </a>
@@ -3626,7 +3604,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See Also
+        See also
       
     </span>
   </a>
@@ -6974,14 +6952,14 @@
       
       
       
-        <span class="md-tag">operations</span>
+        <span class="md-tag">security</span>
       
     
       
       
       
       
-        <span class="md-tag">security</span>
+        <span class="md-tag">siem</span>
       
     
   </nav>
@@ -6992,39 +6970,52 @@
 
 
 <h1 id="security-operations-frequently-asked-questions">Security Operations — Frequently Asked Questions<a class="headerlink" href="#security-operations-frequently-asked-questions" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: All products (Security)</em></p>
 <div class="kb-summary">
-<p>Common questions about Security Operations operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.</p>
+<p>Short answers about logs, alerts and the SIEM, the system that collects and searches them.</p>
+<p><em>Applies to: Any SIEM, such as Splunk, Microsoft Sentinel or Graylog</em></p>
 </div>
-<h2 id="general">General<a class="headerlink" href="#general" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I check the version and health of core security tooling?</strong>
-A: Check SIEM version in the platform admin UI. Verify EDR agent versions on endpoints via your EDR console (target: 100% of managed endpoints on current version). Check firewall firmware versions against vendor advisories.</p>
-<p><strong>Q: How do I check the current Security Operations version?</strong>
-A: <code>Check SIEM → Admin → System Health; EDR console → Endpoints → Agent Version</code></p>
-<h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p><strong>Q: What is the default log retention period and when should it change?</strong>
-A: 90 days hot storage is a common default. Increase to 12 months for PCI-DSS, SOX, or GDPR compliance. Archive to cold storage (S3 Glacier) for 3-7 years. Define retention per log type in your data classification policy.</p>
-<p><strong>Q: How do I enable UEBA (User and Entity Behaviour Analytics) in the SIEM?</strong>
-A: Most modern SIEMs (Splunk UBA, Microsoft Sentinel) include UEBA. Enable via Admin → Settings → Analytics. Requires minimum 30 days of baseline data before generating meaningful anomaly alerts. Tune initial alert thresholds to reduce noise.</p>
-<h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How do I upgrade SIEM infrastructure without losing log ingestion?</strong>
-A: Deploy the new SIEM version in parallel. Redirect log sources incrementally (10% at a time). Monitor ingestion gaps. Once validated, redirect all sources. Decommission the old SIEM after 2 weeks of parallel run.</p>
-<p><strong>Q: What is the correct procedure to add a new log source to the SIEM?</strong>
-A: Identify the log format (syslog, CEF, JSON). Configure the source to forward logs to the SIEM collector. Create a parsing rule for the log format. Build detection rules for the source's key events. Test with sample log injection.</p>
-<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p><strong>Q: SIEM alert volume spiked 10x overnight. What does it mean?</strong>
-A: Either a real security event or a detection rule producing false positives (misconfigured threshold, new system added). Check the alert source — if a single rule is generating all alerts, tune the rule. If multiple rules, investigate as potential incident.</p>
-<p><strong>Q: SIEM search queries are timing out — where do I start?</strong>
-A: Optimise queries: narrow time range, use indexed fields, avoid wildcards at the start of search terms. Check ingestion rate — if above capacity, scale out indexers. Review dashboard queries — auto-refreshing wide-range searches are common culprits.</p>
-<h2 id="backup-and-recovery">Backup and Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
-<p><strong>Q: How often should I back up SIEM configuration?</strong>
-A: Export SIEM configuration (detection rules, dashboards, saved searches) weekly via API or config-as-code (Splunk: <code>.conf</code> files in Git; Sentinel: ARM templates). Log data itself is protected by the SIEM's storage replication.</p>
-<p><strong>Q: Can I restore deleted detection rules without a full SIEM restore?</strong>
-A: Yes — if rules are version-controlled in Git, restore with <code>git checkout</code>. For Splunk, rules in <code>$SPLUNK_HOME/etc/apps/</code> can be restored from backup. Microsoft Sentinel rules can be redeployed from exported ARM/Bicep templates.</p>
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
+<p><strong>Q: How long should we keep logs?</strong></p>
+<p>As long as your rules say. PCI DSS, for example, asks for <strong>12 months</strong>, with the last 3 months ready to search. GDPR gives no number: keep personal data only as long as you need it. Ask your data protection contact, then write it down. See <a href="../log-retention/">Log Retention</a>.</p>
+<p><strong>Q: Which logs do we need first?</strong></p>
+<p>Sign-ins (Active Directory, VPN, cloud), changes to admin rights, firewalls, and the backup system. Start with these four, and do them well.</p>
+<p><strong>Q: How do I add a new source?</strong></p>
+<ol>
+<li>Ask what the logs are for. A log that nobody uses only costs money</li>
+<li>Send it encrypted, if the source can do that</li>
+<li>Check that time, computer name and user are read correctly</li>
+<li>Do something on the source that must show up, such as a failed sign-in, and look for it</li>
+<li><strong>Create an alarm for silence:</strong> no log from this source for some hours</li>
+</ol>
+<p><strong>Q: How do I notice that a source has stopped?</strong></p>
+<p>Only with an alarm for it. A quiet source looks the same as a healthy one. This is the most common gap.</p>
+<h2 id="alerts">Alerts<a class="headerlink" href="#alerts" title="Permanent link">&para;</a></h2>
+<p><strong>Q: There are ten times more alerts since last night. What now?</strong></p>
+<p>Don't switch anything off yet.</p>
+<ol>
+<li>Is it <strong>one rule</strong> or many? One user, or one computer?</li>
+<li>What changed yesterday: a new rule, a new system, an update?</li>
+<li>Can't you explain it? Treat it as a real incident: <a href="../../incident-handling/">Incident handling</a></li>
+<li>If it's a false alarm, make the rule more exact. Write down why, and who agreed</li>
+</ol>
+<p><strong>Q: May I switch off a rule that's always wrong?</strong></p>
+<p>Repair it first. If you have to switch it off, set an end date and tell the team. Otherwise nobody remembers it.</p>
+<p><strong>Q: What does UEBA mean?</strong></p>
+<p><em>User and entity behavior analytics.</em> The system learns what's normal for a person or computer, and reports what's unusual. It needs some weeks to learn. It doesn't replace fixed rules.</p>
+<h2 id="running-it">Running It<a class="headerlink" href="#running-it" title="Permanent link">&para;</a></h2>
+<p><strong>Q: Searches are very slow. Where do I start?</strong></p>
+<p>Shorten the time range first. Then search in fields instead of the whole text, and don't begin a word with <code>*</code>. Look for dashboards that repeat a big search every minute.</p>
+<p><strong>Q: How do I update the SIEM without losing logs?</strong></p>
+<p>Follow the maker's order. Before you start, check whether the senders keep their logs while the SIEM is down, and for how long. Plain syslog over UDP keeps nothing. Afterwards, look for a gap in the time.</p>
+<p><strong>Q: What do I back up?</strong></p>
+<p>Rules, dashboards, saved searches and user roles. Best keep them as files in Git, so that you can also see who changed what. The logs need their own protected copy. <strong>Copies inside the SIEM cluster aren't a backup:</strong> if somebody deletes data, it's gone in all of them.</p>
+<p><strong>Q: Can I get back one deleted rule?</strong></p>
+<p>Yes, if you have it in Git or in an export. Without one, you may have to restore the whole system. So export the rules before every change.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">Security Operations Operations</a></li>
-<li><a href="../../troubleshooting/">Security Operations Troubleshooting</a></li>
+<li><a href="../event-correlation/">Event Correlation</a></li>
+<li><a href="../runbooks/">Security runbooks</a></li>
+<li><a href="../">Security operations</a></li>
 </ul>
 
 
@@ -7048,7 +7039,7 @@ A: Yes — if rules are version-controlled in Git, restore with <code>git checko
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 03:41:50 UTC"><span class="timeago" datetime="2027-01-01T03:41:50+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 03:41:50 UTC">2027-01-01</span>
   </span>
 
     

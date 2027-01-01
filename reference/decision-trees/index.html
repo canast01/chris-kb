@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Flowcharts for common VMware infrastructure design decisions — storage policy, NSX topology, DR tool selection, and Aria product selection.">
+        <meta name="description" content="Questions that lead to a design: vSAN policies, NSX topology, disaster recovery, Aria products, storage, backup and automation tools.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Decision Trees", "url": "https://chrisanastasiadis.com/reference/decision-trees/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Flowcharts for common VMware infrastructure design decisions — storage policy, NSX topology, DR tool selection, and Aria product selection.", "dateModified": "2026-12-29", "datePublished": "2026-06-18"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Decision Trees", "url": "https://chrisanastasiadis.com/reference/decision-trees/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Questions that lead to a design: vSAN policies, NSX topology, disaster recovery, Aria products, storage, backup and automation tools.", "dateModified": "2027-01-01", "datePublished": "2026-06-18"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Decision Trees - Chris KB" />
-<meta property="og:description" content="Flowcharts for common VMware infrastructure design decisions — storage policy, NSX topology, DR tool selection, and Aria product selection." />
+<meta property="og:description" content="Questions that lead to a design: vSAN policies, NSX topology, disaster recovery, Aria products, storage, backup and automation tools." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/reference/decision-trees/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/reference/decision-trees/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Decision Trees - Chris KB" />
-<meta property="twitter:description" content="Flowcharts for common VMware infrastructure design decisions — storage policy, NSX topology, DR tool selection, and Aria product selection." />
+<meta property="twitter:description" content="Questions that lead to a design: vSAN policies, NSX topology, disaster recovery, Aria products, storage, backup and automation tools." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/reference/decision-trees/index.png" />
 </head>
   
@@ -6754,28 +6754,14 @@
       
       
       
-        <span class="md-tag">architecture</span>
+        <span class="md-tag">decision-tree</span>
       
     
       
       
       
       
-        <span class="md-tag">comparison</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">operations</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">vsphere</span>
+        <span class="md-tag">design</span>
       
     
   </nav>
@@ -6787,460 +6773,141 @@
 
 <h1 id="decision-trees">Decision Trees<a class="headerlink" href="#decision-trees" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Flowcharts for common VMware infrastructure design decisions — storage policy, NSX topology, DR tool selection, and Aria product selection.</p>
+<p>Questions that lead to a design.</p>
+<p><em>Applies to: VMware, storage, backup and automation</em></p>
 </div>
-<div class="kb-grid">
+<div class="kb-grid kb-grid-2">
+
 <a class="kb-card" href="vsan-policy/">
-<strong>vSAN Storage Policy</strong><br>
-Choose FTT level, RAID type, encryption, and dedup/compression based on cluster size and requirements.
+  <strong>vSAN Storage Policy</strong>
+  <span>How many failures, which RAID type, how many hosts.</span>
 </a>
+
 <a class="kb-card" href="nsx-topology/">
-<strong>NSX Topology</strong><br>
-Select overlay vs VLAN, T0/T1 placement, Edge sizing, HA model, and north-south routing type.
+  <strong>NSX Topology</strong>
+  <span>Gateways, Edge nodes and routing.</span>
 </a>
+
 <a class="kb-card" href="dr-tool/">
-<strong>DR Tool Selection</strong><br>
-SRM vs vSphere Replication vs backup-based DR — choose based on RPO, RTO, and licensing.
+  <strong>Disaster Recovery Tool</strong>
+  <span>How much data and time can you lose?</span>
 </a>
+
 <a class="kb-card" href="aria-selection/">
-<strong>Aria Product Selection</strong><br>
-Which Aria product fits your need — monitoring, logging, automation, network visibility, or lifecycle.
+  <strong>Aria Products</strong>
+  <span>Which one does what, and its name in VCF 9.</span>
 </a>
+
 </div>
 
-<hr />
-<h2 id="product-comparison-tables">Product Comparison Tables<a class="headerlink" href="#product-comparison-tables" title="Permanent link">&para;</a></h2>
-<h3 id="vsan-vs-ontap-vs-powerstore-vs-flasharray">vSAN vs ONTAP vs PowerStore vs FlashArray<a class="headerlink" href="#vsan-vs-ontap-vs-powerstore-vs-flasharray" title="Permanent link">&para;</a></h3>
+<h2 id="which-storage">Which Storage?<a class="headerlink" href="#which-storage" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Feature</th>
-<th>vSAN</th>
-<th>NetApp ONTAP</th>
-<th>Dell PowerStore</th>
-<th>Pure Storage FlashArray</th>
+<th>You need</th>
+<th>Look at first</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Primary use case</strong></td>
-<td>HCI storage for vSphere clusters</td>
-<td>Enterprise NAS/SAN, data management</td>
-<td>Unified all-flash block + file</td>
-<td>All-flash block with NVMe focus</td>
+<td>Storage inside the vSphere hosts, without an array</td>
+<td><a href="../../virtualization/vmware/products/vsan/">vSAN</a></td>
 </tr>
 <tr>
-<td><strong>Protocol support</strong></td>
-<td>iSCSI, NFS (via vSAN File Services)</td>
-<td>NFS, SMB, iSCSI, FC, NVMe/FC, NVMe/TCP</td>
-<td>NFS, SMB, iSCSI, FC, NVMe/FC</td>
-<td>iSCSI, FC, NVMe/FC, NVMe/TCP</td>
+<td>File shares and block storage from one system</td>
+<td><a href="../../storage/products/netapp/">NetApp ONTAP</a> or <a href="../../storage/products/dell/">Dell PowerStore</a></td>
 </tr>
 <tr>
-<td><strong>Max raw capacity</strong></td>
-<td>Scales with cluster nodes (PB-scale with large clusters)</td>
-<td>PB-scale (AFF A-series, C-series)</td>
-<td>Up to 4PB raw per cluster</td>
-<td>Up to 4PB (//X)</td>
+<td>Mostly block storage, easy to run</td>
+<td><a href="../../storage/products/pure/">Pure FlashArray</a></td>
 </tr>
 <tr>
-<td><strong>Dedup/compression</strong></td>
-<td>Inline dedup + compression (all-flash clusters)</td>
-<td>Inline dedup, compression, compaction</td>
-<td>Inline dedup + compression, data reduction ratio reporting</td>
-<td>Always-on inline dedup + compression (always enabled)</td>
-</tr>
-<tr>
-<td><strong>Replication tool</strong></td>
-<td>vSphere Replication / HCX / vSAN Stretched Cluster</td>
-<td>SnapMirror (sync/async), MetroCluster</td>
-<td>PowerStore replication (sync/async), Dell RecoverPoint</td>
-<td>ActiveDR (sync), ActiveCluster (stretch), async replication</td>
-</tr>
-<tr>
-<td><strong>Cloud integration</strong></td>
-<td>VMware Cloud on AWS, Azure VMware Solution</td>
-<td>Cloud Volumes ONTAP (AWS/Azure/GCP), BlueXP</td>
-<td>PowerStore with Dell APEX cloud services</td>
-<td>Pure Cloud Block Store (AWS, Azure)</td>
-</tr>
-<tr>
-<td><strong>Ideal workload</strong></td>
-<td>vSphere VMs, VDI, Kubernetes (Tanzu)</td>
-<td>Mixed NAS/SAN, Oracle, SAP, DevOps</td>
-<td>Mixed enterprise block + file, virtualization</td>
-<td>High-performance databases, VDI, Kubernetes</td>
-</tr>
-<tr>
-<td><strong>Management UI</strong></td>
-<td>vSphere Client (native), vSAN Health UI</td>
-<td>ONTAP System Manager, BlueXP</td>
-<td>PowerStore Manager (REST-first UI)</td>
-<td>Pure1 (cloud-based), Purity//FA GUI</td>
+<td>Very many files, or object storage</td>
+<td>Dell PowerScale, Pure FlashBlade or <a href="../../storage/products/ceph/">Ceph</a></td>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p><strong>When to choose:</strong> Pick <strong>vSAN</strong> when you want hyper-converged simplicity and everything runs in vSphere. Pick <strong>ONTAP</strong> when you need mature NAS at scale with rich data management (SnapMirror, FlexClone). Pick <strong>PowerStore</strong> when the workload is mixed block/file on Dell hardware. Pick <strong>FlashArray</strong> when latency is the primary constraint and NVMe-first architecture matters.</p>
-</blockquote>
-<hr />
-<h3 id="veeam-vs-commvault-vs-netbackup">Veeam vs CommVault vs NetBackup<a class="headerlink" href="#veeam-vs-commvault-vs-netbackup" title="Permanent link">&para;</a></h3>
+<p>This is only a start. <strong>Before you buy,</strong> test your own apps on it. Ask for the price of 5 years with support, and ask who in your team can run it. Every maker's numbers for speed and saved space are best cases.</p>
+<h2 id="storage-that-loses-nothing">Storage That Loses Nothing<a class="headerlink" href="#storage-that-loses-nothing" title="Permanent link">&para;</a></h2>
+<p>These names sound alike, but they don't do the same:</p>
 <table>
 <thead>
 <tr>
-<th>Feature</th>
-<th>Veeam Backup &amp; Replication</th>
-<th>Commvault Complete Backup &amp; Recovery</th>
-<th>Veritas NetBackup</th>
+<th>Product</th>
+<th>How it copies</th>
+<th>Data you can lose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Backup targets</strong></td>
-<td>Disk (repo), tape, object storage (S3/Azure/GCS), immutable object, Veeam Cloud Connect</td>
-<td>Disk, tape, object storage, Commvault Metallic (SaaS), cloud-native</td>
-<td>Disk, tape, object storage, cloud (AWS/Azure/GCP), NetBackup CloudCatalyst</td>
+<td>Pure <strong>ActiveCluster</strong></td>
+<td>Synchronous, up to 11 ms between the arrays</td>
+<td>None</td>
 </tr>
 <tr>
-<td><strong>VMware integration depth</strong></td>
-<td>Native vStorage API (VADP), vSphere plug-in, instant VM recovery, SureBackup auto-testing</td>
-<td>VADP-based, IntelliSnap for array snapshots, deep vCenter integration</td>
-<td>VADP, VMware snapshot integration, Accelerator for fast full backups</td>
+<td>Pure <strong>ActiveDR</strong></td>
+<td><strong>Asynchronous,</strong> all the time</td>
+<td>A little. <em>Near</em> zero isn't zero</td>
 </tr>
 <tr>
-<td><strong>Cloud archive support</strong></td>
-<td>S3-compatible + cloud tier with capacity licensing; native Azure Blob/GCS archive tiers</td>
-<td>Commvault Metallic SaaS, direct-to-cloud backups, WORM object lock</td>
-<td>S3/Azure Blob/GCS archive tiers, CloudCatalyst dedup to cloud</td>
+<td>NetApp <strong>MetroCluster</strong></td>
+<td>Synchronous, the whole system</td>
+<td>None</td>
 </tr>
 <tr>
-<td><strong>Ransomware protection</strong></td>
-<td>Immutable repos (Linux hardened, object lock), SureBackup integrity scan, 4-eyes auth for delete</td>
-<td>Ransomware detection analytics, immutable storage, honeypot files, threat scan on restore</td>
-<td>Anomaly detection, WORM/immutable storage, NetBackup Malware Scanning</td>
+<td>NetApp <strong>SnapMirror active sync</strong> (formerly SM-BC)</td>
+<td>Synchronous, for chosen apps, less than 10 ms</td>
+<td>None</td>
 </tr>
 <tr>
-<td><strong>RPO/RTO capabilities</strong></td>
-<td>RPO: minutes (continuous CDP option); RTO: seconds with Instant VM Recovery</td>
-<td>RPO: minutes; RTO: minutes with IntelliSnap; granular file/app recovery</td>
-<td>RPO: minutes; RTO: minutes with Instant Access; ROBO optimised</td>
-</tr>
-<tr>
-<td><strong>Licensing model</strong></td>
-<td>Per-VM socket or per-workload (Universal License); perpetual + subscription</td>
-<td>Per-capacity TB or per-workload subscription; VaultBridge SaaS option</td>
-<td>Per-front-end TB (FETB) subscription; workload-based add-ons</td>
+<td>NetApp <strong>SnapMirror</strong> (asynchronous)</td>
+<td>On a schedule</td>
+<td>Since the last update</td>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p><strong>When to choose:</strong> Pick <strong>Veeam</strong> for a VMware-first environment where speed of recovery and simplicity matter most. Pick <strong>Commvault</strong> for heterogeneous enterprise environments requiring broad workload coverage and analytics. Pick <strong>NetBackup</strong> for large enterprise or service provider environments with tape, complex SLA tiers, and multi-site policies.</p>
-</blockquote>
-<hr />
-<h3 id="nsx-vs-physical-san-networking">NSX vs Physical SAN Networking<a class="headerlink" href="#nsx-vs-physical-san-networking" title="Permanent link">&para;</a></h3>
+<p>Sources: <a href="https://support.everpuredata.com/r/activecluster/activecluster-introduction-overview">ActiveCluster</a>, <a href="https://support.everpuredata.com/r/activedr/activedr-landing-page">ActiveDR</a>, <a href="https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/prerequisites-reference.html">SnapMirror active sync</a>.</p>
+<p><strong>Synchronous costs time.</strong> Each write waits for the other site. And it copies mistakes at once, so you still need a backup.</p>
+<h2 id="which-backup-product">Which Backup Product?<a class="headerlink" href="#which-backup-product" title="Permanent link">&para;</a></h2>
+<p><a href="../../backup/products/veeam/">Veeam</a>, <a href="../../backup/products/commvault/">Commvault</a> and <a href="../../backup/products/netbackup/">NetBackup</a> can all protect VMs, servers and databases. Ask each of them:</p>
+<ol>
+<li>Does it support <strong>every</strong> system that you have? Ask for the list</li>
+<li>Can a copy be stored so that <strong>nobody can delete it,</strong> also not an admin?</li>
+<li>How long does it take to restore <strong>your</strong> biggest server? Try it</li>
+<li>What do you pay for: machines, terabytes or both?</li>
+</ol>
+<h2 id="which-automation-tool">Which Automation Tool?<a class="headerlink" href="#which-automation-tool" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Feature</th>
-<th>VMware NSX (Software-Defined)</th>
-<th>Physical SAN Networking (FC/FCoE)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Micro-segmentation approach</strong></td>
-<td>Distributed Firewall (DFW) rules at each vNIC — policy follows the workload regardless of location</td>
-<td>VLAN/Zone-based segmentation on physical switches/directors; changes require reconfiguration of fabric</td>
-</tr>
-<tr>
-<td><strong>East-west traffic handling</strong></td>
-<td>Stays within the hypervisor kernel (no physical hop); line-rate forwarding via DPDK/SmartNIC offload</td>
-<td>All east-west traffic traverses physical fabric switches; latency depends on switch hops and ISL capacity</td>
-</tr>
-<tr>
-<td><strong>Operational complexity</strong></td>
-<td>Policy managed centrally in NSX Manager; zero-touch provisioning; infra team owns policy, not per-switch configs</td>
-<td>Per-switch zone configuration (WWPN/WWNN zoning); change control required per fabric; separate SAN admin skill set</td>
-</tr>
-<tr>
-<td><strong>Hardware requirements</strong></td>
-<td>Commodity 10/25/100 GbE NICs + standard Ethernet switches; SmartNICs optional for offload</td>
-<td>Dedicated FC HBAs, FC switches (Brocade/Cisco MDS), SFPs; separate physical fabric from LAN</td>
-</tr>
-</tbody>
-</table>
-<blockquote>
-<p><strong>When to choose:</strong> Choose <strong>NSX</strong> when you want security policy that follows workloads, want to eliminate dedicated SAN fabric costs, or need rapid micro-segmentation at scale. Choose <strong>physical SAN networking</strong> when you have latency-sensitive storage workloads (sub-100us FC), existing Fibre Channel investment, or compliance requirements mandating physical separation of storage traffic.</p>
-</blockquote>
-<hr />
-<h3 id="ansible-vs-terraform-vs-powercli-for-vmware-automation">Ansible vs Terraform vs PowerCLI for VMware Automation<a class="headerlink" href="#ansible-vs-terraform-vs-powercli-for-vmware-automation" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Feature</th>
-<th>Ansible</th>
-<th>Terraform</th>
-<th>PowerCLI</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Idempotency</strong></td>
-<td>Module-level idempotency; most VMware modules check current state before acting</td>
-<td>Full state-driven idempotency via <code>.tfstate</code>; plan shows exact drift before apply</td>
-<td>Script-level; developer must write idempotency logic explicitly</td>
-</tr>
-<tr>
-<td><strong>VMware module ecosystem</strong></td>
-<td><code>community.vmware</code> collection (200+ modules); Ansible Automation Platform adds EE support</td>
-<td><code>vmware/vsphere</code> provider + <code>dell/vxrail</code>, <code>netapp/netapp-ontap</code>; growing ecosystem</td>
-<td>Full native vSphere/vSAN/NSX/Aria API coverage via VMware-maintained cmdlets</td>
-</tr>
-<tr>
-<td><strong>State management</strong></td>
-<td>Stateless — no drift tracking between runs; re-runs tasks if not skipped by conditionals</td>
-<td>Stateful — tracks all managed resources in <code>.tfstate</code>; detects and reconciles drift</td>
-<td>Stateless — no built-in state; script output only</td>
-</tr>
-<tr>
-<td><strong>Learning curve</strong></td>
-<td>Low-medium; YAML playbooks readable by ops teams; Python knowledge helps for custom modules</td>
-<td>Medium; HCL syntax straightforward; understanding plan/apply/state lifecycle takes time</td>
-<td>Low for Windows/PowerShell admins; steep for Linux/non-MS backgrounds</td>
-</tr>
-<tr>
-<td><strong>Best for (Day 0/1/2)</strong></td>
-<td><strong>Day 1-2</strong>: Config management, post-deploy hardening, patching, service config on VMs</td>
-<td><strong>Day 0-1</strong>: Infrastructure provisioning (deploy VMs, networks, clusters, datastores)</td>
-<td><strong>Day 1-2</strong>: Interactive admin, one-off scripting, deep vSphere API tasks, health checks</td>
-</tr>
-</tbody>
-</table>
-<blockquote>
-<p><strong>When to choose:</strong> Use <strong>Terraform</strong> to provision VMware infrastructure (VMs, port groups, datastores) as code with full lifecycle management. Use <strong>Ansible</strong> for configuration management, compliance enforcement, and Day 2 operations on running VMs. Use <strong>PowerCLI</strong> for ad-hoc administration, reporting, and tasks requiring deep vSphere API access beyond what provider modules expose. In practice, all three often coexist: Terraform provisions, Ansible configures, PowerCLI audits.</p>
-</blockquote>
-<hr />
-<h2 id="use-case-to-product-recommendation-guide">Use-Case to Product Recommendation Guide<a class="headerlink" href="#use-case-to-product-recommendation-guide" title="Permanent link">&para;</a></h2>
-<h3 id="1-choosing-a-primary-storage-platform">1. Choosing a Primary Storage Platform<a class="headerlink" href="#1-choosing-a-primary-storage-platform" title="Permanent link">&para;</a></h3>
-<p><strong>Scenario:</strong> "I need to choose storage for a new VMware environment"</p>
-<table>
-<thead>
-<tr>
-<th>Workload Type</th>
-<th>Recommended Platform</th>
-<th>Why</th>
-<th>Watch out for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>All-flash NVMe performance (databases, VDI)</td>
-<td>Pure Storage FlashArray</td>
-<td>NVMe-first architecture, always-on inline dedup/compression, sub-100µs latency</td>
-<td>Higher per-TB cost; block-only (no native NAS without additional products)</td>
-</tr>
-<tr>
-<td>Mid-range hybrid or mixed block/file</td>
-<td>Dell PowerStore</td>
-<td>Unified block + file on a single platform, strong REST API, PowerStore Manager simplicity</td>
-<td>Less mature NAS than ONTAP; ecosystem smaller than legacy VNX/Unity</td>
-</tr>
-<tr>
-<td>VMware-native HCI (small-to-medium clusters)</td>
-<td>VMware vSAN</td>
-<td>Fully integrated with vSphere, no external array needed, scales with compute</td>
-<td>Performance tied to cluster size; not ideal when storage and compute scale independently</td>
-</tr>
-<tr>
-<td>Enterprise multi-protocol NAS/SAN at scale</td>
-<td>NetApp ONTAP</td>
-<td>Richest data management (SnapMirror, FlexClone, FabricPool), broad protocol support, decades of maturity</td>
-<td>Operational complexity; licensing can be expensive; CLI steep for new users</td>
-</tr>
-<tr>
-<td>Scale-out NAS / analytics / unstructured data</td>
-<td>Dell PowerScale or Pure FlashBlade</td>
-<td>Massively parallel NFS/SMB at petabyte scale; linear performance scaling</td>
-<td>Not suited for block workloads; overkill for small environments</td>
-</tr>
-<tr>
-<td>Object storage (S3, cloud-native apps)</td>
-<td>Dell ECS or Pure FlashBlade S3</td>
-<td>S3-compatible API, geographic distribution, erasure coding for durability</td>
-<td>Object semantics only — not a drop-in for file or block; latency higher than block arrays</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h3 id="2-choosing-a-backup-strategy">2. Choosing a Backup Strategy<a class="headerlink" href="#2-choosing-a-backup-strategy" title="Permanent link">&para;</a></h3>
-<p><strong>Scenario:</strong> "I need to protect 500+ VMs with &lt;4h RTO and ransomware protection"</p>
-<table>
-<thead>
-<tr>
-<th>Requirement</th>
-<th>Solution</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Image-level VM backup with fast RTO</td>
-<td>Veeam Backup &amp; Replication</td>
-<td>Instant VM Recovery boots directly from backup repo in seconds; SureBackup validates recoverability automatically</td>
-</tr>
-<tr>
-<td>Enterprise multi-workload (VMs + Oracle + SAP + files)</td>
-<td>Commvault Complete Backup &amp; Recovery</td>
-<td>IntelliSnap for array-integrated snapshots; broad workload agents; analytics for anomaly detection</td>
-</tr>
-<tr>
-<td>Large-scale tape/cloud tiering with complex SLA policies</td>
-<td>Veritas NetBackup</td>
-<td>FETB licensing suits high-volume environments; CloudCatalyst deduplication to cloud; strong ROBO support</td>
-</tr>
-<tr>
-<td>Hardware snapshot offload + software orchestration</td>
-<td>Veeam + FlashArray Storage Snapshots or ONTAP SnapVault</td>
-<td>Offloads backup I/O from production; near-zero impact; Veeam orchestrates snapshot catalogue</td>
-</tr>
-<tr>
-<td>Immutable backups (ransomware-proof)</td>
-<td>Pure SafeMode (FlashArray) or NetApp ONTAP SnapLock</td>
-<td>SafeMode snapshots cannot be deleted without Pure support involvement; SnapLock enforces WORM retention on volumes</td>
-</tr>
-<tr>
-<td>Cloud-tier backup (long-term retention to S3)</td>
-<td>Veeam + AWS S3 (with Object Lock)</td>
-<td>Capacity Tier moves older restore points to object storage; Object Lock provides immutability; cost-effective for cold data</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h3 id="3-choosing-a-dr-strategy">3. Choosing a DR Strategy<a class="headerlink" href="#3-choosing-a-dr-strategy" title="Permanent link">&para;</a></h3>
-<p><strong>Scenario:</strong> "What DR approach fits my RPO/RTO requirements?"</p>
-<table>
-<thead>
-<tr>
-<th>RPO</th>
-<th>RTO</th>
-<th>Solution</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0 (zero data loss)</td>
-<td>Seconds (transparent failover)</td>
-<td>Pure ActiveDR / SM-BC (SnapMirror Business Continuity) / NetApp MetroCluster</td>
-<td>Synchronous replication; both sites active; applications see no outage; requires low-latency inter-site link (&lt;5ms RTT)</td>
-</tr>
-<tr>
-<td>&lt;15 min</td>
-<td>Minutes</td>
-<td>NetApp SnapMirror Async + VMware SRM</td>
-<td>SRM automates failover runbooks; SnapMirror replicates at configurable intervals; widely deployed for Tier-1 apps</td>
-</tr>
-<tr>
-<td>&lt;1 h</td>
-<td>&lt;1 h</td>
-<td>Dell RecoverPoint + VMware SRM</td>
-<td>Journal-based replication enables any-point-in-time recovery; particularly strong for Dell/EMC storage estates</td>
-</tr>
-<tr>
-<td>&lt;4 h</td>
-<td>&lt;4 h</td>
-<td>Veeam Replication</td>
-<td>Replicates VM snapshots to secondary site; SureReplica tests failover health; no additional storage array required</td>
-</tr>
-<tr>
-<td>&lt;24 h</td>
-<td>Hours (manual)</td>
-<td>NetApp SnapVault + manual runbook</td>
-<td>Daily or hourly SnapVault schedule protects secondary copies; runbook-driven failover; cost-effective for Tier-3 apps</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h3 id="4-choosing-a-network-virtualisation-approach">4. Choosing a Network Virtualisation Approach<a class="headerlink" href="#4-choosing-a-network-virtualisation-approach" title="Permanent link">&para;</a></h3>
-<p><strong>Scenario:</strong> "I need microsegmentation for a multi-tenant VMware environment"</p>
-<table>
-<thead>
-<tr>
-<th>Scale</th>
-<th>Approach</th>
-<th>Tools</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Small (&lt;50 VMs, single site)</td>
-<td>VLAN-based segmentation + vDS port-group firewall</td>
-<td>vSphere Distributed Switch (vDS), NSX not required</td>
-<td>Low complexity; VLAN-per-tenant works at this scale; limited dynamic policy; no workload-following firewall</td>
-</tr>
-<tr>
-<td>Medium (50–500 VMs, single or dual site)</td>
-<td>NSX-T Distributed Firewall (DFW)</td>
-<td>NSX-T Manager, DFW policy groups, vCenter tag-based membership</td>
-<td>Policy follows workloads via VM tags; enforced at each vNIC in the hypervisor kernel; centrally managed</td>
-</tr>
-<tr>
-<td>Large (500+ VMs, multi-site, multi-tenant)</td>
-<td>NSX-T DFW + Active Directory IDFW + VMware Cloud Foundation</td>
-<td>NSX-T, AD IDFW, VCF SDDC Manager, NSX Federation (optional)</td>
-<td>IDFW ties firewall policy to AD user identity; VCF standardises lifecycle; NSX Federation spans multiple NSX deployments</td>
-</tr>
-<tr>
-<td>Cloud-hybrid (on-prem + public cloud)</td>
-<td>NSX Federation or Antrea (Kubernetes)</td>
-<td>NSX Federation for VM workloads; Antrea CNI for Tanzu/K8s</td>
-<td>Extends consistent policy to AVS/VMC; Antrea provides K8s-native NetworkPolicy with optional NSX integration</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h3 id="5-choosing-an-automation-approach">5. Choosing an Automation Approach<a class="headerlink" href="#5-choosing-an-automation-approach" title="Permanent link">&para;</a></h3>
-<p><strong>Scenario:</strong> "I want to automate Day 2 VM and storage operations"</p>
-<table>
-<thead>
-<tr>
-<th>Use Case</th>
+<th>You want to</th>
 <th>Tool</th>
-<th>When to Use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Ad-hoc VM configuration, one-off scripting, deep vSphere API access</td>
-<td>PowerCLI</td>
-<td>When you need native access to vSphere/vSAN/NSX/Aria APIs beyond what provider modules expose; ideal for interactive admin, health checks, and reporting scripts</td>
+<td>Look something up, or make a report from vSphere</td>
+<td><a href="../../virtualization/vmware/products/powercli/">PowerCLI</a></td>
 </tr>
 <tr>
-<td>Idempotent infrastructure provisioning (VMs, port groups, datastores, clusters)</td>
-<td>Terraform + vSphere Provider</td>
-<td>Day 0–1 infrastructure-as-code; state tracking detects drift; plan/apply workflow enforces review before change; also supports ONTAP, FlashArray, and PowerStore providers</td>
+<td>Build VMs and networks from files, always the same way</td>
+<td><a href="../../automation/terraform/">Terraform</a></td>
 </tr>
 <tr>
-<td>Configuration management at scale, compliance enforcement, patching</td>
-<td>Ansible + community.vmware collection</td>
-<td>Day 1–2 config management; 200+ VMware modules; stateless but idempotent at module level; Ansible Automation Platform adds RBAC and scheduling</td>
+<td>Set up and update what's <strong>inside</strong> the servers</td>
+<td><a href="../../automation/ansible/">Ansible</a></td>
 </tr>
 <tr>
-<td>Full lifecycle automation with self-service portal</td>
-<td>VMware Aria Automation</td>
-<td>When teams need a self-service catalog, multi-cloud provisioning, approval workflows, and integration with ITSM; higher operational overhead to set up</td>
+<td>Let users order VMs themselves</td>
+<td><a href="../../virtualization/vmware/products/aria-automation/">Aria Automation</a></td>
 </tr>
 <tr>
-<td>Scripting, reporting, and custom integrations</td>
-<td>Python + pyVmomi</td>
-<td>When PowerCLI is unavailable (Linux-only pipelines) or when building custom tooling, CI/CD integrations, or REST API clients against vCenter/NSX/ONTAP</td>
+<td>Connect systems with their own programs</td>
+<td><a href="../../automation/python/">Python</a></td>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p><strong>Key principle:</strong> No tool wins all scenarios — the best environments use all 5 in their right context. Terraform provisions the infrastructure, Ansible enforces configuration and compliance, PowerCLI handles ad-hoc tasks and audits, Aria Automation provides self-service to application teams, and Python glues it all together in pipelines and custom integrations.</p>
-</blockquote>
+<p><strong>Don't let two tools manage the same thing.</strong> Each one undoes the changes of the other.</p>
 
 
 
@@ -7263,7 +6930,7 @@ Which Aria product fits your need — monitoring, logging, automation, network v
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 00:18:32 UTC"><span class="timeago" datetime="2026-12-29T00:18:32+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 00:18:32 UTC">2026-12-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 03:41:50 UTC"><span class="timeago" datetime="2027-01-01T03:41:50+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 03:41:50 UTC">2027-01-01</span>
   </span>
 
     
