@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Top-10 VCF commands for SDDC Manager operations, workload domains, LCM upgrades, and password management via REST API and CLI.">
+        <meta name="description" content="VMware Cloud Foundation commands: the sos tool for health and logs, and read-only SDDC Manager API calls.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VCF Cheat Sheet", "url": "https://chrisanastasiadis.com/reference/cheat-sheets/vcf/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Top-10 VCF commands for SDDC Manager operations, workload domains, LCM upgrades, and password management via REST API and CLI.", "dateModified": "2026-12-31", "datePublished": "2026-06-18"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VCF Cheat Sheet", "url": "https://chrisanastasiadis.com/reference/cheat-sheets/vcf/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "VMware Cloud Foundation commands: the sos tool for health and logs, and read-only SDDC Manager API calls.", "dateModified": "2027-01-01", "datePublished": "2026-06-18"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VCF Cheat Sheet - Chris KB" />
-<meta property="og:description" content="Top-10 VCF commands for SDDC Manager operations, workload domains, LCM upgrades, and password management via REST API and CLI." />
+<meta property="og:description" content="VMware Cloud Foundation commands: the sos tool for health and logs, and read-only SDDC Manager API calls." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/reference/cheat-sheets/vcf.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/reference/cheat-sheets/vcf/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VCF Cheat Sheet - Chris KB" />
-<meta property="twitter:description" content="Top-10 VCF commands for SDDC Manager operations, workload domains, LCM upgrades, and password management via REST API and CLI." />
+<meta property="twitter:description" content="VMware Cloud Foundation commands: the sos tool for health and logs, and read-only SDDC Manager API calls." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/reference/cheat-sheets/vcf.png" />
 </head>
   
@@ -6011,7 +6011,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Logs Cheat Sheet
+    Aria Operations for Logs Cheat Sheet
   
 
     
@@ -6039,7 +6039,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Networks Cheat Sheet
+    Aria Operations for Networks Cheat Sheet
   
 
     
@@ -6179,7 +6179,7 @@
   <span class="md-ellipsis">
     
   
-    NSX-T CLI Cheat Sheet
+    NSX CLI Cheat Sheet
   
 
     
@@ -6207,7 +6207,7 @@
   <span class="md-ellipsis">
     
   
-    NSX Cheat Sheet
+    NSX API Cheat Sheet
   
 
     
@@ -6291,7 +6291,7 @@
   <span class="md-ellipsis">
     
   
-    Pure Storage FlashArray CLI Cheat Sheet
+    Pure FlashArray CLI Cheat Sheet
   
 
     
@@ -6347,7 +6347,7 @@
   <span class="md-ellipsis">
     
   
-    Tanzu Cheat Sheet
+    vSphere Kubernetes Cheat Sheet
   
 
     
@@ -6456,10 +6456,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#sddc-manager-rest-api" class="md-nav__link">
+  <a href="#sos-health-and-logs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SDDC Manager REST API
+        sos: health and logs
       
     </span>
   </a>
@@ -6467,10 +6467,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#password-management-sddc-manager-appliance-ssh" class="md-nav__link">
+  <a href="#sddc-manager-api" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Password management (SDDC Manager appliance SSH)
+        SDDC Manager API
       
     </span>
   </a>
@@ -7254,7 +7254,7 @@
       
       
       
-        <span class="md-tag">operations</span>
+        <span class="md-tag">reference</span>
       
     
       
@@ -7262,6 +7262,13 @@
       
       
         <span class="md-tag">vcf</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">vmware</span>
       
     
   </nav>
@@ -7272,61 +7279,116 @@
 
 
 <h1 id="vcf-cheat-sheet">VCF Cheat Sheet<a class="headerlink" href="#vcf-cheat-sheet" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: All products</em></p>
 <div class="kb-summary">
-<p>Top-10 VCF commands for SDDC Manager operations, workload domains, LCM upgrades, and password management via REST API and CLI.</p>
+<p>Check the health of VMware Cloud Foundation, collect logs, and read the inventory of SDDC Manager.</p>
+<p><em>Applies to: VMware Cloud Foundation 9.0 (the API calls also exist in 5.2)</em></p>
 </div>
-<h2 id="sddc-manager-rest-api">SDDC Manager REST API<a class="headerlink" href="#sddc-manager-rest-api" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">BASE</span><span class="o">=</span><span class="s2">"https://sddc-mgr"</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">CA</span><span class="o">=</span>/path/to/sddc-manager-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Get bearer token (the password goes in through a pipe, not on the command line)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'Password: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'{"username":"admin@local","password":"%s"}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"</span><span class="nv">$BASE</span><span class="s2">/v1/tokens"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span>--data<span class="w"> </span>@-<span class="w"> </span><span class="p">|</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys,json; print(json.load(sys.stdin)['accessToken'])"</span><span class="k">)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">unset</span><span class="w"> </span>PW
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nv">AUTH</span><span class="o">=</span><span class="s2">"Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">"</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Workload domains</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"</span><span class="nv">$AUTH</span><span class="s2">"</span><span class="w"> </span><span class="nv">$BASE</span>/v1/domains<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w">          </span><span class="c1"># list domains</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"</span><span class="nv">$AUTH</span><span class="s2">"</span><span class="w"> </span><span class="nv">$BASE</span>/v1/domains/&lt;id&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w">     </span><span class="c1"># domain detail</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Hosts</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"</span><span class="nv">$AUTH</span><span class="s2">"</span><span class="w"> </span><span class="nv">$BASE</span>/v1/hosts<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w">            </span><span class="c1"># commissioned hosts</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"</span><span class="nv">$AUTH</span><span class="s2">"</span><span class="w"> </span><span class="nv">$BASE</span>/v1/hosts?status<span class="o">=</span>UNASSIGNED<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w">  </span><span class="c1"># free hosts</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># LCM bundles and upgrades</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"</span><span class="nv">$AUTH</span><span class="s2">"</span><span class="w"> </span><span class="nv">$BASE</span>/v1/bundles<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w">          </span><span class="c1"># available bundles</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"</span><span class="nv">$AUTH</span><span class="s2">"</span><span class="w"> </span><span class="nv">$BASE</span>/v1/upgrades<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w">         </span><span class="c1"># upgrade history</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># Cluster operations</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"</span><span class="nv">$AUTH</span><span class="s2">"</span><span class="w"> </span><span class="nv">$BASE</span>/v1/clusters<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w">         </span><span class="c1"># all clusters</span>
+<h2 id="sos-health-and-logs">sos: health and logs<a class="headerlink" href="#sos-health-and-logs" title="Permanent link">&para;</a></h2>
+<p>Sign in to SDDC Manager over SSH, change to root with <code>su</code>, and go to the folder of the tool.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>/opt/vmware/sddc-support
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>./sos<span class="w"> </span>--health-check<span class="w"> </span>--short
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Option</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td><code>--health-check</code></td>
+<td>Runs all health checks</td>
+</tr>
+<tr>
+<td><code>--short</code></td>
+<td>Shows only failures and warnings</td>
+</tr>
+<tr>
+<td><code>--certificate-health</code></td>
+<td>Checks certificates</td>
+</tr>
+<tr>
+<td><code>--ntp-health</code></td>
+<td>Checks time</td>
+</tr>
+<tr>
+<td><code>--connectivity-health</code></td>
+<td>Checks connections</td>
+</tr>
+<tr>
+<td><code>--services-health</code></td>
+<td>Checks services</td>
+</tr>
+<tr>
+<td><code>--sddc-manager-logs</code></td>
+<td>Collects the logs of SDDC Manager</td>
+</tr>
+<tr>
+<td><code>--vc-logs</code>, <code>--nsx-logs</code>, <code>--esx-logs</code></td>
+<td>Collects logs of one product</td>
+</tr>
+<tr>
+<td><code>--zip --log-dir &lt;folder&gt;</code></td>
+<td>Makes a zip file in this folder</td>
 </tr>
 </tbody>
 </table>
+<h2 id="sddc-manager-api">SDDC Manager API<a class="headerlink" href="#sddc-manager-api" title="Permanent link">&para;</a></h2>
+<p>First ask for a token with <code>POST /v1/tokens</code>. Then send it in the header <code>Authorization: Bearer &lt;token&gt;</code>. The <a href="../../../virtualization/vmware/products/vmware-cloud-foundation/operations/scripts/">scripts page</a> has more.</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /v1/domains</code></td>
+<td>Workload domains</td>
+</tr>
+<tr>
+<td><code>GET /v1/clusters</code></td>
+<td>Clusters</td>
+</tr>
+<tr>
+<td><code>GET /v1/hosts?status=ASSIGNED</code></td>
+<td>Hosts in use</td>
+</tr>
+<tr>
+<td><code>GET /v1/hosts?status=UNASSIGNED_USEABLE</code></td>
+<td>Hosts that are free to use</td>
+</tr>
+<tr>
+<td><code>GET /v1/hosts?status=UNASSIGNED_UNUSEABLE</code></td>
+<td>Hosts that need a cleanup first</td>
+</tr>
+<tr>
+<td><code>GET /v1/tasks</code></td>
+<td>Tasks and their state</td>
+</tr>
+<tr>
+<td><code>GET /v1/bundles</code></td>
+<td>Update bundles</td>
+</tr>
+<tr>
+<td><code>GET /v1/upgrades</code></td>
+<td>Upgrades</td>
+</tr>
+</tbody>
+</table>
+<p>In a shell, put the address in quotes. Otherwise the shell reads the <code>?</code> as its own sign.</p>
+<div class="admonition danger">
+<p class="admonition-title">Passwords in clear text</p>
+<p><code>lookup_passwords</code> and <code>GET /v1/credentials</code> show real passwords. Don't run them while you share your screen, and don't save the output.</p>
 </div>
-<h2 id="password-management-sddc-manager-appliance-ssh">Password management (SDDC Manager appliance SSH)<a class="headerlink" href="#password-management-sddc-manager-appliance-ssh" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>lookup_passwords<span class="w">      </span><span class="c1"># asks for an account with the role ADMIN, then shows the passwords</span>
-</code></pre></div>
-<p><strong>This prints passwords on the screen.</strong> Don't save or share the output. To change or rotate a password, use the password page in SDDC Manager, and not the single product. Source: <a href="https://docs.vmware.com/en/VMware-Cloud-Foundation/4.4/vcf-admin/GUID-24B42A36-1F37-4407-957D-F1A1C869411D.html">VCF administration guide</a>.</p>
+<p>All calls are in Broadcom's <a href="https://developer.broadcom.com/xapis/sddc-manager-api/latest/">SDDC Manager API reference</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../virtualization/vmware/products/vmware-cloud-foundation/operations/procedures/">VCF Operations</a></li>
-<li><a href="../../../virtualization/vmware/products/vmware-cloud-foundation/troubleshooting/common-issues/">VCF Troubleshooting</a></li>
+<li><a href="../../../virtualization/vmware/products/vmware-cloud-foundation/operations/cli-reference/">Command reference</a></li>
+<li><a href="../../../virtualization/vmware/products/vmware-cloud-foundation/operations/procedures/">Procedures</a></li>
+<li><a href="../../../virtualization/vmware/products/vmware-cloud-foundation/operations/health-checks/">Health checks</a></li>
 </ul>
 
 
@@ -7350,7 +7412,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 04:05:03 UTC"><span class="timeago" datetime="2027-01-01T04:05:03+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 04:05:03 UTC">2027-01-01</span>
   </span>
 
     

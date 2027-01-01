@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Top-10 vSAN commands for cluster health, disk groups, object status, and policy via esxcli vsan and PowerCLI.">
+        <meta name="description" content="vSAN commands for health, objects, resync, disks and network, from the ESXi shell and PowerCLI.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN Cheat Sheet", "url": "https://chrisanastasiadis.com/reference/cheat-sheets/vsan/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Top-10 vSAN commands for cluster health, disk groups, object status, and policy via esxcli vsan and PowerCLI.", "dateModified": "2027-01-01", "datePublished": "2026-06-18"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN Cheat Sheet", "url": "https://chrisanastasiadis.com/reference/cheat-sheets/vsan/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSAN commands for health, objects, resync, disks and network, from the ESXi shell and PowerCLI.", "dateModified": "2027-01-01", "datePublished": "2026-06-18"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSAN Cheat Sheet - Chris KB" />
-<meta property="og:description" content="Top-10 vSAN commands for cluster health, disk groups, object status, and policy via esxcli vsan and PowerCLI." />
+<meta property="og:description" content="vSAN commands for health, objects, resync, disks and network, from the ESXi shell and PowerCLI." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/reference/cheat-sheets/vsan.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/reference/cheat-sheets/vsan/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSAN Cheat Sheet - Chris KB" />
-<meta property="twitter:description" content="Top-10 vSAN commands for cluster health, disk groups, object status, and policy via esxcli vsan and PowerCLI." />
+<meta property="twitter:description" content="vSAN commands for health, objects, resync, disks and network, from the ESXi shell and PowerCLI." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/reference/cheat-sheets/vsan.png" />
 </head>
   
@@ -6011,7 +6011,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Logs Cheat Sheet
+    Aria Operations for Logs Cheat Sheet
   
 
     
@@ -6039,7 +6039,7 @@
   <span class="md-ellipsis">
     
   
-    Aria Networks Cheat Sheet
+    Aria Operations for Networks Cheat Sheet
   
 
     
@@ -6179,7 +6179,7 @@
   <span class="md-ellipsis">
     
   
-    NSX-T CLI Cheat Sheet
+    NSX CLI Cheat Sheet
   
 
     
@@ -6207,7 +6207,7 @@
   <span class="md-ellipsis">
     
   
-    NSX Cheat Sheet
+    NSX API Cheat Sheet
   
 
     
@@ -6291,7 +6291,7 @@
   <span class="md-ellipsis">
     
   
-    Pure Storage FlashArray CLI Cheat Sheet
+    Pure FlashArray CLI Cheat Sheet
   
 
     
@@ -6347,7 +6347,7 @@
   <span class="md-ellipsis">
     
   
-    Tanzu Cheat Sheet
+    vSphere Kubernetes Cheat Sheet
   
 
     
@@ -6512,10 +6512,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#common-commands" class="md-nav__link">
+  <a href="#is-it-healthy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Common commands
+        Is it healthy?
       
     </span>
   </a>
@@ -6523,10 +6523,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#powercli-run-against-vcenter" class="md-nav__link">
+  <a href="#disks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        PowerCLI (run against vCenter)
+        Disks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#network" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Network
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#powercli" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PowerCLI
       
     </span>
   </a>
@@ -7254,7 +7276,14 @@
       
       
       
-        <span class="md-tag">storage</span>
+        <span class="md-tag">reference</span>
+      
+    
+      
+      
+      
+      
+        <span class="md-tag">vmware</span>
       
     
       
@@ -7272,44 +7301,111 @@
 
 
 <h1 id="vsan-cheat-sheet">vSAN Cheat Sheet<a class="headerlink" href="#vsan-cheat-sheet" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: All products</em></p>
 <div class="kb-summary">
-<p>Top-10 vSAN commands for cluster health, disk groups, object status, and policy via <code>esxcli vsan</code> and PowerCLI.</p>
+<p>Commands to check vSAN health, objects, disks and network. Nearly all of them only read.</p>
+<p><em>Applies to: VMware vSAN 8.0, OSA and ESA</em></p>
 </div>
-<h2 id="common-commands">Common commands<a class="headerlink" href="#common-commands" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Cluster state (run on any ESXi host in cluster)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get<span class="w">                        </span><span class="c1"># cluster UUID, node count, health</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>unicastagent<span class="w"> </span>list<span class="w">          </span><span class="c1"># unicast peers for this host</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>list<span class="w">                       </span><span class="c1"># VMkernel adapter used for vSAN</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Disk groups</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list<span class="w">                       </span><span class="c1"># all disks: cache/capacity tier, state</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>add<span class="w"> </span>-s<span class="w"> </span>&lt;cache_naa&gt;<span class="w"> </span>-d<span class="w"> </span>&lt;cap_naa&gt;<span class="w">   </span><span class="c1"># add disk group</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Removing a disk group can lose data. Check every object and the evacuation first.</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Objects and components</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w">                  </span><span class="c1"># all objects: health, policy compliance</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span>-u<span class="w"> </span>&lt;object_uuid&gt;<span class="w"> </span><span class="c1"># one object, with its components and where they are</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Health</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>get<span class="w">                 </span><span class="c1"># overall cluster health summary</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list<span class="w">                </span><span class="c1"># per-check health results</span>
-</code></pre></div>
-<h2 id="powercli-run-against-vcenter">PowerCLI (run against vCenter)<a class="headerlink" href="#powercli-run-against-vcenter" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Connect-VIServer</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">lab</span><span class="p">.</span><span class="n">local</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c"># Cluster health summary</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Get-VsanView</span> <span class="n">-Id</span> <span class="s2">"VsanVcClusterHealthSystem-vsan-cluster-health-system"</span> <span class="p">|</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  <span class="k">ForEach</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">VsanQueryVcClusterHealthSummary</span><span class="p">(</span><span class="nv">$cluster</span><span class="p">,</span> <span class="nv">$null</span><span class="p">,</span> <span class="nv">$null</span><span class="p">,</span> <span class="nv">$true</span><span class="p">,</span> <span class="nv">$null</span><span class="p">,</span> <span class="nv">$null</span><span class="p">,</span> <span class="s2">"defaultView"</span><span class="p">)</span> <span class="p">}</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c"># Storage policy compliance</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nb">Get-SpbmStoragePolicy</span> <span class="n">-Name</span> <span class="s2">"vSAN Default Storage Policy"</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-SpbmEntityConfiguration</span> <span class="p">|</span> <span class="nb">Where </span><span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ComplianceStatus</span> <span class="o">-ne</span> <span class="s2">"compliant"</span> <span class="p">}</span>
+<h2 id="is-it-healthy">Is it healthy?<a class="headerlink" href="#is-it-healthy" title="Permanent link">&para;</a></h2>
+<p>Run these on one host in the cluster.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>esxcli vsan cluster get</code></td>
+<td>Is this host in the cluster, and how many members are there?</td>
+</tr>
+<tr>
+<td><code>esxcli vsan health cluster list</code></td>
+<td>All health tests and their colour</td>
+</tr>
+<tr>
+<td><code>esxcli vsan health cluster get -t "&lt;test name&gt;"</code></td>
+<td>Details of one test. <code>-t</code> is needed</td>
+</tr>
+<tr>
+<td><code>esxcli vsan debug object health summary get</code></td>
+<td>How many objects are healthy, reduced or inaccessible</td>
+</tr>
+<tr>
+<td><code>esxcli vsan debug resync summary get</code></td>
+<td>Data that still has to be copied</td>
+</tr>
+<tr>
+<td><code>esxcli vsan debug resync list</code></td>
+<td>The objects being copied</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition tip">
+<p class="admonition-title">Wait for the resync</p>
+<p>Don't put the next host in maintenance mode until the resync summary shows nothing left to copy.</p>
+</div>
+<h2 id="disks">Disks<a class="headerlink" href="#disks" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>esxcli vsan storage list</code></td>
+<td>Disks that vSAN uses (OSA)</td>
+</tr>
+<tr>
+<td><code>esxcli vsan storagepool list</code></td>
+<td>Disks in the storage pool (ESA)</td>
+</tr>
+<tr>
+<td><code>esxcli vsan debug disk list</code></td>
+<td>Health and use of each disk</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition danger">
+<p class="admonition-title">Removing a disk</p>
+<p><code>esxcli vsan storage remove</code> doesn't move data away unless you ask for it: the default is <code>noAction</code>. Use the vSphere Client, or follow the <a href="../../../virtualization/vmware/products/vsan/operations/procedures/">disk steps</a>.</p>
+</div>
+<h2 id="network">Network<a class="headerlink" href="#network" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>esxcli vsan network list</code></td>
+<td>VMkernel ports for vSAN</td>
+</tr>
+<tr>
+<td><code>esxcli vsan cluster unicastagent list</code></td>
+<td>The other hosts this host talks to</td>
+</tr>
+<tr>
+<td><code>vmkping -I vmk2 -d -s 8972 &lt;other-host&gt;</code></td>
+<td>Do large packets (MTU 9000) get through?</td>
+</tr>
+</tbody>
+</table>
+<h2 id="powercli">PowerCLI<a class="headerlink" href="#powercli" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Test-VsanClusterHealth</span> <span class="n">-Cluster</span> <span class="n">cluster01</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-VsanSpaceUsage</span> <span class="n">-Cluster</span> <span class="n">cluster01</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Get-VsanResyncingComponent</span> <span class="n">-Cluster</span> <span class="n">cluster01</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">Get-VsanClusterConfiguration</span> <span class="n">-Cluster</span> <span class="n">cluster01</span>
 </code></pre></div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../virtualization/vmware/products/vsan/operations/procedures/">vSAN Operations</a></li>
-<li><a href="../../../virtualization/vmware/products/vsan/operations/health-checks/">vSAN Health Checks</a></li>
-<li><a href="../../../virtualization/vmware/products/vsan/troubleshooting/common-issues/">vSAN Troubleshooting</a></li>
+<li><a href="../../../virtualization/vmware/products/vsan/operations/cli-reference/">Command reference</a></li>
+<li><a href="../../../virtualization/vmware/products/vsan/operations/procedures/">Procedures</a></li>
+<li><a href="../../../virtualization/vmware/products/vsan/operations/health-checks/">Health checks</a></li>
 </ul>
 
 
@@ -7333,7 +7429,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 01:51:19 UTC"><span class="timeago" datetime="2027-01-01T01:51:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 01:51:19 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 04:05:03 UTC"><span class="timeago" datetime="2027-01-01T04:05:03+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 04:05:03 UTC">2027-01-01</span>
   </span>
 
     
