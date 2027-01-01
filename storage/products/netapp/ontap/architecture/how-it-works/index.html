@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Internal architecture and data-path reference: HA pair design, WAFL filesystem, Aggregate-SVM-Volume hierarchy, data protocols, SnapMirror, MetroCluster, ONTAP Mediator, and SnapCenter integration.">
+        <meta name="description" content="How ONTAP works: node pairs, how it writes, local tiers, storage VMs and volumes, snapshots, and copies to another site.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp ONTAP — How It Works", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Internal architecture and data-path reference: HA pair design, WAFL filesystem, Aggregate-SVM-Volume hierarchy, data protocols, SnapMirror, MetroCluster, ONTAP Mediator, and SnapCenter integration.", "dateModified": "2027-01-01", "datePublished": "2026-05-12"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NetApp ONTAP — How It Works", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How ONTAP works: node pairs, how it writes, local tiers, storage VMs and volumes, snapshots, and copies to another site.", "dateModified": "2027-01-01", "datePublished": "2026-05-12"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NetApp ONTAP — How It Works - Chris KB" />
-<meta property="og:description" content="Internal architecture and data-path reference: HA pair design, WAFL filesystem, Aggregate-SVM-Volume hierarchy, data protocols, SnapMirror, MetroCluster, ONTAP Mediator, and SnapCenter integration." />
+<meta property="og:description" content="How ONTAP works: node pairs, how it writes, local tiers, storage VMs and volumes, snapshots, and copies to another site." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/ontap/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NetApp ONTAP — How It Works - Chris KB" />
-<meta property="twitter:description" content="Internal architecture and data-path reference: HA pair design, WAFL filesystem, Aggregate-SVM-Volume hierarchy, data protocols, SnapMirror, MetroCluster, ONTAP Mediator, and SnapCenter integration." />
+<meta property="twitter:description" content="How ONTAP works: node pairs, how it writes, local tiers, storage VMs and volumes, snapshots, and copies to another site." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/architecture/how-it-works.png" />
 </head>
   
@@ -2139,10 +2139,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#architecture-overview" class="md-nav__link">
+  <a href="#the-node-pair" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Architecture Overview
+        The Node Pair
       
     </span>
   </a>
@@ -2150,10 +2150,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ha-pair-architecture" class="md-nav__link">
+  <a href="#how-it-writes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        HA Pair Architecture
+        How It Writes
       
     </span>
   </a>
@@ -2161,10 +2161,38 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#wafl-write-anywhere-file-layout" class="md-nav__link">
+  <a href="#from-disk-to-user" class="md-nav__link">
     <span class="md-ellipsis">
       
-        WAFL — Write Anywhere File Layout
+        From Disk to User
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="From Disk to User">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#raid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RAID
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#protocols" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Protocols
       
     </span>
   </a>
@@ -2172,10 +2200,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#aggregate-svm-volume-hierarchy" class="md-nav__link">
+  <a href="#copies-to-another-place" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Aggregate → SVM → Volume Hierarchy
+        Copies to Another Place
       
     </span>
   </a>
@@ -2183,76 +2211,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-protocols" class="md-nav__link">
+  <a href="#snapshots-and-snapcenter" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data Protocols
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#mermaid-diagram-io-architecture" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Mermaid Diagram: I/O Architecture
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#snapmirror-and-snapvault" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SnapMirror and SnapVault
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#metrocluster-and-ontap-mediator" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        MetroCluster and ONTAP Mediator
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#snapcenter-integration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SnapCenter Integration
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#storage-hierarchy-aggregate-svm-volume-lunqtree-with-multi-tenancy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Storage Hierarchy — Aggregate → SVM → Volume → LUN/qtree with Multi-Tenancy
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-terms-glossary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Terms Glossary
+        Snapshots and SnapCenter
       
     </span>
   </a>
@@ -8445,436 +8407,167 @@
 
 <h1 id="netapp-ontap-how-it-works">NetApp ONTAP — How It Works<a class="headerlink" href="#netapp-ontap-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Internal architecture and data-path reference: HA pair design, WAFL filesystem, Aggregate-SVM-Volume hierarchy, data protocols, SnapMirror, MetroCluster, ONTAP Mediator, and SnapCenter integration.</p>
+<p>How ONTAP works: node pairs, how it writes, local tiers, storage VMs and volumes, snapshots, and copies to another site.</p>
 <p><em>Applies to: ONTAP 9.18.1–9.20.1</em></p>
 </div>
-<h2 id="architecture-overview">Architecture Overview<a class="headerlink" href="#architecture-overview" title="Permanent link">&para;</a></h2>
-<p>ONTAP is NetApp's unified storage operating system. A single ONTAP cluster can serve block, file, and object workloads simultaneously from the same hardware — NFS, CIFS/SMB, iSCSI, FC, NVMe/FC, NVMe/TCP, and S3 all run on the same cluster at the same time. The cluster scales from a single HA pair up to 24 HA pairs of nodes, with capacity expansion and non-disruptive workload migration across nodes.</p>
-<p>ONTAP runs on four platform types:</p>
-<table>
-<thead>
-<tr>
-<th>Platform</th>
-<th>Type</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>AFF (All Flash FAS)</td>
-<td>Purpose-built all-flash hardware</td>
-<td>Optimised for sub-millisecond latency; NVMe-native on AFF A-series</td>
-</tr>
-<tr>
-<td>FAS (Fabric-Attached Storage)</td>
-<td>Hybrid flash/HDD hardware</td>
-<td>Capacity-optimised; suitable for NAS, backup, and archive</td>
-</tr>
-<tr>
-<td>ASA (All-SAN Array)</td>
-<td>All-flash SAN-optimised</td>
-<td>Simplified SAN-only configuration; symmetric active-active paths</td>
-</tr>
-<tr>
-<td>ONTAP Select</td>
-<td>Software-defined on x86</td>
-<td>Runs on VMware ESXi or KVM; supports cloud and edge deployments</td>
-</tr>
-</tbody>
-</table>
-<p>ONTAP Cloud (Cloud Volumes ONTAP) runs the same OS in AWS, Azure, and GCP, enabling SnapMirror replication directly between on-premises ONTAP clusters and cloud-hosted ONTAP instances.</p>
-<h2 id="ha-pair-architecture">HA Pair Architecture<a class="headerlink" href="#ha-pair-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="HA Pair Architecture diagram" src="kroki-generated-1c8b2df9-06bb-31d9-9f8b-efb404eef7b6.svg" /></p>
-<p>Two ONTAP controller nodes form an HA pair. Both nodes are active simultaneously — each serves its own set of aggregates and volumes, and each holds the partner node's NVRAM write log as a mirror. Under normal operation the workload is split across both nodes; under takeover one node serves the entire workload.</p>
-<p>Key hardware components per node:</p>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Role</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Multi-core CPU</td>
-<td>Runs ONTAP kernel, WAFL, protocol stacks, data services</td>
-</tr>
-<tr>
-<td>NVRAM</td>
-<td>Write buffer; holds incoming writes before they are committed to disk as a consistency point</td>
-</tr>
-<tr>
-<td>HA interconnect</td>
-<td>Dedicated high-speed link between node pairs; carries NVRAM mirror and heartbeat</td>
-</tr>
-<tr>
-<td>Cluster network ports</td>
-<td>10/25/100 GbE; carry inter-node traffic for volume moves, NVRAM sync, and SnapMirror</td>
-</tr>
-<tr>
-<td>Data network ports</td>
-<td>Client-facing; NFS, SMB, iSCSI, NVMe/TCP LIFs assigned here</td>
-</tr>
-<tr>
-<td>FC HBA ports</td>
-<td>SAN client-facing; FC and FCoE LIFs assigned here</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Takeover and giveback</strong> are the HA mechanisms:</p>
+<p>Two nodes always work as a pair. Each one looks after its own disks, and can take over those of its partner:</p>
+<p><img alt="NetApp ONTAP — How It Works diagram: Servers and users, Storage VM: has its own addresses, Node A, with its own disks, Node B, with its own disks" src="kroki-generated-08281e1c-b5d9-3320-a0db-36ddae0696eb.svg" /></p>
+<h2 id="the-node-pair">The Node Pair<a class="headerlink" href="#the-node-pair" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Takeover</strong> — when the partner node fails, the surviving node automatically takes ownership of the failed node's aggregates and begins serving all its volumes and LIFs</li>
-<li><strong>Giveback</strong> — when the failed node recovers and rejoins the cluster, the surviving node returns the borrowed aggregates and LIFs back to their home node</li>
-<li>Takeover completes in approximately 45 seconds under automatic failover; LIFs migrate to the surviving node and client access resumes without remounting</li>
+<li><strong>A node fails:</strong> its partner takes over its disks and addresses by itself. Servers wait for a short time, and then go on. Test this before you need it.</li>
+<li><strong>The node is back:</strong> it gets its disks back by itself. By default, ONTAP waits <strong>10 minutes</strong> first.</li>
+<li><strong>Don't fill both nodes above half of their power.</strong> One node must be able to carry all the work alone.</li>
 </ul>
-<p>The NVRAM mirror means that no acknowledged writes are lost during takeover. WAFL only acknowledges a write to the host after the write is recorded in NVRAM on both nodes.</p>
-<h2 id="wafl-write-anywhere-file-layout">WAFL — Write Anywhere File Layout<a class="headerlink" href="#wafl-write-anywhere-file-layout" title="Permanent link">&para;</a></h2>
-<p>WAFL is ONTAP's internal filesystem engine. It is not a POSIX filesystem exposed to users — it is the internal data management layer that underpins all volumes, LUNs, and snapshots.</p>
-<p><strong>Copy-on-write design:</strong> WAFL never overwrites existing data blocks in place. When data is modified, WAFL writes the new version to a free location and updates the metadata pointer. The old block remains in place and becomes the snapshot's view of the data. This property is what makes ONTAP snapshots instant and non-disruptive — creating a snapshot requires only locking the current set of block pointers, not copying any data.</p>
-<p><strong>Consistency Points (CPs):</strong> WAFL accumulates writes in NVRAM and flushes them to disk in batches called consistency points. A CP is triggered either by a timer (every 10 seconds by default) or when NVRAM fills to approximately 80% capacity. Each CP represents a fully consistent, crash-recoverable state of all volumes on the node. If a node crashes mid-CP, the previous CP is the recovery point — no data acknowledged before the crash is lost.</p>
-<p><strong>RAID-DP and RAID-TEC:</strong> ONTAP protects data within aggregates using double-parity RAID (RAID-DP) or triple-parity RAID (RAID-TEC). RAID-DP tolerates any two simultaneous drive failures within a RAID group; RAID-TEC tolerates three simultaneous failures, making it suitable for very large SATA drive aggregates where the statistical probability of a triple failure during rebuild is non-negligible.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>storage<span class="w"> </span>failover<span class="w"> </span>show
+</code></pre></div>
+<p><code>Takeover Possible</code> should be <code>true</code> on every node. If it's <code>false</code>, fix that first, before any maintenance. Source: <a href="https://docs.netapp.com/us-en/ontap/high-availability/ha_how_automatic_takeover_and_giveback_works.html">takeover and giveback</a>.</p>
+<p><strong>How big can it get?</strong> Up to <strong>24 nodes</strong> (12 pairs) for files, and up to <strong>12 nodes</strong> when the cluster also has FC, iSCSI or NVMe over FC (<a href="https://docs.netapp.com/us-en/ontap/concepts/cluster-storage-concept.html">NetApp</a>).</p>
+<h2 id="how-it-writes">How It Writes<a class="headerlink" href="#how-it-writes" title="Permanent link">&para;</a></h2>
+<ol>
+<li>A server writes. The node notes it in its <strong>NVRAM</strong>, a memory that survives a power cut.</li>
+<li>The partner notes it too. <strong>Only then does the server get its answer.</strong></li>
+<li>At least every 10 seconds, the node writes everything to disk. This is a <em>consistency point</em>.</li>
+</ol>
+<p>So nothing is lost when one node fails.</p>
+<p>ONTAP <strong>never overwrites</strong> old blocks. It writes changes to a new place. That's why a snapshot takes no time and no space at first.</p>
+<h2 id="from-disk-to-user">From Disk to User<a class="headerlink" href="#from-disk-to-user" title="Permanent link">&para;</a></h2>
+<p><img alt="From Disk to User diagram: Disks, in RAID groups, Local tier (older name: aggregate), Volume, Files: shared folder (NFS, SMB), Blocks: LUN or namespace" src="kroki-generated-054f3ee0-0d1f-3f61-b28e-28f3d7ed9148.svg" /></p>
 <table>
 <thead>
 <tr>
-<th>RAID Type</th>
-<th>Parity Disks</th>
-<th>Simultaneous Failure Tolerance</th>
-<th>Typical Use</th>
+<th>Part</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Local tier</td>
+<td>A pool of disks. Belongs to <strong>one</strong> node</td>
+</tr>
+<tr>
+<td>Volume (FlexVol)</td>
+<td>Lies in one local tier. You can move it to another one while it's in use</td>
+</tr>
+<tr>
+<td>FlexGroup</td>
+<td>One big folder that is spread over many volumes and nodes</td>
+</tr>
+<tr>
+<td>Storage VM (SVM)</td>
+<td>Like a small NetApp of its own: own addresses, volumes, users and rights</td>
+</tr>
+<tr>
+<td>LIF</td>
+<td>An address of a storage VM</td>
+</tr>
+</tbody>
+</table>
+<p><strong>LIFs for files</strong> move to another port or node when theirs fails. <strong>LIFs for LUNs normally stay where they are</strong>, and the server uses another path. So a server needs paths to both nodes.</p>
+<h3 id="raid">RAID<a class="headerlink" href="#raid" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Disks that can fail at the same time in one group</th>
+<th>Default for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>RAID-DP</td>
 <td>2</td>
-<td>2 drives</td>
-<td>Standard; AFF and FAS default for all disk types</td>
+<td>Flash and fast disks</td>
 </tr>
 <tr>
 <td>RAID-TEC</td>
 <td>3</td>
-<td>3 drives</td>
-<td>Large SATA aggregates; groups larger than 20 disks</td>
+<td>Large, slow disks</td>
 </tr>
 </tbody>
 </table>
-<h2 id="aggregate-svm-volume-hierarchy">Aggregate → SVM → Volume Hierarchy<a class="headerlink" href="#aggregate-svm-volume-hierarchy" title="Permanent link">&para;</a></h2>
-<p>ONTAP organises storage through a layered hierarchy. Understanding this hierarchy is fundamental to diagnosing capacity issues, designing multi-tenancy, and planning data protection.</p>
-<p><img alt="NetApp ONTAP — How It Works — Diagram" src="../../../../../../assets/storage-netapp-ontap-architecture-how-it-works-diagram.svg" /></p>
-<p>Volumes (FlexVols) are the primary logical container. A volume is always owned by a single node's aggregate but can be accessed via LIFs on both nodes in the HA pair. FlexGroups are scale-out volumes that span multiple aggregates across multiple nodes, designed for very large NAS workloads that exceed the limits of a single FlexVol.</p>
-<p><strong>SVMs (Storage Virtual Machines)</strong> sit above the volume layer and provide multi-tenancy isolation. Each SVM has:</p>
-<ul>
-<li>Its own namespace (junction-path tree of mounted volumes)</li>
-<li>Its own set of LIFs (IP addresses or WWPNs)</li>
-<li>Its own protocol configuration (NFS exports, CIFS shares, iSCSI targets)</li>
-<li>Its own authentication and name-service configuration (LDAP, Active Directory, NIS, local users)</li>
-<li>Its own RBAC roles — SVM admin cannot access other SVMs or the cluster admin SVM</li>
-</ul>
-<p>SVMs are the data access boundary. A host connects to an SVM's LIF and sees only that SVM's volumes and shares.</p>
-<h2 id="data-protocols">Data Protocols<a class="headerlink" href="#data-protocols" title="Permanent link">&para;</a></h2>
-<p>A single ONTAP cluster serves all major storage protocols simultaneously. Protocol selection is per-SVM and per-volume:</p>
+<p>Source: <a href="https://docs.netapp.com/us-en/ontap/disks-aggregates/default-raid-policies-aggregates-concept.html">default RAID</a>.</p>
+<h2 id="protocols">Protocols<a class="headerlink" href="#protocols" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Protocol</th>
-<th>Standard</th>
-<th>Notes</th>
+<th>For</th>
+<th>Protocols</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>NFSv3</td>
-<td>UDP/TCP port 2049</td>
-<td>Stateless; widely compatible; recommended for VMware VMFS-NFS datastores</td>
+<td>Files</td>
+<td>NFS 3, 4.0, 4.1 and 4.2, SMB 2 and 3</td>
 </tr>
 <tr>
-<td>NFSv4.1 / pNFS</td>
-<td>TCP port 2049</td>
-<td>Stateful; Kerberos support; parallel NFS for performance at scale</td>
+<td>Blocks</td>
+<td>iSCSI, Fibre Channel, NVMe over FC, NVMe over TCP</td>
 </tr>
 <tr>
-<td>SMB 2.1 / 3.0 / 3.1.1</td>
-<td>TCP port 445</td>
-<td>Windows file sharing; SMB 3.0 adds encryption and multichannel</td>
-</tr>
-<tr>
-<td>iSCSI</td>
-<td>TCP port 3260</td>
-<td>Block storage over Ethernet; iSCSI initiator connects to SVM iSCSI LIF</td>
-</tr>
-<tr>
-<td>FC / FCoE</td>
-<td>N/A</td>
-<td>Block storage over Fibre Channel; LIFs presented as WWPNs on FC fabric</td>
-</tr>
-<tr>
-<td>NVMe/FC</td>
-<td>N/A</td>
-<td>NVMe namespaces over FC fabric; supported on AFF A-series and C-series</td>
-</tr>
-<tr>
-<td>NVMe/TCP</td>
-<td>TCP port 4420</td>
-<td>NVMe namespaces over IP; ONTAP 9.10.1 and later</td>
-</tr>
-<tr>
+<td>Objects</td>
 <td>S3</td>
-<td>TCP 80 / 443</td>
-<td>Object storage via ONTAP's built-in S3 service; ONTAP 9.8 and later</td>
 </tr>
 </tbody>
 </table>
-<p>All protocols are served from the same physical hardware and the same underlying volumes and aggregates. An NFS export and an iSCSI LUN can coexist in the same aggregate and even the same SVM.</p>
-<h2 id="mermaid-diagram-io-architecture">Mermaid Diagram: I/O Architecture<a class="headerlink" href="#mermaid-diagram-io-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="Mermaid Diagram: I/O Architecture" src="../../../../../../assets/storage-netapp-ontap-architecture-how-it-works-mermaid-svg.svg" /></p>
-<h2 id="snapmirror-and-snapvault">SnapMirror and SnapVault<a class="headerlink" href="#snapmirror-and-snapvault" title="Permanent link">&para;</a></h2>
-<p><img alt="SnapMirror and SnapVault diagram: Source SVM (Primary), Source Volume, SnapMirror Engine, Destination SVM (Secondary), Destination Volume (DP — read-only)" src="kroki-generated-1fccbcaa-d7d2-358f-94b8-05eb28c25b7c.svg" /></p>
-<p>SnapMirror is ONTAP's native data replication engine. It operates at the volume level and transfers only changed WAFL blocks between snapshots — making replication incremental and network-efficient.</p>
-<p><strong>SnapMirror Asynchronous (XDP)</strong></p>
-<ul>
-<li>Transfers Snapshot copies from a source volume to a destination volume on a schedule (e.g., hourly, every 5 minutes)</li>
-<li>The destination volume is read-only during normal operation; it can be broken off and made read-write for DR failover</li>
-<li>RPO equals the replication frequency — typically minutes to hours depending on configuration</li>
-<li>Supported between any two ONTAP systems, including ONTAP Cloud (cross-cloud and cloud-to-on-premises)</li>
-</ul>
-<p><strong>SnapMirror Synchronous</strong></p>
-<ul>
-<li>Every write to the source volume is synchronously confirmed at the destination before the host ACK is returned</li>
-<li>RPO = 0 — no data loss on failover</li>
-<li>Requires low-latency network between sites; available in StrictSync mode (zero loss, I/O stops if destination is unreachable) and Sync mode (degrades to async if link fails)</li>
-</ul>
-<p><strong>SnapVault (SnapMirror Vault)</strong></p>
-<p>SnapVault (now configured as SnapMirror XDP with a vault policy) is the backup-oriented variant. It is designed for long-term retention at a secondary site, not for active failover:</p>
-<ul>
-<li>The destination retains more snapshots than the source — enabling point-in-time recovery going back days, weeks, or months</li>
-<li>The relationship is initialised from the source but managed by a separate retention policy at the destination</li>
-<li>Used in conjunction with SnapCenter for application-consistent backup workflows</li>
-</ul>
-<h2 id="metrocluster-and-ontap-mediator">MetroCluster and ONTAP Mediator<a class="headerlink" href="#metrocluster-and-ontap-mediator" title="Permanent link">&para;</a></h2>
-<p><strong>MetroCluster</strong> extends the HA pair architecture across two physical data centres. It synchronously mirrors all data between Site A and Site B at the storage layer. From the host perspective, all volumes are always available at both sites — there is no RPO and no RTO for storage-layer failures.</p>
-<p>MetroCluster components:</p>
+<p>ASA systems only do blocks. Check <a href="../ports/">the ports</a>.</p>
+<h2 id="copies-to-another-place">Copies to Another Place<a class="headerlink" href="#copies-to-another-place" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Role</th>
+<th>Way</th>
+<th>What you can lose</th>
+<th>Goes over by itself?</th>
+<th>Good for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Node pairs at each site</td>
-<td>Two HA pairs (one per site) each mirror data to the opposite site</td>
+<td>SnapMirror, on a schedule</td>
+<td>Everything since the last copy</td>
+<td>No</td>
+<td>Another city, backups with a longer history</td>
 </tr>
 <tr>
-<td>FC-VI or IP switch fabric</td>
-<td>Carries the MetroCluster inter-site replication traffic</td>
+<td>SnapMirror synchronous, <em>Sync</em></td>
+<td>Nothing, <strong>while it's in sync</strong></td>
+<td>No</td>
+<td>Important data, under 10 ms away</td>
 </tr>
 <tr>
-<td>SyncMirror</td>
-<td>The block-level mirroring engine within ONTAP; underpins MetroCluster</td>
+<td>SnapMirror synchronous, <em>StrictSync</em></td>
+<td>Nothing. <strong>If the other side is gone, the app gets errors</strong></td>
+<td>No</td>
+<td>Only when that's better than losing data</td>
 </tr>
 <tr>
-<td>ONTAP Mediator</td>
-<td>Third-site arbitration service; prevents split-brain when inter-site link fails</td>
-</tr>
-</tbody>
-</table>
-<p><strong>ONTAP Mediator</strong> is a Linux-based service installed on a third location (outside both production sites). When the inter-site link between MetroCluster nodes fails (network partition), both sides believe they are the survivor. The Mediator breaks the tie by maintaining a quorum vote — the side that can reach the Mediator stays active; the other side fences itself. Without the Mediator, an administrator must manually arbitrate a split-brain scenario.</p>
-<p><strong>SnapMirror active sync</strong> (formerly SnapMirror Business Continuity, SM-BC) provides a similar RPO=0 and RTO~0 capability at the volume group level, without requiring full MetroCluster hardware:</p>
-<ul>
-<li>Works for SAN workloads (iSCSI, FC) only</li>
-<li>Volumes are synchronously mirrored; both copies are readable by hosts</li>
-<li>ONTAP Mediator is required for automatic failover</li>
-<li>Simpler to deploy than MetroCluster; suitable for two-site clusters without dedicated MetroCluster fabric</li>
-</ul>
-<h2 id="snapcenter-integration">SnapCenter Integration<a class="headerlink" href="#snapcenter-integration" title="Permanent link">&para;</a></h2>
-<p>SnapCenter is NetApp's centralised backup orchestration tool. It coordinates application-consistent snapshot workflows across the host OS, the application, and ONTAP — so that a snapshot captures data in a transactionally consistent state, not just a crash-consistent one.</p>
-<p>SnapCenter workflow for a database backup:</p>
-<ol>
-<li>SnapCenter plugin on the host quiesces the application (e.g., puts SQL Server databases in backup mode, or calls Oracle RMAN begin backup)</li>
-<li>SnapCenter calls the ONTAP REST API to create a Snapshot on the volume hosting the database data</li>
-<li>SnapCenter unquiesces the application (online backup mode ends)</li>
-<li>Optionally, SnapCenter triggers a SnapMirror update to replicate the new Snapshot to a remote ONTAP or SnapVault destination</li>
-<li>The Snapshot is catalogued in the SnapCenter repository for restore browsing</li>
-</ol>
-<p>Supported applications with native SnapCenter plugins:</p>
-<table>
-<thead>
-<tr>
-<th>Application</th>
-<th>Plugin</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Microsoft SQL Server</td>
-<td>SnapCenter Plugin for SQL Server</td>
-</tr>
-<tr>
-<td>Oracle Database</td>
-<td>SnapCenter Plugin for Oracle</td>
-</tr>
-<tr>
-<td>SAP HANA</td>
-<td>SnapCenter Plugin for SAP HANA</td>
-</tr>
-<tr>
-<td>Microsoft Exchange</td>
-<td>SnapCenter Plugin for Exchange</td>
-</tr>
-<tr>
-<td>VMware vSphere VMs</td>
-<td>SnapCenter Plugin for VMware (ONTAP Tools)</td>
-</tr>
-<tr>
-<td>Custom applications</td>
-<td>SnapCenter Agent (generic pre/post quiesce scripts)</td>
-</tr>
-</tbody>
-</table>
-<p>SnapCenter manages retention policies at the backup job level. Expired backup copies are deleted from both the source ONTAP snapshot and the SnapVault destination, ensuring no orphaned snapshots accumulate on the array.</p>
-<h2 id="storage-hierarchy-aggregate-svm-volume-lunqtree-with-multi-tenancy">Storage Hierarchy — Aggregate → SVM → Volume → LUN/qtree with Multi-Tenancy<a class="headerlink" href="#storage-hierarchy-aggregate-svm-volume-lunqtree-with-multi-tenancy" title="Permanent link">&para;</a></h2>
-<p>The diagram below shows how ONTAP layers physical drives, RAID groups, aggregates, SVMs, volumes, and sub-volume constructs (LUNs, qtrees, shares) into a coherent hierarchy. The SVM boundary is where multi-tenancy is enforced — each tenant sees only its own namespace, LIFs, and data.</p>
-<p><img alt="Storage Hierarchy — Aggregate → SVM → Volume → LUN/qtree with Multi-Tenancy" src="../../../../../../assets/storage-netapp-ontap-architecture-how-it-works-mermaid-svg-1.svg" /></p>
-<p>Key points illustrated:</p>
-<ul>
-<li><strong>Aggregate ownership</strong> is per-node. AGG1 lives on Node 1; AGG2 on Node 2. During HA takeover, the surviving node temporarily adopts the failed partner's aggregates — this is why both nodes must be able to see all disk shelves.</li>
-<li><strong>SVM boundary</strong> is the multi-tenancy wall. Tenant A (Production) and Tenant B (DevTest) each have separate LIF addresses, separate namespace trees, separate export policies, and separate Active Directory integrations — even though both SVMs draw physical capacity from the same aggregates.</li>
-<li><strong>Volumes</strong> are thin-provisioned: a 5 TB FlexVol does not consume 5 TB of aggregate space on creation. Physical blocks are allocated only as data is written. Space guarantee settings (<code>volume</code> or <code>none</code>) control how aggressively space is reserved.</li>
-<li><strong>Sub-volume constructs</strong> depend on the protocol: SAN workloads use LUNs (SCSI) or NVMe Namespaces mapped via igroups/subsystems; NAS workloads use junction-path mounts, qtrees for quota management, and SMB shares — all rooted in the same volume hierarchy.</li>
-<li><strong>Snapshot copies</strong> are WAFL copy-on-write pointers anchored at the volume level. They are instant to create (no data movement) and share unchanged blocks with the live volume, making them space-efficient until data diverges.</li>
-</ul>
-<h2 id="key-terms-glossary">Key Terms Glossary<a class="headerlink" href="#key-terms-glossary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>WAFL</td>
-<td>Write Anywhere File Layout — ONTAP's internal filesystem engine; uses copy-on-write, enabling instant non-disruptive snapshots</td>
-</tr>
-<tr>
-<td>Aggregate</td>
-<td>A RAID group of physical drives owned by a specific ONTAP node; the physical storage pool from which volumes draw capacity</td>
-</tr>
-<tr>
-<td>SVM</td>
-<td>Storage Virtual Machine — a logical storage server with its own namespace, LIFs, protocols, and security domain; enables multi-tenancy</td>
-</tr>
-<tr>
-<td>Volume</td>
-<td>A logical data container (FlexVol or FlexGroup) within an aggregate; thin-provisioned; holds files, LUNs, NVMe namespaces, and snapshots</td>
-</tr>
-<tr>
-<td>SnapMirror</td>
-<td>ONTAP's native replication engine; transfers incremental Snapshot deltas to a remote ONTAP system; supports async and synchronous modes</td>
-</tr>
-<tr>
-<td>SnapVault</td>
-<td>SnapMirror vault policy variant; designed for long-term backup retention at a secondary site, not active-active failover</td>
-</tr>
-<tr>
-<td>HA pair</td>
-<td>Two ONTAP nodes sharing disk shelf access and NVRAM mirror; provides automatic node-level failover (takeover) with RPO=0</td>
-</tr>
-<tr>
-<td>Takeover / Giveback</td>
-<td>The HA mechanism: takeover = surviving node adopts failed partner's aggregates; giveback = recovered node reclaims its aggregates</td>
-</tr>
-<tr>
-<td>NVRAM</td>
-<td>Non-volatile RAM write buffer per node; holds writes until a consistency point flush; mirrored to partner node over HA interconnect</td>
+<td>SnapMirror active sync</td>
+<td>Nothing, while it's in sync</td>
+<td>Yes, with a Mediator</td>
+<td>Single apps, under 10 ms away</td>
 </tr>
 <tr>
 <td>MetroCluster</td>
-<td>ONTAP stretch-cluster technology; synchronously mirrors all data across two sites; provides RPO=0 and transparent site failover</td>
-</tr>
-<tr>
-<td>ONTAP Mediator</td>
-<td>Third-site Linux service; provides quorum arbitration for MetroCluster and SnapMirror active sync to prevent split-brain</td>
-</tr>
-<tr>
-<td>SnapCenter</td>
-<td>NetApp's backup orchestration tool; coordinates application quiesce, ONTAP snapshot creation, and SnapMirror/SnapVault replication</td>
-</tr>
-<tr>
-<td>AGG1 / AGG2</td>
-<td>Example aggregate names used in this page's diagrams — AGG1 is owned by Node 1, AGG2 by Node 2, illustrating that aggregate ownership is per-node</td>
-</tr>
-<tr>
-<td>AD</td>
-<td>Active Directory — Microsoft's directory service; ONTAP SVMs can authenticate CIFS/SMB clients directly against AD, shown in diagrams as "AD-integrated auth"</td>
-</tr>
-<tr>
-<td>CIFS</td>
-<td>Common Internet File System — the original name for the Windows file-sharing protocol, now implemented as SMB; ONTAP documentation and UI still use "CIFS" interchangeably with "SMB"</td>
-</tr>
-<tr>
-<td>DP</td>
-<td>Data Protection (mirror) — the ONTAP volume type used as a SnapMirror destination; a DP volume is read-only until the mirror relationship is broken and the volume is promoted to read-write</td>
-</tr>
-<tr>
-<td>FC</td>
-<td>Fibre Channel — a dedicated high-speed network protocol built specifically for storage traffic, used here for FC and FC-VI (MetroCluster inter-site) connectivity</td>
-</tr>
-<tr>
-<td>LIF</td>
-<td>Logical Interface — a virtual IP or WWPN address owned by an SVM (not the physical node), which can migrate between physical ports or nodes without changing the address the client connects to</td>
-</tr>
-<tr>
-<td>LUN</td>
-<td>Logical Unit Number — a block device presented to a host over iSCSI or FC, the SAN equivalent of a file share</td>
-</tr>
-<tr>
-<td>NAS</td>
-<td>Network-Attached Storage — file-level storage access (NFS, SMB) as opposed to block-level access (iSCSI, FC)</td>
-</tr>
-<tr>
-<td>NFS</td>
-<td>Network File System — the standard Unix/Linux file-sharing protocol; ONTAP supports NFSv3 and NFSv4.1/pNFS</td>
-</tr>
-<tr>
-<td>RAID</td>
-<td>Redundant Array of Independent Disks — the technique of combining multiple physical drives with parity so the array survives one or more drive failures without data loss</td>
-</tr>
-<tr>
-<td>SAN</td>
-<td>Storage Area Network — block-level storage access (iSCSI, FC, NVMe) as opposed to file-level access (NAS)</td>
-</tr>
-<tr>
-<td>SAS</td>
-<td>Serial Attached SCSI — the physical drive/shelf interconnect protocol ONTAP nodes use to reach disk shelves, alongside NVMe on newer platforms</td>
-</tr>
-<tr>
-<td>SATA</td>
-<td>Serial ATA — a lower-cost, higher-capacity drive interface than SAS/NVMe, typically used in large capacity-optimized aggregates protected by RAID-TEC</td>
-</tr>
-<tr>
-<td>SMB</td>
-<td>Server Message Block — the modern name for the Windows file-sharing protocol (see CIFS); SMB 3.0+ adds encryption and multichannel</td>
-</tr>
-<tr>
-<td>TCP</td>
-<td>Transmission Control Protocol — the reliable, connection-based protocol that NFS, SMB, iSCSI, and NVMe/TCP all run over</td>
-</tr>
-<tr>
-<td>RAID-TEC</td>
-<td>Triple Erasure Coding — ONTAP's triple-parity RAID level, tolerating 3 simultaneous drive failures per RAID group; used for large SATA aggregates where rebuild time is long enough that a third failure becomes statistically plausible</td>
-</tr>
-<tr>
-<td>WWPN</td>
-<td>World Wide Port Name — the unique hardware address of an FC port, the FC-fabric equivalent of a MAC address, used to identify SVM data LIFs on a SAN fabric</td>
+<td>Nothing</td>
+<td>Only with a Mediator or Tiebreaker for the loss of a site</td>
+<td>The whole system, at two sites</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<ul>
+<li><strong><em>Sync</em> when the link breaks:</strong> the app goes on, and only the first side gets the new data. ONTAP copies the rest by itself later. Until then, you <strong>can</strong> lose data (<a href="https://docs.netapp.com/us-en/ontap/data-protection/snapmirror-synchronous-disaster-recovery-basics-concept.html">NetApp</a>).</li>
+<li><strong>Active sync</strong> is for FC and iSCSI. NVMe came with 9.17.1, only for VMware. Files (NFS and SMB) came with 9.19.1 (<a href="https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/prerequisites-reference.html">NetApp</a>).</li>
+<li><strong>MetroCluster:</strong> the change to the other site takes up to about 2 minutes. It isn't zero.</li>
+</ul>
+<p><strong>Mediator or Tiebreaker?</strong> Both run at a <strong>third place</strong> and see if a whole site is gone. The Mediator works with MetroCluster IP, and the Tiebreaker with IP and FC. Use only one of them. Without one, <strong>you</strong> must start the change after a site is lost (<a href="https://docs.netapp.com/us-en/ontap-metrocluster/install-ip/concept_considerations_mediator.html">NetApp</a>).</p>
+<h2 id="snapshots-and-snapcenter">Snapshots and SnapCenter<a class="headerlink" href="#snapshots-and-snapcenter" title="Permanent link">&para;</a></h2>
+<p>A snapshot is on <strong>the same disks</strong> as the data. It helps against mistakes, but not when the system is lost. Copy it somewhere else with SnapMirror.</p>
+<p><strong>SnapCenter</strong> tells a database to hold still for a moment, makes the snapshot, and lets it go on. So the copy is clean for databases too. See <a href="../../../snapcenter/">SnapCenter</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Ontap — Design Standards</a></li>
-<li><a href="../integrations/">Ontap — Integrations</a></li>
+<li><a href="../design-standards/">Design Standards</a></li>
+<li><a href="../integrations/">Integrations</a></li>
+<li><a href="../../operations/health-checks/">Health Checks</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common Issues</a></li>
 </ul>
 
 
@@ -8898,7 +8591,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 20:30:59 UTC"><span class="timeago" datetime="2027-01-01T20:30:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 20:30:59 UTC">2027-01-01</span>
   </span>
 
     

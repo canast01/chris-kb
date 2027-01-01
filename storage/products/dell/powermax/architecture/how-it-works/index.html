@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Internal architecture and data-path reference: Director architecture, Global Cache, SRDF replication, storage resource management, host connectivity, and Unisphere management.">
+        <meta name="description" content="How PowerMax works: node pairs, shared cache, how a host gets its volumes, service levels, and SRDF copies to another site.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerMax — How It Works", "url": "https://chrisanastasiadis.com/storage/products/dell/powermax/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Internal architecture and data-path reference: Director architecture, Global Cache, SRDF replication, storage resource management, host connectivity, and Unisphere management.", "dateModified": "2027-01-01", "datePublished": "2026-05-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dell PowerMax — How It Works", "url": "https://chrisanastasiadis.com/storage/products/dell/powermax/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How PowerMax works: node pairs, shared cache, how a host gets its volumes, service levels, and SRDF copies to another site.", "dateModified": "2027-01-01", "datePublished": "2026-05-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Dell PowerMax — How It Works - Chris KB" />
-<meta property="og:description" content="Internal architecture and data-path reference: Director architecture, Global Cache, SRDF replication, storage resource management, host connectivity, and Unisphere management." />
+<meta property="og:description" content="How PowerMax works: node pairs, shared cache, how a host gets its volumes, service levels, and SRDF copies to another site." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powermax/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/dell/powermax/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Dell PowerMax — How It Works - Chris KB" />
-<meta property="twitter:description" content="Internal architecture and data-path reference: Director architecture, Global Cache, SRDF replication, storage resource management, host connectivity, and Unisphere management." />
+<meta property="twitter:description" content="How PowerMax works: node pairs, shared cache, how a host gets its volumes, service levels, and SRDF copies to another site." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/dell/powermax/architecture/how-it-works.png" />
 </head>
   
@@ -2243,10 +2243,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#architecture-overview" class="md-nav__link">
+  <a href="#writing-and-reading" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Architecture Overview
+        Writing and Reading
       
     </span>
   </a>
@@ -2254,10 +2254,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#director-architecture" class="md-nav__link">
+  <a href="#how-a-host-gets-a-volume" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Director Architecture
+        How a Host Gets a Volume
       
     </span>
   </a>
@@ -2265,10 +2265,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#global-cache" class="md-nav__link">
+  <a href="#service-levels" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Global Cache
+        Service Levels
       
     </span>
   </a>
@@ -2276,10 +2276,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#io-architecture" class="md-nav__link">
+  <a href="#copies-to-another-site-srdf" class="md-nav__link">
     <span class="md-ellipsis">
       
-        I/O Architecture
+        Copies to Another Site: SRDF
       
     </span>
   </a>
@@ -2287,10 +2287,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#srdf-replication" class="md-nav__link">
+  <a href="#snapshots-snapvx" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SRDF Replication
+        Snapshots: SnapVX
       
     </span>
   </a>
@@ -2298,54 +2298,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#storage-resource-management" class="md-nav__link">
+  <a href="#managing-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Storage Resource Management
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#host-connectivity" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Host Connectivity
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#unisphere-for-powermax" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Unisphere for PowerMax
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#srdf-replication-topology-r1r2-groups-director-ports-and-modes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SRDF Replication Topology — R1/R2 Groups, Director Ports, and Modes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-terms-glossary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Terms Glossary
+        Managing It
       
     </span>
   </a>
@@ -8982,303 +8938,185 @@
 
 <h1 id="dell-powermax-how-it-works">Dell PowerMax — How It Works<a class="headerlink" href="#dell-powermax-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Internal architecture and data-path reference: Director architecture, Global Cache, SRDF replication, storage resource management, host connectivity, and Unisphere management.</p>
+<p>How PowerMax works: node pairs, shared cache, how a host gets its volumes, service levels, and SRDF copies to another site.</p>
 <p><em>Applies to: PowerMax 2500 / 8500</em></p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Don't use SRDF commands from this page</p>
-<p><strong>This page still needs a full safety review.</strong> Commands in its text or tables could
-overwrite the newest data. Follow the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> and Dell's guide for
-your version.</p>
-</div>
-<p><img alt="Dell PowerMax — How It Works diagram" src="kroki-generated-8bb79283-f842-31a9-9765-13a07c4ac6d7.svg" /></p>
-<h2 id="architecture-overview">Architecture Overview<a class="headerlink" href="#architecture-overview" title="Permanent link">&para;</a></h2>
-<p>PowerMax is Dell's flagship enterprise all-NVMe storage array, purpose-built for mission-critical tier-1 workloads including mainframe, OLTP databases, ERP platforms, and financial transaction systems. It uses a massively parallel director-based architecture: multiple independent processing boards (Directors) share access to a large global DRAM cache and back-end NVMe flash drives.</p>
-<p>Two models are available:</p>
+<p>All nodes of a PowerMax work at the same time. There is no "main" controller:</p>
+<p><img alt="Dell PowerMax — How It Works diagram: Hosts, Node pair: 2 nodes, each with its own cache, Dynamic Fabric: joins all nodes and all drives, Flash drives" src="kroki-generated-87c69f40-90a2-3b24-9420-0f647326d4cf.svg" /></p>
 <table>
 <thead>
 <tr>
-<th>Model</th>
-<th>Node pairs</th>
-<th>Most effective capacity</th>
-<th>Target Workload</th>
+<th>Part</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>PowerMax 2500</td>
-<td>1 to 2</td>
-<td>8 PBe</td>
-<td>Mid-enterprise; tier-1 databases</td>
+<td>Node pair</td>
+<td>Two nodes that protect each other. The 2500 has 1 or 2 pairs, the 8500 has 1 to 8</td>
 </tr>
 <tr>
-<td>PowerMax 8500</td>
-<td>1 to 8</td>
-<td>18 PBe</td>
-<td>Large enterprise; SRDF metro clusters, mainframe</td>
+<td>Cache</td>
+<td>Fast memory. New writes are kept <strong>twice</strong>, one copy in each node of a pair</td>
+</tr>
+<tr>
+<td>Dynamic Fabric</td>
+<td>The network inside. Every node reaches every drive</td>
+</tr>
+<tr>
+<td>DME</td>
+<td>The box with up to 48 drives</td>
+</tr>
+<tr>
+<td>Flexible RAID</td>
+<td>Spreads data and protection over many drives</td>
 </tr>
 </tbody>
 </table>
-<p>The PowerMaxOS runs on all director boards simultaneously. There is no single master controller — every director is a fully active processing node sharing the same global state through the crossbar interconnect and global cache. This architecture delivers millions of IOPS at sub-millisecond latency without creating bottlenecks at a centralised controller.</p>
-<h2 id="director-architecture">Director Architecture<a class="headerlink" href="#director-architecture" title="Permanent link">&para;</a></h2>
-<p>Directors are the compute and I/O processing units inside a PowerMax engine. Each engine contains at least two director boards, and all directors share a common crossbar interconnect to reach global cache and the back-end NVMe drives.</p>
-<p>There are three classes of directors, each with a distinct role:</p>
-<p><strong>Front-End (FA) Directors</strong></p>
-<p>Front-end directors face the host network. They terminate host I/O sessions and pass data into global cache.</p>
-<ul>
-<li>Connect to hosts via FC (32 Gb/s), iSCSI (25 GbE), NVMe/FC, or FICON (mainframe)</li>
-<li>Each FA director hosts multiple host-facing ports; zoning and masking views are applied here</li>
-<li>ALUA path states are managed per FA director port — preferred and non-preferred paths are defined in Masking Views</li>
-</ul>
-<p><strong>Back-End (DA) Directors</strong></p>
-<p>Back-end directors face the NVMe flash drives. They move data between global cache and the physical flash media.</p>
-<ul>
-<li>Connect to NVMe drive bays via a direct PCIe fabric</li>
-<li>Manage RAID protection (RAID-5 3+1, RAID-6 6+2 or 8+2) across NVMe drives</li>
-<li>Execute destage operations — moving dirty write data from global cache to NVMe drives during idle periods and continuously under load</li>
-</ul>
-<p><strong>RDF Directors (RA)</strong></p>
-<p>RDF directors handle SRDF replication traffic between PowerMax arrays.</p>
-<ul>
-<li>Connect to remote PowerMax arrays via dedicated FC or IP links</li>
-<li>All SRDF replication traffic is isolated to RA director ports — it does not compete with host I/O on FA director ports</li>
-<li>Each SRDF group (RDF group) is bound to a specific pair of RA directors at source and target</li>
-</ul>
-<h2 id="global-cache">Global Cache<a class="headerlink" href="#global-cache" title="Permanent link">&para;</a></h2>
-<p>The global cache is a large DRAM memory pool shared by all directors in the array. It acts as the staging area for all reads and writes.</p>
-<p>Key properties:</p>
-<ul>
-<li>Size ranges from tens of GB to over 2 TB depending on model and configuration</li>
-<li>All host writes land in global cache first; the host ACK is returned after the write is in cache and mirrored to the peer director's cache — not after it is written to NVMe drives</li>
-<li>All reads are checked in global cache first; a cache hit avoids a back-end NVMe read entirely, reducing latency to DRAM speeds (microseconds)</li>
-<li>Write data in global cache is destaged to NVMe drives by back-end directors asynchronously; destage policy is managed by the Dynamic Cache Management (DCM) subsystem</li>
-<li>Cache is RAID-1 mirrored across directors within the same engine — a single director failure does not cause data loss</li>
-</ul>
-<p><strong>Vault protection:</strong> In the event of a power failure, PowerMax uses battery-backed NVRAM to safely flush the contents of global cache to a dedicated vault area on the NVMe drives. On power restoration, the array replays the vault log and restores the cache to its pre-failure state before accepting new host I/O.</p>
-<h2 id="io-architecture">I/O Architecture<a class="headerlink" href="#io-architecture" title="Permanent link">&para;</a></h2>
-<p><img alt="I/O Architecture diagram" src="kroki-generated-a3edfe0a-4f9c-355e-a596-836bfc6f4678.svg" /></p>
-<h2 id="srdf-replication">SRDF Replication<a class="headerlink" href="#srdf-replication" title="Permanent link">&para;</a></h2>
-<p>SRDF (Symmetrix Remote Data Facility) is PowerMax's native replication protocol, used for disaster recovery and metro high availability. SRDF operates at the volume (device) level — individual devices or groups of devices are paired between a source (R1) and a target (R2) PowerMax.</p>
-<p><strong>SRDF/S — Synchronous</strong></p>
-<ul>
-<li>Every host write to an R1 device is immediately mirrored to the R2 device on the remote PowerMax before the ACK is returned to the host</li>
-<li>RPO = 0 — no data can be lost at the R2 site if the R1 site fails</li>
-<li>RTO depends on the failover procedure, but R2 data is always fully current</li>
-<li>Requires low-latency network between sites — typically &lt;10 ms RTT; higher latency degrades host write response time directly</li>
-<li>Best suited for metro distances (same city or campus)</li>
-</ul>
-<p><strong>SRDF/A — Asynchronous</strong></p>
-<ul>
-<li>Writes are buffered at the R1 site and transmitted to R2 in periodic delta sets (typically every 15–30 seconds)</li>
-<li>RPO = the delta set cycle time — typically less than 30 seconds for configured workloads</li>
-<li>R2 data lags R1 by one delta set; the lag is consistent and monitored</li>
-<li>No latency impact on host writes — the host ACK does not wait for R2 confirmation</li>
-<li>Suitable for any network distance, including intercontinental replication</li>
-</ul>
-<p><strong>SRDF pair states:</strong></p>
+<p><strong>Older words:</strong> older models have <em>engines</em> with <em>directors</em>. Scripts and Dell's guides still use <em>director</em> for the ports. FA is a host port, RF or RE is an SRDF port.</p>
+<p>Facts on this page come from Dell's <a href="https://www.delltechnologies.com/assetlink/doc/en-us/powermax-2500-8500-spec-sheet-en-dl1li2k-original.pdf">data sheet</a> and its guides, read through search results. Nothing was run on a real array.</p>
+<h2 id="writing-and-reading">Writing and Reading<a class="headerlink" href="#writing-and-reading" title="Permanent link">&para;</a></h2>
+<ol>
+<li>A host writes. The data goes into the cache of <strong>both nodes</strong> of a pair.</li>
+<li>The host gets its answer. <strong>It doesn't wait for the drives.</strong></li>
+<li>Later, the array compresses the data and writes it to the drives.</li>
+</ol>
+<p>A read comes from the cache if the data is there. Otherwise it comes from the drives.</p>
+<p><strong>When the power fails,</strong> batteries keep the nodes on until the cache is saved to flash modules inside them (<em>vault</em>). When power is back, the array loads it again. So start-up takes longer than normal.</p>
+<h2 id="how-a-host-gets-a-volume">How a Host Gets a Volume<a class="headerlink" href="#how-a-host-gets-a-volume" title="Permanent link">&para;</a></h2>
+<p><img alt="How a Host Gets a Volume diagram: Initiator group: the host&#x27;s ports, Port group: ports of the array, Storage group: the volumes, Masking view" src="kroki-generated-0aa4a06d-d485-350e-8531-1a2cdeb6c906.svg" /></p>
+<p><strong>If one of the three is missing, the host sees nothing</strong>, even when the zoning is right.</p>
 <table>
 <thead>
 <tr>
-<th>State</th>
-<th>Meaning</th>
+<th>Word</th>
+<th>What it means</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>Synchronized</td>
-<td>Normal SRDF/S state — R1 and R2 are in sync</td>
-</tr>
-<tr>
-<td>Consistent</td>
-<td>Normal SRDF/A state — R2 consistent, receiving delta sets</td>
-</tr>
-<tr>
-<td>Synchronizing</td>
-<td>Data transfer in progress — catching up after a pause</td>
-</tr>
-<tr>
-<td>Suspended</td>
-<td>SRDF link paused; writes queuing on R1</td>
-</tr>
-<tr>
-<td>Partitioned</td>
-<td>Network connectivity lost between R1 and R2</td>
-</tr>
-<tr>
-<td>Failed Over</td>
-<td>R2 is read-write; R1 is not ready — post-failover state</td>
-</tr>
-</tbody>
-</table>
-<h2 id="storage-resource-management">Storage Resource Management<a class="headerlink" href="#storage-resource-management" title="Permanent link">&para;</a></h2>
-<p>PowerMax organises storage through a hierarchy of logical constructs:</p>
-<p><img alt="Dell PowerMax — How It Works — Diagram" src="../../../../../../assets/storage-dell-powermax-architecture-how-it-works-diagram.svg" /></p>
-<p><strong>Thin Devices (TDEVs):</strong> The logical block devices presented to hosts. TDEVs are thin-provisioned — physical capacity is allocated from the SRP only as data is written. A TDEV can be presented as much larger than the physical capacity available.</p>
-<p><strong>Storage Groups (SGs):</strong> A named container grouping one or more TDEVs together. Service Levels (Diamond, Platinum, Gold, Silver, Bronze) are applied at the SG level to set performance expectations enforced by DPTM (Dynamic Performance and Tiering Management).</p>
-<p><strong>Storage Resource Pools (SRPs):</strong> Aggregate the physical NVMe drive capacity. All TDEVs draw physical capacity from an SRP. In models with mixed media (NVMe + SCM), FAST (Fully Automated Storage Tiering) automatically migrates hot data to the faster tier and cold data to the denser tier.</p>
-<p><strong>Masking Views:</strong> Define the access relationship between a host, a port group (set of FA director ports), and a storage group. A Masking View is what causes a TDEV to appear as a block device on a specific host — without a Masking View, no host can see any device, regardless of zoning.</p>
-<h2 id="host-connectivity">Host Connectivity<a class="headerlink" href="#host-connectivity" title="Permanent link">&para;</a></h2>
-<p>PowerMax supports a wide range of host protocols, all serviced through Front-End Directors.</p>
-<table>
-<thead>
-<tr>
-<th>Protocol</th>
-<th>Speed</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Fibre Channel</td>
-<td>32 Gb/s</td>
-<td>Standard for enterprise block; dual-fabric zoning required</td>
-</tr>
-<tr>
-<td>iSCSI</td>
-<td>25 GbE</td>
-<td>IP SAN; requires dedicated network or VLAN</td>
-</tr>
-<tr>
-<td>NVMe/FC</td>
-<td>32 Gb/s</td>
-<td>NVMe over FC; lowest host-visible latency</td>
-</tr>
-<tr>
-<td>NVMe/TCP</td>
-<td>25 GbE+</td>
-<td>NVMe over TCP; supported on PowerMax 2500/8500</td>
-</tr>
-<tr>
-<td>FICON</td>
-<td>Mainframe</td>
-<td>IBM z-series channel attachment; dedicated FA director cards</td>
-</tr>
-</tbody>
-</table>
-<p><strong>PowerPath</strong> is Dell's multipathing software, installed on hosts. It aggregates multiple paths (from different FA directors) into a single virtual device, provides automatic path failover on director or port failure, and applies intelligent load balancing across active paths. PowerPath/VE is the VMware-specific variant.</p>
-<p>Cross-director zoning is the recommended practice — each host HBA should be zoned to ports on both FA Director A and FA Director B. This ensures that a director failure leaves at least one active path per host without requiring manual intervention.</p>
-<h2 id="unisphere-for-powermax">Unisphere for PowerMax<a class="headerlink" href="#unisphere-for-powermax" title="Permanent link">&para;</a></h2>
-<p>Unisphere for PowerMax is the browser-based management interface, with a REST API.</p>
-<ul>
-<li>Multiple PowerMax arrays can be managed from a single Unisphere instance</li>
-</ul>
-<p><strong>Solutions Enabler (SYMCLI)</strong> is the host-based command-line toolkit for PowerMax management. It communicates with the array directly over a gatekeeper device (a small SCSI device presented to the Solutions Enabler host).</p>
-<p>Commonly used SYMCLI command families:</p>
-<table>
-<thead>
-<tr>
-<th>Command Prefix</th>
-<th>Scope</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>symcfg</code></td>
-<td>Array-level configuration and status</td>
-</tr>
-<tr>
-<td><code>symsg</code></td>
-<td>Storage group management</td>
-</tr>
-<tr>
-<td><code>symdisk</code></td>
-<td>Array drive status (<code>sympd</code> lists the host's devices)</td>
-</tr>
-<tr>
-<td><code>symrdf</code></td>
-<td>SRDF pair management and failover</td>
-</tr>
-<tr>
-<td><code>symsnapvx</code></td>
-<td>TimeFinder SnapVX snapshot management</td>
-</tr>
-<tr>
-<td><code>symaccess</code></td>
-<td>Masking views, storage, port and initiator groups</td>
-</tr>
-</tbody>
-</table>
-<h2 id="srdf-replication-topology-r1r2-groups-director-ports-and-modes">SRDF Replication Topology — R1/R2 Groups, Director Ports, and Modes<a class="headerlink" href="#srdf-replication-topology-r1r2-groups-director-ports-and-modes" title="Permanent link">&para;</a></h2>
-<p><strong>Part 1 — R1 site internal write path:</strong> host I/O enters through FA directors, stages in Global Cache, and splits to either back-end NVMe (normal destage) or the RA directors (replication path).</p>
-<p><img alt="SRDF Replication Topology — R1/R2 Groups, Director Ports, and Modes diagram" src="kroki-generated-bba43740-fc93-3d77-9030-1189e5ce2b0d.svg" /></p>
-<p><strong>Part 2 — Inter-site SRDF topology:</strong> the two RA director pairs connect over dedicated links; SRDF/S holds the host ACK until Site B confirms, SRDF/A releases the host immediately and transmits delta sets periodically.</p>
-<p><img alt="SRDF Replication Topology — R1/R2 Groups, Director Ports, and Modes diagram" src="kroki-generated-a0a8c97d-5b86-3c33-981c-b18d99b360da.svg" /></p>
-<p>Key points illustrated:</p>
-<ul>
-<li><strong>SRDF/S (synchronous):</strong> The R1 Global Cache holds the host write and does not issue the ACK until the remote RA director at Site B has confirmed the write is in the R2 cache. Every millisecond of RTT on the inter-site link adds directly to host write latency — this is why SRDF/S is limited to metro distances of less than 10 ms RTT.</li>
-<li><strong>SRDF/A (asynchronous):</strong> The host ACK is returned as soon as the write is committed to the R1 Global Cache. RA Director A at Site A accumulates writes into a timestamped delta set and transmits it to Site B every 15–30 seconds. The R2 side applies delta sets in order, preserving write consistency. Network distance is unlimited because host I/O is never blocked waiting for R2.</li>
-<li><strong>RDF groups</strong> are numbered groups that bind a set of R1 devices to a set of R2 devices via specific RA director port pairs. Each RDF group can independently be in SRDF/S or SRDF/A mode — a single array commonly runs both modes simultaneously for different application tiers.</li>
-<li><strong>R2 devices</strong> are read-only under normal operation. Failover (symrdf failover) promotes R2 to read-write and suspends the SRDF relationship, allowing hosts at Site B to take over production I/O. <strong>Don't run it from this page.</strong> Read the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a> first.</li>
-</ul>
-<h2 id="key-terms-glossary">Key Terms Glossary<a class="headerlink" href="#key-terms-glossary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Director</td>
-<td>An independent processing board inside a PowerMax engine; comes in FA (front-end), DA (back-end), and RA (RDF/replication) variants</td>
-</tr>
-<tr>
-<td>Global Cache</td>
-<td>A large DRAM pool shared by all directors; all reads and writes pass through it; RAID-1 protected across director pairs</td>
-</tr>
-<tr>
-<td>SRDF/S</td>
-<td>SRDF Synchronous — writes are mirrored to the remote R2 array before host ACK; RPO=0; suitable for metro distances</td>
-</tr>
-<tr>
-<td>SRDF/A</td>
-<td>SRDF Asynchronous — writes are batched into delta sets and sent to R2 periodically; configurable RPO (~30 seconds); suitable for any distance</td>
-</tr>
-<tr>
-<td>SRDF/STAR</td>
-<td>SRDF Star — a three-site topology combining SRDF/S (to a nearby site) and SRDF/A (to a remote site); if the primary site fails, the two surviving sites can resume SRDF/A replication between themselves with no data loss, since both were already receiving consistent data from the primary</td>
-</tr>
 <tr>
 <td>TDEV</td>
-<td>Thin Device — the thin-provisioned logical block volume presented to a host; physical capacity allocated from an SRP on write</td>
+<td>A volume. It's <em>thin</em>: it only takes space when data is written</td>
 </tr>
 <tr>
 <td>SRP</td>
-<td>Storage Resource Pool — the aggregate of physical NVMe drives from which TDEVs draw capacity</td>
+<td>The pool with all drives. Most arrays have one</td>
 </tr>
 <tr>
-<td>FAST</td>
-<td>Fully Automated Storage Tiering — automatically migrates data between NVMe tiers (e.g., SCM for hot, eTLC for warm) based on access frequency</td>
-</tr>
-<tr>
-<td>Masking View</td>
-<td>The access-control object that binds a host initiator group, a port group, and a storage group — determines which devices a host can see</td>
-</tr>
-<tr>
-<td>PowerPath</td>
-<td>Dell multipathing software installed on hosts; aggregates multiple FA director paths, provides failover and load balancing</td>
-</tr>
-<tr>
-<td>PowerMaxOS</td>
-<td>The operating system running on all PowerMax director boards; manages cache, scheduling, SRDF, and data services</td>
-</tr>
-<tr>
-<td>RDF Group</td>
-<td>A numbered replication group on PowerMax; binds R1 and R2 devices together for SRDF replication on specific RA director ports</td>
-</tr>
-<tr>
-<td>Solutions Enabler</td>
-<td>Dell's host-based CLI toolkit (SYMCLI) for PowerMax; required for scripted and advanced management operations</td>
+<td>Service level</td>
+<td>How important the volumes of a storage group are</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p>Connect each host to ports on <strong>different nodes</strong>, over two separate networks. Then a broken node, cable or switch doesn't stop it. The host needs software for several paths, such as PowerPath, or the one in its system.</p>
+<p>It speaks Fibre Channel, iSCSI, NVMe over FC, NVMe over TCP, and FICON for mainframes. Check <a href="../ports/">the ports</a>.</p>
+<h2 id="service-levels">Service Levels<a class="headerlink" href="#service-levels" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Response time it aims for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Diamond</td>
+<td>0.6 ms</td>
+</tr>
+<tr>
+<td>Platinum</td>
+<td>0.8 ms</td>
+</tr>
+<tr>
+<td>Gold</td>
+<td>1 ms</td>
+</tr>
+<tr>
+<td>Silver</td>
+<td>3.6 ms</td>
+</tr>
+<tr>
+<td>Bronze</td>
+<td>7.2 ms</td>
+</tr>
+<tr>
+<td>Optimized</td>
+<td>No aim</td>
+</tr>
+</tbody>
+</table>
+<p>When the array is very busy, it <strong>slows down the lower levels</strong> to keep the higher ones fast. <strong>Silver and Bronze are always held back</strong>, even when the array has nothing to do. So don't give them to a system that needs speed. The times are aims, not promises.</p>
+<h2 id="copies-to-another-site-srdf">Copies to Another Site: SRDF<a class="headerlink" href="#copies-to-another-site-srdf" title="Permanent link">&para;</a></h2>
+<p>The first side is called <strong>R1</strong>, the copy is <strong>R2</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>How it works</th>
+<th>If the first site is lost</th>
+<th>Distance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SRDF/S</td>
+<td>The host waits until R2 has the data</td>
+<td>Normally nothing is lost, while the pair is <code>Synchronized</code></td>
+<td>Up to about 200 km. Distance makes every write slower</td>
+</tr>
+<tr>
+<td>SRDF/A</td>
+<td>The host doesn't wait. Data goes in groups, called <em>cycles</em></td>
+<td>The last seconds are lost. Dell says at most two cycles, if all runs normally</td>
+<td>Any</td>
+</tr>
+<tr>
+<td>SRDF/Metro</td>
+<td>Hosts use <strong>both</strong> sides at the same time. A <em>witness</em> decides who goes on when the link breaks</td>
+<td>The other side goes on</td>
+<td>Up to about 200 km, best under 5 ms there and back</td>
+</tr>
+</tbody>
+</table>
+<p>SRDF/Star joins three sites: one near with SRDF/S and one far away with SRDF/A.</p>
+<ul>
+<li><strong>A copy isn't a backup.</strong> If someone deletes data on R1, it's deleted on R2 too.</li>
+<li><strong>When the link is down,</strong> R2 gets old. Check the state before you trust it.</li>
+</ul>
+<div class="admonition danger">
+<p class="admonition-title">Never run an SRDF command just from this page</p>
+<p>A wrong one can overwrite your newest data. First read the <a href="../../../srdf-a/operations/procedures/#before-any-srdf-change">SRDF safety steps</a>.</p>
+</div>
+<p>More: <a href="../../../srdf-s/architecture/how-it-works/">SRDF/S</a> and <a href="../../../srdf-a/architecture/how-it-works/">SRDF/A</a>.</p>
+<h2 id="snapshots-snapvx">Snapshots: SnapVX<a class="headerlink" href="#snapshots-snapvx" title="Permanent link">&para;</a></h2>
+<p>A snapshot keeps the state of a storage group at one moment. It's ready at once, and only takes space for what changes later. To look inside, link it to <strong>other</strong> volumes. A restore overwrites the original volumes, so check the name and time twice.</p>
+<p><strong>Snapshots are lost with the array.</strong> Keep a backup somewhere else too.</p>
+<h2 id="managing-it">Managing It<a class="headerlink" href="#managing-it" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unisphere</td>
+<td>In the browser. It also has a REST API for scripts</td>
+</tr>
+<tr>
+<td>Solutions Enabler</td>
+<td>Commands that start with <code>sym</code>, such as <code>symcfg</code> for the array, <code>symsg</code> for storage groups and <code>symaccess</code> for masking views</td>
+</tr>
+</tbody>
+</table>
+<p>See the <a href="../../operations/cli-reference/">CLI Reference</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Powermax — Design Standards</a></li>
-<li><a href="../integrations/">Powermax — Integrations</a></li>
-<li><a href="../../deploy/">Powermax — Deploy</a></li>
+<li><a href="../design-standards/">Design Standards</a></li>
+<li><a href="../integrations/">Integrations</a></li>
+<li><a href="../../deploy/">Deploy</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common Issues</a></li>
 </ul>
 
 
@@ -9302,7 +9140,7 @@ your version.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 20:30:59 UTC"><span class="timeago" datetime="2027-01-01T20:30:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 20:30:59 UTC">2027-01-01</span>
   </span>
 
     

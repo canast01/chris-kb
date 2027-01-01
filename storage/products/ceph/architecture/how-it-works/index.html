@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Ceph's RADOS layer stores all data as objects. Clients calculate data placement directly via CRUSH without a central metadata server — enabling linear scale with no bottlenecks.">
+        <meta name="description" content="How Ceph works: where it puts data, what each service does, what happens when a disk or a monitor fails, and the two kinds of pools.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — How It Works", "url": "https://chrisanastasiadis.com/storage/products/ceph/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph's RADOS layer stores all data as objects. Clients calculate data placement directly via CRUSH without a central metadata server — enabling linear scale with no bottlenecks.", "dateModified": "2027-01-01", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — How It Works", "url": "https://chrisanastasiadis.com/storage/products/ceph/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Ceph works: where it puts data, what each service does, what happens when a disk or a monitor fails, and the two kinds of pools.", "dateModified": "2027-01-01", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ceph — How It Works - Chris KB" />
-<meta property="og:description" content="Ceph's RADOS layer stores all data as objects. Clients calculate data placement directly via CRUSH without a central metadata server — enabling linear scale with no bottlenecks." />
+<meta property="og:description" content="How Ceph works: where it puts data, what each service does, what happens when a disk or a monitor fails, and the two kinds of pools." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/architecture/how-it-works/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/ceph/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ceph — How It Works - Chris KB" />
-<meta property="twitter:description" content="Ceph's RADOS layer stores all data as objects. Clients calculate data placement directly via CRUSH without a central metadata server — enabling linear scale with no bottlenecks." />
+<meta property="twitter:description" content="How Ceph works: where it puts data, what each service does, what happens when a disk or a monitor fails, and the two kinds of pools." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/architecture/how-it-works/index.png" />
 </head>
   
@@ -7721,417 +7721,218 @@
 
 <h1 id="ceph-how-it-works">Ceph — How It Works<a class="headerlink" href="#ceph-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Ceph's RADOS layer stores all data as objects. Clients calculate data placement directly via CRUSH without a central metadata server — enabling linear scale with no bottlenecks.</p>
+<p>How Ceph works: where it puts data, what each service does, what happens when a disk or a monitor fails, and the two kinds of pools.</p>
 <p><em>Applies to: Red Hat Ceph Storage · Upstream Ceph</em></p>
 </div>
-<p><img alt="Ceph — How It Works diagram: Client has the cluster map, Object name and pool give the placement group (PG), CRUSH maps the PG to a set of OSDs, Primary OSD" src="kroki-generated-406d6167-33aa-3e8c-8815-d5b2a5596ebd.svg" /></p>
-<h2 id="daemon-roles">Daemon Roles<a class="headerlink" href="#daemon-roles" title="Permanent link">&para;</a></h2>
+<p>Ceph joins the disks of many servers into one storage. The client works out <strong>by itself</strong> where data belongs, so there is no central part to wait for:</p>
+<p><img alt="Ceph — How It Works diagram: Client has the map of the cluster, Object belongs to a placement group (PG), CRUSH rule: PG belongs to these 3 disks, First OSD" src="kroki-generated-19fad384-f2f6-38a0-96af-1251ce7ae8c6.svg" /></p>
+<p>The client gets its answer <strong>when all copies are stored</strong>.</p>
+<h2 id="the-services">The Services<a class="headerlink" href="#the-services" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Daemon</th>
-<th>Location</th>
-<th>Count</th>
-<th>Failure Impact</th>
+<th>Service</th>
+<th>What it does</th>
+<th>How many</th>
+<th>If one fails</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>OSD</td>
-<td>One per data disk</td>
-<td>Scales with disk count</td>
-<td>Single OSD failure: degraded; cluster recovers automatically</td>
+<td>Looks after one disk</td>
+<td>One for each disk</td>
+<td>Ceph makes the missing copies again by itself</td>
 </tr>
 <tr>
 <td>MON</td>
-<td>Dedicated MON nodes</td>
-<td>3 (small), 5 (large)</td>
-<td>Lose quorum → cluster freezes all writes; reads continue</td>
+<td>Keeps the map of the cluster</td>
+<td>3, or better 5 in large ones</td>
+<td>No problem, while <strong>more than half</strong> still run</td>
 </tr>
 <tr>
 <td>MGR</td>
-<td>Co-located with MON or standalone</td>
-<td>2 (active + standby)</td>
-<td>Active MGR failure: standby promotes in seconds; no I/O impact</td>
+<td>Dashboard, metrics, automatic tasks</td>
+<td>2</td>
+<td>The other one takes over</td>
 </tr>
 <tr>
 <td>MDS</td>
-<td>MDS nodes (CephFS only)</td>
-<td>1+ active, 1+ standby</td>
-<td>Active MDS failure: standby takes over; brief CephFS pause</td>
+<td>File names and folders, only for CephFS</td>
+<td>2 or more</td>
+<td>Short pause for CephFS</td>
 </tr>
 <tr>
 <td>RGW</td>
-<td>Gateway nodes</td>
-<td>2+ (behind load balancer)</td>
-<td>Single RGW down: load balancer routes to survivor</td>
-</tr>
-<tr>
-<td>CrashCollector</td>
-<td>All nodes</td>
-<td>1 per host</td>
-<td>Passive; collects crash dumps; no I/O impact if absent</td>
+<td>Object storage (S3)</td>
+<td>2 or more, behind a load balancer</td>
+<td>The others go on</td>
 </tr>
 </tbody>
 </table>
-<h2 id="bluestore-internals">BlueStore Internals<a class="headerlink" href="#bluestore-internals" title="Permanent link">&para;</a></h2>
-<p>BlueStore is the default OSD backend since Ceph Nautilus. It writes directly to raw block devices — no filesystem layer.</p>
-<p><img alt="BlueStore Internals diagram: Write reaches the OSD, BlueStore, block (main device) Object data, block.db (RocksDB) Metadata and omap keys" src="kroki-generated-acf2cc19-a517-3b21-b12f-34b2e36153b9.svg" /></p>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Device</th>
-<th>Size</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>WAL</td>
-<td>NVMe/SSD</td>
-<td>Shares the DB device unless you set one</td>
-<td>Absorbs write bursts; prevents HDD seek storms</td>
-</tr>
-<tr>
-<td>DB (RocksDB)</td>
-<td>NVMe/SSD</td>
-<td><a href="https://docs.ceph.com/en/latest/rados/configuration/bluestore-config-ref/">At least 2.5% of the data device</a>; 4% for RGW before Squid</td>
-<td>Stores object metadata, OMAP keys, PG state</td>
-</tr>
-<tr>
-<td>Data</td>
-<td>HDD or SSD</td>
-<td>Remaining capacity</td>
-<td>Actual object data bytes</td>
-</tr>
-</tbody>
-</table>
-<p>If WAL/DB are co-located on the same SSD as data, performance degrades significantly under heavy write load. Always separate WAL/DB to NVMe for production HDD-based OSDs.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check BlueStore device layout for a specific OSD</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ceph<span class="w"> </span>osd<span class="w"> </span>metadata<span class="w"> </span>osd.0<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'bluefs|bluestore'</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Check BlueStore stats</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ceph<span class="w"> </span>daemon<span class="w"> </span>osd.0<span class="w"> </span>perf<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>bluefs
+<p><strong>If half of the MONs or more are gone, treat it as a full outage.</strong> Running clients may go on for a while with their old map, but new ones can't connect, and Ceph can't react to any more failures. Bring the MONs back first. Source: <a href="https://docs.ceph.com/en/latest/rados/operations/add-or-rm-mons/">Monitors</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ceph<span class="w"> </span>status
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
 </code></pre></div>
-<h2 id="pg-lifecycle">PG Lifecycle<a class="headerlink" href="#pg-lifecycle" title="Permanent link">&para;</a></h2>
+<p>Also keep the clocks equal on all servers. Ceph warns when they differ by more than 0.05 seconds.</p>
+<h2 id="when-a-disk-or-server-fails">When a Disk or Server Fails<a class="headerlink" href="#when-a-disk-or-server-fails" title="Permanent link">&para;</a></h2>
+<ol>
+<li>The OSDs check each other about every <strong>6 seconds</strong>.</li>
+<li>No answer for <strong>20 seconds</strong>: the OSD is marked <strong>down</strong>. Data is still there, with one copy less.</li>
+<li>After <strong>10 minutes</strong>, it's marked <strong>out</strong>. Ceph now makes the missing copies on other disks.</li>
+</ol>
+<p><strong>For planned work, tell Ceph to wait.</strong> Otherwise it starts to copy a lot of data for nothing:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>noout
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># do the work on ONE server, and wait until it's back</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">unset</span><span class="w"> </span>noout
+</code></pre></div>
+<p><strong>Don't forget the last line.</strong> With <code>noout</code> on, Ceph doesn't repair anything by itself.</p>
+<h3 id="how-fast-it-repairs">How Fast It Repairs<a class="headerlink" href="#how-fast-it-repairs" title="Permanent link">&para;</a></h3>
+<p>Since Quincy, a <em>profile</em> decides this. The old settings <code>osd_max_backfills</code> and <code>osd_recovery_max_active</code> have no effect, unless you allow them on purpose. To repair faster, and slow your users a bit:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>osd<span class="w"> </span>osd_mclock_profile<span class="w"> </span>high_recovery_ops
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># afterwards, go back to the default</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>ceph<span class="w"> </span>config<span class="w"> </span>rm<span class="w"> </span>osd<span class="w"> </span>osd_mclock_profile
+</code></pre></div>
+<p>Source: <a href="https://docs.ceph.com/en/latest/rados/configuration/mclock-config-ref/">mClock</a>.</p>
+<h2 id="what-the-pg-states-mean">What the PG States Mean<a class="headerlink" href="#what-the-pg-states-mean" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>State</th>
-<th>Meaning</th>
-<th>Operator Action</th>
+<th>What it means</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>active+clean</code></td>
-<td>All replicas present; normal operation</td>
-<td>None</td>
+<td>All good</td>
+<td>Nothing</td>
 </tr>
 <tr>
-<td><code>active+degraded</code></td>
-<td>One or more replicas missing; I/O continues</td>
-<td>Monitor; allow recovery unless persistent</td>
+<td><code>degraded</code>, <code>undersized</code></td>
+<td>Copies are missing. Data can still be used</td>
+<td>See which OSD is down</td>
 </tr>
 <tr>
-<td><code>active+recovering</code></td>
-<td>Cluster is copying missing replicas</td>
-<td>Allow to complete; avoid further OSD changes</td>
+<td><code>recovering</code>, <code>backfilling</code></td>
+<td>Ceph is copying</td>
+<td>Wait. Don't change more</td>
 </tr>
 <tr>
-<td><code>active+remapped</code></td>
-<td>PG has been remapped to new OSD set; backfill pending</td>
-<td>Normal during OSD addition/removal</td>
-</tr>
-<tr>
-<td><code>active+backfilling</code></td>
-<td>New OSDs receiving data; cluster rebalancing</td>
-<td>Normal; throttle with <code>osd_recovery_max_active</code> if needed</td>
+<td><code>remapped</code></td>
+<td>Data is moving to other disks</td>
+<td>Wait</td>
 </tr>
 <tr>
 <td><code>peering</code></td>
-<td>OSDs establishing agreement on object history</td>
-<td>Usually transient; persistent peering = OSD issue</td>
+<td>The OSDs are agreeing on what's newest</td>
+<td>Normal for seconds. If it stays, check the OSDs</td>
+</tr>
+<tr>
+<td><code>peered</code>, not <code>active</code></td>
+<td><strong>Too few copies. Clients must wait</strong></td>
+<td>Bring OSDs back</td>
 </tr>
 <tr>
 <td><code>stale</code></td>
-<td>PG has not been reported to MON recently</td>
-<td>Investigate OSD connectivity and logs</td>
+<td>The MONs hear nothing about it</td>
+<td>Check the servers of these OSDs</td>
 </tr>
 <tr>
-<td><code>inactive</code></td>
-<td>No primary OSD; clients blocked</td>
-<td>Critical; check OSD and MON status immediately</td>
-</tr>
-<tr>
-<td><code>incomplete</code></td>
-<td>Not enough OSDs with PG history to form quorum</td>
-<td>Requires manual recovery; possible data loss</td>
-</tr>
-<tr>
-<td><code>unclean</code></td>
-<td>PG has objects that are not in a clean state</td>
-<td>Check for failed OSDs, CRUSH issues</td>
+<td><code>down</code>, <code>incomplete</code></td>
+<td><strong>Data that's needed is on a failed OSD</strong></td>
+<td><strong>Don't delete any OSD.</strong> Bring the failed ones back, and get help</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># PG health commands</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ceph<span class="w"> </span>pg<span class="w"> </span>stat
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w">                      </span><span class="c1"># show PGs stuck in non-clean state</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w"> </span>inactive
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w"> </span>unclean
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>ceph<span class="w"> </span>pg<span class="w"> </span>&lt;pg-id&gt;<span class="w"> </span>query<span class="w">                   </span><span class="c1"># detailed PG state and peer list</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail<span class="w">                      </span><span class="c1"># full breakdown of health warnings</span>
+<p>Source: <a href="https://docs.ceph.com/en/latest/rados/operations/pg-states/">PG states</a>.</p>
+<h2 id="where-copies-go-crush">Where Copies Go: CRUSH<a class="headerlink" href="#where-copies-go-crush" title="Permanent link">&para;</a></h2>
+<p>CRUSH is a set of rules. The most important one: <strong>put each copy on a different server</strong>. In a large cluster, use different <em>racks</em> instead.</p>
+<ul>
+<li>A bigger disk gets more data. Its <em>weight</em> is its size in TiB. So a "4 TB" disk has about 3.6.</li>
+<li>Every change to the rules or weights <strong>moves data</strong>. Plan it, and do one thing at a time.</li>
+</ul>
+<p>See the tree with servers and disks:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ceph<span class="w"> </span>osd<span class="w"> </span>tree
 </code></pre></div>
-<h2 id="crush-deep-dive">CRUSH Deep Dive<a class="headerlink" href="#crush-deep-dive" title="Permanent link">&para;</a></h2>
-<p>CRUSH (Controlled Replication Under Scalable Hashing) is a pseudo-random placement algorithm. Clients compute OSD targets locally — no central lookup.</p>
-<p><strong>Bucket type hierarchy</strong> (root → datacenter → rack → host → osd):</p>
+<p>Editing the map by hand is rarely needed and can move everything. Read <a href="https://docs.ceph.com/en/latest/rados/operations/crush-map-edits/">Ceph's guide</a> first.</p>
+<h2 id="two-kinds-of-pools">Two Kinds of Pools<a class="headerlink" href="#two-kinds-of-pools" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Level</th>
-<th>Type</th>
-<th>Purpose</th>
+<th></th>
+<th>Copies (<em>replicated</em>, 3)</th>
+<th>Parity (<em>erasure coded</em>, 4+2)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>root</code></td>
-<td>Top-level bucket</td>
-<td>Entry point for CRUSH rules; one per storage tier (e.g., <code>ssd</code>, <code>hdd</code>)</td>
+<td>100 GB of data takes</td>
+<td>300 GB</td>
+<td>150 GB</td>
 </tr>
 <tr>
-<td><code>datacenter</code></td>
-<td>DC grouping</td>
-<td>AZ-level fault isolation</td>
-</tr>
-<tr>
-<td><code>rack</code></td>
-<td>Rack grouping</td>
-<td>Rack-level fault isolation; preferred in environments with ≥ 3 racks</td>
-</tr>
-<tr>
-<td><code>host</code></td>
-<td>Per-host</td>
-<td>Default failure domain; minimum for production</td>
-</tr>
-<tr>
-<td><code>osd</code></td>
-<td>Leaf node</td>
-<td>Individual OSD; weight = raw capacity in TB</td>
-</tr>
-</tbody>
-</table>
-<p><strong>OSD weight</strong> is set in TB of raw capacity. A 4 TB disk gets weight <code>4.0</code>; a 2 TB disk gets <code>2.0</code>. CRUSH distributes data proportionally to weight.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># View CRUSH tree</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ceph<span class="w"> </span>osd<span class="w"> </span>crush<span class="w"> </span>tree<span class="w"> </span>--show-shadow
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Set OSD weight manually (use with caution — autoscale handles this)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>ceph<span class="w"> </span>osd<span class="w"> </span>crush<span class="w"> </span>reweight<span class="w"> </span>osd.5<span class="w"> </span><span class="m">3</span>.6
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Key CRUSH tunables</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>ceph<span class="w"> </span>osd<span class="w"> </span>crush<span class="w"> </span>show-tunables
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># chooseleaf_descend_once: 1 = descent once per failure domain (faster, fewer retries)</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># straw2: current default algorithm; provides best-balanced distribution</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Set optimal tunables for Luminous+</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># This can move a lot of data and lock out older clients. Check every client first:</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1">#   ceph osd crush tunables optimal</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Compile/decompile for manual CRUSH map editing</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>ceph<span class="w"> </span>osd<span class="w"> </span>getcrushmap<span class="w"> </span>-o<span class="w"> </span>crush.bin
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>crushtool<span class="w"> </span>-d<span class="w"> </span>crush.bin<span class="w"> </span>-o<span class="w"> </span>crush.txt
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c1"># Edit crush.txt to add/modify buckets and rules</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>crushtool<span class="w"> </span>-c<span class="w"> </span>crush.txt<span class="w"> </span>-o<span class="w"> </span>crush-new.bin
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="c1"># Applying a new CRUSH map can move a lot of data. Test it with crushtool --test, keep</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="c1"># crush.bin, and get the change approved before you run:</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="c1">#   ceph osd setcrushmap -i crush-new.bin</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.ceph.com/en/latest/rados/operations/crush-map/
-</code></pre></div>
-<h2 id="mon-quorum">MON Quorum<a class="headerlink" href="#mon-quorum" title="Permanent link">&para;</a></h2>
-<p>MONs use the <strong>Paxos</strong> consensus protocol to maintain authoritative cluster maps. A majority must agree before any map update (OSD up/down, PG changes) is committed.</p>
-<table>
-<thead>
-<tr>
-<th>MON Count</th>
-<th>Tolerated Failures</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
+<td>Servers you need at least</td>
 <td>3</td>
-<td>1</td>
-<td>Standard deployment; minimum for production</td>
+<td>6, better 7</td>
 </tr>
 <tr>
-<td>5</td>
+<td>Disks or servers that can fail without losing data</td>
 <td>2</td>
-<td>Large clusters or multi-site deployments</td>
+<td>2</td>
 </tr>
 <tr>
-<td>1</td>
-<td>0</td>
-<td>Lab only; any MON failure halts writes</td>
+<td>Small writes</td>
+<td>Fast</td>
+<td>Slower</td>
+</tr>
+<tr>
+<td>Good for</td>
+<td>Virtual machines, databases</td>
+<td>Backups, archives, object storage</td>
 </tr>
 </tbody>
 </table>
-<p>Quorum loss = cluster freezes all write operations. Existing reads may continue briefly from stale maps but will eventually stall.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Verify MON quorum status</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ceph<span class="w"> </span>mon<span class="w"> </span>stat
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>ceph<span class="w"> </span>mon<span class="w"> </span>dump
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>ceph<span class="w"> </span>quorum_status<span class="w"> </span>--format<span class="w"> </span>json-pretty
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Check MON clock skew (must be &lt; 0.05 s; &gt; 0.1 s causes quorum issues)</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>ceph<span class="w"> </span>time-sync-status
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># Remove a failed MON</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>ceph<span class="w"> </span>mon<span class="w"> </span>remove<span class="w"> </span>&lt;mon-id&gt;
-</code></pre></div>
-<h2 id="osd-heartbeat-and-failure-detection">OSD Heartbeat and Failure Detection<a class="headerlink" href="#osd-heartbeat-and-failure-detection" title="Permanent link">&para;</a></h2>
-<p>OSDs send heartbeat pings to their peers and to the MONs on a regular interval.</p>
+<ul>
+<li><strong>Never set copies to 2, or <code>min_size</code> to 1.</strong> One more failure can then lose data.</li>
+<li><strong>Virtual disks or CephFS on a parity pool</strong> need <code>allow_ec_overwrites</code>. You <strong>can't turn it off again</strong>. They also need a normal pool for their metadata (<a href="https://docs.ceph.com/en/latest/rados/operations/erasure-code/">Ceph</a>).</li>
+</ul>
+<h2 id="inside-an-osd-bluestore">Inside an OSD: BlueStore<a class="headerlink" href="#inside-an-osd-bluestore" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Default</th>
-<th>Description</th>
+<th>Part</th>
+<th>What it holds</th>
+<th>Put it on</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>osd_heartbeat_interval</code></td>
-<td>6 s</td>
-<td>How often an OSD pings its peers</td>
+<td>Data</td>
+<td>The objects</td>
+<td>The main disk</td>
 </tr>
 <tr>
-<td><code>osd_heartbeat_grace</code></td>
-<td>20 s</td>
-<td>No response within this window → OSD marked <strong>down</strong></td>
+<td>DB</td>
+<td>Where everything is</td>
+<td>With slow disks: on an SSD or NVMe</td>
 </tr>
 <tr>
-<td><code>mon_osd_down_out_interval</code></td>
-<td>600 s</td>
-<td>Time after being marked down before being marked <strong>out</strong> (recovery starts)</td>
-</tr>
-<tr>
-<td><code>osd_recovery_max_active</code></td>
-<td>3</td>
-<td>Max concurrent recovery operations per OSD</td>
-</tr>
-<tr>
-<td><code>osd_max_backfills</code></td>
-<td>1</td>
-<td>Max concurrent backfill operations per OSD</td>
+<td>WAL</td>
+<td>The newest changes</td>
+<td>With the DB. It needs no place of its own</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check OSD up/in status</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ceph<span class="w"> </span>osd<span class="w"> </span>stat
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'up|down|in|out'</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Manually mark an OSD out (triggers recovery immediately)</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>ceph<span class="w"> </span>osd<span class="w"> </span>out<span class="w"> </span>osd.7
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Adjust recovery throttle (increase for faster recovery, lower for less I/O impact)</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>ceph<span class="w"> </span>tell<span class="w"> </span>osd.*<span class="w"> </span>injectargs<span class="w"> </span><span class="s1">'--osd-recovery-max-active 5'</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1"># View OSD heartbeat peers</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>ceph<span class="w"> </span>daemon<span class="w"> </span>osd.0<span class="w"> </span>dump_watchers
-</code></pre></div>
-<h2 id="storage-pool-types">Storage Pool Types<a class="headerlink" href="#storage-pool-types" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Property</th>
-<th>Replicated (size=3)</th>
-<th>Erasure Coded (k=4 m=2)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Raw overhead</td>
-<td>3×</td>
-<td>1.5×</td>
-</tr>
-<tr>
-<td>Minimum OSDs</td>
-<td>3</td>
-<td>6 (k+m)</td>
-</tr>
-<tr>
-<td>RBD support</td>
-<td>Full (overwrites OK)</td>
-<td>Requires <code>allow_ec_overwrites</code></td>
-</tr>
-<tr>
-<td>Recovery cost</td>
-<td>Copy full object</td>
-<td>Rebuild from k shards</td>
-</tr>
-<tr>
-<td>IOPS impact</td>
-<td>Low</td>
-<td>Higher (CPU encode/decode)</td>
-</tr>
-<tr>
-<td>Use case</td>
-<td>VM disks, databases</td>
-<td>Cold storage, backups</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Replicated pool (default) — stores N copies</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>create<span class="w"> </span>rbd-pool<span class="w"> </span><span class="m">64</span><span class="w"> </span>replicated
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>rbd-pool<span class="w"> </span>size<span class="w"> </span><span class="m">3</span><span class="w">          </span><span class="c1"># 3 replicas</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>rbd-pool<span class="w"> </span>min_size<span class="w"> </span><span class="m">2</span><span class="w">      </span><span class="c1"># minimum replicas for writes</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Erasure-coded pool — stores data + parity chunks (like RAID)</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>ceph<span class="w"> </span>osd<span class="w"> </span>erasure-code-profile<span class="w"> </span><span class="nb">set</span><span class="w"> </span>my-ec<span class="w"> </span><span class="nv">k</span><span class="o">=</span><span class="m">4</span><span class="w"> </span><span class="nv">m</span><span class="o">=</span><span class="m">2</span><span class="w">   </span><span class="c1"># 4 data + 2 parity chunks</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>create<span class="w"> </span>ec-pool<span class="w"> </span><span class="m">64</span><span class="w"> </span>erasure<span class="w"> </span>my-ec
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># Enable RBD overwrites on EC pool (requires BlueStore OSDs)</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>ec-pool<span class="w"> </span>allow_ec_overwrites<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># List pool details</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>ls<span class="w"> </span>detail
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>get<span class="w"> </span>rbd-pool<span class="w"> </span>all
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="c1"># Set application tag (required for PG autoscaler to work correctly)</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>application<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>rbd-pool<span class="w"> </span>rbd
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>application<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>cephfs-data<span class="w"> </span>cephfs
-</code></pre></div>
-<h2 id="cluster-health-quick-reference">Cluster Health Quick Reference<a class="headerlink" href="#cluster-health-quick-reference" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Overall status — always start here</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>ceph<span class="w"> </span>status
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># OSD status</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>ceph<span class="w"> </span>osd<span class="w"> </span>stat
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>ceph<span class="w"> </span>osd<span class="w"> </span>tree
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>ceph<span class="w"> </span>osd<span class="w"> </span>df<span class="w">                  </span><span class="c1"># per-OSD utilisation %</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># PG status</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>ceph<span class="w"> </span>pg<span class="w"> </span>stat
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w">           </span><span class="c1"># PGs not in active+clean</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="c1"># Pool usage</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>ceph<span class="w"> </span>df<span class="w"> </span>detail
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="c1"># MON quorum</span>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>ceph<span class="w"> </span>mon<span class="w"> </span>stat
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>ceph<span class="w"> </span>quorum_status<span class="w"> </span>--format<span class="w"> </span>json-pretty
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="c1"># Live I/O stats</span>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>ceph<span class="w"> </span>-w<span class="w">                      </span><span class="c1"># watch real-time cluster events</span>
-</code></pre></div>
+<p>With slow disks, give the DB at least <strong>2.5%</strong> of the size of the data disk. Before Squid, 4% for object storage (<a href="https://docs.ceph.com/en/latest/rados/configuration/bluestore-config-ref/">Ceph</a>). With only SSDs, keep everything together.</p>
+<p><strong>Several OSDs often share one NVMe for their DB. If it fails, all of them are lost.</strong> So don't put too many on one.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Ceph — Design Standards</a></li>
-<li><a href="../../deploy/">Ceph — Deploy</a></li>
-<li><a href="../integrations/">Ceph — Integrations</a></li>
+<li><a href="../design-standards/">Design Standards</a></li>
+<li><a href="../../deploy/">Deploy</a></li>
+<li><a href="../integrations/">Integrations</a></li>
+<li><a href="../../troubleshooting/common-issues/">Common Issues</a></li>
 </ul>
 
 
@@ -8155,7 +7956,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 20:30:59 UTC"><span class="timeago" datetime="2027-01-01T20:30:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 20:30:59 UTC">2027-01-01</span>
   </span>
 
     
