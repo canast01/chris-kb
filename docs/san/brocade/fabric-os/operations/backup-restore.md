@@ -2,244 +2,118 @@
 tags:
   - operations
   - san
-description: "FabricOS backup and restore: configupload to FTP/SCP, firmwaredownload staging, disaster recovery from a saved config, and switch replacement procedure."
+description: "Save the settings of a Brocade switch with configupload, restore them with configdownload, and replace a broken switch."
 ---
-# FabricOS — Backup & Restore
+# Fabric OS — Backup and Restore
 
 <div class="kb-summary">
-FabricOS backup and restore: `configupload` to FTP/SCP, `firmwaredownload` staging, disaster recovery from a saved config, and switch replacement procedure.
+Save the settings of a switch, restore them, and replace a broken switch.
 
-*Applies to: Brocade FOS 9.x*
+*Applies to: Brocade Fabric OS 9.x and 10.x*
 </div>
 
----
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+u: "Backup\nconfigupload"
+s: "File on a server\noutside the SAN"
+n: "New switch,\nnot connected yet"
+d: "Restore\nconfigdownload, reboot"
+c: "Check, then\nconnect the links"
+u -> s -> n -> d -> c
+```
+
+!!! note "What was checked"
+    Commands were checked against Broadcom's Fabric OS 9.2.x command reference. Nothing here was run on a real switch. Options can differ in other versions, so check yours with `help <command>`. On a director, `<port>` means slot and port, such as `3/12`.
 
 ## Before you begin
 
-- **Access:** the `user` role is enough to look. Changes need `admin`, or `zoneadmin` for zoning only
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
+- A server that takes files with SCP or SFTP. **It must not get its own disks from this SAN**
+- A login with rights for the whole chassis
+- The files contain details of your network. Limit who can read them
 
----
-
-## Backup and Restore Flow
-
-```d2
-direction: right
-
-change: "Pre-Change / Scheduled" {shape: rectangle}
-cfgsave: "cfgsave\n(flush zone DB to flash" {shape: rectangle}
-upload: "configupload -all -scp\n(full switch config to backup server" {shape: rectangle}
-record: "Record filename + timestamp\nin change ticket" {shape: rectangle}
-failure: "Switch Failure / Rollback" {shape: rectangle}
-newSwitch: "Boot replacement switch\nin isolation" {shape: rectangle}
-domainId: "Set static domain ID\n(match original" {shape: rectangle}
-download: "configdownload -all -scp\n(restore from backup" {shape: rectangle}
-reboot: "Reboot\n(always)" {shape: rectangle}
-connectISL: "Connect ISL cables\nto core switch" {shape: rectangle}
-verify: "Verify: fabricshow\nnsshow · cfgshow" {shape: rectangle}
-activate: "cfgenable zoneset-name\ncfgsave" {shape: rectangle}
-done: "Restore Complete" {shape: rectangle}
-
-change -> cfgsave
-cfgsave -> upload
-upload -> record
-failure -> newSwitch
-newSwitch -> domainId
-domainId -> download
-download -> reboot
-reboot -> connectISL
-connectISL -> verify
-verify -> activate
-activate -> done
-```
-
-### Restore Notes
-
-- **Disable the switch first.** This is needed for everything except SNMP and MAPS settings, and it stops traffic. See [configDownload](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/configDownload_922.html).
-- **Always reboot afterwards.** Broadcom strongly recommends it, even if you aren't asked to.
-- **Existing zoning may remain.** It's only replaced if the file has `clear:` just before its zoning lines. Restore to an isolated replacement switch with no old zoning. Don't edit the file by hand.
-- **With Virtual Fabrics, you need two files:** the Virtual Fabric file (`-vf`) and the system file (`-all`). Restore the `-vf` file first.
-- **Some settings need separate steps.** F_Port trunking isn't saved, and the switch name, IP address and security settings aren't restored. Check the list on Broadcom's page.
-- Check which Fabric OS versions the backup can be restored to.
-- Set the right domain ID before connecting a replacement switch to the fabric.
-
----
-
-## Zone Database Backup (cfgsave)
-
-`cfgsave` writes the current in-memory zone configuration (including any unsaved changes) to the switch's persistent flash storage. It commits the open transaction without enabling a different configuration. `cfgenable` also commits it and updates flash. Uncommitted changes can be lost.
+## Make a Backup
 
 ```bash
-# Save zone database to flash
-cfgsave
+# Is Virtual Fabrics on?
+fosconfig --show
 
-# Confirm the active zone set
-cfgshow | head -20
+# All settings, and the zoning. It asks for the password
+configupload -all -scp "<server>,<user>,/backups/<switch>_<date>.txt"
+
+# Only with Virtual Fabrics: the second file, which it needs too
+configupload -vf
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Configuration save failed: Flash memory full` | Run `cfgsize` to check the zoning database size. Don't use `cfgdelete` to free up space: it deletes zoning configurations, not backups. |
+It worked when you see `configUpload complete`. Then check on the server that the file is there, and that it isn't empty.
 
-The zone database is included in the `configupload` archive. However, always run `cfgsave` immediately after any zoning change — before running `configupload` — so that the backup captures the latest zone state.
+**The backup contains only saved zoning.** If someone is in the middle of a change (`cfgtransshow`), wait. Don't run `cfgsave` for them.
 
----
-
-## Backup Schedule and Retention
-
-| Trigger | Action |
+| When | Keep |
 |---|---|
-| Pre-change (any maintenance window) | Manual `configupload` snapshot to dedicated pre-change directory |
-| Weekly scheduled | Automated `configupload` via Ansible playbook or cron |
-| Pre-firmware upgrade | Manual snapshot before and after upgrade |
-| Post-zone change | Manual snapshot after confirming changes are correct |
+| Every week, by a [script](scripts.md#backup-with-ansible) | 6 months |
+| Before each change | Until the change is closed |
+| Before and after an upgrade | Until the next upgrade |
 
-Retention:
-- Daily backups: 30 days
-- Weekly backups: 6 months
-- Pre-change snapshots: retained until the change is closed and validated
+These times are our suggestion.
 
-Store backups on a server outside the SAN fabric (not relying on FC connectivity) — typically the OOB management or backup network.
+## What Isn't in the File
 
----
+- **Trunks to servers** (F_Port trunking) [aren't saved](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/configUpload_922.html). Write them down
+- The **name, IP address and security settings** of the switch aren't restored
+- **Own roles** must be made again
 
-## Automated Backup with Ansible
+**Never edit the file by hand.** Broadcom warns that this skips safety checks, and the result can't be predicted.
 
-The Ansible playbook in the [Scripts](scripts.md) page automates nightly `configupload` across all switches. Key steps:
+## Restore
 
-1. Ensure SSH key-based authentication is configured from the Ansible control node to each switch.
-2. Set the `backup_server` variable to the SCP server IP and `backup_path` to the destination directory.
-3. Run the playbook nightly via cron or a scheduling tool:
+!!! danger "A restore stops the switch"
+    Except for SNMP and MAPS settings, the switch [must be turned off](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/configDownload_922.html) first. **To undo one zoning change, don't restore.** Change the zoning back with [zoning commands](procedures.md#change-or-remove-a-zone).
 
-```bash
-ansible-playbook -i inventory brocade_backup.yml
-```
+1. Check that every server has working paths on the other fabric.
+2. Turn the switch off, and load the files. With Virtual Fabrics, the `-vf` file comes **first**:
 
-Each switch backup is archived with a datestamp in the filename: `<switchname>_config_20250507.cfg`.
+    ```bash
+    switchdisable
+    configdownload -vf
+    configdownload -all -scp "<server>,<user>,/backups/<file>"
+    ```
 
----
+3. It says `configDownload complete`. **Always restart the switch now**, even if it doesn't ask for it.
+4. Compare the settings with your notes before you connect anything.
 
-## Manual Backup Procedure
+**Old zoning can remain.** It's only replaced if the file says `clear:` just before its zoning part. So restore to an empty switch.
 
-Use this procedure before any change that touches the zone database, port configuration, or switch settings.
+## Replace a Switch
 
-```bash
-# Step 1 — Confirm switch is healthy
-mapsdb --show
-fabricshow
+1. Use the same model, and a Fabric OS version that accepts the file. **Don't connect it to the fabric yet.**
+2. Set the IP address and the name, as on the old one.
+3. Restore the files as above, and restart it.
+4. Check:
 
-# Step 2 — Save zone database to flash
-cfgsave
+    ```bash
+    switchshow      # domain ID, and Online
+    cfgshow         # the same zoning as the fabric
+    defzone --show  # the same as the other switches
+    ```
 
-# Step 3 — Upload configuration to backup server
-configupload -all -scp "10.0.0.5,svcbackup,/backups/brocade/dc1-san-sw01_pre-change_20250507.cfg"
-# Success shows "configUpload complete". With Virtual Fabrics, also run configupload -vf
-# and save it to a separate file (vf-conf_xx.txt, where xx is the platform ID).
+5. Turn the old switch off. Two switches with the same domain ID [can't join one fabric](../troubleshooting/common-issues.md#the-fabric-has-split).
+6. Connect the links between the switches. `fabricshow` lists it.
+7. Connect servers and storage **to the same ports as before**, and do the parts that weren't in the file.
 
-# Step 4 — Note the filename and timestamp in the change record
-# Step 5 — Confirm the file exists on the backup server before proceeding
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `cfgsave: Configuration save failed - insufficient flash space` | Run `cfgsize` to check the zoning database size. Don't use `cfgdelete` to free up space: it deletes zoning configurations, not backups. |
-
----
-
-## Restore Validation
-
-After restoring a configuration (for example, after a switch replacement), run these checks to confirm the restore was successful.
-
-```bash
-# 1. Confirm zone database is correct
-cfgshow                # Zone sets, zones, and aliases should match pre-failure state
-alishow                # All expected aliases present
-
-# 2. Activate the zone set if not automatically restored
-cfgenable <zoneset-name>
-cfgsave
-
-# 3. Confirm all devices log back in
-nsshow                 # All expected hosts and storage targets logged in
-nsallshow              # Check across all domains
-
-# 4. Confirm fabric is healthy
-fabricshow             # All switches present, correct principal switch
-islshow                # All ISLs up and at correct speed
-switchshow             # All ports in expected state
-
-# 5. Check host multipath from the host side
-# VMware: esxcli storage nmp device list
-# Linux:  multipath -ll
-```
-
----
-
-## Switch Replacement — Config Restore
-
-When replacing a failed switch with the same model:
-
-1. Boot the replacement switch in isolation (not connected to the fabric).
-2. Assign the static domain ID to match the original switch:
-   ```bash
-   configure
-   # At the Fabric Parameters prompt, answer yes to "Insistent Domain ID Mode"
-   # Set the Domain ID to the value from the SAN design register
-   ```
-3. Restore the configuration from the most recent backup:
-   ```bash
-   # Only on the isolated replacement switch. With Virtual Fabrics, restore the -vf file first.
-   switchdisable
-   configdownload -all -scp "10.0.0.5,svcbackup,/backups/brocade/dc1-san-sw01_config_20250507.cfg"
-   ```
-4. Check for `configDownload complete`, then **always reboot**. Before you connect any ISLs, check the domain ID, zoning (`cfgshow`) and that the switch is enabled.
-5. Connect ISL cables to the core switch.
-6. Verify the switch joins the fabric:
-   ```bash
-   fabricshow        # Replacement switch appears with the correct domain ID
-   topologyshow      # ISL path visible
-   nsshow            # Devices log back in through the replacement switch
-   ```
-7. Activate the zone set if needed:
-   ```bash
-   cfgenable <zoneset-name>
-   cfgsave
-   ```
-8. Update the CMDB with the new serial number and verify the support contract is transferred.
-
----
-
-## Backup Integrity Check
-
-Periodically verify that backup files are intact and restorable. For SCP-based backups, check that the file size is non-zero and the datestamp is current.
-
-```bash
-# On the backup server — list recent backups for a switch
-ls -lh /backups/brocade/ | grep dc1-san-sw01
-
-# Spot-check a backup file
-head -20 /backups/brocade/dc1-san-sw01_config_20250507.cfg
-# Expected: should begin with switch identity and FOS version comments
-```
-
-A valid config backup file begins with a comment block identifying the switch hostname, serial number, FOS version, and backup timestamp. If the file is empty or contains only error messages, the backup failed and must be re-run.
-
----
+Licences belong to one switch. Ask your supplier to move them.
 
 ## Verify
 
-- `switchshow` and `fabricshow` show the same ports and switches as before, plus your change
-- The numbers in `porterrshow` no longer go up
-- `mapsdb --show` shows no new problem
-
----
+- `fabricshow` and `islshow` show everything
+- `cfgactvshow` is the same on all switches
+- All servers have all their paths
+- Make a new backup
 
 ## See also
 
-- [Fabric Os — Procedures](procedures.md)
-- [Fabric Os — Health Checks](health-checks.md)
-- [Fabric Os — Common Issues](../troubleshooting/common-issues.md)
+- [Procedures](procedures.md)
+- [Firmware Upgrade](install-upgrade.md)
+- [Scripts](scripts.md)

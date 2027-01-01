@@ -2,10 +2,36 @@
 tags:
   - operations
   - san
+description: "Scripts for Brocade switches that only read: health, links, zoning check, a daily report, a report from Windows, and a backup with Ansible."
 ---
 # Brocade Fabric OS — Scripts
 
-*Applies to: Brocade FOS 9.x*
+<div class="kb-summary">
+Small scripts that only read, and a backup with Ansible.
+
+*Applies to: Brocade Fabric OS 9.x and 10.x*
+</div>
+
+| Script | What it does | Runs on |
+|---|---|---|
+| [Health](#health-check) | Switch, port faults, links, counters | Linux, macOS |
+| [Daily report](#daily-report) | Runs the health check, and saves it | Linux, macOS |
+| [Links](#traffic-on-the-links) | Links and their traffic now | Python |
+| [Zoning](#zoning-check) | Finds broken and mixed zones | Perl |
+| [Windows](#report-from-windows) | Saves the output of six commands | PowerShell |
+| [Backup](#backup-with-ansible) | Saves the settings of all switches | Ansible |
+
+They were checked for syntax, but **not run against a real switch**. Try each one on a test switch first.
+
+## Before you begin
+
+- A login on the switch that can **only read**. The backup needs chassis rights
+- [SSH keys](../security/authentication.md#ssh-keys). No script asks for a password
+- The host key of each switch in `known_hosts`. Connect once by hand, and **compare the fingerprint** with the one from `sshutil showhostkey`
+
+**Exit code 3 means "couldn't check".** Treat it as a problem, and never as OK.
+
+## Health Check
 
 ```bash
 #!/bin/bash
@@ -62,6 +88,39 @@ echo "Also compare fabricshow and islshow with your design: a missing link isn't
 [ "$PROBLEMS" -eq 0 ] || exit 2
 ```
 
+## Daily Report
+
+```bash
+#!/bin/bash
+# brocade_daily_check.sh — run the health check, and keep the result and error log
+# Usage: SWITCH_HOST=<ip> SWITCH_USER=<user> REPORT_DIR=<folder> ./brocade_daily_check.sh
+# Keep it in the same folder as brocade_fabric_health.sh.
+# Exit codes: 0 = OK, 2 = problem found, 3 = UNKNOWN (could not check)
+set -u
+
+: "${SWITCH_HOST:?set SWITCH_HOST}" "${SWITCH_USER:?set SWITCH_USER}" "${REPORT_DIR:?set REPORT_DIR}"
+DIR=$(cd "$(dirname "$0")" && pwd) || exit 3
+REPORT="${REPORT_DIR}/${SWITCH_HOST}_$(date +%Y%m%d_%H%M%S).txt"
+mkdir -p "$REPORT_DIR" && : > "$REPORT" || { echo "UNKNOWN: cannot write $REPORT" >&2; exit 3; }
+
+bash "$DIR/brocade_fabric_health.sh" > "$REPORT" 2>&1
+RC=$?
+case $RC in 0|2) ;; *) RC=3;; esac
+
+# Save the error log too. Review it by severity: not every entry is a fault.
+if ! ssh -n -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 \
+    "${SWITCH_USER}@${SWITCH_HOST}" "errdump" >> "$REPORT" 2>&1; then
+  echo "UNKNOWN: could not read errdump" >> "$REPORT"
+  [ "$RC" -eq 2 ] || RC=3
+fi
+
+cat "$REPORT"
+echo "Saved: $REPORT"
+exit "$RC"
+```
+
+## Traffic on the Links
+
 ```python
 #!/usr/bin/env python3
 """
@@ -106,6 +165,9 @@ for host in HOSTS:
 
 sys.exit(3 if failed else 0)
 ```
+
+## Zoning Check
+
 ```perl
 #!/usr/bin/env perl
 # brocade_zoning_audit.pl — read-only zoning check
@@ -189,207 +251,103 @@ my $rc = (grep { /^CRIT/ } @findings) ? 2
        : 0;
 exit $rc;
 ```
+
+## Report from Windows
+
+```powershell
+# brocade-report.ps1 — save what a switch shows, from Windows. It only reads.
+# Usage: .\brocade-report.ps1 -Switch <name or IP> -User <user>
+# Uses the ssh that comes with Windows. Needs SSH key login, and a known host key.
+param(
+    [Parameter(Mandatory)][string]$Switch,
+    [Parameter(Mandatory)][string]$User,
+    [string]$Folder = ".\brocade-reports"
+)
+
+New-Item -ItemType Directory -Force -Path $Folder | Out-Null
+$file   = Join-Path $Folder "$($Switch)_$(Get-Date -Format 'yyyyMMdd_HHmmss').txt"
+$failed = $false
+
+foreach ($command in 'switchshow', 'fabricshow', 'islshow', 'porterrshow', 'mapsdb --show', 'errdump') {
+    $out = ssh -n -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 "$User@$Switch" $command 2>&1
+    if ($LASTEXITCODE -ne 0 -or -not $out) {
+        Write-Warning "UNKNOWN: no answer to '$command'"
+        $failed = $true
+    }
+    "=== $command ===", $out, '' | Out-File -FilePath $file -Append -Encoding utf8
+}
+
+Write-Host "Saved: $file"
+if ($failed) { exit 3 }
+```
+
+## Backup with Ansible
+
 ```yaml
 ---
-# brocade_backup.yml
+# brocade_backup.yml — save the settings of every switch
 # Usage: ansible-playbook -i inventory brocade_backup.yml
-# Inventory group: brocade_switches
-# Required vars: backup_user, backup_server, backup_path
+# Inventory group: brocade_switches. The switches need SSH key login to the backup server.
 
-- name: Brocade Fabric OS — Configuration Backup
+- name: Brocade Fabric OS - configuration backup
   hosts: brocade_switches
   gather_facts: false
   vars:
     backup_user: svcbackup
     backup_server: 10.0.0.5
-    backup_path: /backups/brocade
-    date_stamp: "{{ lookup('pipe', 'date +%Y%m%d_%H%M%S') }}"
+    backup_path: /backups/brocade      # must exist on the backup server
+    local_path: ./brocade-reports      # on the computer that runs Ansible
 
   tasks:
+    - name: Fix one time stamp, so that all files of this run match
+      ansible.builtin.set_fact:
+        stamp: "{{ now(fmt='%Y%m%d_%H%M%S') }}"
 
-    - name: Upload switch configuration via configupload (SCP)
-      ansible.builtin.raw: >
+    - name: Send the settings to the backup server
+      ansible.builtin.raw: >-
         configupload -all -scp
-        "{{ backup_server }},{{ backup_user }},{{ backup_path }}/{{ inventory_hostname }}_config_{{ date_stamp }}.txt"
-      register: configupload_result
-      # Success needs Broadcom's success message. Needs SSH key login to the backup server.
-      # With Virtual Fabrics, also back up the separate file (configupload -vf).
+        "{{ backup_server }},{{ backup_user }},{{ backup_path }}/{{ inventory_hostname }}_{{ stamp }}.txt"
+      register: upload
+      changed_when: false
+      # Only Broadcom's own success message counts
       failed_when: >-
-        configupload_result.rc != 0 or
-        'configUpload complete' not in configupload_result.stdout
+        upload.rc != 0 or 'configUpload complete' not in upload.stdout
 
-    - name: Capture firmware version
-      ansible.builtin.raw: firmwareshow
-      register: firmware_output
+    - name: Read version and ports
+      ansible.builtin.raw: "{{ item }}"
+      loop: [firmwareshow, switchshow]
+      register: reports
+      changed_when: false
 
-    - name: Save firmware output to local file
+    - name: Make the local folder
+      ansible.builtin.file:
+        path: "{{ local_path }}"
+        state: directory
+        mode: "0700"
+      delegate_to: localhost
+      run_once: true
+
+    - name: Keep both reports next to each other
       ansible.builtin.copy:
-        content: "{{ firmware_output.stdout }}"
-        dest: "/tmp/{{ inventory_hostname }}_firmware_{{ date_stamp }}.txt"
+        content: "{{ item.stdout }}"
+        dest: "{{ local_path }}/{{ inventory_hostname }}_{{ item.item }}_{{ stamp }}.txt"
+        mode: "0600"
+      loop: "{{ reports.results }}"
+      loop_control:
+        label: "{{ item.item }}"
       delegate_to: localhost
-
-    - name: Capture switchshow output
-      ansible.builtin.raw: switchshow
-      register: switchshow_output
-
-    - name: Save switchshow output to local file
-      ansible.builtin.copy:
-        content: "{{ switchshow_output.stdout }}"
-        dest: "/tmp/{{ inventory_hostname }}_switchshow_{{ date_stamp }}.txt"
-      delegate_to: localhost
-
-    - name: Archive all outputs to backup server
-      ansible.builtin.shell: |
-        tar czf {{ backup_path }}/{{ inventory_hostname }}_backup_{{ date_stamp }}.tar.gz \
-          /tmp/{{ inventory_hostname }}_firmware_{{ date_stamp }}.txt \
-          /tmp/{{ inventory_hostname }}_switchshow_{{ date_stamp }}.txt
-      delegate_to: localhost
-
-    - name: Report backup completion
-      ansible.builtin.debug:
-        msg: "Backup complete for {{ inventory_hostname }} — archive: {{ backup_path }}/{{ inventory_hostname }}_backup_{{ date_stamp }}.tar.gz"
-```
-```bash
-#!/bin/bash
-# brocade_daily_check.sh — run the health check, and keep the result and error log
-# Usage: SWITCH_HOST=<ip> SWITCH_USER=<user> REPORT_DIR=<folder> ./brocade_daily_check.sh
-# Keep it in the same folder as brocade_fabric_health.sh.
-# Exit codes: 0 = OK, 2 = problem found, 3 = UNKNOWN (could not check)
-set -u
-
-: "${SWITCH_HOST:?set SWITCH_HOST}" "${SWITCH_USER:?set SWITCH_USER}" "${REPORT_DIR:?set REPORT_DIR}"
-DIR=$(cd "$(dirname "$0")" && pwd) || exit 3
-REPORT="${REPORT_DIR}/${SWITCH_HOST}_$(date +%Y%m%d_%H%M%S).txt"
-mkdir -p "$REPORT_DIR" && : > "$REPORT" || { echo "UNKNOWN: cannot write $REPORT" >&2; exit 3; }
-
-bash "$DIR/brocade_fabric_health.sh" > "$REPORT" 2>&1
-RC=$?
-case $RC in 0|2) ;; *) RC=3;; esac
-
-# Save the error log too. Review it by severity: not every entry is a fault.
-if ! ssh -n -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 \
-    "${SWITCH_USER}@${SWITCH_HOST}" "errdump" >> "$REPORT" 2>&1; then
-  echo "UNKNOWN: could not read errdump" >> "$REPORT"
-  [ "$RC" -eq 2 ] || RC=3
-fi
-
-cat "$REPORT"
-echo "Saved: $REPORT"
-exit "$RC"
-```
-```batch
-@echo off
-REM brocade-health.bat — requires plink.exe from PuTTY (https://www.putty.org)
-REM FIRST-TIME: run plink.exe -ssh admin@<IP> and accept the fingerprint.
-
-set SWITCH_HOST=192.168.1.10
-set SSH_USER=admin
-set PLINK=plink.exe
-
-echo === Brocade Fabric Health Check ===
-echo Switch: %SWITCH_HOST%
-
-echo ----------------------------------------
-echo SWITCH STATUS (switchshow)
-echo ----------------------------------------
-%PLINK% -ssh -l %SSH_USER% -batch %SWITCH_HOST% "switchshow"
-
-echo ----------------------------------------
-echo FABRIC TOPOLOGY (fabricshow)
-echo ----------------------------------------
-%PLINK% -ssh -l %SSH_USER% -batch %SWITCH_HOST% "fabricshow"
-
-echo ----------------------------------------
-echo ERROR LOG (errdump)
-echo ----------------------------------------
-%PLINK% -ssh -l %SSH_USER% -batch %SWITCH_HOST% "errdump"
-
-echo ----------------------------------------
-echo INSTALLED LICENSES (license --show)
-echo ----------------------------------------
-%PLINK% -ssh -l %SSH_USER% -batch %SWITCH_HOST% "license --show"
-
-echo Done.
-```
-```powershell
-# brocade-port-report.ps1
-# Usage: .\brocade-port-report.ps1 -SwitchHost <IP> -SshUser <user> -PlinkPath <path>
-# Requires: plink.exe from PuTTY. FIRST-TIME: run plink.exe -ssh admin@<IP> and accept fingerprint.
-
-param(
-    [Parameter(Mandatory)][string]$SwitchHost,
-    [string]$SshUser   = "admin",
-    [string]$PlinkPath = "plink.exe"
-)
-
-function Invoke-Plink {
-    param([string]$Command)
-    $output = & $PlinkPath -ssh -l $SshUser -batch $SwitchHost $Command 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "ERROR: plink failed for command: $Command" -ForegroundColor Red
-        exit 1
-    }
-    return $output
-}
-
-Write-Host "=== Brocade Port Status Report ===" -ForegroundColor Cyan
-Write-Host "Switch : $SwitchHost"
-Write-Host "Date   : $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
-
-$switchShowLines = Invoke-Plink "switchshow"
-$portStatsLines  = Invoke-Plink "portstatsshow"
-
-$ports = @()
-foreach ($line in $switchShowLines) {
-    if ($line -match '^\s*(\d+)\s+\d+\s+\S+\s+\S+\s+(\S+)\s+(Online|No_Light|Offline|Faulty|In_Sync|No_Module|Testing)\s+FC\s+(\S+)') {
-        $ports += [PSCustomObject]@{ Port = $Matches[1]; Speed = $Matches[2]; State = $Matches[3]; Mode = $Matches[4] }
-    }
-}
-
-$errorMap = @{}
-$currentPort = $null
-foreach ($line in $portStatsLines) {
-    if ($line -match '^port\s+(\d+)') { $currentPort = $Matches[1] }
-    elseif ($currentPort -and $line -match '^\s+(enc_in|loss_sync|link_fail)\s+(\d+)') {
-        if (-not $errorMap.ContainsKey($currentPort)) { $errorMap[$currentPort] = @{ enc_in = 0; loss_sync = 0; link_fail = 0 } }
-        $errorMap[$currentPort][$Matches[1]] = [int]$Matches[2]
-    }
-}
-
-Write-Host ("{0,-6} {1,-8} {2,-12} {3,-10} {4,-8} {5,-8} {6}" -f "Port","Speed","State","Mode","EncErr","LossSync","LinkFail")
-Write-Host ("-" * 65)
-
-foreach ($p in $ports | Sort-Object { [int]$_.Port }) {
-    $enc      = if ($errorMap[$p.Port]) { $errorMap[$p.Port]["enc_in"] } else { 0 }
-    $lossSync = if ($errorMap[$p.Port]) { $errorMap[$p.Port]["loss_sync"] } else { 0 }
-    $linkFail = if ($errorMap[$p.Port]) { $errorMap[$p.Port]["link_fail"] } else { 0 }
-    $hasError = ($p.State -ne "Online") -or ($enc -gt 0) -or ($lossSync -gt 0) -or ($linkFail -gt 0)
-    $color    = if ($hasError) { "Red" } else { "Green" }
-    Write-Host ("{0,-6} {1,-8} {2,-12} {3,-10} {4,-8} {5,-8} {6}" -f $p.Port,$p.Speed,$p.State,$p.Mode,$enc,$lossSync,$linkFail) -ForegroundColor $color
-}
 ```
 
-## Before you begin
-
-- **Access:** the `user` role is enough to look. Changes need `admin`, or `zoneadmin` for zoning only
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
-
----
-
----
+With Virtual Fabrics, you also need the second file. See [Make a Backup](backup-restore.md#make-a-backup).
 
 ## Verify
 
-- `switchshow` and `fabricshow` show the same ports and switches as before, plus your change
-- The numbers in `porterrshow` no longer go up
-- `mapsdb --show` shows no new problem
-
----
+- Stop one script halfway, or use a wrong name: it must say `UNKNOWN`, and not OK
+- Compare the first report with what you see on the switch
+- Open one backup file on the server
 
 ## See also
 
-- [Fabric Os — Procedures](procedures.md)
-- [Fabric Os — CLI Reference](cli-reference.md)
-- [Fabric Os — Health Checks](health-checks.md)
+- [Health Checks](health-checks.md)
+- [Backup and Restore](backup-restore.md)
+- [Authentication](../security/authentication.md)

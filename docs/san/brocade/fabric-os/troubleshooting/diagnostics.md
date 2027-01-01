@@ -109,7 +109,7 @@ defzone --show
 | Events, one page at a time | `errshow` |
 | Events, all at once | `errdump` |
 | Who changed what | `auditdump --show` |
-| Port events | `portlogshow <port>` |
+| Events of one port | `portlogshowport <port index>` |
 
 On a director with two control processors (CPs), `errshow` and `auditdump` show **only the CP you're on**. Check both.
 

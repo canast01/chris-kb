@@ -2,120 +2,58 @@
 tags:
   - operations
   - san
-description: "Common problems on Brocade switches: ports, zoning, fabric, MAPS alerts and virtual fabrics, with the first commands for each."
+description: "What you see on a Brocade switch, the first command to run, and the page with the steps."
 ---
-# FabricOS — Known Issues
+# Fabric OS — Quick Problem Finder
 
 <div class="kb-summary">
-Common problems on Brocade switches: ports, zoning, fabric, MAPS alerts and virtual fabrics, with the first commands for each.
+What you see, the first command, and where the steps are.
 
-*Applies to: Brocade FOS 9.x*
+*Applies to: Brocade Fabric OS 9.x and 10.x*
 </div>
 
-> Part of the [Operations](index.md) reference.
-
----
+| You see | First command | Steps |
+|---|---|---|
+| A server can't see its storage | `nodefind <wwn>` | [Host and storage](../troubleshooting/common-issues.md#a-host-cant-see-its-storage) |
+| A port is down, or has errors | `porterrshow` | [Port](../troubleshooting/common-issues.md#port-is-down-or-has-errors) |
+| A switch is missing, or a link is `segmented` | `switchshow` | [Split fabric](../troubleshooting/common-issues.md#the-fabric-has-split) |
+| Another switch is principal now | `fabricshow` | [Main switch](../troubleshooting/common-issues.md#the-main-switch-changed) |
+| Many servers are slow at once | `mapsdb --show congestion` | [Slow device](../troubleshooting/common-issues.md#a-slow-device-is-holding-up-others) |
+| `mapsdb` doesn't say `HEALTHY` | `mapsdb --show` | [Health](../troubleshooting/common-issues.md#the-switch-isnt-healthy) |
+| Zoning is different after a restart | `cfgactvshow` | [Zoning](../troubleshooting/common-issues.md#zoning-changes-are-missing-after-a-restart) |
 
 ## Before you begin
 
-- **Access:** the `user` role is enough to look. Changes need `admin`, or `zoneadmin` for zoning only
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
+- **Check the other fabric first.** Every server needs working paths there before you touch anything
+- **Save the numbers** before you clear a counter or restart something. Support needs them
 
----
+## You Can't Find a Port or a Device
 
-## Incident Triage
+The switch may be split into **logical switches** ([Virtual Fabrics](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/lsCfg_921.html)). You see only the one that you're in:
 
-- [ ] Run `switchshow` — identify any offline, faulty, or unexpected port states
-- [ ] Run `porterrshow` — look for error counter spikes on specific ports; note `enc_in`, `loss_sync`, `link_fail`
-- [ ] Run `fabricshow` — check for fabric segmentation, missing switches, or unexpected principal election
-- [ ] Run `errshow` — review log for root cause events, timestamps, and switch identity
-- [ ] Run `islshow` — confirm ISLs are up; a downed ISL can cause fabric segmentation
-- [ ] Check SFP health on affected ports: `sfpshow <slot/port>`
-- [ ] Verify zoning has not changed unexpectedly: `cfgshow` and compare to backup
-- [ ] Escalate to Brocade TAC if hardware failure confirmed or log entries indicate switch fault
+```bash
+fosconfig --show        # is Virtual Fabrics on?
+lscfg --show            # all logical switches, and their ports
+setcontext <fid>        # go to another one
+```
 
-| Question | Answer |
+Virtual Fabrics doesn't need a licence, and it's on by default. **Don't turn it on or off to test something:** the [whole chassis restarts](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/fosConfig.html).
+
+## A Zoning Change Doesn't Work
+
+| You see | Reason |
 |---|---|
-| Which ports are offline or faulty? | `switchshow` output |
-| Are there error counter spikes? | `porterrshow` — check `enc_in`, `loss_sync`, `link_fail` |
-| Is the fabric segmented? | `fabricshow` — missing domain IDs indicate segmentation |
-| What does the error log show? | `errshow` — timestamps and event codes |
-| Are ISLs intact? | `islshow` — down ISL = likely root cause of isolation |
-
----
-
-## Port Issues
-
-| Issue | Check | Action |
-|---|---|---|
-| Port shows No_Light | SFP installed? | Seat SFP; check cable |
-| Port flapping | Signal quality | Replace SFP; check cable |
-| High error count | Encoding or signal | `portErrShow`; replace SFP |
-| Device not logging in | Port state = Offline | `portEnable`; check zoning |
-
----
-
-## Zoning Issues
-
-| Symptom | Command | Action |
-|---|---|---|
-| Host HBA not visible in name server | `nsshow` | Check cable, HBA driver, FLOGI; confirm VSAN membership |
-| Host can't see LUNs | `zoneshow "<alias>"` | Confirm zone is in active zone set; check alias WWN |
-| Zone set not active | `cfgshow` — no asterisk | Run `cfgenable "<zset>"` then `cfgsave` |
-| Two hosts in same zone | `zoneshow` | Split into single-initiator zones immediately |
-| Alias WWN is wrong | `alishow` | Delete and recreate alias with correct WWN |
-| Change missing after reboot | | Check it was committed with `cfgsave` or `cfgenable`, then look for merges or restores in `errdump` |
-
----
-
-## Switch / Fabric Issues
-
-| Issue | Check | Action |
-|---|---|---|
-| Switch status not HEALTHY | Environmental or hardware | Check `psShow`, `fanShow`, `tempShow` |
-| Firmware version mismatch | `version` | Schedule Fabric OS upgrade |
-| License missing | `license --show` | Get the right key, then add it with `license --install` |
-| Fabric segmented | `fabricshow` | Investigate ISL state, domain ID conflicts |
-| Principal switch changed | `fabricshow` | Review recent switch events; verify domain ID settings |
-
----
-
-## MAPS and Alerting
-
-| Issue | Check | Action |
-|---|---|---|
-| Switch isn't healthy | `mapsdb --show` | Investigate hardware errors |
-| A link needs testing | `portdporttest --show all` | See [Diagnostics](../troubleshooting/diagnostics.md#step-2-the-port). Tests stop traffic on the port |
-| MAPS alert firing | `mapsDb --show` | Investigate threshold breach |
-| High error rate | `errShow` | Correlate with port errors |
-
----
-
-## Virtual Fabrics (VF) Issues
-
-| Issue | Check | Action |
-|---|---|---|
-| Device not visible | Wrong FID context | `setContext <fid>` then `switchshow` |
-| Port in wrong FID | `lscfg --show` | Reassign port to correct FID |
-| VF not enabled | License | Check with `license --show` |
-
----
+| Your zone is in `cfgshow`, but not in `cfgactvshow` | It's saved, but not **active**. `cfgenable` is missing |
+| Your change is gone | Someone else saved first. `cfgsave` and `cfgenable` can [abort an open change](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/cfgEnable.html) on another switch |
+| Two servers see each other | They're in one zone. Use one server port per zone, or a [peer zone](procedures.md#add-a-zone) |
 
 ## Verify
 
-- `switchshow` and `fabricshow` show the same ports and switches as before, plus your change
-- The numbers in `porterrshow` no longer go up
-- `mapsdb --show` shows no new problem
+- What you saw at the start is gone, and stays away through a busy time
+- All servers have all their paths
 
 ## See also
 
-- [FabricOS — Backup & Restore](backup-restore.md)
-- [Brocade Fabric OS — CLI Reference](cli-reference.md)
-- [FabricOS — Health Checks](health-checks.md)
-- [FabricOS — Operations](index.md)
-- [Brocade Fabric OS — Architecture](../architecture/index.md)
-- [Brocade FabricOS — Initial Deployment](../deploy/index.md)
-- [FabricOS — Security](../security/index.md)
-- [FabricOS — Troubleshooting](../troubleshooting/index.md)
+- [Common Issues with steps](../troubleshooting/common-issues.md)
+- [Procedures](procedures.md)
+- [When to Call Support](../troubleshooting/escalation.md)

@@ -2,125 +2,106 @@
 tags:
   - operations
   - san
-description: "FabricOS install and upgrade: firmwaredownload from SCP/FTP, firmware commit procedure, HA failover test, and downgrade rollback steps."
+description: "Upgrade Brocade Fabric OS: check the path, back up, run firmwaredownload on one switch at a time, check it, and know the way back."
 ---
-# FabricOS — Install & Upgrade
+# Fabric OS — Firmware Upgrade
 
 <div class="kb-summary">
-FabricOS install and upgrade: `firmwaredownload` from SCP/FTP, firmware commit procedure, HA failover test, and downgrade rollback steps.
+Upgrade one switch at a time, one fabric at a time, and know the way back.
 
-*Applies to: Brocade FOS 9.x*
+*Applies to: Brocade Fabric OS 9.x and 10.x*
 </div>
 
----
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+r: "Read the release notes\nand the allowed steps"
+b: "Backup, and check\npaths on the other fabric"
+d: "firmwaredownload\non ONE switch"
+c: "Check. Then the next\nswitch of this fabric"
+w: "Wait some days"
+o: "Now the other fabric"
+r -> b -> d -> c -> w -> o
+```
+
+!!! note "What was checked"
+    Commands were checked against Broadcom's Fabric OS 9.2.x command reference. Nothing here was run on a real switch. Options can differ in other versions, so check yours with `help <command>`. On a director, `<port>` means slot and port, such as `3/12`.
 
 ## Before you begin
 
-- **Access:** the `user` role is enough to look. Changes need `admin`, or `zoneadmin` for zoning only
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
+- [ ] The [release notes](../release-notes.md) allow the step from your version. **You often need a version in between**
+- [ ] Your switch model is supported by the new version
+- [ ] Servers, storage and SANnav support it too
+- [ ] Every server has working paths on the **other** fabric
+- [ ] A new [backup](backup-restore.md) of the switch
+- [ ] `mapsdb --show` says `HEALTHY`, and there are no old problems
 
----
+Two known steps ([Broadcom](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/firmwareDownload_922.html)): from 8.2.x you must go through **9.0.x** before 9.1.x. For 10.x, read the [list of blockers](../release-notes.md#version-history) first.
 
-## Firmware Upgrade Sequence (HA Director)
+## Upgrade One Switch
 
-```mermaid
-sequenceDiagram
-    participant Admin
-    participant StandbyCp as Standby CP
-    participant ActiveCp as Active CP
-    participant Fabric
+1. **Directors only:** check that both control processors are in step. It must say `HA State synchronized`:
 
-    Admin->>Admin: Pre-checks: configupload, porterrshow, fabricshow
-    Admin->>StandbyCp: firmwaredownload (default mode, not -s)
-    StandbyCp->>StandbyCp: Download and install firmware
-    StandbyCp-->>Admin: firmwaredownloadstatus — complete
-    Note over StandbyCp,ActiveCp: CP failover — non-disruptive to fabric I/O
-    StandbyCp->>ActiveCp: haFailover (CP switchover)
-    ActiveCp-->>StandbyCp: Old active CP becomes standby
-    StandbyCp->>StandbyCp: Install firmware on former active CP
-    StandbyCp-->>Admin: firmwaredownloadstatus — complete
-    Admin->>Admin: version — confirm both CPs on new FOS
-    Admin->>Fabric: switchshow, fabricshow — verify fabric intact
-```
+    ```bash
+    hashow
+    ```
 
-3. Connect ISL cables to the edge ports of the core switch.
-4. Verify the new switch joins the fabric:
+2. Write down the version now:
 
-```bash
-fabricshow     # New switch should appear
-topologyshow   # ISL path visible
-```
+    ```bash
+    firmwareshow
+    ```
 
-5. Configure trunk groups on the ISL ports:
-```bash
-# Verify trunking formed automatically (requires same speed on both ends)
-trunkshow
-```
+3. Start it **without options**. It asks for the server, the user, the path and the password:
 
-6. Update CMDB and SAN design register with the new domain ID and port map.
+    ```bash
+    firmwaredownload
+    ```
 
----
+    Read the message before you answer *yes*. It says if traffic will be interrupted.
 
-## Switch Replacement
+4. Watch it. The copy alone can take 30 minutes. On the switch your login ends once, because it restarts its software:
 
-When replacing a failed switch with an identical model:
+    ```bash
+    firmwaredownloadstatus
+    ```
 
-1. Collect the config backup from the original switch (if available) or restore from the latest `configupload` backup.
-2. Apply the same static domain ID on the new switch before connecting to the fabric.
-3. Restore configuration: `configdownload`
-4. Connect to the fabric and verify all devices re-login:
+5. When it's done, both partitions show the **same** new version:
 
-```bash
-nsshow    # All devices logged in
-cfgshow   # Zone database present and correct
-```
+    ```bash
+    firmwareshow
+    ```
 
-5. Activate the zone set if it was not restored automatically:
-```bash
-cfgenable <zoneset-name>
-```
+6. Do the [checks after a change](health-checks.md#before-and-after-a-change). Only then start the next switch.
 
----
+!!! danger "Don't use `-s` for a normal upgrade"
+    `-s` means *single CP*, and **not** *server*. On a director it upgrades only one control processor, and it turns the automatic restart off. The default keeps traffic running by doing both, one after the other. Never put the password in the command.
 
-## Firmware
+## Going Back
 
-### Firmware Commands
+There's no undo button after a normal upgrade: the new version is [copied over the old one](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/firmwareCommit.html) by itself.
 
-```bash
-# Current firmware
-version
-firmwareShow
+| Situation | Way back |
+|---|---|
+| Normal upgrade | Run `firmwaredownload` again with the old version. **Check in the release notes that this is allowed** |
+| Upgrade with the automatic copy off (`-s -b -n`) | `firmwarerestore` goes back, or `firmwarecommit` keeps the new one. Both decide for good |
 
-# Firmware upgrade
-firmwareDownload -s <server_ip> -p <path/firmware.bin>
-firmwareDownloadStatus
+[`firmwarerestore`](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/firmwareRestore.html) restarts the switch, and it only works if the automatic copy was off.
 
-# Boot check
-haShow          # Check HA / CP status
-haFailover      # Force CP failover
-```
+## Replace a Switch
 
-### Firmware Standards
-
-- All switches in a fabric must run the same Fabric OS version (FOS)
-- New FOS versions applied to Fabric B first, validated, then Fabric A
-- Minimum: stay within 1 major FOS version of Broadcom's current release
-- Check FOS EOL: [support.broadcom.com](https://support.broadcom.com) → Product Lifecycle
-
----
+See [Replace a Switch](backup-restore.md#replace-a-switch).
 
 ## Verify
 
-- `switchshow` and `fabricshow` show the same ports and switches as before, plus your change
-- The numbers in `porterrshow` no longer go up
-- `mapsdb --show` shows no new problem
-
----
+- `firmwareshow` shows the new version, on both partitions and both control processors
+- `fabricshow` and `islshow` list everything again
+- The servers have all their paths, on both fabrics
 
 ## See also
 
-- [Fabric Os — Procedures](../procedures/)
-- [Fabric Os — Health Checks](../health-checks/)
-- [Fabric Os — Deploy](../../deploy/)
+- [Release Notes](../release-notes.md)
+- [Backup and Restore](backup-restore.md)
+- [Upgrade many switches with SANnav](../../sannav/operations/procedures.md#update-switch-firmware)

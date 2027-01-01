@@ -2,432 +2,169 @@
 tags:
   - operations
   - san
-description: "FabricOS procedures: switchshow, fabricshow, zone configuration with cfgadd/cfgsave/cfgenable, ISL management, and port enable/disable."
+description: "Brocade tasks step by step: add and remove zones safely, turn ports on and off, connect a new switch, replace an SFP, and collect files for support."
 ---
-# FabricOS — Procedures
+# Fabric OS — Procedures
 
 <div class="kb-summary">
-FabricOS procedures: `switchshow`, `fabricshow`, zone configuration with `cfgadd`/`cfgsave`/`cfgenable`, ISL management, and port enable/disable.
+Zoning, ports, links and new switches, step by step.
 
-*Applies to: Brocade FOS 9.x*
+*Applies to: Brocade Fabric OS 9.x and 10.x*
 </div>
 
----
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+b: "1. Backup"
+a: "2. Names for the ports\nalicreate"
+z: "3. Zone\nzonecreate, cfgadd"
+c: "4. Look at the change\ncfgshow --transdiffsonly"
+e: "5. Make it active\ncfgenable"
+s: "6. Check on the server"
+b -> a -> z -> c -> e -> s
+```
+
+!!! note "What was checked"
+    Commands were checked against Broadcom's Fabric OS 9.2.x command reference. Nothing here was run on a real switch. Options can differ in other versions, so check yours with `help <command>`. On a director, `<port>` means slot and port, such as `3/12`.
 
 ## Before you begin
 
-- **Access:** the `user` role is enough to look. Changes need `admin`, or `zoneadmin` for zoning only
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
+- [ ] You're on the **right fabric**: check the name in the prompt
+- [ ] A new [backup](backup-restore.md) exists
+- [ ] Nobody else is changing the zoning: `cfgtransshow --opentrans`
+- [ ] The servers have working paths on the **other** fabric
 
----
+Do one fabric, check it, and only then the other one.
 
-## Zoning Workflow
+## Add a Zone
 
-```d2
-direction: right
-
-start: "New host to zone" {shape: oval}
-getWWPN: "Collect host HBA WWPNs\nnsshow after FLOGI\nor esxcli storage san fc list" {shape: rectangle}
-createAlias: "alicreate host alias\nalicreate array alias" {shape: rectangle}
-createZone: "zonecreate\n(one zone per HBA port" {shape: rectangle}
-addCfg: "cfgadd to active zone set" {shape: rectangle}
-preview: "zoneshow — review before activate" {shape: rectangle}
-cfgEnable: "cfgenable zoneset-name\n(live immediately in fabric" {shape: rectangle}
-cfgSave: "cfgsave\n(persist to flash" {shape: rectangle}
-verify: "Verify host sees storage\nnszonemember · host-side rescan" {shape: rectangle}
-done: "Zoning complete" {shape: rectangle}
-
-start -> getWWPN
-getWWPN -> createAlias
-createAlias -> createZone
-createZone -> addCfg
-addCfg -> preview
-preview -> cfgEnable
-cfgEnable -> cfgSave
-cfgSave -> verify
-verify -> done
-```
-
-### Create Aliases
+A zone says who may talk to whom. Use **one server port per zone**, with the storage ports that it needs.
 
 ```bash
-# Host HBA
-alicreate "esxi01_hba0", "10:00:00:00:c9:ab:cd:ef"
+# 1. Find the server port. It must be logged in to the fabric
+nodefind 10:00:00:00:c9:ab:cd:ef
 
-# Array port
-alicreate "fa01_ct0_p0", "52:4a:93:7c:00:00:00:01"
-alicreate "fa01_ct0_p1", "52:4a:93:7c:00:00:00:02"
+# 2. Give the ports a name. Skip those that have one: alishow "<name>"
+alicreate "srv01_p1", "10:00:00:00:c9:ab:cd:ef"
+alicreate "array1_ctA_p1", "52:4a:93:7c:00:00:00:01"
+
+# 3. Make the zone, and add it to the configuration that is active now
+zonecreate "z_srv01_p1_array1", "srv01_p1; array1_ctA_p1"
+cfgadd "cfg_fabA", "z_srv01_p1_array1"
+
+# 4. Look at your change. It must show only this
+cfgshow --transdiffsonly
+
+# 5. Make it active in the whole fabric. This also saves it
+cfgenable "cfg_fabA"
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Alias name already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
+6. `cfgactvshow` lists the new zone.
+7. Rescan on the server, and count its paths.
+8. Do the same on the other fabric, with the **other** port of the server.
 
-### Create and Manage Zones
+!!! danger "Use the name of the active configuration"
+    `cfgenable` **replaces** all active zoning in the fabric. With the wrong name, other servers lose their storage. The right name is in `cfgactvshow`, at the top.
+
+**If step 4 shows more than your change, stop.** `cfgtransabort` throws the open change away. Ask who made the other one.
+
+**Peer zone:** several servers and one storage port in one zone. The servers see the storage, but not each other. The storage port is the *principal*:
 
 ```bash
-# Create zone
-zonecreate "esxi01_hba0__fa01_ct0_p0", "esxi01_hba0; fa01_ct0_p0; fa01_ct0_p1"
-
-# Add member to existing zone
-zoneadd "esxi01_hba0__fa01_ct0_p0", "fa01_ct0_p2"
-
-# Remove member from zone
-zoneremove "esxi01_hba0__fa01_ct0_p0", "fa01_ct0_p2"
-
-# Delete a zone (remove from zone set first)
-zonedelete "esxi01_hba0__fa01_ct0_p0"
+zonecreate --peerzone "pz_array1_ctA_p1" -principal "52:4a:93:7c:00:00:00:01" -members "10:00:00:00:c9:ab:cd:ef; 10:00:00:00:c9:ab:cd:f0"
 ```
 
-### Zone Set Management
+## Change or Remove a Zone
 
 ```bash
-# Create zone set and add initial members
-cfgcreate "dc1-fabA-prod", "esxi01_hba0__fa01_ct0_p0; esxi01_hba1__fa01_ct1_p0"
-
-# Add zone to existing zone set
-cfgadd "dc1-fabA-prod", "esxi02_hba0__fa01_ct0_p0"
-
-# Remove zone from zone set
-cfgremove "dc1-fabA-prod", "esxi02_hba0__fa01_ct0_p0"
-
-# Activate zone set (live immediately in fabric)
-cfgenable "dc1-fabA-prod"
-
-# Save to flash (persists across reboot)
-cfgsave
+zoneadd    "z_srv01_p1_array1", "array1_ctB_p1"     # add a port
+zoneremove "z_srv01_p1_array1", "array1_ctB_p1"     # take a port out
 ```
 
-### Example: Zone a New Host to FlashArray
+To remove a whole zone, first make sure that **the server doesn't use this storage any more**:
 
 ```bash
-# 1. Create host HBA aliases
-alicreate "web01_hba0", "10:00:00:90:fa:12:34:56"
-alicreate "web01_hba1", "10:00:00:90:fa:12:34:57"
-
-# 2. Create zones (Fabric A — HBA0 to CT0 ports)
-zonecreate "web01_hba0__fa01_ct0_p0", "web01_hba0; fa01_ct0_p0; fa01_ct0_p1"
-
-# 3. Create zones (Fabric B switch — HBA1 to CT1 ports)
-zonecreate "web01_hba1__fa01_ct1_p0", "web01_hba1; fa01_ct1_p0; fa01_ct1_p1"
-
-# 4. Add to zone set
-cfgadd "dc1-fabA-prod", "web01_hba0__fa01_ct0_p0"
-
-# 5. Activate and save
-cfgenable "dc1-fabA-prod"
-cfgsave
+cfgremove  "cfg_fabA", "z_srv01_p1_array1"
+zonedelete "z_srv01_p1_array1"
 ```
 
-### Zone Audit
+Then steps 4 and 5 from above. Without `cfgenable`, nothing changes for the servers.
 
-```bash
-# Show all zones and member count — find zones with > 1 initiator
-zoneshow
+## Turn a Port Off or On
 
-# Cross-check alias WWNs against physical HBA WWNs
-alishow
-# Compare with: host: cat /sys/class/fc_host/host*/port_name
+| Command | What it does |
+|---|---|
+| `portdisable <port>` | Off until the port is turned on, or the switch restarts |
+| `portcfgpersistentdisable <port>` | Off, and [stays off](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/portCfgPersistentDisable.html) after a restart |
+| `portenable <port>`, `portcfgpersistentenable <port>` | On again. Use the one that fits |
+| `portdecom <port>` | Turns a **link between switches** off [without losing data](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/portDecom.html). Needs a second link, and the *lossless* setting on both switches. Turn it on again with `portcfgpersistentenable` |
 
-# Show what a WWN can talk to
-nszonemember "<alias_or_wwn>"
-```
+A range looks like this: `portdisable 4-8`, or `portdisable 2/4-8` on a director.
 
-### Zoning Troubleshooting
+**Before you turn a port off,** find out what's on it with `portshow <port>`, and check that it has another path.
 
-| Symptom | Command | Action |
-|---|---|---|
-| Host HBA not visible in name server | `nsshow` | Check cable, HBA driver, FLOGI; confirm VSAN membership |
-| Host can't see LUNs | `zoneshow "<alias>"` | Confirm zone is in active zone set; check alias WWN |
-| Zone set not active | `cfgshow` — no asterisk | Run `cfgenable "<zset>"` then `cfgsave` |
-| Two hosts in same zone | `zoneshow` | Split into single-initiator zones immediately |
-| Alias WWN is wrong | `alishow` | Delete and recreate alias with correct WWN |
-| Change missing after reboot | | Check it was committed with `cfgsave` or `cfgenable`, then look for merges or restores in `errdump` |
+## Replace an SFP
 
-## Add a New Switch to an Existing Fabric
+1. Save `portshow`, `sfpshow` and `porterrshow` for the port.
+2. Turn the port off. For a link between switches, use `portdecom <port>`.
+3. Change the SFP. The switch stays on. **Never look into an optic or a fibre.**
+4. Turn the port on, and check `sfpshow <port>`. After `portdecom`, use `portcfgpersistentenable <port>`.
+5. Look at `porterrshow` twice, 10 minutes apart. The numbers must not go up.
 
-Connect ISL cables → `switchDisable` on new switch → configure domain ID (must be unique in fabric) → set fabric parameters to match existing → `switchEnable` → verify `fabricshow` shows new switch.
+## Connect Two Switches
 
-```bash
-# Disable new switch before connecting to fabric
-switchDisable
+1. Connect the cable. `switchshow` shows `E-Port` on both sides.
+2. `islshow` lists the link with the right speed.
+3. Links side by side in the same port group become one **trunk** by themselves, if you have the licence. Check with `trunkshow`.
+4. If they don't, `trunkdebug <port1> <port2>` [says why](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/trunkDebug.html).
 
-# Set domain ID (must be unique across the fabric)
-configure
-# Answer domain ID prompt with a unique value
+!!! warning "These interrupt the port"
+    `portcfgtrunkport` and `portcfgspeed` [turn the port off and on](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/portCfgTrunkPort.html). Leave `portcfgislmode` alone: it's **off** by default, it stops trunking, and it isn't faster.
 
-# Re-enable switch
-switchEnable
+For long distances, see `portcfglongdistance`. The modes today are `L0`, `LE` (up to 10 km), `LD` and `LS`. Look at the buffers with `portbuffershow`.
 
-# Verify new switch appears in fabric
-fabricshow
-```
+## Add a Switch to a Fabric
 
-## Create a Zone and Zone Configuration
+**Set it up completely before you connect it.** A switch with old zoning or a wrong setting can split the fabric.
 
-`zonecreate "zone_host01_array01", "10:00:00:00:00:00:00:01; 50:00:00:00:00:00:00:02"` → `cfgadd "cfg_prod", "zone_host01_array01"` → `cfgsave` → `cfgenable "cfg_prod"`.
+1. The version fits the fabric: `firmwareshow`.
+2. It has no zoning of its own: `cfgshow` is empty. If it isn't, find out where the switch comes from.
+3. The default zone is the same as in the fabric: `defzone --show`.
+4. Set a **free** domain ID, and make it fixed. This takes all its ports offline:
 
-```bash
-zonecreate "zone_host01_array01", "10:00:00:00:00:00:00:01; 50:00:00:00:00:00:00:02"
-cfgadd "cfg_prod", "zone_host01_array01"
-cfgsave
-cfgenable "cfg_prod"
-```
+    ```bash
+    switchdisable
+    configure          # Fabric parameters: yes. Set Domain, and Insistent Domain ID Mode: yes
+    switchenable
+    ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Zone zone_host01_array01 already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
+5. Leave the other fabric parameters as they are in the fabric. Time-outs and buffer credits [must match](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/configure.html) on all switches.
+6. Connect one link. `fabricshow` lists the new switch, and `cfgactvshow` on it shows the zoning of the fabric.
+7. Connect the second link.
 
-## Add a Member to an Existing Zone
+## Collect Files for Support
 
-`zoneadd "zone_host01_array01", "10:00:00:00:00:00:00:03"` → `cfgsave` → `cfgenable "cfg_prod"`.
+`supportsave` asks where to send them. **Do it before you restart anything.** See [Escalation](../troubleshooting/escalation.md).
 
-```bash
-zoneadd "zone_host01_array01", "10:00:00:00:00:00:00:03"
-cfgsave
-cfgenable "cfg_prod"
-```
+## Test a Port
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `zoneadd: zone_host01_array01 already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
+!!! danger "Tests stop traffic"
+    `portloopbacktest` [can't run on a switch in use](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/portLoopbackTest.html): it needs the **whole chassis** switched off. For one link or optic, use a [D_Port test](../troubleshooting/diagnostics.md#step-2-the-port) in a maintenance window.
 
-## Remove a Zone Member
+## Accounts and Security
 
-`zoneremove "zone_host01_array01", "10:00:00:00:00:00:00:03"` → `cfgsave` → `cfgenable`.
-
-```bash
-zoneremove "zone_host01_array01", "10:00:00:00:00:00:00:03"
-cfgsave
-cfgenable "cfg_prod"
-```
-
-## Replace a Failed SFP
-
-Identify failed port with `portshow <port>` → hot-replace SFP (no switch reboot needed) → verify with `sfpshow <port>`.
-
-```bash
-# Identify the failed port
-portshow <port>
-
-# Hot-replace SFP (no reboot needed)
-# -- Physical replacement --
-
-# Verify new SFP
-sfpshow <port>
-```
-
-## Replace a Failed Switch (Fabric Resilience)
-
-ISL failover to redundant paths → install replacement switch → restore domain ID and port config from backup → reconnect ISLs → verify fabric.
-
-```bash
-# Verify redundant paths are carrying traffic before replacing
-fabricshow
-portshow
-
-# After replacement: restore config from backup
-# Only on the isolated replacement switch. Read the Restore Notes on the Backup & Restore page first.
-# With Virtual Fabrics, restore the -vf file first. Always reboot afterwards, before connecting ISLs.
-switchdisable
-configdownload -all -scp "<server>,<user>,<path>"
-
-# Verify fabric topology is restored
-fabricshow
-```
-
-## Collect Support Bundle
-
-`supportsave` → saves fabric and switch state to USB or remote FTP — use for TAC cases.
-
-```bash
-supportsave
-```
-
-## Monitor Port Errors
-
-`porterrshow` — shows CRC errors, LR in/out, link failures per port; investigate any port with non-zero CRC.
-
-```bash
-porterrshow
-```
-
-## Back Up Switch Configuration
-
-Save the configuration to a backup server with SCP. FTP isn't encrypted, so don't use it.
-
-```bash
-# Success shows "configUpload complete"
-configupload -all -scp "<server>,<user>,<path>"
-
-# With Virtual Fabrics, also save the separate Virtual Fabric file (it asks for the details)
-configupload -vf
-```
-
-```text title="Expected output"
-Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/configUpload_922.html
-```
-
----
-
-### Enable and Disable Ports
-
-Control individual FC ports for maintenance or isolation.
-
-```bash
-# Take a port offline
-portdisable <port-number>
-
-# Bring a port back online
-portenable <port-number>
-
-# Disable a range of ports
-portdisable --range 0-7
-
-# Verify port state
-switchshow | grep -E "^<port>"
-```
-
-Always disable both ends of an ISL before removing a cable. Never disable a port that is the only active path to a host.
-
-### Configure an ISL (E-Port / Trunk)
-
-Inter-switch links connect fabric switches. Connect cables first, then verify E-port negotiation.
-
-```bash
-# Confirm the port has negotiated as E-Port
-switchshow
-
-# Enable trunking on the ISL port
-portcfgtrunkport <port-number> 1
-
-# Set ISL R_RDY mode for best performance
-portcfg isl <port-number>
-
-# View current trunk groups
-trunkshow
-
-# Verify fabric topology and switch membership
-fabricshow
-nsallshow
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Port is already a member of another trunk group` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-
-The port column in `switchshow` must show `E-Port` before enabling trunking. Fabric parameters (BB credit, speed, distance) must match on both ends.
-
-### Firmware Upgrade
-
-Upgrade one switch at a time, and never upgrade both fabrics at once. Check Broadcom's supported upgrade path, and that hosts have working paths through the other fabric.
-
-```bash
-# Directors: check that both CPs are healthy and in sync
-hashow
-
-# Start the upgrade and answer the prompts. Don't use -s for a normal upgrade.
-# By default, a director updates both CPs in turn to avoid disruption.
-firmwaredownload
-
-# Check progress, then the version
-firmwaredownloadstatus
-firmwareshow
-```
-
-```text title="Expected output"
-Output varies. See: https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/firmwareDownload_922.html
-```
-
-`-s` is single-CP mode. It turns off automatic reboots unless you add `-b`. `-n` turns off auto-commit; it doesn't set the host. Read the messages before you confirm, because they explain how the restart affects traffic.
-
-### Switch Health Check
-
-Full health snapshot to run before any change window.
-
-```bash
-# Overall pass/fail status
-mapsdb --show
-
-# Temperature, fan, and power sensor readings
-sensorshow
-
-# Blade and slot status (chassis switches)
-slotshow
-
-# Per-port detail for a specific port
-portshow <port>
-
-# Error log — last 100 entries
-errdump
-
-# Fabric membership — count expected switches
-fabricshow
-```
-
-Flag any `FAIL` or `MARGINAL` result before proceeding. A healthy switch shows all sensors `OK` and all expected switches in `fabricshow`.
-
-### User and RBAC Management
-
-Create role-based accounts for operators and admins. Brocade FOS supports predefined roles: `user`, `admin`, `securityadmin`, `zoneadmin`, `fabricadmin`.
-
-
-!!! danger "Commands that changed or deleted user accounts removed"
-    The old block changed accounts and **deleted** one. It also put **passwords in commands**. If a real password was used, tell the security team. Ask the SAN team to check the accounts and logs, and make sure another approved administrator can sign in. **Don't recreate an account to undo it.** Use the guide for your version. The view commands below are in the Fabric OS 8.2.x guide. This is general safety guidance.
-
-```bash
-# Show all user accounts and roles
-userconfig --show -a
-roleconfig --show -all
-```
-
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
-
-Verify: `userconfig --show -a` should list the account with the correct role. Use `securityadmin` role for managing certificates and security policies only.
-
-### Port Diagnostics
-
-Run loopback and frame tests to verify port hardware health.
-
-```bash
-# Internal loopback — no cable needed, tests internal hardware path
-portloopbacktest -port <port>
-
-# External loopback — requires loopback SFP installed
-portloopbacktest -port <port> -type eloopback
-
-# Real-time frame counts and error rates on a connected port
-portperfshow <port>
-
-# Check BB credit starvation — B2B credit 0 count indicates congestion
-portbuffershow <port>
-
-# Per-port CRC, LR, and link failure counters
-porterrshow
-```
-
-A non-zero B2B credit 0 count in `portbuffershow` indicates the remote end is not returning credits fast enough — investigate slow-drain devices on that path. `portperfshow` output auto-refreshes every second; press Ctrl-C to exit.
-
----
+See [Access Control](../security/access-control.md) and [Authentication](../security/authentication.md).
 
 ## Verify
 
-- `switchshow` and `fabricshow` show the same ports and switches as before, plus your change
-- The numbers in `porterrshow` no longer go up
-- `mapsdb --show` shows no new problem
-
----
+- `cfgactvshow` shows what you planned, and nothing else changed
+- `fabricshow` lists every switch
+- Each server has all its paths, on both fabrics
 
 ## See also
 
-- [Fabric Os — Health Checks](health-checks.md)
-- [Fabric Os — CLI Reference](cli-reference.md)
-- [Fabric Os — Common Issues](../troubleshooting/common-issues.md)
+- [Backup and Restore](backup-restore.md)
+- [CLI Reference](cli-reference.md)
+- [Zoning with SANnav](../../sannav/operations/procedures.md#change-zoning)

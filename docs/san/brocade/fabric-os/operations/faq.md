@@ -3,57 +3,64 @@ tags:
   - fabric-os
   - faq
   - operations
-description: "Common questions about Brocade Fabric OS operations, configuration, and troubleshooting. For step-by-step procedures, see the Operations section."
+description: "Short answers about Fabric OS: versions, zoning, firmware, split fabrics, slow storage and backups."
 ---
 # Brocade Fabric OS — Frequently Asked Questions
 
-*Applies to: Brocade FOS 9.x*
-
 <div class="kb-summary">
-Common questions about Brocade Fabric OS operations, configuration, and troubleshooting. For step-by-step procedures, see the <a href="../">Operations</a> section.
+Short answers, with links to the steps.
+
+*Applies to: Brocade Fabric OS 9.x and 10.x*
 </div>
 
-## General
+## Versions
 
-**Q: What Fabric OS version is recommended for new deployments?**
-A: FOS 9.2.x is the current recommended release for Gen 7 (64G) switches. For Gen 6 (32G), FOS 8.2.x. Check with `version` CLI command on the switch.
+**Q: Which version should I use?**
+A: Look up your **model** on Broadcom's support page, because not every version runs on every switch. Known versions and blockers are in the [Release Notes](../release-notes.md).
 
-**Q: How do I check the current Brocade Fabric OS version?**
-A: `version`
+**Q: How do I see my version?**
+A: `firmwareshow`. Both partitions should show the same one.
 
-## Configuration
+**Q: Does an upgrade stop traffic?**
+A: Usually not, if you run `firmwaredownload` without options, and one switch at a time. Some steps do. See [Firmware Upgrade](install-upgrade.md).
 
-**Q: What is the default zoning mode and when should it change?**
-A: Fabric OS checks zoning **in hardware, for both WWN and port zones**. On Gen 6 switches, don't mix the two kinds in one zone, because the switch then checks only the start of each session. The default zone is a separate setting. See [Default Zone](../security/hardening.md#default-zone) before you change it, because it can cut off storage.
+## Zoning
 
-**Q: How do I enable FIPS mode on Fabric OS?**
-A: Fabric OS 9.2 has a ready-made FIPS set of settings, `default_fips`, for `seccryptocfg`. Compare your switch with `seccryptocfg --verify default_fips`, which changes nothing. Follow Broadcom's full FIPS steps before you apply it, because older tools may stop connecting.
+**Q: How do I add a server?**
+A: [Add a Zone](procedures.md#add-a-zone). Make a **new zone for each server port**, and don't add it to the zone of another server.
 
-## Operations
+**Q: What's the difference between `cfgsave` and `cfgenable`?**
+A: `cfgsave` only saves. `cfgenable` makes the zoning active in the whole fabric, and saves it too.
 
-**Q: How do I perform a non-disruptive firmware upgrade on a Brocade switch?**
-A: Run `firmwaredownload` without `-s`, and upgrade one switch at a time. By default, directors update both CPs in turn to avoid disruption, which needs working High Availability (`hashow`). `-s` is single-CP mode, not a "non-disruptive" option. See [firmwareDownload](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/firmwareDownload_922.html).
+**Q: WWN or port numbers in zones?**
+A: WWN, in most cases: the device can move to another port. Don't mix both in one zone. On Gen 6 switches, only the start of each session is checked then.
 
-**Q: What is the correct procedure to add a new host to an existing zone?**
-A: Get the host HBA WWN with `nsshow`. Add to the zone: `zoneadd "zonename","<wwn>"`. Save config: `cfgsave`. Enable: `cfgenable configname`. Verify with `zoneshow`.
+**Q: What happens when no zoning is active?**
+A: The *default zone* decides. Check `defzone --show`, and read [Default Zone](../security/hardening.md#default-zone) before you change it.
 
-## Troubleshooting
+**Q: Can I restore only one zone from a backup?**
+A: No. Make it again with zoning commands, and **don't edit the backup file**.
 
-**Q: Switch shows 'E_Port Isolated' on an ISL. What does it mean?**
-A: The ISL is isolated due to a fabric parameter mismatch (e.g., BB credit, speed, or domain ID conflict). Check `islshow` and `errdump`. Common causes: speed mismatch, duplicate domain IDs, or incompatible fabric parameters.
+## Problems
 
-**Q: FC fabric throughput degraded — where do I start?**
-A: Run `mapsdb --show congestion` to find slow devices and busy ports, and `portperfshow` to see traffic on each port. Look for SCSI timeouts in host logs. Check ISL utilisation — add ISLs if above 70% sustained.
+**Q: A link between two switches is `segmented`. Why?**
+A: `switchshow` gives the reason next to the port: often the same domain ID, or different zoning. See [The Fabric Has Split](../troubleshooting/common-issues.md#the-fabric-has-split).
 
-## Backup and Recovery
+**Q: Storage is slow. Is it the SAN?**
+A: `mapsdb --show congestion` names slow devices, and `portperfshow -t 10` shows full links. If both look fine, look at the storage and the server.
 
-**Q: How often should I back up Fabric OS switch configuration?**
-A: Weekly via `configupload` to a SFTP server. Back up before any firmware upgrade or zoning change. Store named configs with date stamps. Test restore on a lab switch annually.
+**Q: How full may a link between switches be?**
+A: If **one** link fails, the others must still carry everything. With two links, that means less than half each at busy times. This is a rule of thumb.
 
-**Q: Can I restore a single zone without a full configuration restore?**
-A: Don't edit an exported file by hand. Broadcom warns that this skips safety checks and can cause unpredictable behavior. Make the changes with zoning commands such as `zonecreate` and `zoneadd` instead. See [configUpload](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/configUpload_922.html).
+## Backups and Security
 
-## See Also
+**Q: How often do I make a backup?**
+A: Every week, and before each change. See [Backup and Restore](backup-restore.md).
 
-- [Brocade Fabric OS Operations](index.md)
-- [Brocade Fabric OS Troubleshooting](../troubleshooting/index.md)
+**Q: How do I check for FIPS?**
+A: `seccryptocfg --verify default_fips` compares, and changes nothing. Follow Broadcom's full steps before you apply it, because older tools may stop connecting.
+
+## See also
+
+- [Operations](index.md)
+- [Common Issues](../troubleshooting/common-issues.md)

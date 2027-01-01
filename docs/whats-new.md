@@ -19,6 +19,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Brocade switches: commands that work
+
+- **11 [Fabric OS](san/brocade/fabric-os/index.md) pages rewritten.** Several commands on them didn't exist or did something else, for example `portdisable --range`. All were checked against Broadcom's own list.
+- **[Add a zone](san/brocade/fabric-os/operations/procedures.md#add-a-zone)** now shows how to look at your change *before* it's active, and how not to switch off other servers.
+- **[Firmware](san/brocade/fabric-os/operations/install-upgrade.md):** the old command upgraded only one half of a director.
+- **[First setup](san/brocade/fabric-os/deploy/index.md)** in the right order, **[health checks](san/brocade/fabric-os/operations/health-checks.md)** with the good answer for each command, and a [command list](san/brocade/fabric-os/operations/cli-reference.md) that starts with those that only read.
+- **[Scripts](san/brocade/fabric-os/operations/scripts.md):** the old Windows report always showed 0 errors. It's replaced.
+
 ### 2026-12-31 — Less filler, real descriptions
 
 - **292 pages cleaned.** The same sentences were on many products. They are gone, or say something useful now: who may do a step, what to check after it, and how to go back.

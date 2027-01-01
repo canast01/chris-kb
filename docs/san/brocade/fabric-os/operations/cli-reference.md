@@ -2,327 +2,125 @@
 tags:
   - operations
   - san
+description: "Fabric OS commands by topic. First those that only read, then those that change something, with what they interrupt."
 ---
 # Brocade Fabric OS — CLI Reference
 
-*Applies to: Brocade FOS 9.x*
+<div class="kb-summary">
+Commands by topic: first those that only read, then those that change something.
 
-```bash
-switchshow         # ports, state, speed, and connected WWNs — most useful daily command
-mapsdb --show      # overall switch health, and the reasons
-version            # Fabric OS version
-ipAddrShow         # management IP addresses
-license --show     # installed licenses
-chassisShow        # chassis hardware inventory
-slotShow           # blade/slot population
-```
+*Applies to: Brocade Fabric OS 9.x and 10.x*
+</div>
 
-```bash
-psShow      # power supplies
-fanShow     # fan status
-tempShow    # temperature sensors
-sensorShow  # all environmental sensors
-```
+Type `help <command>` on the switch for all options. Capital letters don't matter. On a director, `<port>` means slot and port, such as `3/12`.
 
-```bash
-uptime
-snmpConfig --show
-syslogadmin --show -ip    # syslog destinations
-```
+Broadcom's list: [Fabric OS commands](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands.html).
 
-```bash
-switchshow
-mapsdb --show
-fabricshow
-nsShow
-aliShow
-zoneShow --all
-```
+## Only Read
 
-```bash
-portShow <slot/port>           # detailed port info (state, speed, WWN, connected device)
-portStatsShow <slot/port>      # TX/RX frames, errors
-portErrShow                    # error summary across all ports
-portLogShow <slot/port>        # port event log
-portLogDump                    # dump full port log to console
-portCfgShow <slot/port>        # port configuration
-```
+### Switch
 
-```bash
-portDisable <slot/port>
-portEnable <slot/port>
+| Command | Shows |
+|---|---|
+| `switchshow` | State, domain ID, zoning and all ports |
+| `mapsdb --show` | Overall health, and the reasons |
+| `firmwareshow` | Version on both partitions |
+| `hashow` | Both control processors of a director |
+| `chassisshow`, `slotshow` | Hardware, serial numbers, blades |
+| `sensorshow`, `psshow`, `fanshow`, `tempshow` | Power, fans, temperature |
+| `license --show` | Licences |
+| `ipaddrshow`, `dnsconfig --show`, `tsclockserver` | Address, DNS, time |
+| `snmpconfig --show snmpv3`, `syslogadmin --show -ip` | Where alerts go |
 
-# Persistent disable/enable — survives switch reboot
-portCfgPersistentDisable <slot/port>
-portCfgPersistentEnable <slot/port>
-```
+### Ports
 
-```bash
-portCfgSpeed <slot/port> <speed>
-# speed: 0=auto, 4, 8, 16, 32 (Gbps)
-```
+| Command | Shows |
+|---|---|
+| `portshow <port>` | State, and what's connected |
+| `porterrshow` | Error counters of all ports |
+| `portstatsshow <port>` | All counters of one port. `tim_txcrd_z` going up means that it waits for the other side |
+| `portperfshow -t 10` | Traffic now, every 10 seconds. Ctrl+C ends it |
+| `sfpshow <port>`, `sfpshow -health` | Optic: light, temperature, health |
+| `portcfgshow <port>` | Settings |
+| `portloginshow <port>` | Which devices are logged in |
+| `portbuffershow` | Buffers, for long links |
 
-```bash
-portCfgLongDistance <slot/port> <mode>
-# modes: L0 (normal), L1, L2, LE, LD, LS
-```
+### Fabric
 
-```bash
-portStatsShow <slot/port>
-portErrShow
-portStatsClear <slot/port>    # clears the counters. Save them first
-```
+| Command | Shows |
+|---|---|
+| `fabricshow` | All switches. `>` marks the principal one |
+| `islshow`, `trunkshow` | Links between switches |
+| `topologyshow`, `urouteshow` | The way to each switch |
+| `pathinfo <domain>` | Every step to another switch. It takes a **domain ID**, and not a WWN |
+| `nsshow` | Devices on this switch |
+| `nsallshow` | Addresses of all devices in the fabric |
+| `nodefind <wwn or alias>` | One device, anywhere |
+| `trunkdebug <port1> <port2>` | Why two links don't form a trunk |
 
-```bash
-# Fabric membership — all switches in the fabric
-fabricShow
+### Zoning
 
-# Physical ISL topology
-topologyShow
+| Command | Shows |
+|---|---|
+| `cfgactvshow` | Zoning **in use now** |
+| `cfgshow` | Everything that's defined, and what's in use |
+| `cfgshow --transdiffsonly` | Only your open change |
+| `cfgtransshow --opentrans` | Who else has an open change |
+| `alishow "<name>"`, `zoneshow "<name>"` | One alias or zone. `*` works |
+| `nszonemember <wwn>` | What this device can talk to |
+| `defzone --show` | What happens when no zoning is active |
+| `cfgsize` | Space for zoning |
 
-# Name server — all logged-in devices
-nsShow
-nsAllShow       # name server across entire fabric
+### Logs and Virtual Fabrics
 
-# Domain IDs and routing
-lsanZoneShow
-uRouteShow
-pathInfo <target_wwn>
+| Command | Shows |
+|---|---|
+| `errshow`, `errdump` | Messages, by page or all at once |
+| `auditdump --show` | Who changed what |
+| `portlogshowport <index>` | Events of one port |
+| `fosconfig --show`, `lscfg --show` | Is Virtual Fabrics on, and which logical switches exist |
+| `setcontext <fid>` | Go to another logical switch. **128 is the default one**, and not the base switch |
 
-# Fabric events
-fabricLog --show
-```
+## Change Something
 
-```bash
-# ISL (Inter-Switch Link) status — links between switches
-islShow
+| Command | Careful |
+|---|---|
+| `alicreate`, `zonecreate`, `zoneadd`, `cfgadd` | Nothing happens before `cfgenable`. See [Procedures](procedures.md#add-a-zone) |
+| `cfgsave` | Saves for the whole fabric, but doesn't make it active |
+| `cfgenable "<cfg>"` | **Replaces all active zoning**, and saves it |
+| `portenable`, `portcfgpersistentenable` | |
+| `portdisable`, `portcfgpersistentdisable` | The device loses this path |
+| `portdecom <port>` | For links between switches. No data is lost |
+| `portcfgspeed`, `portcfgtrunkport` | The port goes off and on |
+| `portstatsclear`, `errclear` | **Deletes evidence.** Save it first |
+| `configupload` | A [backup](backup-restore.md). Changes nothing on the switch |
+| `lscfg --config <fid> -port <port>` | Moves a port to another logical switch. Its device loses the connection |
 
-# Trunk status (multiple ISLs bonded together)
-trunkShow
-portTrunkArea --show
+## Dangerous
 
-# Trunk debug
-trunkDebug <port>
-```
+| Command | What can happen |
+|---|---|
+| `cfgdisable`, `cfgclear` | All zoning off, or deleted. **Servers can lose their storage** |
+| `defzone --allaccess` | Without active zoning, every device sees every other one |
+| `switchdisable`, `chassisdisable` | All ports off |
+| `configdownload` | Replaces the settings. The switch must be off |
+| `fosconfig --enable vf`, `--disable vf` | The whole chassis restarts |
+| `hafailover` | Changes the control processor. Without interruption **only** if `hashow` says `HA State synchronized` |
+| `firmwaredownload -s` | Not for a normal [upgrade](install-upgrade.md) |
+| `portloopbacktest` | Needs the whole chassis switched off |
 
-```bash
-# Name server
-nsShow
-nsAllShow
-nodeFind <wwn>
+## Accounts
 
-# FLOGI / login database
-portLoginShow
-```
-
-```bash
-# View current zones, config, and aliases
-zoneShow
-cfgShow
-aliShow
-
-# Create alias (human-readable name for a WWN)
-alicreate "<alias_name>","<wwn>"
-aliadd "<alias_name>","<wwn>"
-
-# Create a zone (typically one initiator + one or more targets)
-zonecreate "<zone_name>","<alias1>;<alias2>"
-zoneadd "<zone_name>","<alias>"
-
-# Zone configuration (a named set of zones to activate together)
-cfgcreate "<cfg_name>","<zone1>;<zone2>"
-cfgadd "<cfg_name>","<zone_name>"
-cfgremove "<cfg_name>","<zone_name>"
-
-# Activate a zone config (makes zoning live — disrupts traffic in changed zones)
-cfgenable "<cfg_name>"
-
-# Save zoning changes without enabling a configuration (cfgenable also updates flash)
-cfgsave
-
-# DANGER: turns off the active zoning. The default zone then applies to the whole fabric:
-# No Access stops all device access; All Access lets every device reach every other.
-# Run "defzone --show" first.
-cfgdisable
-
-# Abort uncommitted zone transaction
-cfgtransabort
-
-# Peer zones (allows multiple initiators to share a zone without seeing each other)
-zonecreate --peerzone "<zone_name>" -principal "<wwn>" -members "<wwn1>;<wwn2>"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Alias name already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-```bash
-mapsDb --show          # overall health, and the reasons
-supportShow            # full diagnostic dump (used when opening support cases)
-supportSave            # save diagnostics bundle to FTP/SCP for TAC
-```
-
-```bash
-errShow                # show all error log entries
-errDump                # dump full error log
-errClear               # clear error log (use with caution)
-```
-
-```bash
-# View port event history
-portLogShow <slot/port>
-portLogClear <slot/port>
-```
-
-```bash
-# Show MAPS policy status
-mapsPolicy --show
-
-# Show overall health and the rules that were triggered
-mapsDb --show
-```
-
-```bash
-fabricShow             # all switches in fabric, domain IDs, state
-nsShow                 # name server — all logged-in devices
-nsAllShow              # name server across entire fabric
-topologyShow           # ISL topology and domain connections
-```
-
-```bash
-sensorShow             # all environmental sensors
-tempShow
-fanShow
-psShow
-```
-
-```bash
-portBufferShow <slot/port>  # buffers for long links
-```
-
-```bash
-# Current firmware
-version
-firmwareShow
-
-# Firmware upgrade (download from server)
-firmwareDownload -s <server_ip> -p <path/firmware.bin>
-
-# Monitor upgrade progress
-firmwareDownloadStatus
-
-# HA (High Availability) status before upgrade
-haShow
-
-# Force CP failover (test HA or force standby CP to become active)
-haFailover
-```
-
-```bash
-# Upload (backup) config to a server. It asks for the password
-configUpload -all -scp <server_ip>,<user>,<backup_file>
-
-# To restore, follow the Backup & Restore page: it can interrupt the switch
-
-# Show running config
-configShow
-```
-
-!!! danger "Commands that changed or deleted user accounts removed"
-    The old block listed users, then changed a password, created an account and **deleted** one. The Fabric OS 8.2.x guide says you can't delete a default account or your own account, but **you could still delete someone else's**. If anyone used it, ask the SAN and security teams to check the accounts and logs. Make sure another approved administrator can sign in. **Don't recreate an account to undo it.** Use the guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.
-
-```bash
-# Show all user accounts and roles
-userconfig --show -a
-roleconfig --show -all
-```
-
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
-
-```bash
-# Show AAA configuration
-aaaConfig --show
-authUtil --show
-
-# To add a server, read the Authentication page first: a mistake can lock you out
-```
-
-```bash
-secPolicyShow
-secPolicyShow "SCC_POLICY"    # Switch Connection Control — which switches can join fabric
-secPolicyShow "DCC_POLICY"    # Device Connection Control — which WWNs can log in
-```
-
-```bash
-sshUtil showuser
-sshUtil showpubkeys
-sshUtil showhostkey
-```
-
-```bash
-# List all logical switches and their FIDs
-lscfg --show
-
-# Switch CLI context to a specific logical switch
-setContext <fid>
-
-# Create a logical switch
-lscfg --create <fid> [-base]    # -base creates a base fabric
-
-# Delete a logical switch
-lscfg --delete <fid>
-
-# Assign a port to a logical switch
-lscfg --config <fid> -port <slot/port>
-
-# Check port assignments per slot
-lscfg --show -slot <slot>
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `FID <fid> already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-```bash
-setContext <fid>       # enter the context of logical switch <fid>
-# All subsequent commands run in context of that FID
-setContext 128         # 128 = default/base fabric
-```
-
-```bash
-lscfg --port <slot/port> -lport <fid>    # assign port as XISL
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Port is already assigned to another FID` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
+Read with `userconfig --show -a` and `roleconfig --show -all`. To change something, see [Access Control](../security/access-control.md): a mistake can lock you out.
 
 ## Before you begin
 
-- **Access:** the `user` role is enough to look. Changes need `admin`, or `zoneadmin` for zoning only
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
-
----
-
----
-
-## Verify
-
-- `switchshow` and `fabricshow` show the same ports and switches as before, plus your change
-- The numbers in `porterrshow` no longer go up
-- `mapsdb --show` shows no new problem
-
----
+- **Look first.** Use the commands that only read until you know the reason
+- Check that you're on the right switch **and** the right logical switch
+- Save the output before you change anything
 
 ## See also
 
-- [Fabric Os — Procedures](procedures.md)
-- [Fabric Os — Scripts](scripts.md)
-- [Fabric Os — Health Checks](health-checks.md)
+- [Procedures](procedures.md)
+- [Diagnostics](../troubleshooting/diagnostics.md)
+- [Scripts](scripts.md)

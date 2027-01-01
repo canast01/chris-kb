@@ -14,10 +14,10 @@ Generated: 2026-12-31
 |---|---:|
 | Total markdown pages | 2,845 |
 | Sections | 11 |
-| Pages with kb-summary | 2,818 |
+| Pages with kb-summary | 2,821 |
 | Pages with full-width ASCII diagram | 15 |
 | Pages with SVG diagrams | 81 |
-| Pages with Mermaid diagrams | 502 |
+| Pages with Mermaid diagrams | 501 |
 | Pages with tags | 2,835 |
 | Audit score | 54 / 55 |
 | MkDocs strict build warnings | 0 |
