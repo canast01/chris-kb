@@ -1,250 +1,124 @@
 ---
 tags:
   - architecture
-  - windows
-description: "Windows Server design standards: domain join requirements, WSUS patch cadence, storage layout (C:/D: split), NTP chain config, and Group Policy baseline."
+  - windows-server
+description: "Windows Server standards: names, disks, Group Policy, remote management, logs, updates and a hand-over list."
 ---
 # Windows Server — Standards
 
 <div class="kb-summary">
-Windows Server design standards: domain join requirements, WSUS patch cadence, storage layout (C:/D: split), NTP chain config, and Group Policy baseline.
+What every Windows server should have in common, and why. The steps are on the linked pages.
 
-*Applies to: Windows Server 2019 / 2022*
+*Applies to: Windows Server 2019, 2022 and 2025*
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
 
-group_policy_processing_order: "Group Policy Processing Order" {shape: rectangle}
-winrm_configuration_baseline: "WinRM Configuration Baseline" {shape: rectangle}
-server_build_baseline_checklist: "Server Build Baseline Checklist" {shape: rectangle}
-windows_storage_stack: "Windows Storage Stack" {shape: rectangle}
-group_policy_baseline: "Group Policy Baseline" {shape: rectangle}
-hostname_convention_and_domain_join: "Hostname Convention and Domain Join" {shape: rectangle}
-
-group_policy_processing_order -> winrm_configuration_baseline: hardens
-winrm_configuration_baseline -> server_build_baseline_checklist: hardens
-server_build_baseline_checklist -> windows_storage_stack: hardens
-windows_storage_stack -> group_policy_baseline: hardens
-group_policy_baseline -> hostname_convention_and_domain_join: hardens
+l: "1. Local policy"
+s: "2. Site"
+d: "3. Domain"
+o: "4. Parent OU"
+c: "5. The server's own OU"
+r: "The last one wins"
+l -> s -> d -> o -> c -> r
 ```
 
-## Group Policy Processing Order
+This is the order of Group Policy. An **Enforced** policy is the exception: nothing below can change it.
 
-```d2
-direction: right
+!!! note "These are suggestions"
+    Your company's rules come first. Write down each exception, with an owner and an end date.
 
-localGPO: "Local GPO\n(computer-level" {shape: rectangle}
-siteGPO: "Site GPO\n(AD site-linked" {shape: rectangle}
-domainGPO: "Domain GPO\n(domain-wide" {shape: rectangle}
-ouParentGPO: "Parent OU GPO\nServers OU" {shape: rectangle}
-ouChildGPO: "Child OU GPO\nProduction\\SQL OU" {shape: rectangle}
-applied: "Final Applied\nEffective Policy\n(last writer wins" {shape: rectangle}
+## The Standard
 
-localGPO -> siteGPO
-siteGPO -> domainGPO
-domainGPO -> ouParentGPO
-ouParentGPO -> ouChildGPO
-ouChildGPO -> applied
-```
-
-WinRM listener configuration:
-
-```powershell
-# View WinRM listeners
-winrm enumerate winrm/config/listener
-
-# Configure HTTPS listener (requires certificate)
-New-WSManInstance -ResourceURI winrm/config/Listener `
-  -SelectorSet @{Address="*"; Transport="HTTPS"} `
-  -ValueSet @{Hostname="<fqdn>"; CertificateThumbprint="<thumbprint>"}
-```
-
-## WinRM Configuration Baseline
-
-| Setting | Required Value |
-|---------|---------------|
-| Service startup type | Automatic |
-| HTTP listener | Enabled (or HTTPS only in high-security environments) |
-| MaxEnvelopeSizekb | 500 minimum |
-| MaxTimeoutms | 60000 minimum |
-| Authentication | Negotiate (Kerberos preferred) |
-| TrustedHosts | Set to domain FQDN or specific hosts |
-
-## Server Build Baseline Checklist
-
-- [ ] Hostname set per naming convention
-- [ ] Joined to correct AD domain and OU
-- [ ] Drive layout per conventions above
-- [ ] WinRM/PowerShell remoting enabled
-- [ ] Windows Update configured (WSUS or Windows Update for Business)
-- [ ] Windows Defender enabled and updated
-- [ ] NTP configured (domain-joined servers sync from DC hierarchy)
-- [ ] Local Administrator account renamed or disabled; LAPS deployed
-- [ ] Remote Desktop enabled; restricted to jump servers via firewall/GPO
-- [ ] Monitoring agent installed (Zabbix/Nagios/Datadog)
-- [ ] Backup agent installed and job configured
-- [ ] Event log sizes configured (System: 64 MB, Application: 64 MB, Security: 256 MB)
-- [ ] Page file: system-managed or fixed on dedicated volume
-- [ ] Server documented in CMDB
-
-## Windows Storage Stack
-
-```d2
-direction: right
-
-appLayer: "Application\nWin32 / .NET" {shape: rectangle}
-win32api: "Win32 API\nCreateFile · ReadFile" {shape: rectangle}
-ntfs: "NTFS\nfile system driver" {shape: rectangle}
-partMgr: "Partition Manager\ndisk.sys" {shape: rectangle}
-storport: "Storport\nstorage driver model" {shape: rectangle}
-hba: "HBA Driver\nFC / iSCSI / NVMe" {shape: rectangle}
-storage: "Storage\nSAN / Local Disk" {shape: rectangle}
-
-appLayer -> win32api
-win32api -> ntfs
-ntfs -> partMgr
-partMgr -> storport
-storport -> hba
-hba -> storage
-```
-
-## Group Policy Baseline
-
-All servers must receive the following GPO categories at minimum:
-
-| GPO | Scope |
-|-----|-------|
-| Security Baseline | All servers |
-| Audit Policy | All servers |
-| WinRM / PS Remoting | All servers |
-| Windows Update | All servers (or managed via WSUS) |
-| Defender ATP settings | All servers |
-| Role-specific settings | Applied at role-level OUs |
-
----
-
-## Hostname Convention and Domain Join
-
-Windows hostnames follow the same schema as all servers: `{site}{role}{env}{num}`. Maximum length is 15 characters (NetBIOS limit). Choose abbreviations accordingly.
-
-| Component | Max chars | Example |
+| Area | Standard | Steps |
 |---|---|---|
-| Site code | 3 | `dc1` |
-| Role code | 4 | `wsql` |
-| Env code | 3 | `prd` |
-| Number | 2 | `01` |
+| Version | Windows Server 2025, if the application supports it | [Plan](../../deploy/index.md#plan) |
+| Name | Up to 15 characters: letters, digits and `-` | [Set the name](../../deploy/index.md#set-the-name-and-network) |
+| Disks | Data on its own drive, not on `C:` | [Add a data disk](../../operations/procedures/index.md#add-a-data-disk) |
+| Time | From the domain. Don't set your own time servers on members | [Time](#time) |
+| Security settings | The Microsoft baseline, through Group Policy | [Use the baseline](../../security/hardening/index.md#use-the-microsoft-baseline) |
+| Local administrator | A different password on every server, with Windows LAPS | [Passwords](../../security/access-control/index.md#local-administrator-passwords) |
+| Service accounts | Group managed accounts (gMSA) where possible | [Service accounts](../../security/authentication/index.md#service-accounts) |
+| Antivirus | On and up to date | [Antivirus](../../security/hardening/index.md#antivirus) |
+| Updates | Every month, first on test servers | [Monthly updates](../../operations/install-upgrade/index.md#install-monthly-updates) |
+| Logs | A copy goes to a central system | [Useful logs](../../security/hardening/index.md#keep-useful-logs) |
 
-Full example: `dc1wsqlprd01` (12 chars — within limit).
+## Group Policy
 
-Domain join must be completed before any application installation. All Windows servers join `corp.example.com`. The join is performed using the `svc-domainjoin` service account, which has rights scoped to a specific OU. After join, move the computer object to the correct OU immediately.
+- Put servers in their own OU, with one OU below it for each role
+- Make small policies with clear names, such as `Servers - Security baseline`
+- Don't change the *Default Domain Policy* for anything but password, lockout and Kerberos rules
+- Use **Enforced** and **Block Inheritance** rarely. They make faults hard to find
+
+See what a server really gets:
 
 ```powershell
-# Verify domain membership
-(Get-WmiObject -Class Win32_ComputerSystem).Domain
-nltest /dsgetdc:corp.example.com
+gpresult /scope computer /h C:\Temp\gp.html
 ```
 
-## NTP Configuration
+## Remote Management
 
-Windows domain members automatically use the domain hierarchy for time. The PDC emulator synchronises to the internal NTP infrastructure. Do not configure external NTP sources on domain members.
+- WinRM is already on. In a domain, it signs in with Kerberos, and the content is encrypted, also on port 5985
+- Limit the port to your management network
+- **Leave `TrustedHosts` empty in a domain.** You only need it without Kerberos, and it switches off the check of who the server is
+- Outside a domain, use [HTTPS](../../../../automation/powershell/operations/procedures/index.md#remoting-over-https)
 
-Verify time sync:
+## Time
 
-```powershell
-w32tm /query /status
+```cmd
 w32tm /query /source
+w32tm /query /status
 ```
 
-Expected output: source is the domain PDC or a DC. If `Local CMOS Clock` appears, the domain time sync is broken — re-run `w32tm /resync /force`.
+A domain member must show a domain controller. `Local CMOS Clock` means that it isn't synchronized. Kerberos logins fail when clocks differ by more than 5 minutes.
 
-| Check | Expected |
-|---|---|
-| Source | Domain controller or internal NTP server |
-| Stratum | 4 or better |
-| Last sync offset | Under 1 second |
-| Next sync time | Within 8 hours |
-
-## Windows Update and Patch Policy
-
-Windows Update is managed via WSUS or Windows Update for Business, not via direct internet access. Servers must be pointed at the internal WSUS server within 1 hour of domain join.
-
-```powershell
-# Confirm WSUS server is configured
-(Get-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate").WUServer
-
-# Force update detection
-(New-Object -ComObject "Microsoft.Update.AutoUpdate").DetectNow()
-UsoClient StartScan
-```
-
-Patching schedule:
-
-| Environment | Patch window | Reboot handling |
-|---|---|---|
-| Production | Second Tuesday of month + 7 days | Scheduled maintenance window |
-| Staging | Second Tuesday of month | Automatic reboot |
-| Dev | Weekly | Automatic reboot |
-
-Security-only patches with CVSS 9.0+ are applied out-of-band within 72 hours, regardless of environment.
-
-## Local Administrator and Accounts
-
-The built-in `Administrator` account must be renamed and a strong random password set via LAPS (Local Administrator Password Solution). LAPS must be deployed and reporting to AD before build sign-off.
-
-```powershell
-# Check that Windows LAPS has saved a password to AD (does not show the password)
-Get-LapsADPassword -Identity dc1wsqlprd01 |
-    Select-Object ComputerName, Account, ExpirationTimestamp
-```
-
-Additional local accounts:
-- No shared local accounts permitted
-- All service accounts created in AD, not locally
-- Local `Guest` account: must be disabled
-- Local `Administrator` account: renamed to `lcladmin`, managed by LAPS
+Only the domain controller with the role *PDC emulator* takes its time from outside.
 
 ## Audit Policy
 
-Windows audit policy is configured via Group Policy. The following categories must be enabled:
+Microsoft has a [table of recommended settings](https://learn.microsoft.com/windows-server/identity/ad-ds/plan/security-best-practices/audit-policy-recommendations). The baseline already sets most of them.
 
-| Audit Category | Success | Failure |
-|---|---|---|
-| Account Logon | Enabled | Enabled |
-| Account Management | Enabled | Enabled |
-| Logon/Logoff | Enabled | Enabled |
-| Object Access (file system) | Enabled | Enabled |
-| Policy Change | Enabled | Enabled |
-| Privilege Use | Enabled | Enabled |
-| System | Enabled | Enabled |
-| Process Creation | Enabled | — |
-
-Security event log size must be set to a minimum of 1 GB. Logs are forwarded to the SIEM via Windows Event Forwarding (WEF) or the Elastic/Splunk agent.
+- Use the **advanced** audit policy, with its subcategories. Don't mix it with the nine old categories
+- Don't turn on everything. File access and privilege use can fill the log so fast that you lose what matters
 
 ```powershell
-# Confirm audit policy
 auditpol /get /category:*
-
-# Check event log size
-(Get-WinEvent -ListLog Security).MaximumSizeInBytes / 1KB
+Get-WinEvent -ListLog Security |
+    Select-Object LogName, LogMode, @{N='MaxMB'; E={$_.MaximumSizeInBytes / 1MB}}
 ```
 
-## Build Completion Checklist
+Choose the size so that the log holds at least a few days. How big that is depends on the server: look at the oldest event.
 
-- [ ] Hostname set and matches naming convention (max 15 chars)
-- [ ] DNS forward and reverse resolve correctly
-- [ ] Domain joined to `corp.example.com`, computer object in correct OU
-- [ ] NTP source confirmed as domain controller; offset under 1 second
-- [ ] WSUS pointing to internal server; update scan completed
-- [ ] LAPS deployed and reporting password to AD
-- [ ] Built-in Administrator renamed; Guest disabled
-- [ ] Audit policy applied and confirmed via `auditpol`
-- [ ] Security event log size set to 1 GB minimum
-- [ ] WEF or SIEM agent deployed and events visible in SIEM
-- [ ] Server visible in monitoring platform within 15 minutes of build
+## Updates
 
----
+| Group | When | Restart |
+|---|---|---|
+| Test | In the days after Microsoft's update day (second Tuesday) | Automatic |
+| Production | About one week later, if the test group is fine | In the maintenance window |
+| Urgent | A fault that attackers already use: as soon as possible | Agreed with the owner |
+
+WSUS still works, but gets no new features. For new setups, look at Azure Update Manager. See [On its way out](../../operations/common-issues/index.md#on-its-way-out).
+
+## Before It Goes Live
+
+- [ ] The name follows the rules, and DNS works in both directions
+- [ ] It's in the right OU, and `gpresult` shows the expected policies
+- [ ] `w32tm /query /source` shows a domain controller
+- [ ] All updates are installed, and no restart is waiting
+- [ ] LAPS has saved a password for this server
+- [ ] The antivirus is on, with new signatures
+- [ ] The firewall is on for all three profiles
+- [ ] Events arrive in the central log system
+- [ ] Monitoring shows the server, and a test alert reached a person
+- [ ] A backup ran, **and a restore was tested**
+- [ ] The owner is written down
 
 ## See also
 
-- [Windows Server — Deploy](../../deploy/)
+- [Deploy](../../deploy/index.md)
+- [Hardening](../../security/hardening/index.md)
+- [Health checks](../../operations/health-checks/index.md)

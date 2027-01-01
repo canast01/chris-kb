@@ -4699,4 +4699,9 @@ RULES = [{'pattern': '\\bget tunnel (?:status|endpoints)\\b',
  {'scope': '', 'pattern': '\\bget (fabric-nodes|host-switch-profiles|security-groups|uplinks|arp table)\\b', 'wrong': '\\bget (fabric-nodes|host-switch-profiles|security-groups|uplinks|arp table)\\b', 'right': 'get nodes, get cluster status, get interfaces, get arp-table', 'source': 'https://developer.broadcom.com/xapis/nsx-cli-guide/latest/all_all_commands.html'},
  {'scope': '', 'pattern': '\\bvra-cli\\b', 'wrong': '\\bvra-cli\\b', 'right': 'vracli', 'source': 'https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/aria/aria-automation/vmware-aria-automation-8-18.pdf'},
  {'scope': '', 'pattern': 'v1/hosts\\?status=UNASSIGNED(?!_USEABLE|_UNUSEABLE)', 'wrong': 'v1/hosts\\?status=UNASSIGNED(?!_USEABLE|_UNUSEABLE)', 'right': 'UNASSIGNED_USEABLE', 'source': 'https://developer.broadcom.com/xapis/sddc-manager-api/latest/v1/hosts/get'},
+ # standards ds1, 2026-12-31
+ {'scope': '', 'pattern': '^[\\w-]+ -> [\\w-]+: hardens\\s*$', 'wrong': '^[\\w-]+ -> [\\w-]+: hardens\\s*$', 'right': 'a diagram that shows how the parts really depend on each other', 'source': 'https://d2lang.com/tour/connections'},
+ {'scope': '', 'pattern': '@@\\S+:6514', 'wrong': '@@\\S+:6514', 'right': 'two @ mean TCP without encryption. TLS needs certificates and a stream driver', 'source': 'https://www.rsyslog.com/doc/tutorials/tls.html'},
+ {'scope': '', 'pattern': '\\| `Protocol` \\| `?2`? \\|', 'wrong': '\\| `Protocol` \\| `?2`? \\|', 'right': 'OpenSSH only has version 2 now; the setting is gone', 'source': 'https://man.openbsd.org/sshd_config'},
+ {'scope': '', 'pattern': 'TrustedHosts \\| Set to domain FQDN', 'wrong': 'TrustedHosts \\| Set to domain FQDN', 'right': 'leave TrustedHosts empty in a domain', 'source': 'https://learn.microsoft.com/windows/win32/winrm/installation-and-configuration-for-windows-remote-management'},
 ]

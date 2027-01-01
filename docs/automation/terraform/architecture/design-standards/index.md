@@ -2,329 +2,159 @@
 tags:
   - architecture
   - terraform
-description: "Consistent Terraform standards prevent state corruption, make code reviewable, and enable teams to manage infrastructure at scale without heroics."
+description: "Terraform team standards: folders, names, versions, variables, tags, secrets and a review list."
 ---
 # Terraform — Standards
 
 <div class="kb-summary">
-Consistent Terraform standards prevent state corruption, make code reviewable, and enable teams to manage infrastructure at scale without heroics.
+Rules that keep Terraform code easy to read and safe to change, for a team that shares it.
 
-*Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
+*Applies to: Terraform 1.11 and later (current: 1.17.3)*
 </div>
 
----
-
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
 
-directory_structure: "Directory Structure" {shape: rectangle}
-variable_and_output_standards: "Variable and Output Standards" {shape: rectangle}
-tfvars_management: "tfvars Management" {shape: rectangle}
-tagging_standards: "Tagging Standards" {shape: rectangle}
-state_file_locking: "State File Locking" {shape: rectangle}
-code_review_checklist: "Code Review Checklist" {shape: rectangle}
-
-directory_structure -> variable_and_output_standards: hardens
-variable_and_output_standards -> tfvars_management: hardens
-tfvars_management -> tagging_standards: hardens
-tagging_standards -> state_file_locking: hardens
-state_file_locking -> code_review_checklist: hardens
+a: "Small project:\nown folder, own state"
+b: "Fixed versions"
+c: "No secrets in the code"
+d: "A second person\nreads code and plan"
+e: "The pipeline applies"
+a -> b -> c -> d -> e
 ```
 
-## Directory Structure
+## Folders
 
-### Root module (single environment)
+Give each environment and each area its own folder and its own state. A mistake can then only reach a small part.
 
-### Module versioning policy
+```text
+modules/network/        the shared code
+envs/test/network/      backend, versions, values
+envs/prod/network/      the same, for production
+```
 
-| Environment | Policy |
+| File | What's in it |
 |---|---|
-| dev | May use `~>` (patch-level flexibility) for testing new versions |
-| staging | Must match prod version |
-| prod | Must use exact version pin (`=`) |
+| `versions.tf` | Versions of Terraform and the providers |
+| `backend.tf` | Where the state is |
+| `main.tf` | What you want |
+| `variables.tf`, `outputs.tf` | Inputs and results |
+| `README.md` | What this is for, and who owns it |
 
-Use `~>` (pessimistic constraint) only when the module author follows semver strictly. `~>` lets only the right-most version component increase ([version constraints](https://developer.hashicorp.com/terraform/language/expressions/version-constraints)):
+[Keep production separate](../../deploy/index.md#keep-production-separate) explains why workspaces aren't enough.
+
+## Names
+
+| Thing | Rule | Example |
+|---|---|---|
+| Resource | Lower case with `_`. Don't repeat the type | `aws_vpc.main`, not `aws_vpc.main_vpc` |
+| Variable | Says what it is, with the unit | `disk_size_gb` |
+| Yes or no | Positive, so nobody has to think twice | `enable_backup`, not `disable_backup` |
+
+## Fixed Versions
+
+| Thing | Rule |
+|---|---|
+| Terraform | `required_version = "~> 1.17"` |
+| Provider | `~>` with two numbers, plus the lock file in Git |
+| Module from a registry | One exact version |
+| Module from Git | A tag: `?ref=v2.0.0`. Never a branch |
 
 ```hcl
-version = "~> 5.8"    # Allows 5.8 and later 5.x (5.9, 5.10), not 6.0
-version = "~> 5.8.0"  # Allows 5.8.x only — stricter
-version = "5.8.0"     # Exact — safest for production
+version = "~> 6.75"     # 6.75 and later, but not 7.0
+version = "~> 6.75.0"   # only 6.75.x
+version = "6.75.0"      # only this one
 ```
 
----
+The lock file `.terraform.lock.hcl` keeps the versions of **providers**, not of modules. So modules need the exact number.
 
-## Variable and Output Standards
+## Variables
 
-### Variables
+Every variable has a type and a description. Check the value if only some values make sense:
 
 ```hcl
-# variables.tf
 variable "environment" {
   type        = string
-  description = "Deployment environment (dev, staging, prod)"
+  description = "Which environment this is"
+
   validation {
-    condition     = contains(["dev", "staging", "prod"], var.environment)
-    error_message = "environment must be dev, staging, or prod"
+    condition     = contains(["test", "prod"], var.environment)
+    error_message = "Use test or prod."
   }
 }
-
-variable "vpc_cidr_block" {
-  type        = string
-  description = "CIDR block for the VPC"
-  default     = "10.0.0.0/16"
-  validation {
-    condition     = can(cidrnetmask(var.vpc_cidr_block))
-    error_message = "vpc_cidr_block must be a valid CIDR block"
-  }
-}
-
-variable "enable_nat_gateway" {
-  type        = bool
-  description = "Create NAT gateways for private subnets"
-  default     = true
-}
-
-variable "tags" {
-  type        = map(string)
-  description = "Additional tags to apply to all resources"
-  default     = {}
-}
-
-# Sensitive variables — never have defaults in code
-variable "db_password" {
-  type        = string
-  description = "Master password for RDS instance"
-  sensitive   = true
-}
 ```
 
-### Outputs
+- **No default** for values that must be chosen, such as the environment
+- Values without secrets go in `terraform.tfvars`. Terraform loads this file by itself, and also every file that ends in `.auto.tfvars`
+- Another file needs `-var-file=<file>`. If you forget it, you get the default values. Separate folders avoid this
 
-```hcl
-# outputs.tf
-output "vpc_id" {
-  description = "ID of the created VPC"
-  value       = aws_vpc.main.id
-}
+## Secrets
 
-output "private_subnet_ids" {
-  description = "List of IDs of private subnets"
-  value       = aws_subnet.private[*].id
-}
+- `sensitive = true` only hides a value **on the screen**. It's still in the state and in a saved plan
+- Don't make a password an output
+- Keep it out of the state with [`ephemeral` and write-only arguments](../../security/encryption/index.md#keep-passwords-out-of-the-state)
 
-output "db_endpoint" {
-  description = "RDS instance endpoint"
-  value       = aws_db_instance.main.endpoint
-  sensitive   = false  # Endpoint is not a secret — make accessible
-}
+Put this in `.gitignore`:
 
-output "db_password" {
-  description = "RDS master password (sensitive)"
-  value       = var.db_password
-  sensitive   = true  # Prevents display in plan/apply output
-}
-```
-
----
-
-## tfvars Management
-
-```hcl
-# terraform.tfvars — default values (committed to Git — no secrets)
-environment       = "dev"
-aws_region        = "eu-west-1"
-vpc_cidr_block    = "10.10.0.0/16"
-enable_nat_gateway = false
-
-tags = {
-  managed_by  = "terraform"
-  team        = "platform"
-  cost_centre = "platform-engineering"
-}
-```
-
-```hcl
-# prod.tfvars — environment-specific overrides
-environment        = "prod"
-vpc_cidr_block     = "10.0.0.0/16"
-enable_nat_gateway = true
-```
-
-```bash
-# Apply with environment-specific vars
-terraform apply -var-file="prod.tfvars"
-
-# Sensitive values via environment variables (never in .tfvars files)
-export TF_VAR_db_password="$(vault kv get -field=password secret/rds/prod)"
-terraform apply -var-file="prod.tfvars"
-```
-
-
-```text title="Expected output"
-Output varies; see https://developer.hashicorp.com/terraform/cli/commands/apply
-With -var-file and TF_VAR_ set, Terraform does not prompt for those variables; it shows the plan and asks for "yes" before applying.
-```
-
-### `.tfvars` file rules
-
-| File | Contains | Committed to Git? |
-|---|---|---|
-| `terraform.tfvars` | Non-sensitive defaults | Yes |
-| `{env}.tfvars` | Non-sensitive env overrides | Yes |
-| `secrets.tfvars` | Sensitive values | NEVER |
-| `.auto.tfvars` | Auto-loaded values | Caution — commit if non-sensitive |
-
-Add to `.gitignore`:
-
-```gitignore
-*.tfvars.json
-secrets.tfvars
-override.tf
-override.tf.json
-*_override.tf
-*_override.tf.json
+```text
 .terraform/
-terraform.tfstate
-terraform.tfstate.backup
-# Do NOT add .terraform.lock.hcl here: commit it (gitignore has no trailing comments)
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
 ```
 
-> The `.terraform.lock.hcl` file (provider lock file) must be committed to Git. It pins provider versions for reproducible runs.
+## Tags
 
----
-
-## Tagging Standards
-
-All resources that support tags must be tagged. Use a `locals` block for consistency.
+Set them once in the provider. AWS puts them on every resource that supports it:
 
 ```hcl
-# locals.tf
-locals {
-  mandatory_tags = {
-    environment = var.environment
-    managed_by  = "terraform"
-    team        = "platform-engineering"
-    cost_centre = var.cost_centre
-    repo        = "github.com/my-org/platform-infra"
-  }
-
-  common_tags = merge(local.mandatory_tags, var.tags)
-}
-
-# Apply to resources
-resource "aws_vpc" "main" {
-  cidr_block = var.vpc_cidr_block
-  tags       = merge(local.common_tags, { Name = "vpc-${var.environment}-euw1" })
-}
-
-# AWS default tags (applies to all resources in the provider)
 provider "aws" {
   region = var.aws_region
+
   default_tags {
-    tags = local.mandatory_tags
+    tags = {
+      environment = var.environment
+      owner       = "platform-team"
+      cost_centre = var.cost_centre
+      managed_by  = "terraform"
+      repo        = "platform-infra"
+    }
   }
 }
 ```
 
-### Required tags
+!!! note "Servers in an Auto Scaling group"
+    `default_tags` doesn't reach them. Set the tags in the group, with `propagate_at_launch`.
 
-| Tag key | Description | Example |
-|---|---|---|
-| `environment` | Deployment environment | `prod` |
-| `managed_by` | Always `terraform` | `terraform` |
-| `team` | Owning team | `platform-engineering` |
-| `cost_centre` | FinOps cost allocation | `infra-shared` |
-| `repo` | Source repository URL | `github.com/org/infra` |
+## Review List
 
----
+Before the merge, a second person checks:
 
-## State File Locking
+- [ ] The plan is for the right environment
+- [ ] Every `destroy` and `must be replaced` is wanted
+- [ ] Databases and storage have `prevent_destroy`, and the protection of the cloud itself
+- [ ] No password in the code, in a variable file or in an output
+- [ ] No firewall rule open to `0.0.0.0/0` without a reason
+- [ ] Storage is encrypted and not public
+- [ ] Permissions are as small as possible. No `*` for actions and resources
+- [ ] `.terraform.lock.hcl` is part of the change if a provider changed
 
-State locking prevents concurrent operations from corrupting state. It is automatic with supported backends.
-
-```bash
-# Only if you are sure that the other run is dead. The "Who" line in the
-# error message says who to ask. The ID is in the same message
-terraform force-unlock LOCK-ID-HERE
-
-# Verify lock state (S3 backend with deprecated DynamoDB locking only)
-aws dynamodb scan --table-name terraform-state-lock --region eu-west-1
-```
-
-
-```text title="Expected output"
-Output varies; see https://developer.hashicorp.com/terraform/cli/commands/force-unlock
-force-unlock asks for confirmation unless -force is given. DynamoDB locking is deprecated in the S3 backend; with use_lockfile = true the lock is an S3 object named <key>.tflock (https://developer.hashicorp.com/terraform/language/backend/s3).
-```
-
-Best practices:
-
-- Never run `terraform apply` from multiple terminals/CI jobs simultaneously against the same workspace
-- Use serialised CI pipelines (no parallel apply jobs for the same root module)
-- Alert on lock records older than 30 minutes — indicates a stuck process
-
----
-
-## Code Review Checklist
-
-Use this checklist for all Terraform PRs before merging.
-
-### Correctness
-
-- [ ] `terraform validate` passes
-- [ ] `terraform fmt -check` passes (no formatting changes)
-- [ ] Plan output reviewed — no unexpected deletions or replacements
-- [ ] `lifecycle { prevent_destroy = true }` present on stateful resources (RDS, S3 buckets)
-- [ ] No `create_before_destroy` missing where replacement would cause downtime
-
-### Security
-
-- [ ] No hardcoded credentials or secrets in `.tf` or `.tfvars` files
-- [ ] Sensitive variables marked `sensitive = true`
-- [ ] IAM policies follow least privilege — no `*:*` wildcards
-- [ ] Security group ingress does not expose ports to `0.0.0.0/0` without justification
-- [ ] Storage encryption enabled
-- [ ] Public access blocked on storage buckets by default
-- [ ] `trivy config` (tfsec's successor), `tfsec` or `checkov` scan passes (or findings documented and accepted)
-
-### State and Backend
-
-- [ ] Backend configured correctly for the environment
-- [ ] State file path is unique and descriptive
-- [ ] `.terraform.lock.hcl` committed
-
-### Modules and Versions
-
-- [ ] Provider versions pinned in `versions.tf`
-- [ ] Module versions pinned (no floating refs)
-- [ ] `required_version` constraint set
-
-### Standards
-
-- [ ] Mandatory tags applied to all taggable resources
-- [ ] Resource names follow naming convention table
-- [ ] All variables have `description` and `type`
-- [ ] All outputs have `description`
-- [ ] `terraform-docs` output in module README is up to date
+Let the pipeline check the rest:
 
 ```bash
-# Look for security problems (trivy replaces tfsec)
+terraform fmt -check -recursive
+terraform validate
 trivy config .
-
-# Run checkov
-checkov -d . --framework terraform
-
-# Generate module documentation
-terraform-docs markdown table --output-file README.md --output-mode inject .
 ```
 
-
-```text title="Expected output"
-Output varies; see https://github.com/aquasecurity/tfsec, https://www.checkov.io/2.Basics/CLI%20Command%20Reference.html and https://github.com/terraform-docs/terraform-docs
-```
-
----
+[Trivy](https://trivy.dev/) looks for unsafe settings. It replaced the older tool `tfsec`.
 
 ## See also
 
-- [Terraform — Deploy](../../deploy/)
+- [Environment setup](../../deploy/index.md)
+- [Procedures](../../operations/procedures/index.md)
+- [Integrations](../integrations/index.md)

@@ -34,9 +34,9 @@ os_hardening: "OS Hardening" {shape: rectangle}
 application_security: "Application Security" {shape: rectangle}
 audit_monitoring: "Audit & Monitoring" {shape: rectangle}
 
-network_controls -> os_hardening: hardens
-os_hardening -> application_security: hardens
-application_security -> audit_monitoring: hardens
+network_controls -> os_hardening
+os_hardening -> application_security
+application_security -> audit_monitoring
 ```
 
 ## Before you begin

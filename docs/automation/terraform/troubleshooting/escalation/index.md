@@ -1,17 +1,15 @@
 ---
 tags:
-  - terraform
   - troubleshooting
-search:
-  boost: 1.5
-description: "Terraform escalation: when to open a HashiCorp support case, how to file a provider bug on GitHub, how to collect state and log diagnostics."
+  - terraform
+description: "Who to ask about a Terraform problem, what to collect without sharing secrets, and what not to do."
 ---
 # Terraform — Escalation
 
 <div class="kb-summary">
-Terraform escalation: when to open a HashiCorp support case, how to file a provider bug on GitHub, how to collect state and log diagnostics, and the escalation path for state corruption, provider panics, and HCP Terraform outages.
+Find the right place to ask, and collect what they need without sharing secrets.
 
-*Applies to: Terraform CLI 1.x (checked against 1.17.2) / HCP Terraform (formerly Terraform Cloud) / Terraform Enterprise*
+*Applies to: Terraform 1.11 and later, HCP Terraform and Terraform Enterprise*
 </div>
 
 ```d2
@@ -19,15 +17,20 @@ vars: {d2-config: {pad: 12}}
 direction: down
 *.style.font-size: 26
 (* -> *)[*].style.font-size: 24
-a: "1. Collect facts\nand logs"
-b: "2. Remove passwords\nand keys"
-c: "3. Open a case:\nHashiCorp support"
-d: "4. Agree on the\nnext step and time"
-e: "Solved: write down\nwhat helped"
-f: "No progress:\nask for the next level"
-a -> b -> c -> d
-d -> e
-d -> f
+
+q1: "HCP Terraform\nor Enterprise?" {shape: diamond}
+q2: "The platform\nsays no?" {shape: diamond}
+q3: "The message names\na resource?" {shape: diamond}
+h: "HashiCorp\nsupport"
+v: "Cloud or VMware\nsupport"
+p: "The provider,\non GitHub"
+c: "Terraform,\non GitHub"
+q1 -> h: "Yes"
+q1 -> q2: "No"
+q2 -> v: "Yes"
+q2 -> q3: "No"
+q3 -> p: "Yes"
+q3 -> c: "No"
 ```
 
 !!! danger "Check for secrets before you share anything with support"
@@ -43,297 +46,82 @@ d -> f
 
 ## Before you begin
 
-- **Access:** Backend credentials (S3, Azure Blob, GCS) to read and optionally restore the state file; provider credentials
-- **Gather first:** exact error message, `terraform version` output, provider name and version, and current workspace name
-- **State backup:** before any recovery action, always take a manual backup of the state file first (`terraform state pull > backup-$(date +%F).tfstate`)
-- **Scope:** confirm whether the issue is a provider API error (external), a Terraform core bug, or a state consistency problem
-- **Do not retry blind:** do not run `terraform apply` again if the previous apply left infrastructure in an unknown partial state — assess with `terraform plan` first
+- **Stop first.** Don't run `terraform apply` again to see if it helps. Stop the pipelines for this project too
+- **Save the state:** `umask 077`, then `terraform state pull > before.tfstate`. It can hold passwords, so it's only for you
+- **Look here first:** [Known issues](../known-issues.md) and [Common issues](../common-issues/index.md)
 
----
+## Who to Ask
 
-## Severity Levels
-
-| Severity | Definition | Support Channel |
-|---|---|---|
-| S1 — Critical | HCP Terraform / Terraform Enterprise platform down; state corruption with data loss risk; production infrastructure stuck | HashiCorp support: support.hashicorp.com + phone (Enterprise SLA) |
-| S2 — High | Provider panic crashing all applies; state locked preventing all changes; Sentinel blocking critical deploys | HashiCorp support: support.hashicorp.com |
-| S3 — Medium | Single resource in wrong state; provider returning intermittent errors; plan output incorrect | GitHub issue on relevant provider repo |
-| S4 — Low | Feature request; configuration question; performance tuning | Community: discuss.hashicorp.com |
-
-## Pre-Escalation Triage Checklist
-
-| Check | Command | Expected |
-|---|---|---|
-| Terraform core version | `terraform version` | Expected version; no update notice for critical path |
-| Provider version pinned | Check `.terraform.lock.hcl` | Provider hash present; version constraint satisfied |
-| Backend accessible | `terraform init -input=false` | No backend authentication error |
-| State lock status | `terraform state list` or check backend lock table | No lock; or lock with identifiable owner |
-| Plan can be generated | `terraform plan -input=false` | Plan output (even with errors) — not a panic |
-| Provider credentials valid | `terraform providers` then test API call | No `auth` or `403` errors |
-| State consistent with reality | `terraform plan` shows expected drift | No unexpected destroy actions or phantom resources |
-
----
-
-## Step-by-Step Data Collection
-
-### 1. Collect version and provider info
-
-```bash
-# Core version and all providers
-terraform version 2>&1 | tee /tmp/tf-versions.txt
-
-# Provider constraints and locked versions
-cat .terraform.lock.hcl
-cat versions.tf
-
-# Current workspace
-terraform workspace show
-
-# All providers with their sources
-terraform providers 2>&1
-```
-
-
-```text title="Expected output"
-Output varies; see https://developer.hashicorp.com/terraform/cli/commands/version and https://developer.hashicorp.com/terraform/cli/commands/providers
-terraform version prints "Terraform v<version>", the platform and "+ provider <address> v<version>" lines; an out-of-date notice points to https://developer.hashicorp.com/terraform/install.
-```
-
-### 2. Collect debug-level logs
-
-```bash
-# Set trace logging — WARNING: trace logs can contain sensitive values; sanitise before sharing
-export TF_LOG=TRACE
-export TF_LOG_PATH=/tmp/terraform-trace-$(date +%F-%H%M%S).log
-
-# Re-run the failing command (plan or apply)
-terraform plan -input=false 2>&1 | tee /tmp/terraform-plan.log
-
-# Unset after collection
-unset TF_LOG TF_LOG_PATH
-```
-
-
-```text title="Expected output"
-Output varies; see https://developer.hashicorp.com/terraform/internals/debugging
-```
-
-### 3. Collect state file safely
-
-```bash
-# Pull current state (always back up before recovery)
-terraform state pull > /tmp/state-backup-$(date +%F-%H%M%S).tfstate
-
-# Sanitise sensitive values before sharing with HashiCorp support
-# DO NOT share raw state if it contains passwords, private keys, or tokens
-# Instead, share the resource type/name structure:
-terraform state list > /tmp/state-resource-list.txt
-terraform show -json | python3 -c "
-import sys, json
-state = json.load(sys.stdin)
-# Print only resource types and names, not attribute values
-for res in state.get('values',{}).get('root_module',{}).get('resources',[]):
-    print(f'{res[\"type\"]}.{res[\"name\"]}')
-" > /tmp/state-structure.txt
-```
-
-### 4. Collect plan output in JSON format
-
-```bash
-# Save plan to a file
-terraform plan -out=/tmp/tfplan -input=false 2>&1 | tee /tmp/plan-output.log
-
-# Export plan in JSON format (contains full resource change details)
-terraform show -json /tmp/tfplan > /tmp/tfplan.json
-
-# Summarise: count of resources to add/change/destroy
-python3 -c "
-import json
-with open('/tmp/tfplan.json') as f:
-    plan = json.load(f)
-changes = plan.get('resource_changes', [])
-from collections import Counter
-counts = Counter(c['change']['actions'][0] for c in changes if c.get('change',{}).get('actions'))
-print(dict(counts))
-"
-```
-
-
-```text title="Expected output"
-Output varies; see https://developer.hashicorp.com/terraform/cli/commands/plan and https://developer.hashicorp.com/terraform/cli/commands/show
-The Python summary prints a dict of first actions, for example {'create': 1, 'update': 1, 'delete': 1}.
-```
-
-### 5. Write the timeline
-
-```text
-Terraform version: 1.9.3
-Provider: hashicorp/aws v5.60.0 (or: vmware/vsphere v2.18.0)
-Backend: S3 (bucket: tf-state-prod, key: production/terraform.tfstate, region: eu-west-1)
-Workspace: production
-
-Issue first observed: 2026-06-15 14:00 UTC
-Last successful apply: 2026-06-15 11:30 UTC
-
-Error observed (exact):
-  Error: Provider produced inconsistent final plan
-  → on main.tf line 45, in resource "aws_instance" "web":
-  → 45: ami = var.ami_id
-  → Provider produced inconsistent result after apply.
-
-State status:
-  Lock: None (or "Lock held by run-123456 since 14:05 UTC")
-  Partial apply: Yes (3 of 7 resources created before failure)
-
-Changes in 2h before issue:
-  - Provider upgraded from aws v5.58.0 to v5.60.0 via automated lock update
-  - No configuration changes
-
-Blast radius:
-  - 3 EC2 instances created but not fully configured (no security groups attached)
-  - remaining 4 resources not created
-  - No production traffic impact yet
-```
-
----
-
-## How to Open a HashiCorp Support Case
-
-**For HCP Terraform (formerly Terraform Cloud) or Terraform Enterprise issues** (paid support):
-
-1. Go to **support.hashicorp.com** and sign in with your HashiCorp Cloud Platform or Enterprise account.
-
-2. Click **Submit a ticket**.
-
-3. Under **Product**, select **HCP Terraform** or **Terraform Enterprise**.
-
-4. Under **Severity**, select:
-   - **1 — Critical**: HCP Terraform / Terraform Enterprise completely unavailable; state corruption; production infrastructure frozen
-   - **2 — High**: Major feature blocked (all applies failing); Sentinel blocking critical pipeline
-   - **3 — Medium**: Single workspace broken; non-critical feature unavailable
-   - **4 — Low**: Feature request; usage question
-
-5. In the **Subject**: `HCP Terraform — All applies failing with provider panic after aws provider upgrade to 5.60.0`.
-
-6. In the **Description**, paste:
-   - Terraform and provider versions
-   - Backend type and workspace name
-   - Timeline (from step 5)
-   - Exact error message
-   - Whether state is locked and with what run ID
-   - Partial apply status
-
-7. Upload attachments:
-   - `tf-versions.txt`
-   - `plan-output.log`
-   - `terraform-trace-<date>.log` (sanitised — remove credential values)
-   - `state-structure.txt` (resource names only, not values)
-
-8. Click **Submit**. Case number arrives by email.
-
-**For provider bugs** (open-source, no SLA):
-
-1. Go to **github.com/hashicorp/terraform-provider-\<name\>/issues** and search first.
-2. Click **New issue** → select **Bug report**.
-3. Fill in the template: TF version, provider version, minimal reproduction config, expected vs actual behaviour.
-4. Attach `terraform-trace-<date>.log` (remove credentials from the log before uploading).
-
----
-
-## Escalation Path
-
-```text
-Step 1 — Identify the failure layer: Terraform Core, provider, backend, or HCP Terraform platform
-         ↓
-Step 2 — Provider bug: file GitHub issue on github.com/hashicorp/terraform-provider-<name>
-         Include: minimal reproduction config, TF version, provider version, trace log
-         ↓
-Step 3 — State corruption: open HashiCorp support case at support.hashicorp.com
-         Attach sanitised state structure, plan log, and timeline
-         → Do NOT attempt manual state edit — wait for HashiCorp guidance
-         ↓
-Step 4 — HCP Terraform / Enterprise platform issue: open support case + check status.hashicorp.com
-         For Enterprise: call the emergency contact number in your contract for S1
-         ↓
-Step 5 — If no progress in 4 hours for S1 / 1 business day for S2:
-         → Add a case update: "Requesting escalation — [n] production environments frozen since [time]"
-         ↓
-Step 6 — For state corruption with data loss risk:
-         → Restore from backend version history immediately (S3 versioning, GCS object versioning)
-         → Document the restore in the SR before executing
-```
-
----
-
-## What NOT to Do
-
-| Do NOT do this | Why | What to do instead |
-|---|---|---|
-| Edit the state file manually in a text editor | JSON is complex; a single mistake corrupts the entire state and Terraform cannot recover | Use `terraform state mv`, `terraform state rm`, or `terraform import` for state manipulation |
-| Run `terraform force-unlock` without confirming the lock is stale | If the lock is held by an active run, force-unlock causes concurrent state writes | Confirm the locking run is dead (HCP Terraform: check runs page; S3: check the .tflock object or the deprecated DynamoDB lock table) |
-| Run `terraform destroy -target` on partially applied resources to clean up | Destroy operations use the current (possibly corrupt) state — may destroy wrong resources | Take a manual backup first; use `terraform state rm` to disassociate only |
-| Downgrade the provider version directly in `.terraform.lock.hcl` | Lock file hashes are cryptographic — manual edits will cause `init` to fail with hash mismatch | Use `terraform init -upgrade` with an explicit version constraint in `versions.tf` |
-| Share the raw state file with external support | State files contain plaintext provider credentials, tokens, and private keys | Extract resource structure only (`terraform state list`); never attach the raw `.tfstate` file |
-
----
-
-## State Recovery Reference
-
-| Situation | Safe first step |
+| What you see | Ask |
 |---|---|
-| State locked with no active run | `terraform force-unlock <lock-id>` — confirm run is dead first |
-| Partial apply (some resources created) | `terraform plan` to assess actual drift; `terraform apply` to reconcile |
-| State file corrupt | Restore from backend version history (S3 versioning); never edit state manually |
-| Resource in wrong state | `terraform state rm <resource>` then `terraform import <resource> <id>` |
-| Provider version regression | Restore previous `.terraform.lock.hcl`; run `terraform init` |
-| Wrong workspace applied | `terraform workspace select <correct-workspace>` then `terraform plan` to verify |
+| The message names a resource, or says `Provider produced ...` | The provider's project on GitHub |
+| `Terraform crashed`, with a stack trace | Read the first lines: they say if it was a provider or Terraform |
+| `AccessDenied`, a quota or a limit | Your cloud team, or the support of the platform |
+| Runs, workspaces or policies in HCP Terraform | [HashiCorp support](https://support.hashicorp.com/). First look at the [status page](https://status.hashicorp.com/) |
+| A question about how to do something | The [community forum](https://discuss.hashicorp.com/) |
 
----
+Support needs a paid plan. GitHub and the forum have no promised answer time. If production is down, work with your platform's support and your own team at the same time.
 
-## Useful Commands for Case Updates
+## Collect the Facts
 
 ```bash
-# Snapshot current state for every case update
-terraform version 2>&1
+terraform version
+terraform providers
 terraform workspace show
-terraform state list 2>&1 | wc -l   # total resource count
-
-# Check if lock is current (S3 backend with deprecated DynamoDB locking)
-aws dynamodb get-item \
-  --table-name <lock-table-name> \
-  --key '{"LockID":{"S":"<bucket>/<key>"}}' \
-  --region <region>
-
-# Show what changed in the last successful apply (git diff on config)
-git log --oneline -5
-git diff HEAD~1 HEAD -- '*.tf'
-
-# Verify backend accessibility
-terraform init -input=false 2>&1 | tail -5
-
-# List workspace states to confirm which workspace is affected
-terraform workspace list
+terraform state list | wc -l
 ```
 
+Then write down:
 
-```text title="Expected output"
-Output varies; see https://developer.hashicorp.com/terraform/cli/commands/init, https://developer.hashicorp.com/terraform/cli/commands/workspace/list and https://awscli.amazonaws.com/v2/documentation/api/latest/reference/dynamodb/get-item.html
-A DynamoDB lock item contains LockID = "<bucket>/<key>" and an Info attribute holding the lock details as JSON (https://github.com/hashicorp/terraform/blob/main/internal/backend/remote-state/s3/client.go).
+```text
+What fails:         the exact message, from the first line
+Since when:         date and time, with the time zone
+Last good apply:    date and time
+What changed:       code, provider version, rights, the platform
+What is affected:   which service, how many users
+State of the apply: not started, or stopped in the middle (which objects are done)
+Already tried:      what, and what happened
 ```
 
----
+A debug log helps for provider faults. See [how to make one](../diagnostics/index.md#6-debug-log). **Read it before you share it.**
 
-## See also
+## Report a Provider Fault
 
-- [Terraform — Diagnostics](../diagnostics/)
-- [Terraform — Common Issues](../common-issues/)
+1. Search the open and closed issues of the provider. Is your message there? Add your versions, not just "me too".
+2. Test with the newest version of the provider, in a test project.
+3. Make the smallest example that shows the fault. Use made-up names, and no real addresses or account numbers.
+4. Open a new issue, and fill in the form: versions, example, what you expected, what happened.
 
----
+!!! danger "GitHub issues are public"
+    Everyone can read them, also after you delete a text. Never paste a state, a plan or a full log.
+
+    **Did you find a security hole?** Don't open an issue. Use the address on [HashiCorp's security page](https://www.hashicorp.com/trust/security).
+
+## Don't Do This
+
+| Don't | Why | Do this |
+|---|---|---|
+| Edit the state in a text editor | One mistake, and Terraform can't read it | [Go back to an older one](../../operations/backup-restore/index.md#go-back-to-an-older-state) |
+| Use `force-unlock` to get on | Two runs can write at once | [Ask first who holds the lock](../common-issues/index.md#the-state-is-locked) |
+| Clean up with `destroy -target` | It can also delete things that depend on it | Plan, and read it |
+| Send the state file | It can hold passwords | `terraform state list` shows names only |
+
+## No Progress?
+
+- Ask for the next step, and for a time
+- Say clearly what's down, and what it costs you
+- In a paid case, ask to raise the severity or to speak with a manager
+- Work on a way around it: go back in Git, or make the change by hand and [import it](../../operations/procedures/index.md#take-over-an-existing-object) later
 
 ## Verify resolution
 
-- Confirm `terraform plan` produces the expected diff with no panics or unexpected destroy actions
-- Run `terraform apply` on a non-production environment first to confirm the fix is stable
-- Verify the state file is consistent: `terraform show` should reflect actual infrastructure state
-- Check the backend lock table — no stale lock entries remaining
-- Monitor the next scheduled pipeline run to confirm automation is working end-to-end
+- `terraform plan` says `No changes`, or only what you expect
+- Nobody holds the lock, and the pipelines run again
+- The copies of the state and the log are deleted
+- You wrote down the cause, and what helped
+
+## See also
+
+- [Diagnostics](../diagnostics/index.md)
+- [Common issues](../common-issues/index.md)
+- [Backup & Restore](../../operations/backup-restore/index.md)

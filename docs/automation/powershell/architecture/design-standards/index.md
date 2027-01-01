@@ -2,223 +2,143 @@
 tags:
   - architecture
   - powershell
+description: "PowerShell script standards: names, parameters, errors, logs, help text and tests."
 ---
 # PowerShell — Design Standards
 
-```powershell
-# List all approved verbs
-Get-Verb | Sort-Object Group, Verb | Format-Table -AutoSize
-```
+<div class="kb-summary">
+Rules for PowerShell scripts that others can read, test and run safely.
 
-```powershell
-function Invoke-WidgetDeploy {
-    [CmdletBinding()]
-    param([string]$WidgetName)
-
-    # Promote all errors to terminating within this scope
-    $ErrorActionPreference = 'Stop'
-
-    try {
-        Write-Verbose "Starting deployment of $WidgetName"
-
-        $result = Invoke-RestMethod -Uri "https://api.example.com/widgets/$WidgetName" `
-                                    -Method Post `
-                                    -ErrorAction Stop
-
-        Write-Verbose "Deployment response: $($result.status)"
-        return $result
-    }
-    catch [System.Net.Http.HttpRequestException] {
-        # Specific exception type — PowerShell 7 web cmdlets throw HttpRequestException
-        # (HTTP error responses arrive as its subclass Microsoft.PowerShell.Commands.HttpResponseException)
-        Write-Error "Network error deploying $WidgetName`: $_" -ErrorAction Stop
-    }
-    catch [System.UnauthorizedAccessException] {
-        Write-Error "Access denied for $WidgetName`: $_" -ErrorAction Stop
-    }
-    catch {
-        # Catch-all for unexpected errors
-        Write-Error "Unexpected error deploying $WidgetName`: $($_.Exception.Message)"
-        throw  # Re-throw to preserve stack trace for caller
-    }
-    finally {
-        # Always runs — use for cleanup regardless of success/failure
-        Write-Verbose "Deployment attempt for $WidgetName complete"
-    }
-}
-```
-```powershell
-# Windows PowerShell 5.1 only — the *-EventLog cmdlets were removed in PowerShell 7
-# (use Get-WinEvent / New-WinEvent there): https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell
-# Register event source once (requires admin)
-New-EventLog -LogName Application -Source 'WidgetAutomation' -ErrorAction SilentlyContinue
-
-function Write-AutomationEvent {
-    param(
-        [string]$Message,
-        [ValidateSet('Information','Warning','Error')]
-        [string]$EntryType = 'Information',
-        [int]$EventId = 1000
-    )
-    Write-EventLog -LogName Application `
-                   -Source 'WidgetAutomation' `
-                   -EntryType $EntryType `
-                   -EventId $EventId `
-                   -Message $Message
-}
-```
-```powershell
-function Write-StructuredLog {
-    param(
-        [string]$Level,
-        [string]$Message,
-        [hashtable]$Properties = @{}
-    )
-
-    $entry = [ordered]@{
-        timestamp   = (Get-Date -Format 'o')   # ISO 8601
-        level       = $Level.ToUpper()
-        message     = $Message
-        host        = $env:COMPUTERNAME
-        pid         = $PID
-        script      = $PSCommandPath
-    } + $Properties
-
-    $entry | ConvertTo-Json -Compress | Tee-Object -FilePath $LogPath -Append
-}
-
-# Usage
-Write-StructuredLog -Level 'INFO' -Message 'Widget deployed' -Properties @{
-    widget = 'widget-42'
-    duration_ms = 342
-}
-```
-```powershell
-Import-Module PSFramework
-
-Set-PSFLoggingProvider -Name logfile -Enabled $true `
-    -FilePath 'C:\Logs\widget-%Date%.log'
-
-Write-PSFMessage -Level Important -Message "Widget $Name deployed successfully"
-Write-PSFMessage -Level Warning   -Message "Widget $Name in degraded state" -Tag 'health'
-Write-PSFMessage -Level Error     -Message "Widget deployment failed" -ErrorRecord $_
-```
-```powershell
-function Get-Widget {
-    <#
-    .SYNOPSIS
-        Retrieves one or more widget objects from the widget service.
-
-    .DESCRIPTION
-        Get-Widget queries the widget service API and returns widget objects
-        matching the specified criteria. Supports pipeline input and wildcards.
-
-    .PARAMETER Name
-        The name of the widget to retrieve. Accepts wildcards.
-
-    .PARAMETER State
-        Filter widgets by operational state. Valid values: Active, Inactive, Maintenance.
-
-    .EXAMPLE
-        Get-Widget -Name 'widget-*'
-        Returns all widgets whose name starts with 'widget-'.
-
-    .EXAMPLE
-        Get-Widget -State Inactive | Remove-Widget
-        Retrieves all inactive widgets and pipes them to removal.
-
-    .INPUTS
-        System.String. You can pipe widget names to Get-Widget.
-
-    .OUTPUTS
-        PSCustomObject. Returns widget objects with Name, State, and Priority properties.
-
-    .NOTES
-        Author:  Platform Automation Team
-        Version: 1.2.0
-        Requires API key in environment variable WIDGET_API_KEY.
-    #>
-    [CmdletBinding()]
-    param (
-        [Parameter(ValueFromPipeline)]
-        [string]$Name = '*',
-
-        [ValidateSet('Active','Inactive','Maintenance')]
-        [string]$State
-    )
-    process { <# implementation #> }
-}
-```
-```powershell
-# Tests/Get-Widget.Tests.ps1
-BeforeAll {
-    Import-Module "$PSScriptRoot/../MyModule.psd1" -Force
-}
-
-Describe 'Get-Widget' {
-    Context 'When the API returns results' {
-        BeforeEach {
-            Mock Invoke-RestMethod {
-                return [PSCustomObject]@{ Name = 'widget-01'; State = 'Active'; Priority = 5 }
-            } -ModuleName MyModule
-        }
-
-        It 'Returns a widget object with expected properties' {
-            $result = Get-Widget -Name 'widget-01'
-            $result.Name     | Should -Be 'widget-01'
-            $result.State    | Should -Be 'Active'
-        }
-
-        It 'Calls the API with the correct URI' {
-            Get-Widget -Name 'widget-01'
-            Should -Invoke Invoke-RestMethod -Times 1 -ModuleName MyModule `
-                   -ParameterFilter { $Uri -like '*widget-01*' }
-        }
-    }
-
-    Context 'When the API is unreachable' {
-        BeforeEach {
-            Mock Invoke-RestMethod { throw 'Connection refused' } -ModuleName MyModule
-        }
-
-        It 'Throws a terminating error' {
-            { Get-Widget -Name 'widget-01' } | Should -Throw
-        }
-    }
-}
-```
-```powershell
-# Run all tests with detailed output
-Invoke-Pester -Path ./Tests -Output Detailed
-
-# Code coverage and NUnit XML results (Pester 6 — use a configuration object;
-# the v4-style -CodeCoverage/-OutputFile parameters are not in Pester 6)
-$config = New-PesterConfiguration
-$config.Run.Path                = './Tests'
-$config.CodeCoverage.Enabled    = $true
-$config.CodeCoverage.Path       = './Public'
-$config.CodeCoverage.OutputPath = 'coverage.xml'
-$config.TestResult.Enabled      = $true
-$config.TestResult.OutputFormat = 'NUnitXml'
-$config.TestResult.OutputPath   = 'test-results.xml'
-Invoke-Pester -Configuration $config
-```
-
----
+*Applies to: PowerShell 7.4 and later. Windows PowerShell 5.1 where it says so*
+</div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
 
-network_controls: "Network Controls" {shape: rectangle}
-os_hardening: "OS Hardening" {shape: rectangle}
-application_security: "Application Security" {shape: rectangle}
-audit_monitoring: "Audit & Monitoring" {shape: rectangle}
-
-network_controls -> os_hardening: hardens
-os_hardening -> application_security: hardens
-application_security -> audit_monitoring: hardens
+a: "Check the input"
+b: "Show what would happen\n(-WhatIf)"
+c: "Do it, one object at a time"
+d: "Stop at the first error"
+e: "Write a log and an exit code"
+a -> b -> c -> d -> e
 ```
+
+The [script template](../../operations/scripts/index.md#script-template) already does all this. Start from it.
+
+## Names
+
+| Thing | Rule | Example |
+|---|---|---|
+| Function | Verb and singular noun. Take the verb from `Get-Verb` | `Get-ServerReport` |
+| Your own functions | Add a short prefix, so names don't clash | `Get-KbServerReport` |
+| Parameter | Whole words, like the built-in commands | `-ComputerName` |
+| Script file | The same as the function | `Get-ServerReport.ps1` |
+
+In scripts, write commands in full: `Where-Object`, not `?`. Short forms are for typing.
+
+## Parameters
+
+- Give each one a type
+- Use `[Parameter(Mandatory)]` if there's no safe default
+- Let PowerShell check the values: `[ValidateSet('Test', 'Prod')]` or `[ValidateRange(1, 50)]`
+- Take a login as `[pscredential]`, never as text. See [Passwords for scripts](../../security/authentication/index.md#passwords-for-scripts)
+
+## Scripts That Change Something
+
+Use `SupportsShouldProcess`, and put **every** change behind `ShouldProcess`. Otherwise `-WhatIf` looks safe, but isn't.
+
+```powershell
+function Remove-KbOldLog {
+    [CmdletBinding(SupportsShouldProcess)]
+    param(
+        [Parameter(Mandatory)] [string] $Path,
+        [ValidateRange(1, 3650)] [int] $Days = 30
+    )
+
+    $limit = (Get-Date).AddDays(-$Days)
+    Get-ChildItem -LiteralPath $Path -Filter '*.log' -File -ErrorAction Stop |
+        Where-Object { $_.LastWriteTime -lt $limit } |
+        ForEach-Object {
+            if ($PSCmdlet.ShouldProcess($_.FullName, 'Delete')) {
+                Remove-Item -LiteralPath $_.FullName -ErrorAction Stop
+            }
+        }
+}
+```
+
+Try it with `Remove-KbOldLog -Path C:\Logs -WhatIf`.
+
+## Errors
+
+- Put `$ErrorActionPreference = 'Stop'` at the top of a script. Without it, many errors only show a red text, and the script goes on
+- `try` and `catch` only work for errors that stop
+- Only catch an error if you can do something about it. An empty `catch` hides faults
+- Programs such as `robocopy.exe` don't raise errors here. Check `$LASTEXITCODE`
+- End with `exit 1` if something failed, so that the Task Scheduler sees it
+
+## Output
+
+- Return **objects**, not finished text. Then others can sort, filter and save them
+- Don't use `Format-Table` inside a function. It breaks the next step
+- `Write-Verbose` is for details, `Write-Warning` for things to look at
+- Never write passwords or tokens to the screen or a log
+
+## Help Text
+
+Put this at the top of each function. `Get-Help` shows it:
+
+```powershell
+<#
+.SYNOPSIS
+    Deletes old log files.
+.PARAMETER Path
+    The folder with the logs.
+.PARAMETER Days
+    Files older than this are deleted. Default: 30.
+.EXAMPLE
+    Remove-KbOldLog -Path C:\Logs -Days 14 -WhatIf
+#>
+```
+
+## Tests
+
+Two free tools help. Install them with `Install-PSResource PSScriptAnalyzer, Pester`.
+
+| Tool | What it does |
+|---|---|
+| [PSScriptAnalyzer](https://learn.microsoft.com/powershell/utility-modules/psscriptanalyzer/overview) | Finds common mistakes: `Invoke-ScriptAnalyzer -Path . -Recurse` |
+| [Pester](https://pester.dev/) | Runs your tests: `Invoke-Pester -Path ./tests` |
+
+```powershell
+Describe 'Remove-KbOldLog' {
+    BeforeAll { . $PSScriptRoot/../Remove-KbOldLog.ps1 }
+
+    BeforeEach {
+        $old = New-Item -Path TestDrive:/old.log -ItemType File -Force
+        $old.LastWriteTime = (Get-Date).AddDays(-60)
+        New-Item -Path TestDrive:/new.log -ItemType File -Force
+    }
+
+    It 'deletes only the old file' {
+        Remove-KbOldLog -Path TestDrive:/ -Days 30
+        'TestDrive:/old.log' | Should -Not -Exist
+        'TestDrive:/new.log' | Should -Exist
+    }
+
+    It 'deletes nothing with -WhatIf' {
+        Remove-KbOldLog -Path TestDrive:/ -Days 30 -WhatIf
+        'TestDrive:/old.log' | Should -Exist
+    }
+}
+```
+
+`TestDrive:` is a folder that Pester makes for the test and deletes afterwards.
 
 ## See also
 
-- [Powershell — Deploy](../../deploy/)
+- [Script template](../../operations/scripts/index.md#script-template)
+- [Procedures](../../operations/procedures/index.md)
+- [Microsoft: approved verbs](https://learn.microsoft.com/powershell/scripting/developer/cmdlet/approved-verbs-for-windows-powershell-commands)

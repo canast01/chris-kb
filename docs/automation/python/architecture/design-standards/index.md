@@ -2,262 +2,163 @@
 tags:
   - architecture
   - python
+description: "Python script standards: project layout, types, errors, logging, fixed versions, checks and tests."
 ---
 # Python — Design Standards
 
-```python
-from __future__ import annotations  # enables forward references in Python 3.9
+<div class="kb-summary">
+Rules for Python scripts that others can read, test and run safely.
 
-from pathlib import Path
-from typing import Any
+*Applies to: Python 3.11 and later*
+</div>
 
-import requests
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
 
-def fetch_widget(name: str, timeout: int = 30) -> dict[str, Any]:
-    """Fetch a widget by name from the API."""
-    resp = requests.get(f"https://api.example.com/widgets/{name}", timeout=timeout)
-    resp.raise_for_status()
-    return resp.json()
-
-def process_widgets(
-    widget_names: list[str],
-    output_path: Path,
-    *,
-    dry_run: bool = False,
-) -> int:
-    """Process a list of widgets and write results. Returns count processed."""
-    results: list[dict[str, Any]] = []
-    for name in widget_names:
-        data = fetch_widget(name)
-        results.append(data)
-
-    if not dry_run:
-        output_path.write_text(str(results))
-
-    return len(results)
+a: "Write the code"
+b: "ruff: style and\ncommon mistakes"
+c: "mypy: types"
+d: "pytest: does it work?"
+e: "Another person\nreads it"
+a -> b -> c -> d -> e
 ```
 
-```python
-import structlog
+The [job template](../../operations/scripts/index.md#job-template) already follows these rules. Start from it.
 
-log = structlog.get_logger()
+## Folders
 
-def deploy_widget(name: str, env: str) -> None:
-    log = structlog.get_logger().bind(widget=name, env=env)
-
-    log.info("deployment_started")
-    try:
-        # ... deploy logic ...
-        log.info("deployment_complete", duration_ms=342)
-    except Exception as exc:
-        log.error("deployment_failed", error=str(exc), exc_info=True)
-        raise
-```
-```json
-{"event": "deployment_started", "widget": "widget-42", "env": "prod", "timestamp": "2026-05-08T14:22:01Z", "level": "info"}
-{"event": "deployment_complete", "widget": "widget-42", "env": "prod", "duration_ms": 342, "timestamp": "2026-05-08T14:22:01.342Z", "level": "info"}
-```
-```python
-import requests
-from requests.exceptions import HTTPError, ConnectionError, Timeout
-
-class WidgetNotFoundError(Exception):
-    """Raised when the requested widget does not exist."""
-
-class WidgetAPIError(Exception):
-    """Raised when the widget API returns an unexpected error."""
-
-def fetch_widget(name: str) -> dict:
-    try:
-        resp = requests.get(
-            f"https://api.example.com/widgets/{name}",
-            timeout=30,
-        )
-        if resp.status_code == 404:
-            raise WidgetNotFoundError(f"Widget '{name}' not found")
-        resp.raise_for_status()
-        return resp.json()
-
-    except WidgetNotFoundError:
-        raise  # re-raise domain exceptions unchanged
-
-    except HTTPError as exc:
-        raise WidgetAPIError(
-            f"API returned {exc.response.status_code} for widget '{name}'"
-        ) from exc
-
-    except (ConnectionError, Timeout) as exc:
-        raise WidgetAPIError(
-            f"Network error fetching widget '{name}': {exc}"
-        ) from exc
-```
 ```text
-# requirements.txt — pin exact versions for reproducibility
-# (example pins = latest PyPI releases on 2026-11-26; re-pin when you upgrade)
-requests==2.34.2
-boto3==1.44.12
-pydantic==2.14.4
-structlog==26.1.0
-
-# requirements-dev.txt
--r requirements.txt
-pytest==9.2.0
-mypy==2.4.1
-black==26.10.1
-ruff==0.17.6
+certcheck/
+  pyproject.toml          settings, and the packages it needs
+  requirements.txt        exact versions, for the server
+  src/certcheck/          the code
+  tests/                  the tests
+  README.md               what it does, who owns it, how to run it
 ```
-```yaml
-# .pre-commit-config.yaml
-repos:
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
-    hooks:
-      - id: trailing-whitespace
-      - id: end-of-file-fixer
-      - id: check-yaml
-      - id: check-json
-      - id: check-merge-conflict
-      - id: detect-private-key
 
-  - repo: https://github.com/psf/black
-    rev: 26.10.1
-    hooks:
-      - id: black
-        language_version: python3.11
+## Code
 
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
-    hooks:
-      - id: ruff-check
-        args: [--fix]
+- Names: `lower_case` for functions and variables, `CapWords` for classes
+- One function does one thing. Keep reading, deciding and changing apart: then you can test the deciding part alone
+- Write types. They tell the reader what goes in and out
+- Use `pathlib` for files, not text with slashes
+- Don't start work when the file is only imported: use `if __name__ == "__main__":`
 
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v2.4.1
-    hooks:
-      - id: mypy
-        additional_dependencies:
-          - types-requests
-          - pydantic
+```python
+from datetime import UTC, datetime
+
+
+def days_left(end: datetime, now: datetime | None = None) -> int:
+    """Return the number of full days until `end`. Negative if it is over."""
+    now = now or datetime.now(UTC)
+    return (end - now).days
 ```
-```bash
-# Install hooks (run once per clone)
-pip install pre-commit
-pre-commit install
 
-# Run against all files manually
-pre-commit run --all-files
+`now` is a parameter, so a test can choose the day.
 
-# Update hook versions
-pre-commit autoupdate
+## Scripts That Change Something
+
+- Offer `--dry-run`, or better: only show the changes unless someone adds `--apply`
+- Set a limit, such as "never more than 10 objects"
+- Make it safe to run twice
+
+## Errors
+
+- Catch only errors that you expect and can handle. `except Exception: pass` hides faults
+- Always set a time limit for network calls: `requests.get(url, timeout=30)`. Without it, a script can wait forever
+- Call `raise_for_status()`. Otherwise `requests` treats an error page as a good answer
+- End with an exit code that isn't 0 if something failed
+
+## Logs
+
+Use `logging`, not `print`:
+
+```python
+import logging
+
+log = logging.getLogger(__name__)
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    log.info("checked %d servers", 12)
+
+
+if __name__ == "__main__":
+    main()
 ```
+
+Never log passwords, tokens or whole answers from a login service.
+
+## Packages
+
+- One virtual environment for each project
+- Exact versions in `requirements.txt`, so that the server gets what you tested
+- Fewer packages mean fewer security updates. Look in the standard library first
+- [Update the packages](../../operations/install-upgrade/index.md#update-the-packages) regularly
+
+## Checks
+
+In `pyproject.toml`:
+
 ```toml
 [tool.ruff]
-line-length = 88
+line-length = 100
 target-version = "py311"
 
 [tool.ruff.lint]
-select = [
-    "E",    # pycodestyle errors
-    "W",    # pycodestyle warnings
-    "F",    # pyflakes
-    "I",    # isort
-    "N",    # pep8-naming
-    "UP",   # pyupgrade
-    "B",    # flake8-bugbear
-    "S",    # flake8-bandit (security)
-    "T20",  # flake8-print (no print statements)
-]
-ignore = ["S101"]  # allow assert in tests
+select = ["E", "F", "I", "B", "UP", "S"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S", "T20"]
-```
-```python
-# tests/conftest.py
-import pytest
-import responses  # pip install responses
+"tests/*" = ["S101"]
 
-@pytest.fixture
-def widget_api_url() -> str:
-    return "https://api.example.com"
-
-@pytest.fixture
-def mock_widget_response() -> dict:
-    return {"name": "widget-01", "state": "Active", "priority": 5}
-```
-```python
-# tests/test_api.py
-import pytest
-import responses as rsps
-
-from widget_automation.api import fetch_widget, WidgetNotFoundError, WidgetAPIError
-
-@rsps.activate
-def test_fetch_widget_success(mock_widget_response):
-    rsps.add(rsps.GET, "https://api.example.com/widgets/widget-01",
-             json=mock_widget_response, status=200)
-
-    result = fetch_widget("widget-01")
-
-    assert result["name"] == "widget-01"
-    assert result["state"] == "Active"
-
-@rsps.activate
-def test_fetch_widget_not_found():
-    rsps.add(rsps.GET, "https://api.example.com/widgets/missing",
-             json={"error": "not found"}, status=404)
-
-    with pytest.raises(WidgetNotFoundError, match="missing"):
-        fetch_widget("missing")
-
-@rsps.activate
-def test_fetch_widget_api_error():
-    rsps.add(rsps.GET, "https://api.example.com/widgets/widget-01",
-             json={"error": "server error"}, status=500)
-
-    with pytest.raises(WidgetAPIError):
-        fetch_widget("widget-01")
-```
-```toml
-# pytest configuration (pyproject.toml)
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-v --tb=short"
 ```
+
+| Letters | What `ruff` looks for |
+|---|---|
+| `E`, `F` | Style, unused and unknown names |
+| `I` | Order of the imports |
+| `B` | Common mistakes |
+| `UP` | Old ways of writing things |
+| `S` | Unsafe code. `S101` is off for tests, because tests need `assert` |
+
 ```bash
-# Run tests
+python -m pip install ruff mypy pytest
+ruff check .
+ruff format --check .
+mypy src
 pytest
-
-# With coverage
-pytest --cov=src --cov-report=term-missing --cov-report=xml
-
-# Run specific test file
-pytest tests/test_api.py -v
-
-# Run tests matching a name pattern
-pytest -k "test_fetch"
 ```
 
+Run the same commands in your pipeline. See [Test every change](../../deploy/index.md#test-every-change).
 
-```text title="Expected output"
-Output depends on your test suite; see https://docs.pytest.org/en/stable/how-to/usage.html and https://pytest-cov.readthedocs.io/en/latest/reporting.html
+## Tests
+
+```python
+from datetime import UTC, datetime
+
+from certcheck.dates import days_left
+
+
+def test_days_left() -> None:
+    now = datetime(2027, 1, 1, tzinfo=UTC)
+    assert days_left(datetime(2027, 1, 31, tzinfo=UTC), now) == 30
+
+
+def test_already_over() -> None:
+    now = datetime(2027, 1, 10, tzinfo=UTC)
+    assert days_left(datetime(2027, 1, 1, tzinfo=UTC), now) < 0
 ```
 
----
-
-```d2
-direction: down
-
-network_controls: "Network Controls" {shape: rectangle}
-os_hardening: "OS Hardening" {shape: rectangle}
-application_security: "Application Security" {shape: rectangle}
-audit_monitoring: "Audit & Monitoring" {shape: rectangle}
-
-network_controls -> os_hardening: hardens
-os_hardening -> application_security: hardens
-application_security -> audit_monitoring: hardens
-```
+Test the edges first: an empty list, a wrong value, a server that doesn't answer. Tests must never touch real systems.
 
 ## See also
 
-- [Python — Deploy](../../deploy/)
+- [Job template](../../operations/scripts/index.md#job-template)
+- [Hardening](../../security/hardening/index.md)
+- [Procedures](../../operations/procedures/index.md)

@@ -19,6 +19,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Standards for servers and scripts rewritten
+
+- **[Linux](compute/linux/architecture/design-standards/index.md):** the old page said both "always ask for a password" and "never ask" for `sudo`. It also called unencrypted log traffic TLS. If you copied that line, your logs aren't encrypted.
+- **[Windows Server](compute/windows-server/architecture/design-standards/index.md):** it had two different sizes for the Security log, and told you to fill in `TrustedHosts`. In a domain, leave that empty.
+- **[PowerShell](automation/powershell/architecture/design-standards/index.md) and [Python](automation/python/architecture/design-standards/index.md):** the old pages were code without any explanation. The new examples were tested.
+- **Terraform:** four pages are new, with [diagnostics](automation/terraform/troubleshooting/diagnostics/index.md) that keep state copies and logs private.
+
 ### 2026-12-31 — Cheat sheets rewritten
 
 - **15 [cheat sheets](reference/cheat-sheets/index.md) are new:** vSphere, vSAN, NSX, VCF, Kubernetes, the Aria products, ONTAP and Pure FlashArray. Commands that only read are apart from commands that change something.

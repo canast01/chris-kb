@@ -59,7 +59,7 @@ def problems(text, ref):
         if lang.lower() not in ('powershell', 'ps1', 'pwsh'):
             continue
         block = clean(block)
-        own = {x.lower() for x in re.findall(r'(?i)(?:function|filter)\s+(?:global:)?([\w-]+)', block)}
+        own = {x.lower() for x in re.findall(r'(?i)(?:function|filter)\s+(?:global:)?([\w-]+)', text)}
         for m in re.finditer(r'(?<![\w$.\-/\\=:@])([A-Z][a-zA-Z]+-[A-Z][A-Za-z0-9]+)(?![\w-]|\.\w)', block):
             name = m[1].lower()
             before = block[block.rfind('\n', 0, m.start()) + 1:m.start()]
