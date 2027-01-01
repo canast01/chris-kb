@@ -19,6 +19,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — NSX tasks, backup and upgrades, rewritten
+
+- **[NSX tasks](virtualization/vmware/products/nsx/operations/procedures.md):** much shorter, and step by step in NSX Manager. **Corrected:** tags set with PowerCLI are vCenter tags. NSX groups don't see them, so a rule could protect nothing. Check your groups if you used that command.
+- **[NSX backup and restore](virtualization/vmware/products/nsx/operations/backup-restore.md):** the old backup command had a mistake and couldn't work. Check that your backups run. The page now has the full restore steps.
+- **[NSX upgrade](virtualization/vmware/products/nsx/operations/install-upgrade.md):** for NSX 4.2, the managers come **last**, not first.
+
 ### 2027-01-01 — How MySQL, PowerShell, Python and Cisco DCNM work, checked again
 
 - **[MySQL and MariaDB](compute/linux/mysql/architecture/how-it-works.md):** semi-synchronous copies go back to not waiting after 10 seconds, and the app doesn't notice. The page now also says where the two products differ.

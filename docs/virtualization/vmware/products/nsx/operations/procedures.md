@@ -4,1323 +4,339 @@ tags:
   - nsx-4
   - operations
   - vmware
-description: "Step-by-step NSX procedures — segments, T0/T1 gateways, DFW security policies, NAT, load balancers, IPsec VPN, certificate rotation, backup/restore, and upgrade validation. Includes API commands."
+description: "Everyday NSX tasks step by step: networks, gateways, BGP, firewall rules, tags, NAT, VPN, certificates, Edge maintenance and new hosts."
 ---
 # NSX — Standard Procedures
 
 <div class="kb-summary">
-Step-by-step NSX procedures — segments, T0/T1 gateways, DFW security policies, NAT, load balancers, IPsec VPN, certificate rotation, backup/restore, and upgrade validation. Includes API commands.
+Everyday NSX tasks, step by step, in NSX Manager. Each one says what can go wrong.
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
 </div>
 
----
-
 ## Before you begin
 
 - **Access:** the *Auditor* role is enough to look. Changes need *Enterprise Admin*, or a smaller role that fits
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
+- **Backup:** a good backup from today, and you have its passphrase
+- **Time:** an approved window for everything that can interrupt traffic
+- **Notes:** save how it looks before and after
+- **VCF:** if VCF manages your NSX, use the VCF tools for upgrades, hosts and passwords
 
----
+!!! warning "Changes work at once"
+    Firewall rules wait for **Publish**. Almost everything else is active when you click **Save**. The **API has no Publish step**: a change is live as soon as it's accepted.
+
+| I want to | Go to |
+|---|---|
+| Add a network for VMs | [Create a segment](#create-a-segment) |
+| Connect networks | [Tier-1 gateway](#add-a-tier-1-gateway), [BGP](#connect-to-the-physical-network-with-bgp) |
+| Allow or block traffic | [Tag and group](#tag-vms-and-make-a-group), [firewall rule](#add-a-firewall-rule), [undo](#undo-a-firewall-change) |
+| Find out why it's blocked | [Traceflow](#test-with-traceflow) |
+| Hide or publish addresses | [NAT](#add-a-nat-rule) |
+| Connect another site | [VPN](#add-an-ipsec-vpn) |
+| Work on an Edge node | [Maintenance mode](#put-an-edge-node-into-maintenance-mode) |
+| Back up, restore or upgrade | [Backup and restore](backup-restore.md), [upgrade](install-upgrade.md) |
 
 ## Create a Segment
 
-Creates a new overlay segment in NSX and connects it to a T1 gateway. Run this when provisioning a new application tier or workload network.
+A segment is a network for VMs.
 
-1. Determine the transport zone path for your environment (overlay for inter-host, VLAN for physical uplinks).
-2. Choose a gateway address for the subnet the segment will serve.
-3. Set the connectivity path to the T1 gateway that will route traffic for this segment.
-4. POST/PATCH the segment via the Policy API, then verify state.
+1. **Networking → Segments → Add Segment.** Enter a name.
+2. **Connected Gateway:** choose the Tier-1 gateway. *None* makes a network with no way out.
+3. **Transport Zone:** an overlay zone for VM networks, a VLAN zone for a VLAN that already exists outside.
+4. **Subnets:** enter the **gateway address** with its mask, for example `10.20.30.1/24`. That's the address the VMs use as their gateway.
+5. **VLAN:** only for a segment in a VLAN zone.
+6. **Save.** Say *No* to the question about continuing, unless you need special ports.
+7. In vCenter, connect the VMs to the new network. It has the same name.
 
+**Check:** the status is *Success*, and a VM reaches its gateway with `ping`.
 
-!!! danger "Network create command removed"
-    The old "create" command could **change an existing network** called `seg-prod-app`. That could affect its gateway, connections and apps. It also put a password in the command and skipped the certificate check. **If a network may have been changed or deleted, contact the network team, app owners and Broadcom support straight away.** Say which one, what was run and when. Check what was connected and which apps were affected. **Don't recreate it, reuse its name, or change its gateway, connections or VMs** until they agree on a safe plan. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
+**Delete a segment** only when no VM uses it any more. Look under *Ports / Interfaces* first.
 
-**Before creating or changing a network:** check whether the name already exists. With the network team, check its exact ID, transport zone, gateway and address range, and what uses it. If it exists, **don't use create steps to change it**. Save its settings and get approval. Follow Broadcom's guide for your version, and test one app before adding more VMs.
+Source: [Create a segment](https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/administration-guide/segments/add-an-nsx-segment.html).
 
-After creating it, test one approved VM before you move any others. **Deleting a network needs its own plan and approval:**
+## Add a Tier-1 Gateway
 
+1. **Networking → Tier-1 Gateways → Add Tier-1 Gateway.** Enter a name.
+2. Choose the **Tier-0 gateway** it connects to.
+3. Choose an **Edge cluster only if you need NAT, VPN, a load balancer or a gateway firewall** here. With one, all traffic to the outside goes through an Edge node of that cluster.
+4. **Route Advertisement:** turn on *All Connected Segments & Service Ports*. Turn on the NAT and VPN types too if you use them. **Without this, the outside can't find your networks.**
+5. **Save.**
 
-!!! danger "Network delete command removed"
-    The old command could delete `seg-prod-app`, **a real-looking name**, without checking what was connected. **If a network may have been changed or deleted, contact the network team, app owners and Broadcom support straight away.** Say which one, what was run and when. Check what was connected and which apps were affected. **Don't recreate it, reuse its name, or change its gateway, connections or VMs** until they agree on a safe plan. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
+**Failover:** *Non-preemptive* is the default. After a repair, the gateway stays where it is, so there's no second interruption.
 
-**Before deleting a network:** check its exact ID with the network team, every app owner **and a second person**. Check for connected VMs, gateways, firewall rules, replication and recovery plans. Save its settings. If anything uses it or you aren't sure, **keep it**. Get approval and follow Broadcom's guide for your version.
+Source: [Tier-1 gateways](https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/administration-guide/tier-1-gateways.html).
 
----
+## Connect to the Physical Network with BGP
 
-## Verify Segment Health
+Agree with the network team first: both AS numbers, both addresses, the password, and which routes each side sends.
 
-Confirms a segment is operationally UP and that VMs have connected logical ports. Run after creating a segment or when VMs report no network connectivity.
+1. **Networking → Tier-0 Gateways.** Use the three dots, then **Edit**.
+2. Open **BGP**. Enter your own AS number, turn BGP on, and **Apply**. You need this before you can add a neighbor.
+3. **BGP Neighbors → Set → Add BGP Neighbor.** Enter the address and AS number of the physical router.
+4. Use BFD only if the other side has it too. It notices a dead link faster.
+5. Set filters for what comes in and goes out.
+6. **Save**, and do the same for the second router.
 
-1. SSH to an NSX Manager or Edge node and open the NSX CLI.
-2. Check admin state and operational status — both must be UP.
-3. Confirm the VNI has been assigned.
-4. Check that logical ports exist for connected VMs.
+**Check** on each Edge node. First find the number (VRF) of the Tier-0 service router:
 
-```bash
-nsxcli
-get logical-switches | grep seg-prod-app
-get logical-switch <vni-or-uuid>
-# Check the admin state and VNI in the output
-```
-
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
-```
-
-```bash
-get logical-switch <id> | grep VNI
-```
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Segment ports (Policy API)
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/policy/api/v1/infra/segments/<segment-id>/ports"
-```
-
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
----
-
-## Configure a T1 Gateway
-
-Creates or updates a T1 gateway and configures route advertisement so that connected subnets are visible to the T0 gateway. Run when adding a new routing tier for an application zone.
-
-1. Create the T1 gateway object via the UI (Policy > Networking > Tier-1 Gateways > Add) or the API.
-2. Link it to the T0 gateway in the Linked Tier-0 Gateway field.
-3. Assign it to an edge cluster.
-4. Enable route advertisement for connected subnets.
-5. Optionally apply a DNS and DHCP profile.
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Verify existing route advertisement config (route_advertisement_types field)
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/policy/api/v1/infra/tier-1s/<t1-id>"
-
-# Enable TIER1_CONNECTED (PATCH replaces the whole route_advertisement_types list,
-# so include every type you want advertised)
-curl -s --cacert "$CA" -u admin \
-  -X PATCH \
-  -H "Content-Type: application/json" \
-  -d '{
-    "route_advertisement_types": ["TIER1_CONNECTED"]
-  }' \
-  "https://<nsx-manager>/policy/api/v1/infra/tier-1s/<t1-id>"
-```
-
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `{"error_code":404,"error_message":"The Tier-1 <t1-id> was not found"}` | Confirm the Tier-1 gateway ID exists by running `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/policy/api/v1/infra/tier-1s"` to list available gateways. |
-
----
-
-## Configure a T0 Gateway (BGP Peering)
-
-Adds or updates a BGP neighbor on the T0 gateway so NSX can exchange routes with the physical fabric (ToR switches). Run when onboarding a new edge node uplink or adding a second ToR for redundancy.
-
-1. Identify the T0 gateway ID and locale-service ID (usually `default`).
-2. Gather the ToR IP address, remote AS number, and MD5 key.
-3. Configure BFD to accelerate failure detection (recommended: 500 ms interval, multiplier 3).
-4. Apply the neighbor config via the Policy API.
-5. Verify BGP state from the Edge node CLI.
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Via Policy API. This changes BGP peering on a live Tier-0 gateway: get change approval and a
-# maintenance window. A wrong neighbor, AS number or key can drop routes. Replace <bgp-md5-key>
-# with the agreed key and keep it out of saved files and tickets
-curl -s --cacert "$CA" -u admin \
-  -X PATCH \
-  -H "Content-Type: application/json" \
-  -d '{
-    "display_name": "ToR-02",
-    "neighbor_address": "10.0.0.5",
-    "remote_as_num": "65000",
-    "bfd_config": {
-      "enabled": true,
-      "interval": 500,
-      "multiple": 3
-    },
-    "password": "<bgp-md5-key>"
-  }' \
-  "https://<nsx-manager>/policy/api/v1/infra/tier-0s/<t0-id>/locale-services/default/bgp/neighbors/tor-02"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `{"error_code":404,"error_message":"Tier-0 <t0-id> not found"}` | Replace `<t0-id>` with the actual Tier-0 gateway ID (verify with `curl -s --cacert "$CA" -u admin https://<nsx-manager>/policy/api/v1/infra/tier-0s`). |
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-vrf <tier0-vrf>
-get bgp neighbor summary | grep 10.0.0.5
-# State should be Established
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `% Invalid command` | Verify the syntax: `get bgp neighbor summary` (all peers) or `get bgp neighbor <neighbor-ip>` (one peer). |
-
----
-
-## Trigger Edge Node Failover
-
-!!! danger "Edge maintenance commands removed"
-    The old block put an edge node into maintenance mode, then **took it out again**. Only a comment said to wait until the work was finished. **If someone filled it in and ran it all, the node could have left maintenance mode too early.** **If someone put an edge node into or took one out of maintenance mode, contact the network team and Broadcom support straight away.** Say which node, what was run and when. Check traffic, routing and every edge node. **Don't change another node, or change this one's mode again**, until they agree it's safe. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
-
-```bash
-# View only. Run these in the edge node CLI
-get edge-cluster status
-get high-availability status
-```
-
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
-
-**Before an edge node goes into maintenance mode:**
-
-1. Check the exact node, its cluster and every gateway and service it runs with the network team.
-2. Check that the other nodes are healthy, can handle the traffic, and that routing works. **Don't assume there's a working standby.**
-3. Check which apps could be affected. Get approval, and plan when to stop and how to recover. Have Broadcom support contacts ready.
-4. Follow Broadcom's guide for your version, and change **one node at a time**. Test routing and app traffic before starting any work.
-5. **Taking the node out of maintenance mode is a separate change.** Finish the work, check the node and get approval first. Then test traffic again.
-
----
-
-## Create a DFW Security Policy
-
-Creates a new Distributed Firewall security policy container. Policies group related rules by application or purpose and control the order in which rules are evaluated. Run when onboarding a new application that requires its own firewall scope.
-
-1. Navigate to Security > Distributed Firewall > Add Policy, or use the API below.
-2. Set the policy name, scope (All for environment-wide, or limit to specific groups), and sequence number.
-3. Leave the policy empty initially — add rules as a separate step.
-4. Publish to push to the dataplane.
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-curl -s --cacert "$CA" -u admin \
-  -X PATCH \
-  -H "Content-Type: application/json" \
-  -d '{
-    "display_name": "policy-web-tier",
-    "category": "Application",
-    "stateful": true,
-    "sequence_number": 10
-  }' \
-  "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies/policy-web-tier"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
----
-
-## Add a Rule to a Security Policy
-
-Adds a firewall rule to an existing security policy. Run when opening a new application port or restricting traffic between groups.
-
-1. Identify the security policy ID and prepare the source/destination group paths.
-2. Define the service (port/protocol) — use a predefined service path or inline service entry.
-3. Set the action: `ALLOW`, `DROP`, or `REJECT`.
-4. Assign a sequence number lower than the default-deny rule.
-5. Publish changes.
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-curl -s --cacert "$CA" -u admin \
-  -X PATCH \
-  -H "Content-Type: application/json" \
-  -d '{
-    "display_name": "allow-web-to-app-443",
-    "sequence_number": 10,
-    "source_groups": ["/infra/domains/default/groups/sg-web-tier"],
-    "destination_groups": ["/infra/domains/default/groups/sg-app-tier"],
-    "services": ["/infra/services/HTTPS"],
-    "action": "ALLOW",
-    "logged": true
-  }' \
-  "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies/policy-web-tier/rules/allow-web-to-app-443"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-After adding rules, publish the policy:
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-curl -s --cacert "$CA" -u admin \
-  -X POST \
-  "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies/policy-web-tier?action=revise"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
----
-
-## Delete a DFW Rule via API
-
-Removes a specific firewall rule from a security policy. Run when a rule is no longer required or was added in error. Always verify connectivity before and after deletion.
-
-1. Confirm the policy ID and rule ID (visible in the NSX UI under Security > Distributed Firewall, or via a GET call).
-2. Record the rule definition as a rollback reference before deleting.
-3. Complete **every check below** and get approval. Then follow Broadcom's guide.
-4. Verify traffic behaviour with a traceflow test.
-
-
-!!! danger "Firewall rule delete command removed"
-    Deleting a firewall rule can **open or block access**. **If one may have been deleted, contact the security and network teams and app owners straight away.** Check who could connect, who did connect and what stopped working. Find the approved copy. **Don't recreate it or add a wider rule until they agree.** If someone may have got in without permission, **let the security team lead**. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
-
-**Before deleting a firewall rule:** check its owner and exact policy, order, groups and services. Check every other rule that affects the traffic. Save its settings securely, and plan how to undo the change. With the security team, test access that should work **and** access that should be blocked. Get approval, then follow Broadcom's guide for your version. **A missing rule doesn't prove that access is correct. Test it again.**
-
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-To see which rules remain, **then test access separately**:
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies/<policy-id>/rules" | \
-  python3 -c "import sys,json; [print(r['id'], r['display_name']) for r in json.load(sys.stdin)['results']]"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1` | Confirm authentication credentials are correct and the policy ID exists by testing with `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies" | head -20`. |
-
----
-
-## Create a Security Group (Tag-Based)
-
-Creates a dynamic security group whose membership is determined by NSX tags applied to VMs. Run when onboarding a new application tier that will be protected by DFW policies.
-
-1. Decide on the tag scope and value that will identify members (for example `tier:web`).
-2. Apply the tag to the relevant VMs (see Apply NSX Tags below).
-3. Create the group with a tag-based membership condition.
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Via API — create a group by tag
-curl -s --cacert "$CA" -u admin \
-  -X PATCH \
-  -H "Content-Type: application/json" \
-  -d '{
-    "display_name": "sg-web-tier",
-    "expression": [{
-      "resource_type": "Condition",
-      "member_type": "VirtualMachine",
-      "key": "Tag",
-      "operator": "EQUALS",
-      "value": "web-tier"
-    }]
-  }' \
-  "https://<nsx-manager>/policy/api/v1/infra/domains/default/groups/sg-web-tier"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-Verify membership after tagging VMs:
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/policy/api/v1/infra/domains/default/groups/sg-web-tier/members/virtual-machines"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
----
-
-## Apply NSX Tags to a VM (PowerCLI and API)
-
-Applies NSX tags to a virtual machine so that it joins tag-based dynamic security groups. Run when provisioning a new VM that must be protected by an existing DFW policy, or when migrating a VM between application tiers.
-
-Tags can be applied via PowerCLI (leverages vCenter tag objects) or directly via the NSX Fabric API using the VM's MoRef ID.
-
-**PowerCLI method:**
-
-```powershell
-# PowerCLI — assign NSX tag to a VM
-$vm = Get-VM "app-server-01"
-New-TagAssignment -Tag (Get-Tag -Name "app-tier") -Entity $vm
-```
-
-**NSX Fabric API method** (requires the VM MoRef ID, e.g. `vm-123`):
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-curl -s --cacert "$CA" -u admin \
-  -X POST \
-  -H "Content-Type: application/json" \
-  -d '{
-    "external_id": "<vm-moref-id>",
-    "tags": [{"scope": "tier", "tag": "app"}]
-  }' \
-  "https://<nsx-manager>/api/v1/fabric/virtual-machines?action=update_tags"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-After tagging, verify the VM appears in the target group:
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/policy/api/v1/infra/domains/default/groups/sg-app-tier/members/virtual-machines"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
----
-
-## Test DFW Rules with Traceflow
-
-Uses NSX Traceflow to inject a synthetic packet between two VMs and trace the path through the overlay, confirming whether DFW rules allow or drop it. Run after any DFW rule change to validate the expected outcome before closing the change record.
-
-1. Navigate to Plan & Troubleshoot > Traceflow in the NSX UI.
-2. Set the source VM and vNIC, destination VM IP or MAC, and the protocol/port.
-3. Click Trace — NSX injects one synthetic packet and shows per-hop results.
-4. Look for DELIVERED at the destination and confirm no unexpected DROP observations at any hop.
-
-Alternatively, test real connectivity from a VM after a rule change:
-
-```bash
-curl -v https://<dest-vm-ip>/
-# Or: telnet <dest-vm-ip> 443
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-For automated traceflow via API:
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Policy API: create (PUT) a traceflow from a segment port
-curl -s --cacert "$CA" -u admin \
-  -X PUT \
-  -H "Content-Type: application/json" \
-  -d '{
-    "segment_port_path": "/infra/segments/<segment-id>/ports/<port-id>",
-    "packet": {
-      "resource_type": "FieldsPacketData",
-      "transport_type": "UNICAST",
-      "ip_header": {"src_ip": "10.0.2.10", "dst_ip": "10.0.3.20", "protocol": 6, "ttl": 64},
-      "transport_header": {"tcp_header": {"src_port": 54321, "dst_port": 443}}
-    }
-  }' \
-  "https://<nsx-manager>/policy/api/v1/infra/traceflows/<traceflow-id>"
-
-# Read the hop-by-hop observations
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/policy/api/v1/infra/traceflows/<traceflow-id>/observations"
-```
-
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | Invalid source port | Verify the source segment port exists by running `curl -s --cacert "$CA" -u admin https://<nsx-manager>/policy/api/v1/infra/segments/<segment-id>/ports` and use its path. |
-
----
-
-## Configure SNAT / DNAT
-
-Configures Source NAT (SNAT) or Destination NAT (DNAT) rules on a T1 or T0 gateway. SNAT is used to masquerade private VM addresses behind a public IP for outbound traffic. DNAT is used to redirect inbound connections to a private VM. Run when exposing a new service externally or connecting a legacy application that requires a fixed source IP.
-
-**SNAT — translate outbound traffic from a subnet to a public IP:**
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-curl -s --cacert "$CA" -u admin \
-  -X PATCH \
-  -H "Content-Type: application/json" \
-  -d '{
-    "display_name": "snat-app-tier-outbound",
-    "action": "SNAT",
-    "source_network": "10.0.2.0/24",
-    "translated_network": "203.0.113.10",
-    "sequence_number": 10,
-    "enabled": true
-  }' \
-  "https://<nsx-manager>/policy/api/v1/infra/tier-1s/<t1-id>/nat/USER/nat-rules/snat-app-tier-outbound"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `{"error_code":404,"error_message":"Tier-1 <t1-id> not found"}` | Verify the Tier-1 gateway ID exists by running `curl -s --cacert "$CA" -u admin https://<nsx-manager>/policy/api/v1/infra/tier-1s` and confirm the correct ID. |
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-**DNAT — redirect inbound traffic from a public IP to a private VM:**
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-curl -s --cacert "$CA" -u admin \
-  -X PATCH \
-  -H "Content-Type: application/json" \
-  -d '{
-    "display_name": "dnat-public-web-01",
-    "action": "DNAT",
-    "destination_network": "203.0.113.11",
-    "translated_network": "10.0.2.50",
-    "sequence_number": 20,
-    "enabled": true
-  }' \
-  "https://<nsx-manager>/policy/api/v1/infra/tier-1s/<t1-id>/nat/USER/nat-rules/dnat-public-web-01"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-Verify NAT rules are active:
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/policy/api/v1/infra/tier-1s/<t1-id>/nat/USER/nat-rules"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
----
-
-## Renew NSX Manager Certificate (API)
-
-Replaces the TLS certificate presented by NSX Manager. Run when the existing certificate is within 30 days of expiry, or when replacing a self-signed certificate with a CA-signed one after initial deployment.
-
-1. Generate a CSR on NSX Manager or bring a pre-generated certificate and key pair.
-2. Import the certificate via the Trust API.
-3. Apply the imported certificate to the NSX Manager node.
-4. Verify the new certificate is served.
-
-```bash
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Step 1: make the request (CSR) on NSX. The private key stays inside NSX
-curl -sS --fail --cacert "$CA" -u admin -H "Content-Type: application/json" -d '{
-    "display_name": "nsx-api-cert",
-    "subject": {"attributes": [
-      {"key": "CN", "value": "nsx-manager.example.com"},
-      {"key": "O",  "value": "Example Corp"},
-      {"key": "OU", "value": "Infrastructure"},
-      {"key": "C",  "value": "US"},
-      {"key": "ST", "value": "CA"},
-      {"key": "L",  "value": "Palo Alto"}
-    ]},
-    "key_size": "4096",
-    "algorithm": "RSA",
-    "is_ca": false,
-    "extensions": {"subject_alt_names": {"dns_names": ["nsx-manager.example.com"]}}
-  }' "https://<nsx-manager>/api/v1/trust-management/csrs" > csr.json
-
-jq -r .id csr.json                       # the CSR ID, needed in step 3
-jq -r .pem_encoded csr.json > nsx.csr    # send this file to your CA
-```
-
-**Step 2:** your CA signs `nsx.csr`. Ask for the full chain in PEM format, with the server certificate first.
-
-```bash
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# Step 3: import the signed chain for that CSR. You need no private key here
-jq -n --rawfile pem signed-chain.pem '{pem_encoded: $pem}' |
-  curl -sS --fail --cacert "$CA" -u admin -H "Content-Type: application/json" -d @- \
-  "https://<nsx-manager>/api/v1/trust-management/csrs/<csr-id>?action=import" |
-  jq -r '.results[] | "\(.id)  \(.display_name)"'    # the certificate ID, needed in step 4
-
-# Step 4: check the certificate first
-curl -sS --fail --cacert "$CA" -u admin \
-  "https://<nsx-manager>/api/v1/trust-management/certificates/<cert-id>?action=validate"
-
-# Step 5: use it for the API and web page of ONE manager node. Repeat for each node
-curl -sS --fail --cacert "$CA" -u admin -X POST \
-  "https://<nsx-manager>/api/v1/trust-management/certificates/<cert-id>?action=apply_certificate&service_type=API&node_id=<node-id>"
-```
-
-- **Names:** the certificate must contain the name or address of the node. A certificate for one node doesn't fit another one.
-- **Virtual IP:** its certificate has `service_type=MGMT_CLUSTER` and no `node_id`. Set the virtual IP first.
-- **Afterwards:** other systems that saved the old certificate, such as vCenter plug-ins and backup tools, can need the new one.
-
-```bash
-# Step 6: check that the new certificate is used
-echo | openssl s_client -connect <nsx-manager>:443 2>/dev/null | openssl x509 -noout -dates -subject
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `unable to load certificate` | Ensure the NSX Manager API is responding on port 443 by running `curl --cacert "$CA" https://<nsx-manager>:443/api/v1/cluster` first. |
-
----
-
-## Configure NSX Backup
-
-Configures automated backups of NSX Manager configuration to an SFTP server. Run during initial NSX deployment and whenever the backup target changes. NSX backs up policy, manager, and cluster configuration.
-
-1. Prepare an SFTP server with a dedicated backup user and directory.
-2. Configure the backup target on NSX Manager.
-3. Set the backup schedule (recommended: daily at a low-traffic window).
-4. Trigger an on-demand backup to confirm the connection.
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Configure SFTP backup target
-curl -s --cacert "$CA" -u admin \
-  -X PUT \
-  -H "Content-Type: application/json" \
-  -d '{
-    "server": {
-      "host": "backup.example.com",
-      "port": 22,
-      "protocol": "sftp",
-      "directory_path": "/nsx-backups"
-    },
-    "authentication": {
-      "username": "nsx-backup",
-      "password": "<sftp-password>"
-      "authentication_scheme": "PASSWORD"
-    },
-    "inventory_summary_interval": 300
-  }' \
-  "https://<nsx-manager>/api/v1/cluster/backups/config"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Set backup schedule — daily at 02:00
-curl -s --cacert "$CA" -u admin \
-  -X PUT \
-  -H "Content-Type: application/json" \
-  -d '{
-    "backup_schedule": {
-      "resource_type": "IntervalBackupSchedule",
-      "interval": 86400
-    }
-  }' \
-  "https://<nsx-manager>/api/v1/cluster/backups/config"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Trigger an on-demand backup immediately
-curl -s --cacert "$CA" -u admin \
-  -X POST \
-  "https://<nsx-manager>/api/v1/cluster?action=backup_to_remote"
-```
-
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# List available backups to confirm success
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/api/v1/cluster/restore/backuptimestamps"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
----
-
-!!! danger "Wipes current NSX configuration — use only after catastrophic failure"
-    NSX restore **overwrites the entire current NSX configuration** with the backup state. All changes made after the backup timestamp are permanently lost. This procedure is for disaster recovery only — not for config rollback. Coordinate with the network team before initiating. Ensure the backup timestamp is valid and all dependent services (VMs, NSX-T segments, DFW rules) are accounted for in the chosen backup.
-
-## Restore NSX from Backup
-
-!!! danger "Restore steps removed"
-    The old steps reused the original system's address without checking that it was off the network. They chose the newest backup and started a restore that **replaces the current NSX settings**. They also put a password in commands and skipped certificate checks. **If a restore may be running, don't stop it or start another.** Contact the NSX, VCF, network and backup teams, plus Broadcom support, straight away. Say which system and backup were used, what was run and when. Don't restart, turn on, turn off, delete or replace any old or new copy. **Don't change networks, firewall rules, routing or DNS until support agrees.** Protect newer settings, every backup and the logs. Keep anything needed to open the backups. **If a password or backup passphrase may have been exposed, let the security team lead.** Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
-
-**Before any NSX restore:**
-
-1. Get Broadcom support to confirm that NSX can't be safely recovered another way. **A restore replaces the current NSX settings.**
-2. List every old and new manager. Keep the original copies. **Two systems with the same address can interfere with each other.** Agree with support and the network team which ones may be turned on or connected, and when. Don't turn one off or delete it just to free up an address.
-3. Choose the exact backup with support. **The newest one may not be the right one.** Check its version, date, storage location and passphrase, and what's changed since it was made. Protect newer settings.
-4. Check how this affects networks, firewall rules, VPNs, load balancers, vCenter, hosts and edge nodes. Test the plan in a safe, separate place if you can. Plan how to recover, and when to stop.
-5. Get approval, then follow Broadcom's guide for your exact version. Never put passwords or a passphrase in a command, file, ticket or chat.
-6. Afterwards, check **every** manager, host, edge node, network and firewall rule with support. Test access that should work **and** access that should be blocked, then make a new backup. **A SUCCESS message doesn't prove that apps are working.**
-
----
-
-## Collect NSX Support Bundle
-
-Collects diagnostic logs and system state from all NSX Manager and Edge nodes into a single archive for VMware Support or internal root-cause analysis. Run when opening a support ticket or investigating a complex failure.
-
-1. Initiate the support bundle collection via API or UI (Support > Support Bundle).
-2. Specify which nodes to include — always include all managers and the affected Edge nodes.
-3. Wait for collection to complete (typically 2–10 minutes depending on cluster size).
-4. Save the archive: the API call returns the bundle as the response body (or set `remote_file_server` in the request to copy it to an SFTP server).
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Collect a support bundle for the listed node UUIDs (logs from the last 7 days)
-# and save the returned archive
-curl -s --cacert "$CA" -u admin \
-  -X POST \
-  -H "Content-Type: application/json" \
-  -d '{
-    "nodes": ["<manager-node-uuid>", "<edge-node-uuid>"],
-    "log_age_limit": 7
-  }' \
-  -o nsx_support_archive.tar \
-  "https://<nsx-manager>/api/v1/administration/support-bundles?action=collect"
-```
-
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
----
-
-## Change Control Record — Pre and Post Verification
-
-Documents the pre-change and post-change verification steps required for any NSX change. A completed change record must be attached to every CR before the change window is closed.
-
-**Before the change:**
-
-1. Raise a CR in the ITSM tool and record the planned change, rollback procedure, and test plan.
-2. Capture the current BGP neighbour state.
-3. Run a traceflow for each traffic flow that the change may affect.
-4. Capture existing DFW rule counts as a baseline.
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Pre-change — capture BGP state
-vrf <tier0-vrf>
+```text
+get logical-routers
+vrf <number>
 get bgp neighbor summary
-
-# Pre-change — capture transport node state
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/api/v1/transport-nodes/status" | \
-  jq .   # up_count, down_count, degraded_count and unknown_count
-
-# Pre-change — capture DFW rule count per policy
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies" | \
-  python3 -c "import sys,json; [print(p['id'], p.get('rule_count','?')) for p in json.load(sys.stdin)['results']]"
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+The state must be `Established` for every neighbor.
 
-**After the change:**
+!!! warning "If all neighbors are down, the gateway goes down"
+    With BGP and no working neighbor, the gateway on that Edge node stops. Also, if the gateway firewall blocks everything by default, **add a rule that allows BGP**, and BFD if you use it.
 
-1. Re-run the same traceflow tests and confirm DELIVERED status.
-2. Verify BGP is still Established with all neighbours.
-3. Confirm no new CRITICAL alarms have appeared.
-4. Record pass/fail evidence in the CR and close.
+Source: [NSX 4.2 guide, Configure BGP](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/nsx/nsx/vmware-nsx-4-2.pdf).
 
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Post-change — verify BGP neighbours still Established
-vrf <tier0-vrf>
-get bgp neighbor summary
+## Tag VMs and Make a Group
 
-# Post-change — check for new alarms
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/api/v1/alarms?status=OPEN&severity=CRITICAL"
+Rules with groups are easier to keep right than rules with addresses.
 
-# Post-change — confirm transport node health
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/api/v1/transport-nodes/status"
-```
+!!! danger "NSX tags are not vCenter tags"
+    PowerCLI's `New-TagAssignment` sets a **vCenter** tag. NSX groups don't see it, so the group stays empty and **the rule protects nothing**. Older versions of this page got this wrong. Look at the members of your groups if you used it.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `401 Unauthorized` | Verify NSX Manager credentials in the `-u admin` parameter match current admin account and are URL-encoded if they contain special characters. |
+**Tag a VM:**
 
-Connectivity test from a workload VM:
+1. **Inventory → Virtual Machines.** Use the three dots next to the VM, then **Edit**.
+2. Enter the tag, for example `web`, and a scope, for example `app`. Click **Add Item(s)**, then **Save**.
 
-```bash
-curl -v https://<dest-vm-ip>/
-# Or: telnet <dest-vm-ip> 443
-```
+**Make the group:**
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+1. **Inventory → Groups → Add Group.** Enter a name, then click **Set**.
+2. **Add Criterion:** *Virtual Machine*, *Tag*, *Equals*, and then tag and scope.
+3. **Apply**, then **Save**.
+4. Click **View Members**. **Every VM you expect must be in the list, and no other.**
 
-## Configure a Load Balancer
+Never give a VM the tag `Edge_NSGroup`. NSX uses it for Edge VMs, and they're left out of the firewall.
 
-NSX load balancer supports L4 (TCP/UDP) and L7 (HTTP/HTTPS) with virtual servers, server pools, and health monitors. The Manager API load balancer paths (`loadbalancer/...`) are not in the NSX 9.1 API; use the Policy API (PATCH creates or updates an object with the ID in the URL).
+Sources: [Groups](https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/administration-guide/inventory/add-a-group.html), [vDefend Firewall 4.2 guide](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/security-and-load-balancing/vdefend/vdefend-firewall/vmware-vdefend-firewall-4-2.pdf).
 
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# 1. Create a server pool
-curl -s --cacert "$CA" -u admin -X PATCH \
-  "https://<nsx-manager>/policy/api/v1/infra/lb-pools/web-pool" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "display_name": "web-pool",
-    "algorithm": "ROUND_ROBIN",
-    "members": [
-      {"ip_address": "<member-1-ip>", "port": "443", "weight": 1},
-      {"ip_address": "<member-2-ip>", "port": "443", "weight": 1}
-    ]
-  }'
+## Add a Firewall Rule
 
-# 2. Create an LB service attached to a T1 gateway
-curl -s --cacert "$CA" -u admin -X PATCH \
-  "https://<nsx-manager>/policy/api/v1/infra/lb-services/web-lb-service" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "display_name": "web-lb-service",
-    "connectivity_path": "/infra/tier-1s/<t1-gateway-id>",
-    "size": "SMALL"
-  }'
+Rules are read from top to bottom, and the categories from left to right. The first rule that fits decides.
 
-# 3. Create a virtual server on that LB service
-curl -s --cacert "$CA" -u admin -X PATCH \
-  "https://<nsx-manager>/policy/api/v1/infra/lb-virtual-servers/web-vs" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "display_name": "web-vs",
-    "ip_address": "<vip-ip>",
-    "ports": ["443"],
-    "pool_path": "/infra/lb-pools/web-pool",
-    "lb_service_path": "/infra/lb-services/web-lb-service",
-    "application_profile_path": "/infra/lb-app-profiles/<app-profile-id>",
-    "enabled": true
-  }'
+1. **Security → Distributed Firewall.** Choose the category. Normal app rules belong in **Application**.
+2. **Add Policy**, and enter a name. A policy is a folder for rules.
+3. Select the policy, **Add Rule**, and enter a name.
+4. Set **Sources**, **Destinations** and **Services**. *Any* in all three means all traffic.
+5. **Applied To:** choose the groups the rule is for. The default is every VM. A group with only IP addresses **doesn't work** here. What you set on the policy wins over the rule.
+6. **Action:** *Allow*, *Drop* (silent) or *Reject* (the sender gets an answer).
+7. Use the gear icon to turn on **Logging** for the first days. It's off by default.
+8. **Publish.**
 
-# 4. Verify LB service status
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/policy/api/v1/infra/lb-services/web-lb-service/detailed-status"
-```
+!!! tip "Before you block"
+    Put the allow rules in first, with logging. Look at the log for some days. Only then change the last rule to *Drop*. Make sure that vCenter, DNS and your backup still get through.
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
+The log is on the ESX host, in `/var/log/dfwpktlogs.log`.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | Virtual server rejected because a path does not exist | Create the pool and LB service first, and use their policy paths (`/infra/lb-pools/<id>`, `/infra/lb-services/<id>`). |
-    | VIP address conflict | Choose a VIP address that is not already assigned to another virtual server or resource. |
+Source: [vDefend Firewall 4.2 guide](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/security-and-load-balancing/vdefend/vdefend-firewall/vmware-vdefend-firewall-4-2.pdf).
 
-Health monitor for HTTPS:
+## Undo a Firewall Change
 
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-curl -s --cacert "$CA" -u admin -X PATCH \
-  "https://<nsx-manager>/policy/api/v1/infra/lb-monitor-profiles/https-monitor" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "display_name": "https-monitor",
-    "resource_type": "LBHttpsMonitorProfile",
-    "interval": 5,
-    "timeout": 15,
-    "fall_count": 3,
-    "rise_count": 2,
-    "request_url": "/health",
-    "request_method": "GET",
-    "response_status_codes": [200]
-  }'
-# Then reference it from the pool: "active_monitor_paths": ["/infra/lb-monitor-profiles/https-monitor"]
-```
+NSX saves the whole rule set **every time you publish**. It keeps the last 100.
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
+1. **Security → Distributed Firewall → Saved Drafts.** Remove all filters, and any changes you haven't published.
+2. Choose the draft from before the change, then **View Details**. **Read what will change.** Rules that others made later are undone too.
+3. **Load**, then **Publish**.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+For one rule only, **disable** it with its switch and publish. That's safer than deleting it. Delete it some days later.
 
-## Configure IPsec VPN
+Source: [vDefend Firewall 4.2 guide](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/security-and-load-balancing/vdefend/vdefend-firewall/vmware-vdefend-firewall-4-2.pdf).
 
-Policy-based IPsec VPN between NSX T0 and a remote peer (on-prem firewall or cloud gateway). The Manager API IPsec paths (`vpn/ipsec/...`) are not in the NSX 9.1 API; use the Policy API.
+## Test with Traceflow
 
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# 1. Create IKE profile (IKEv2 recommended)
-curl -s --cacert "$CA" -u admin -X PATCH \
-  "https://<nsx-manager>/policy/api/v1/infra/ipsec-vpn-ike-profiles/ike-profile-aes256" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "ike_version": "IKE_V2",
-    "encryption_algorithms": ["AES_256"],
-    "digest_algorithms": ["SHA2_256"],
-    "dh_groups": ["GROUP14"],
-    "sa_life_time": 86400
-  }'
+Traceflow sends a test packet and shows where it stops.
 
-# 2. Create tunnel profile
-curl -s --cacert "$CA" -u admin -X PATCH \
-  "https://<nsx-manager>/policy/api/v1/infra/ipsec-vpn-tunnel-profiles/tunnel-profile-aes256" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "encryption_algorithms": ["AES_256"],
-    "digest_algorithms": ["SHA2_256"],
-    "dh_groups": ["GROUP14"],
-    "sa_life_time": 3600,
-    "enable_perfect_forward_secrecy": true
-  }'
+1. **Plan & Troubleshoot → Traffic Analysis → Traceflow → Get Started.**
+2. Choose the protocol. Use **TCP and the real port**, not only ping. A firewall can allow one and block the other.
+3. Choose the source and destination VMs, and start.
+4. *Delivered* is good. *Dropped* shows where, and for the firewall also **the number of the rule**.
 
-# 3. Create the IPSec VPN service on the T0 locale-service
-VPN="https://<nsx-manager>/policy/api/v1/infra/tier-0s/<t0-id>/locale-services/<locale-service-id>/ipsec-vpn-services/vpn-svc"
-curl -s --cacert "$CA" -u admin -X PATCH "$VPN" \
-  -H "Content-Type: application/json" -d '{"enabled": true}'
+The VM itself never gets the packet. So *Delivered* doesn't prove that the app answers. It doesn't work for networks that HCX has extended.
 
-# 4. Create local endpoint (T0 uplink IP)
-curl -s --cacert "$CA" -u admin -X PATCH "$VPN/local-endpoints/local-endpoint" \
-  -H "Content-Type: application/json" \
-  -d '{"local_address": "<t0-uplink-ip>", "local_id": "<t0-uplink-ip>"}'
+Source: [NSX 4.2 guide, Perform a Traceflow](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/nsx/nsx/vmware-nsx-4-2.pdf).
 
-# 5. Create the policy-based IPsec session (peer details are part of the session)
-curl -s --cacert "$CA" -u admin -X PATCH "$VPN/sessions/vpn-to-onprem" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "resource_type": "PolicyBasedIPSecVpnSession",
-    "peer_address": "<remote-peer-ip>",
-    "peer_id": "<remote-peer-ip>",
-    "authentication_mode": "PSK",
-    "psk": "<pre-shared-key>",
-    "ike_profile_path": "/infra/ipsec-vpn-ike-profiles/ike-profile-aes256",
-    "tunnel_profile_path": "/infra/ipsec-vpn-tunnel-profiles/tunnel-profile-aes256",
-    "local_endpoint_path": "/infra/tier-0s/<t0-id>/locale-services/<locale-service-id>/ipsec-vpn-services/vpn-svc/local-endpoints/local-endpoint",
-    "rules": [{
-      "id": "rule-1",
-      "sources": [{"subnet": "<local-cidr>"}],
-      "destinations": [{"subnet": "<remote-cidr>"}]
-    }],
-    "enabled": true
-  }'
+## Add a NAT Rule
 
-# 6. Verify tunnel status
-curl -s --cacert "$CA" -u admin "$VPN/sessions/vpn-to-onprem/detailed-status"
-```
+| Type | Use |
+|---|---|
+| SNAT | VMs go out with another address |
+| DNAT | The outside reaches a VM through another address |
+| No SNAT, No DNAT | Exceptions |
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
-## Add a Transport Zone
+On a Tier-0 in active-active mode, only *Reflexive* is possible.
 
-Transport zones define the scope of logical switching and routing across NSX transport nodes.
+1. **Networking → NAT.** Choose the gateway, then **Add NAT Rule**.
+2. **SNAT:** *Source* is the inside network, *Translated IP* the outside address.
+3. **DNAT:** *Destination* is the outside address, *Translated IP* the VM.
+4. **Priority:** the **lower** number wins. Give exceptions a lower number than the other rules.
+5. **Firewall:** choose which address the gateway firewall looks at. *Bypass* skips the firewall.
+6. **Save**, and test from outside.
 
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Create an overlay transport zone (for GENEVE-encapsulated segments)
-curl -s --cacert "$CA" -u admin -X POST \
-  "https://<nsx-manager>/api/v1/transport-zones" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "display_name": "tz-overlay-prod",
-    "description": "Production overlay transport zone",
-    "transport_type": "OVERLAY",
-    "host_switch_name": "nsxHostSwitch",
-    "is_default": false
-  }'
+The Tier-1 must advertise its NAT addresses. See [Tier-1 gateway](#add-a-tier-1-gateway).
 
-# Create a VLAN transport zone (for uplinks to physical network)
-curl -s --cacert "$CA" -u admin -X POST \
-  "https://<nsx-manager>/api/v1/transport-zones" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "display_name": "tz-vlan-uplink",
-    "transport_type": "VLAN",
-    "host_switch_name": "nsxHostSwitch"
-  }'
+Source: [NAT](https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/administration-guide/network-address-translation.html).
 
-# List all transport zones
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/api/v1/transport-zones" | jq '.results[] | {name: .display_name, type: .transport_type, id: .id}'
+## Add an IPsec VPN
 
-# Verify the zones as seen by the Policy API
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/policy/api/v1/infra/sites/default/enforcement-points/default/transport-zones"
-```
+Both sides must have **exactly the same** settings: IKE version, encryption, key, and the networks.
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
+1. **NAT first.** If you add a NAT rule after the VPN, the tunnel stays down until you restart the VPN.
+2. **Networking → VPN → VPN Services → Add Service → IPSec.** Choose the gateway.
+3. **Local Endpoints:** add the address that the other side connects to.
+4. **IPSec Sessions → Add IPSec Session.** *Policy Based* for fixed networks. *Route Based* if you want to use BGP over the tunnel.
+5. Enter the address and ID of the other side, the networks, and the key. Keep the key out of tickets and chats.
+6. **Save**, and check that the status is *Up*. Then test with a real VM, in both directions.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+Source: [NSX 4.2 guide, IPSec VPN](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/nsx/nsx/vmware-nsx-4-2.pdf).
 
-After adding a transport zone, add it to the host switch profile of the transport node profile, then re-apply to affected clusters.
+## Load Balancer
+
+**Don't build new things on the built-in NSX load balancer.** Broadcom says that general load balancing is no longer part of VCF, and points to **Avi Load Balancer**. For one you already have, look under **Networking → Load Balancing**. Check your license and plan the move.
+
+Source: [NSX 4.2 release notes and guide](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/nsx/nsx/vmware-nsx-4-2.pdf).
+
+## Replace a Certificate
+
+1. **System → Certificates.** Look at the dates and at *Where Used*.
+2. Select the certificate, then **Actions → Replace Certificates**. From 4.2.4, **Replace Expiring** selects the ones with less than 30 days left.
+3. Choose where the new one comes from, for example your own CA with a request (CSR) made in NSX.
+4. Check the names in it: **every manager and the virtual IP**, or a wildcard. From 4.2, one certificate can serve them all.
+5. Open NSX Manager again in a new window, and look at the certificate.
+6. Check other systems that saved the old one, for example vCenter, VCF and backup or monitoring tools.
+
+Source: [Certificates](https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/administration-guide/certificates.html).
+
+??? note "With the API"
+
+    ```bash
+    CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+    # curl asks for the password (-u with a user name only), so it stays out of the command and history
+    # Step 1: make the request (CSR) on NSX. The private key stays inside NSX
+    curl -sS --fail --cacert "$CA" -u admin -H "Content-Type: application/json" -d '{
+        "display_name": "nsx-api-cert",
+        "subject": {"attributes": [
+          {"key": "CN", "value": "nsx-manager.example.com"},
+          {"key": "O",  "value": "Example Corp"},
+          {"key": "OU", "value": "Infrastructure"},
+          {"key": "C",  "value": "US"},
+          {"key": "ST", "value": "CA"},
+          {"key": "L",  "value": "Palo Alto"}
+        ]},
+        "key_size": "4096",
+        "algorithm": "RSA",
+        "is_ca": false,
+        "extensions": {"subject_alt_names": {"dns_names": ["nsx-manager.example.com"]}}
+      }' "https://<nsx-manager>/api/v1/trust-management/csrs" > csr.json
+
+    jq -r .id csr.json                       # the CSR ID, needed in step 3
+    jq -r .pem_encoded csr.json > nsx.csr    # send this file to your CA
+    ```
+
+    **Step 2:** your CA signs `nsx.csr`. Ask for the full chain in PEM format, with the server certificate first.
+
+    ```bash
+    CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
+    # Step 3: import the signed chain for that CSR. You need no private key here
+    jq -n --rawfile pem signed-chain.pem '{pem_encoded: $pem}' |
+      curl -sS --fail --cacert "$CA" -u admin -H "Content-Type: application/json" -d @- \
+      "https://<nsx-manager>/api/v1/trust-management/csrs/<csr-id>?action=import" |
+      jq -r '.results[] | "\(.id)  \(.display_name)"'    # the certificate ID, needed in step 4
+
+    # Step 4: check the certificate first
+    curl -sS --fail --cacert "$CA" -u admin \
+      "https://<nsx-manager>/api/v1/trust-management/certificates/<cert-id>?action=validate"
+
+    # Step 5: use it for the API and web page of ONE manager node. Repeat for each node
+    curl -sS --fail --cacert "$CA" -u admin -X POST \
+      "https://<nsx-manager>/api/v1/trust-management/certificates/<cert-id>?action=apply_certificate&service_type=API&node_id=<node-id>"
+    ```
+
+    - **Names:** the certificate must contain the name or address of the node. A certificate for one node doesn't fit another one.
+    - **Virtual IP:** its certificate has `service_type=MGMT_CLUSTER` and no `node_id`. Set the virtual IP first.
+    - **Afterwards:** other systems that saved the old certificate, such as vCenter plug-ins and backup tools, can need the new one.
+
+    ```bash
+    # Step 6: check that the new certificate is used
+    echo | openssl s_client -connect <nsx-manager>:443 2>/dev/null | openssl x509 -noout -dates -subject
+    ```
 
 ## Put an Edge Node into Maintenance Mode
 
-!!! danger "Edge maintenance commands removed"
-    The old block checked one other edge node, but **didn't stop if it wasn't ready**. It put a node into maintenance mode and later **took it out again without waiting for the work to finish**. Listing gateway names **didn't prove that traffic was working**. It also put a password in commands and skipped certificate checks. **If someone put an edge node into or took one out of maintenance mode, contact the network team and Broadcom support straight away.** Say which node, what was run and when. Check traffic, routing and every edge node. **Don't change another node, or change this one's mode again**, until they agree it's safe. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If the password may have been exposed, let the security team lead.** This is general safety guidance. It wasn't checked against a Broadcom guide.
+Maintenance mode **moves all gateways away from this node**. Services that keep connections, such as NAT and VPN, can be interrupted for a moment.
 
-```bash
-# View only. Run these in the edge node CLI
-get edge-cluster status
-get high-availability status
-```
+1. Choose the node with the **standby** gateways if you can. Then less moves. Check on the node:
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
+    ```text
+    get edge-cluster status
+    get logical-routers
+    vrf <number>
+    get high-availability status
+    ```
 
-**Before an edge node goes into maintenance mode:**
+2. **Every other node in the cluster must be up**, with working BGP. If not, stop here.
+3. **System → Fabric → Nodes → Edge Transport Nodes.** Select the node, then **Actions → NSX Maintenance Mode**.
+4. Check that the gateways are active on another node, and that an app still works. Then do your work.
+5. Take the node out of maintenance mode the same way.
+6. Wait until `get bgp neighbor summary` shows `Established` again. **Only then do the next node.**
 
-1. Check the exact node, its cluster and every gateway and service it runs with the network team.
-2. Check that the other nodes are healthy, can handle the traffic, and that routing works. **Don't assume there's a working standby.**
-3. Check which apps could be affected. Get approval, and plan when to stop and how to recover. Have Broadcom support contacts ready.
-4. Follow Broadcom's guide for your version, and change **one node at a time**. Test routing and app traffic before starting any work.
-5. **Taking the node out of maintenance mode is a separate change.** Finish the work, check the node and get approval first. Then test traffic again.
+`get maintenance-mode` on the node shows the current state.
 
-## NSX Manager Cluster Health and Pre-Upgrade Validation
+!!! warning "A node went into maintenance mode by itself"
+    That can happen when the node has a problem, or when an upgrade on it failed. **Find the reason before you take it out.** Start with the alarms and `get edge-cluster history state`.
 
-!!! danger "Pre-upgrade commands removed"
-    The old block **started new checks**, then counted failures straight away. A result of `0` could mean that **the checks hadn't finished**. Other counts didn't prove that every node had been checked. It also put a password in commands and skipped certificate checks. **If these results helped approve an upgrade, check everything again.** **If an upgrade, upload or check may be running, don't stop it, retry it or start another.** Contact the NSX team and Broadcom support. Check its status, the managers, edge nodes, hosts and traffic. Don't restart anything. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If the password may have been exposed, let the security team lead.** This is general safety guidance. It wasn't checked against a Broadcom guide.
+Source: [NSX 4.2 guide, NSX Maintenance Mode](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/nsx/nsx/vmware-nsx-4-2.pdf).
 
-**Before any NSX upgrade:**
+## Add a Host to NSX
 
-1. Use Broadcom's guide for your exact version. Make a list of **every** manager, edge node and host, then check each one by name. **A total of `0` isn't enough.**
-2. Check alarms, running tasks, routing, firewall rules and real traffic. Plan how to spot and fix problems.
-3. Check that a recent backup worked. Keep its passphrase safe and, with Broadcom support, make sure the recovery plan has been tested.
-4. Get approval before starting the official pre-checks. Wait until they've **finished**, then check the time and result of each one. Fix every failure.
-5. **If a result is old, blank, incomplete or shows an error, the check failed. Don't start the upgrade.** Contact Broadcom support if you aren't sure.
+If the cluster has a **transport node profile**, a new host in it gets NSX by itself. Just watch it. With VCF, add the host with VCF.
 
----
+1. Before: the host is in the right vCenter cluster and on its distributed switch (VDS). The MTU is at least **1,700** on the VDS and on the physical switches.
+2. Put the host in the cluster, and leave it in maintenance mode.
+3. **System → Fabric → Hosts.** Wait until it shows *Success*.
+4. No profile? Use **System → Quick Start → Prepare Clusters for Networking and Security**. It prepares the **whole cluster**.
+5. Test the tunnel network from the host. The `-d` and the size check the MTU too:
 
-## Upgrade NSX
+    ```bash
+    vmkping -I vmk10 -S vxlan -d -s 1572 <tunnel address of another host>
+    ```
 
-**Don't start until every check above has finished, passed and been approved.** Old or blank results don't count.
+6. Move **one** test VM there. Check its network and a firewall rule, then end maintenance mode for the rest.
 
-!!! warning "Upgrade order is mandatory: NSX Manager → Edge Nodes → Transport Nodes"
-    Upgrading components out of order results in version incompatibilities that may take the data plane offline. NSX Manager must reach the new version first; Edge Nodes second (critical traffic path); ESXi Transport Nodes last (one host at a time, rolling). Never invert this order.
+`vmk10` is the usual first tunnel adapter. `esxcli network ip interface list` shows yours.
 
-### Step 1 — Upload the Upgrade Bundle
+Source: [NSX 4.2 guide, Prepare ESXi cluster hosts](https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/nsx/nsx/vmware-nsx-4-2.pdf).
 
-1. Download the NSX upgrade bundle (`.mub` file) from the Broadcom portal
-2. NSX Manager UI → **System → Lifecycle Management → Upgrade**
-3. Click **Upload Bundle** — upload the `.mub` file; NSX Manager verifies the SHA checksum
-4. Wait for the upload to complete — large bundles (>3 GB) may take 10–20 minutes
+## Collect Logs for Support
 
+1. Sign in with the **local** `admin` account: `https://<manager>/login.jsp?local=true`.
+2. **System → Support Bundle.** Choose all managers, and the Edge nodes and hosts with the problem.
+3. Limit the days, so that it gets smaller. Start, wait, and **Download**.
 
-!!! danger "Upgrade file download command removed"
-    The old command told NSX to **download an upgrade file from a web address**. The page had already explained how to upload the file, so this could have started a second transfer. It also put a password in the command and skipped the certificate check. **If an upgrade, upload or check may be running, don't stop it, retry it or start another.** Contact the NSX team and Broadcom support. Check its status, the managers, edge nodes, hosts and traffic. Don't restart anything. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. If the file may have come from the wrong place, don't use it, and tell the security team. This is general safety guidance. It wasn't checked against a Broadcom guide.
+Core files and audit logs **can contain passwords or keys**. Leave them out unless support asks for them.
 
-**Choose one approved way to add the file.** Check its source, version and checksum against Broadcom's details. Make sure nothing else is running. **Don't start the upgrade until every check passes and it's approved.**
-
-### Step 2 — Upgrade NSX Manager Cluster
-
-![Step 2 — Upgrade NSX Manager Cluster](../../../../../assets/nsx-proc-step-2-upgrade-nsx-manager-cluster.svg)
-
-1. **System → Lifecycle Management → Upgrade → Upgrade Coordinator**
-2. Click **Upgrade** next to the Management Plane (NSX Manager nodes)
-3. NSX upgrades each Manager node in a rolling fashion (one at a time) — the UI becomes briefly unavailable during each node's restart (1–3 minutes)
-4. Monitor via the Upgrade Coordinator status panel; all Manager nodes must show the new version before proceeding
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Verify all Manager nodes are on the new version
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/api/v1/cluster/nodes" | \
-  jq '.results[] | {name: .fqdn, version: .version}'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index string with string "fqdn"` | Verify the API response structure matches your NSX version by running `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/cluster/nodes"` without jq to inspect raw JSON. |
-
-### Step 3 — Upgrade Edge Nodes
-
-1. Upgrade Coordinator → **Edge Nodes**
-2. Select the Edge cluster(s) to upgrade — NSX upgrades one Edge node at a time within each cluster; during the upgrade of one node, the other handles traffic (requires N+1 sizing)
-3. Click **Upgrade** — monitor per-node progress in the Upgrade Coordinator
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Verify Edge node versions post-upgrade
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/api/v1/upgrade/nodes?component_type=EDGE" | \
-  jq '.results[] | {name: .display_name, version: .component_version}'
-```
-
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index number with string "display_name"` | Verify the API response structure matches your NSX version; use `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/upgrade/nodes?component_type=EDGE" | jq '.'` to inspect raw output first. |
-
-### Step 4 — Upgrade ESXi Transport Nodes
-
-1. Upgrade Coordinator → **Host Transport Nodes**
-2. Select the upgrade group (by cluster); configure per-group parallelism (default: 1 host at a time)
-3. Click **Upgrade** — NSX places each ESXi host in maintenance mode, upgrades the NSX VIBs, reboots the host, and exits maintenance mode before starting the next host
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Monitor host upgrade status
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/api/v1/upgrade/nodes?upgrade_run_id=<run-id>" | \
-  jq '.results[] | {node: .display_name, status: .status}'
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Cannot index number with string "display_name"` | Verify the upgrade_run_id is valid and the API response contains a `results` array; check with `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/upgrade/nodes?upgrade_run_id=<run-id>"` first. |
-
-### Step 5 — Post-Upgrade Validation
-
-!!! danger "Post-upgrade commands removed"
-    The old block **started another pre-upgrade check**, then looked at the failures straight away. The results could have been old, or blank because the check hadn't finished. **A blank list doesn't prove that everything is healthy.** It also put a password in commands and skipped certificate checks. **If an upgrade, upload or check may be running, don't stop it, retry it or start another.** Contact the NSX team and Broadcom support. Check its status, the managers, edge nodes, hosts and traffic. Don't restart anything. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. If these results helped approve the upgrade, check it again. **If the password may have been exposed, let the security team lead.** This is general safety guidance. It wasn't checked against a Broadcom guide.
-
-**After an upgrade:** use Broadcom's guide for your version to check that it's finished. Check every manager, edge node and host, plus alarms, backups and real traffic. Look at the time of each result. **If one is old, blank, incomplete or shows an error, the check failed.**
-
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON` | Verify NSX Manager is responding with valid JSON by testing `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/upgrade/nodes"` without piping to jq first. |
-
-- [ ] All NSX Manager nodes on target version
-- [ ] All Edge nodes on target version
-- [ ] All ESXi transport nodes on target version
-- [ ] All required post-upgrade checks have finished, and have recent results with no failures
-- [ ] North-South and East-West traffic validated (test a VM reaching an external resource and a VM-to-VM flow through DFW)
-
----
-
-## Commission a New Transport Node (ESXi Host)
-
-Run when adding a new ESXi host to a cluster that uses NSX — the host must be prepared as an NSX Transport Node before VMs on it can use NSX-backed networking.
-
-### Step 1 — Verify Host Prerequisites
-
-```bash
-# From the host, verify mgmt connectivity to NSX Manager
-esxcli network ip connection list | grep 1234   # NSX Messaging Bus port
-ping <nsx-manager-ip>
-
-# Confirm no leftover NSX VIBs from a previous installation
-esxcli software vib list | grep nsx
-```
-
-The host must be in the target vSphere cluster and visible in vCenter before proceeding.
-
-### Step 2 — Add as a Transport Node via NSX Manager UI
-
-1. NSX Manager → **System → Fabric → Hosts**
-2. Locate the host (listed under the vCenter / cluster view) — it shows as **Not Configured**
-3. Click the host → **Configure as Transport Node**
-4. In the wizard:
-   - Select the cluster's **VDS** (version 7.0 or later). NSX 4.x doesn't support N-VDS on ESXi hosts
-   - Select the **Transport Zone(s)**: overlay zone for workload segments; VLAN zone for uplinks
-   - Configure uplink mapping: map the uplinks in the uplink profile to the VDS uplinks
-5. Confirm — NSX Manager pushes the configuration to the host, installs NSX VIBs (requires host reboot or maintenance mode depending on Quick Boot support)
-
-### Step 3 — Monitor Preparation
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Poll transport node preparation status
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/api/v1/transport-nodes/<node-id>/state" | \
-  jq '{state: .state, details: .details}'
-# state: "success" = preparation complete
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `jq: parse error: Invalid JSON text at line 1` | Verify the NSX Manager API endpoint is correct and the transport node ID exists; check with `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/transport-nodes" | jq '.results[] | .id'` to list valid node IDs. |
-
-Or monitor in UI: **System → Fabric → Hosts** — host status changes from "In Progress" to "Success".
-
-### Step 4 — Validate Transport Node
-
-```bash
-CA=/path/to/nsx-manager-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Confirm the host is in the transport zone
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/api/v1/transport-nodes/<node-id>" | \
-  jq '.transport_zone_endpoints[] | .transport_zone_id'
-
-# Verify TEP (Tunnel Endpoint) IP is assigned
-esxcli network ip interface list | grep vmk10
-# vmk10 is the default TEP vmkernel adapter created by NSX
-
-# Confirm GENEVE tunnel is up from this host to at least one Edge node
-esxcli network ip interface list
-esxcli network ip connection list | grep 6081   # GENEVE port
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-- [ ] Host shows **Success** in NSX Manager → System → Fabric → Hosts
-- [ ] TEP vmkernel (vmk10) IP assigned and pingable from another transport node
-- [ ] VMs on this host can reach VMs on other transport nodes via overlay segments
-- [ ] DFW rules from NSX are enforced on VMs on this host (test with traceflow)
-
----
-
-## See also
-
-- [NSX — Health Checks](../health-checks/)
-- [NSX — Common Issues](../../troubleshooting/common-issues/)
-- [NSX — CLI Reference](../cli-reference/)
+Source: [Collect support bundles](https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/administration-guide/operations-and-management/collect-support-bundles.html).
 
 ## Verify
 
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor NSX Manager → System → Fabric → Hosts for transport node status changes
-- **Health check:** run the NSX morning health-check sequence after any topology change
+After every change:
+
+- [ ] No new alarms in NSX Manager
+- [ ] All managers, Edge nodes and hosts are up
+- [ ] BGP is `Established` as before
+- [ ] Traceflow gives the result you expect
+- [ ] The app works, tested by someone who uses it
+- [ ] What should be blocked **is** blocked
+
+Nothing here was run on a production system.
+
+## See also
+
+- [NSX — Backup and Restore](backup-restore.md)
+- [NSX — Install and Upgrade](install-upgrade.md)
+- [NSX — Health Checks](health-checks.md)
+- [NSX — Common Issues](../troubleshooting/common-issues.md)

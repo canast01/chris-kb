@@ -4,125 +4,134 @@ tags:
   - nsx-4
   - operations
   - vmware
+description: "Set up NSX backups, check that they work, and restore NSX Manager step by step when it is lost."
 ---
 # NSX — Backup and Restore
 
+<div class="kb-summary">
+Set up NSX backups, check that they work, and restore NSX Manager when it is lost.
+
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
+</div>
 
-!!! danger "NSX backup command removed"
-    The old command could replace the NSX backup location, schedule, passphrase and number of backups kept. Its passphrase was **fixed text on a public page**. It also put passwords in the command and skipped the certificate check. **If someone changed the backup settings, don't run the command again or change them back.** Get the backup and system teams, plus Broadcom support, to check the location, schedule, passphrase, number of backups kept and every older backup. If a backup may be running, don't stop it, restart anything or start another. If backups may be missing, **protect what's left and get help straight away**. **If someone may have used the old passphrase or password, contact the security, backup and system teams straight away. Don't include it in a message, command, log or case.** Let the security team lead. **Don't change, delete or lose any old passphrase or backup.** An older backup may need its original passphrase. This is general safety guidance. It wasn't checked against a Broadcom guide.
+**If NSX Manager is down, running traffic goes on.** You just can't change anything. So there's time to do a restore carefully.
 
-**To set up backups safely:**
+!!! danger "Don't restore to undo a mistake"
+    A restore takes the **whole** of NSX back to the time of the backup. Networks made later are gone. For a firewall mistake, use [saved drafts](procedures.md#undo-a-firewall-change).
 
-1. Record the current settings without any secrets. Check the approved location, schedule, number of backups to keep, legal holds and recovery needs. **Lowering the number kept could remove older backups.**
-2. Use a unique passphrase, and keep it in approved secure storage with **every older passphrase you still need**. Never put one in a command, file, ticket or chat.
-3. Check who can access the backup server, how much space it has, and its certificate or SSH identity. Use an encrypted connection.
-4. Get approval, and use the product's menus and Broadcom's guide for your exact version. **Saving may replace the current settings.**
-5. Check that a new backup finishes, has the right date and location, and that older backups are still there. Then have the backup team **test a restore in a safe, separate place**. A backup that finishes can still fail to restore.
-
-```bash
-nsxcli
-get cluster status
-get managers
-get services
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+q: "All three managers lost?"
+a: "One lost: replace it.\nNo restore"
+b: "Call support.\nChoose the backup"
+c: "Turn off old managers"
+e: "New manager, same version\nand same address"
+f: "Restore"
+g: "Add managers 2 and 3.\nTest. New backup"
+q -> a: "no"
+q -> b: "yes"
+b -> c
+c -> e
+e -> f
+f -> g
 ```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: cluster status unavailable - quorum lost` | **Don't restart services or managers, or restore a backup.** Keep every manager and the logs. Contact the NSX and network teams and Broadcom support straight away. If people or services have lost access, treat it as an outage. |
-
-```bash
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Cluster health
-get cluster status
-
-# Transport node connectivity (may take 5–10 min to reconnect)
-get transport-nodes status
-
-# Verify segments are present
-nsxcli
-get logical-switches
-
-# Verify gateways
-get logical-routers
-
-# Check DFW policies restored
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies" | python3 -m json.tool
-
-# Check Edge nodes reconnected
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/api/v1/edge-clusters"
-```
-
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `tn-edge-01 DISCONNECTED` in transport node status | Check Edge node VM power state, network connectivity to NSX Manager, and certificate expiration on the Edge node via `get certificate api`. |
-
-```bash
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Export full policy config as JSON (use before changes for comparison)
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/policy/api/v1/infra?filter=Type-SecurityPolicy" \
-  > nsx-dfw-export-$(date +%Y%m%d).json
-
-# Export all infra objects
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/policy/api/v1/infra" \
-  > nsx-full-infra-$(date +%Y%m%d).json
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `curl: (7) Failed to connect to <nsx-manager> port 443: Connection refused` | Verify the NSX Manager hostname/IP is correct and the API service is running with `curl -s --cacert "$CA" https://<nsx-manager>/api/v1/node/status`. |
-
-```bash
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Query the last successful backup timestamp
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/api/v1/cluster/backups/history" | \
-  jq '{cluster: .cluster_backup_statuses, node: .node_backup_statuses}
-      | map_values([.[]? | {success, error_message, end: ((.end_time // 0) / 1000 | todate)}] | sort_by(.end) | reverse | .[0:3])'
-# An empty list means that there is no backup
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-    | `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` | Verify the NSX Manager hostname is correct and reachable, and confirm credentials are valid by testing with `curl -s --cacert "$CA" -u admin "https://<nsx-manager>/api/v1/cluster/backups/history"` directly. |
 
 ## Before you begin
 
-- **Access:** the *Auditor* role is enough to look. Changes need *Enterprise Admin*, or a smaller role that fits
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
+- **Access:** *Enterprise Admin* in NSX, and the login for the backup server
+- **Passphrase:** **without it, no backup can be restored.** Keep it, and all older ones, in a password vault
+- **VCF:** if VCF manages NSX, follow the VCF guide for your version
 
----
+## Set Up Backups
 
----
+You need an SFTP server **outside** the systems that NSX protects, with a folder of its own for each NSX.
 
-## See also
+1. **System → Backup & Restore.** Click **Edit** under *SFTP Server*.
+2. Enter the server, the port (usually 22), the folder, and the login. An SSH key is better than a password. The folder must exist, and can't be `/`.
+3. Compare the **fingerprint** with the one the owner of the server gives you. Only then accept it.
+4. Enter a **passphrase**, and put it in the vault **now**.
+5. **Save**, then **Start Backup**. Wait for the result.
+6. Click **Edit** under *Schedule*, and turn on **Recurring Backup**. Once a day is a good start.
+7. *Detect NSX configuration change* also makes a backup after changes. It can make a lot of them, so watch the space.
 
-- [NSX — Standard Procedures](../procedures/)
-- [NSX — Common Issues](../../troubleshooting/common-issues/)
-- [NSX — Health Checks](../health-checks/)
+!!! warning "Used the old command from this page?"
+    An older version had a command with a typing mistake, so it couldn't work. A second one would have replaced the server settings with the schedule only. **Look at System → Backup & Restore**: is the server right, and is the last backup from today?
+
+**Old backups aren't deleted by themselves.** Broadcom's script `nsx_backup_cleaner.py` does it. It's on the manager in `/var/vmware/nsx/file-store`, and runs on the backup server.
+
+## Check the Backups
+
+Every week:
+
+- [ ] The last backup is good and from today
+- [ ] The files are on the server, and there's enough space
+- [ ] Someone else can also find the passphrase
+
+Twice a year: do a test restore **in a separate network**. A backup that nobody has restored is only a hope.
+
+With the API, read-only. It asks for the password:
+
+```bash
+CA=/path/to/nsx-ca.pem  # the CA that signed the manager's certificate
+curl -sS --fail --cacert "$CA" -u admin \
+  "https://<nsx-manager>/api/v1/cluster/backups/history" |
+  jq '.cluster_backup_statuses[-3:]'
+```
+
+An empty list means there's no backup.
+
+**Copy `get_backup_timestamps.sh` to another computer today.** It's in the same folder on the manager. It lists the backups on the server when no manager is left.
+
+## One Manager Lost
+
+**Don't restore.** The other two go on working. Remove the broken one and deploy a new one: **System → Appliances**. Wait until the cluster is *Stable* again before you do anything else.
+
+## Two Managers Lost
+
+Now nothing can be changed, but traffic goes on. **Call Broadcom support** before you restart or delete anything. It may be possible to repair the cluster without a restore.
+
+## Restore NSX Manager
+
+Only when the whole cluster is lost, or when support tells you to.
+
+1. **Open a support case**, and keep it open until the end.
+2. Choose the backup. Note its **version** and the **address or name** in the list. The newest one isn't always the right one.
+3. **Turn off all old managers that still run.** Don't delete them.
+4. Deploy **one** new manager:
+    - the **same version** as the backup, including the build
+    - if the list shows an IP address: **the same IP address**
+    - if it shows a name: the same name, in small letters, and the manager must publish it. Otherwise the *Restore* button stays grey
+5. Check DNS, time (NTP) and the network. They must be as before.
+6. On the new manager: **System → Backup & Restore → Edit**. Enter the server and the **passphrase of that backup**. **Don't turn on the schedule.**
+7. Select the backup, then **Restore**.
+8. The manager restarts its services. Sign in again, and follow the questions it asks. It may ask you to confirm vCenter, or to run a step on a host.
+9. Add the second and third managers when it asks for them.
+10. Wait for **Restore Complete**.
+
+**It failed?** The page shows the step. Broadcom says the cause can be temporary: **restart the manager, and the restore goes on**. There's no need to click *Retry*.
 
 ## Verify
 
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier
+- [ ] Three managers, cluster *Stable*
+- [ ] vCenter, all hosts and all Edge nodes are connected
+- [ ] Networks and rules made **after** the backup are made again
+- [ ] BGP is `Established` on each Edge node
+- [ ] Allowed traffic works, and blocked traffic is blocked
+- [ ] The virtual IP and certificates are right
+- [ ] The **schedule is on again**, and a new backup works
+
+Nothing here was run on a production system.
+
+## See also
+
+- [NSX — Standard Procedures](procedures.md)
+- [NSX — Install and Upgrade](install-upgrade.md)
+- [NSX — Common Issues](../troubleshooting/common-issues.md)
+
+Sources: [Restore a backup](https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/administration-guide/backing-up-and-restoring-the-nsx-manager/restore-a-backup.html),
+[Backing up NSX Manager](https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/administration-guide/backing-up-and-restoring-the-nsx-manager.html),
+[List the backups](https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/administration-guide/backing-up-and-restoring-the-nsx-manager/list-the-available-backups.html)
