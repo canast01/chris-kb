@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Set up NSX backups, check that they work, and restore NSX Manager step by step when it is lost.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX — Backup and Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/nsx/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX — Backup and Restore", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/nsx/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Set up NSX backups, check that they work, and restore NSX Manager step by step when it is lost.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NSX — Backup and Restore - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Set up NSX backups, check that they work, and restore NSX Manager step by step when it is lost." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/nsx/operations/backup-restore.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/nsx/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NSX — Backup and Restore - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Set up NSX backups, check that they work, and restore NSX Manager step by step when it is lost." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/nsx/operations/backup-restore.png" />
 </head>
   
@@ -2108,10 +2108,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
+  <a href="#set-up-backups" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        Set Up Backups
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-the-backups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check the Backups
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#one-manager-lost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One Manager Lost
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#two-managers-lost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Two Managers Lost
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#restore-nsx-manager" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore NSX Manager
       
     </span>
   </a>
@@ -2123,6 +2167,17 @@
     <span class="md-ellipsis">
       
         Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -9151,171 +9206,98 @@
 
 
 <h1 id="nsx-backup-and-restore">NSX — Backup and Restore<a class="headerlink" href="#nsx-backup-and-restore" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>Set up NSX backups, check that they work, and restore NSX Manager when it is lost.</p>
 <p><em>Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line</em></p>
+</div>
+<p><strong>If NSX Manager is down, running traffic goes on.</strong> You just can't change anything. So there's time to do a restore carefully.</p>
 <div class="admonition danger">
-<p class="admonition-title">NSX backup command removed</p>
-<p>The old command could replace the NSX backup location, schedule, passphrase and number of backups kept. Its passphrase was <strong>fixed text on a public page</strong>. It also put passwords in the command and skipped the certificate check. <strong>If someone changed the backup settings, don't run the command again or change them back.</strong> Get the backup and system teams, plus Broadcom support, to check the location, schedule, passphrase, number of backups kept and every older backup. If a backup may be running, don't stop it, restart anything or start another. If backups may be missing, <strong>protect what's left and get help straight away</strong>. <strong>If someone may have used the old passphrase or password, contact the security, backup and system teams straight away. Don't include it in a message, command, log or case.</strong> Let the security team lead. <strong>Don't change, delete or lose any old passphrase or backup.</strong> An older backup may need its original passphrase. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
+<p class="admonition-title">Don't restore to undo a mistake</p>
+<p>A restore takes the <strong>whole</strong> of NSX back to the time of the backup. Networks made later are gone. For a firewall mistake, use <a href="../procedures/#undo-a-firewall-change">saved drafts</a>.</p>
 </div>
-<p><strong>To set up backups safely:</strong></p>
-<ol>
-<li>Record the current settings without any secrets. Check the approved location, schedule, number of backups to keep, legal holds and recovery needs. <strong>Lowering the number kept could remove older backups.</strong></li>
-<li>Use a unique passphrase, and keep it in approved secure storage with <strong>every older passphrase you still need</strong>. Never put one in a command, file, ticket or chat.</li>
-<li>Check who can access the backup server, how much space it has, and its certificate or SSH identity. Use an encrypted connection.</li>
-<li>Get approval, and use the product's menus and Broadcom's guide for your exact version. <strong>Saving may replace the current settings.</strong></li>
-<li>Check that a new backup finishes, has the right date and location, and that older backups are still there. Then have the backup team <strong>test a restore in a safe, separate place</strong>. A backup that finishes can still fail to restore.</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nsxcli
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>get<span class="w"> </span>cluster<span class="w"> </span>status
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>get<span class="w"> </span>managers
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>get<span class="w"> </span>services
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: cluster status unavailable - quorum lost</code></td>
-<td><strong>Don't restart services or managers, or restore a backup.</strong> Keep every manager and the logs. Contact the NSX and network teams and Broadcom support straight away. If people or services have lost access, treat it as an outage.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Cluster health</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>get<span class="w"> </span>cluster<span class="w"> </span>status
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Transport node connectivity (may take 5–10 min to reconnect)</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>get<span class="w"> </span>transport-nodes<span class="w"> </span>status
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Verify segments are present</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>nsxcli
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>get<span class="w"> </span>logical-switches
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Verify gateways</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>get<span class="w"> </span>logical-routers
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># Check DFW policies restored</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/domains/default/security-policies"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="c1"># Check Edge nodes reconnected</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/api/v1/edge-clusters"</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>tn-edge-01 DISCONNECTED</code> in transport node status</td>
-<td>Check Edge node VM power state, network connectivity to NSX Manager, and certificate expiration on the Edge node via <code>get certificate api</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Export full policy config as JSON (use before changes for comparison)</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra?filter=Type-SecurityPolicy"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>&gt;<span class="w"> </span>nsx-dfw-export-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.json
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Export all infra objects</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span>&gt;<span class="w"> </span>nsx-full-infra-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.json
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>curl: (7) Failed to connect to &lt;nsx-manager&gt; port 443: Connection refused</code></td>
-<td>Verify the NSX Manager hostname/IP is correct and the API service is running with <code>curl -s --cacert "$CA" https://&lt;nsx-manager&gt;/api/v1/node/status</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Query the last successful backup timestamp</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/api/v1/cluster/backups/history"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span>jq<span class="w"> </span><span class="s1">'{cluster: .cluster_backup_statuses, node: .node_backup_statuses}</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="s1">      | map_values([.[]? | {success, error_message, end: ((.end_time // 0) / 1000 | todate)}] | sort_by(.end) | reverse | .[0:3])'</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># An empty list means that there is no backup</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-<tr>
-<td><code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</code></td>
-<td>Verify the NSX Manager hostname is correct and reachable, and confirm credentials are valid by testing with <code>curl -s --cacert "$CA" -u admin "https://&lt;nsx-manager&gt;/api/v1/cluster/backups/history"</code> directly.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p><img alt="NSX — Backup and Restore diagram: All three managers lost?, One lost: replace it. No restore, Call support. Choose the backup, Turn off old managers" src="kroki-generated-e976dcf5-5131-3af6-abc3-effcd96a91c7.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> the <em>Auditor</em> role is enough to look. Changes need <em>Enterprise Admin</em>, or a smaller role that fits</li>
-<li><strong>Timing:</strong> some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes</li>
-<li><strong>Not at the same time:</strong> no upgrade or data move is running on the same systems</li>
-<li><strong>Notes:</strong> save what you see before and after</li>
+<li><strong>Access:</strong> <em>Enterprise Admin</em> in NSX, and the login for the backup server</li>
+<li><strong>Passphrase:</strong> <strong>without it, no backup can be restored.</strong> Keep it, and all older ones, in a password vault</li>
+<li><strong>VCF:</strong> if VCF manages NSX, follow the VCF guide for your version</li>
 </ul>
-<hr />
-<hr />
+<h2 id="set-up-backups">Set Up Backups<a class="headerlink" href="#set-up-backups" title="Permanent link">&para;</a></h2>
+<p>You need an SFTP server <strong>outside</strong> the systems that NSX protects, with a folder of its own for each NSX.</p>
+<ol>
+<li><strong>System → Backup &amp; Restore.</strong> Click <strong>Edit</strong> under <em>SFTP Server</em>.</li>
+<li>Enter the server, the port (usually 22), the folder, and the login. An SSH key is better than a password. The folder must exist, and can't be <code>/</code>.</li>
+<li>Compare the <strong>fingerprint</strong> with the one the owner of the server gives you. Only then accept it.</li>
+<li>Enter a <strong>passphrase</strong>, and put it in the vault <strong>now</strong>.</li>
+<li><strong>Save</strong>, then <strong>Start Backup</strong>. Wait for the result.</li>
+<li>Click <strong>Edit</strong> under <em>Schedule</em>, and turn on <strong>Recurring Backup</strong>. Once a day is a good start.</li>
+<li><em>Detect NSX configuration change</em> also makes a backup after changes. It can make a lot of them, so watch the space.</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">Used the old command from this page?</p>
+<p>An older version had a command with a typing mistake, so it couldn't work. A second one would have replaced the server settings with the schedule only. <strong>Look at System → Backup &amp; Restore</strong>: is the server right, and is the last backup from today?</p>
+</div>
+<p><strong>Old backups aren't deleted by themselves.</strong> Broadcom's script <code>nsx_backup_cleaner.py</code> does it. It's on the manager in <code>/var/vmware/nsx/file-store</code>, and runs on the backup server.</p>
+<h2 id="check-the-backups">Check the Backups<a class="headerlink" href="#check-the-backups" title="Permanent link">&para;</a></h2>
+<p>Every week:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The last backup is good and from today</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The files are on the server, and there's enough space</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Someone else can also find the passphrase</li>
+</ul>
+<p>Twice a year: do a test restore <strong>in a separate network</strong>. A backup that nobody has restored is only a hope.</p>
+<p>With the API, read-only. It asks for the password:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA that signed the manager's certificate</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-sS<span class="w"> </span>--fail<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/api/v1/cluster/backups/history"</span><span class="w"> </span><span class="p">|</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>jq<span class="w"> </span><span class="s1">'.cluster_backup_statuses[-3:]'</span>
+</code></pre></div>
+<p>An empty list means there's no backup.</p>
+<p><strong>Copy <code>get_backup_timestamps.sh</code> to another computer today.</strong> It's in the same folder on the manager. It lists the backups on the server when no manager is left.</p>
+<h2 id="one-manager-lost">One Manager Lost<a class="headerlink" href="#one-manager-lost" title="Permanent link">&para;</a></h2>
+<p><strong>Don't restore.</strong> The other two go on working. Remove the broken one and deploy a new one: <strong>System → Appliances</strong>. Wait until the cluster is <em>Stable</em> again before you do anything else.</p>
+<h2 id="two-managers-lost">Two Managers Lost<a class="headerlink" href="#two-managers-lost" title="Permanent link">&para;</a></h2>
+<p>Now nothing can be changed, but traffic goes on. <strong>Call Broadcom support</strong> before you restart or delete anything. It may be possible to repair the cluster without a restore.</p>
+<h2 id="restore-nsx-manager">Restore NSX Manager<a class="headerlink" href="#restore-nsx-manager" title="Permanent link">&para;</a></h2>
+<p>Only when the whole cluster is lost, or when support tells you to.</p>
+<ol>
+<li><strong>Open a support case</strong>, and keep it open until the end.</li>
+<li>Choose the backup. Note its <strong>version</strong> and the <strong>address or name</strong> in the list. The newest one isn't always the right one.</li>
+<li><strong>Turn off all old managers that still run.</strong> Don't delete them.</li>
+<li>Deploy <strong>one</strong> new manager:<ul>
+<li>the <strong>same version</strong> as the backup, including the build</li>
+<li>if the list shows an IP address: <strong>the same IP address</strong></li>
+<li>if it shows a name: the same name, in small letters, and the manager must publish it. Otherwise the <em>Restore</em> button stays grey</li>
+</ul>
+</li>
+<li>Check DNS, time (NTP) and the network. They must be as before.</li>
+<li>On the new manager: <strong>System → Backup &amp; Restore → Edit</strong>. Enter the server and the <strong>passphrase of that backup</strong>. <strong>Don't turn on the schedule.</strong></li>
+<li>Select the backup, then <strong>Restore</strong>.</li>
+<li>The manager restarts its services. Sign in again, and follow the questions it asks. It may ask you to confirm vCenter, or to run a step on a host.</li>
+<li>Add the second and third managers when it asks for them.</li>
+<li>Wait for <strong>Restore Complete</strong>.</li>
+</ol>
+<p><strong>It failed?</strong> The page shows the step. Broadcom says the cause can be temporary: <strong>restart the manager, and the restore goes on</strong>. There's no need to click <em>Retry</em>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Three managers, cluster <em>Stable</em></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vCenter, all hosts and all Edge nodes are connected</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Networks and rules made <strong>after</strong> the backup are made again</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> BGP is <code>Established</code> on each Edge node</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Allowed traffic works, and blocked traffic is blocked</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The virtual IP and certificates are right</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The <strong>schedule is on again</strong>, and a new backup works</li>
+</ul>
+<p>Nothing here was run on a production system.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../procedures/">NSX — Standard Procedures</a></li>
+<li><a href="../install-upgrade/">NSX — Install and Upgrade</a></li>
 <li><a href="../../troubleshooting/common-issues/">NSX — Common Issues</a></li>
-<li><a href="../health-checks/">NSX — Health Checks</a></li>
 </ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
-</ul>
+<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/administration-guide/backing-up-and-restoring-the-nsx-manager/restore-a-backup.html">Restore a backup</a>,
+<a href="https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/administration-guide/backing-up-and-restoring-the-nsx-manager.html">Backing up NSX Manager</a>,
+<a href="https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/administration-guide/backing-up-and-restoring-the-nsx-manager/list-the-available-backups.html">List the backups</a></p>
 
 
 
@@ -9338,7 +9320,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 02:15:27 UTC"><span class="timeago" datetime="2027-01-01T02:15:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 02:15:27 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 21:47:40 UTC"><span class="timeago" datetime="2027-01-01T21:47:40+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 21:47:40 UTC">2027-01-01</span>
   </span>
 
     
