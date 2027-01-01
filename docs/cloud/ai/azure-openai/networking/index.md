@@ -1,14 +1,15 @@
 ---
 tags:
+  - azure
   - networking
-description: "By default, Azure OpenAI resources accept traffic from all public IP addresses. For production deployments, restrict access using private endpoints, VNet..."
+description: "Private access to Azure OpenAI: private endpoint, the three DNS zones, testing, and closing public access in a safe order."
 ---
-# Azure OpenAI Networking
+# Azure OpenAI — Networking
 
 <div class="kb-summary">
-By default, Azure OpenAI resources accept traffic from all public IP addresses. For production deployments, restrict access using private endpoints, VNet integration, and firewall rules.
+Make it private in the right order, so that no app loses access.
 
-*Applies to: Azure OpenAI*
+*Applies to: Azure OpenAI and Microsoft Foundry*
 </div>
 
 ```d2
@@ -16,160 +17,122 @@ vars: {d2-config: {pad: 12}}
 direction: down
 *.style.font-size: 26
 (* -> *)[*].style.font-size: 24
-a: "Your app in\nthe network"
-p: "Private endpoint"
-o: "Azure OpenAI"
-i: "Internet"
-x: "Public access:\nyou must switch it off"
-a -> p -> o
-i -> x -> o
+a: "Private endpoint"
+b: "DNS names"
+c: "Every app\ntested?" {shape: diamond}
+d: "Close public access"
+e: "Fix DNS or route"
+a -> b -> c
+c -> d: "yes"
+c -> e: "no"
+e -> c
 ```
 
-## Private Endpoints
+**At first, everybody on the internet can reach the address.** They still need a key or a sign-in. A private endpoint alone **doesn't change that**: you must close public access yourself, at the end.
 
-Private endpoints place the Azure OpenAI resource on your VNet with a private IP address, but **public access stays on until you turn it off**.
+## Three ways
 
+| Way | Good for | Think of |
+|---|---|---|
+| Public | Tests | No network protection |
+| Only some addresses | Offices and servers with fixed addresses | **All** outgoing addresses must be in the list |
+| **Private endpoint** | Production | Needs DNS, and a way from your network into Azure |
 
-!!! danger "Linking a private DNS zone can stop other systems connecting"
-    [Microsoft's DNS guide](https://learn.microsoft.com/troubleshoot/azure/private-link/troubleshoot-private-endpoint-dns-resolution) says that a linked `privatelink` zone answers for **every** name in that zone. **If a name has no record there, DNS can say it doesn't exist**, even if that system uses public access. The old steps linked the zone **before** adding the new record. **If systems stopped connecting, contact the network team, app owners and Microsoft support.** Check the records, links, fallback setting and custom DNS servers. **Don't unlink or delete the zone, change records, or turn on fallback until they agree on a safe plan.** If people or apps have lost access, treat it as an outage. The DNS details come from Microsoft. The rest is general safety guidance.
+## Before you begin
 
-**Before you run any of these commands:** check whether the zone already exists, and what's already linked to it. **If it's already linked, changing a record can affect systems straight away.** Check the exact names and IP addresses. Get approval for each change, and plan how to undo it.
+- [ ] The resource has its own name in the address (*custom subdomain*)
+- [ ] You know every app and person that uses it, and from which network
+- [ ] You know who runs DNS, in Azure and at home
+- [ ] You asked if the zones below **already exist**
+
+## 1. Private endpoint
+
+This adds a private address. Public access still works.
 
 ```bash
-# Create a private endpoint for the Azure OpenAI resource
 az network private-endpoint create \
-  --name aoai-private-ep \
-  --resource-group my-rg \
-  --vnet-name my-vnet \
-  --subnet private-endpoints-subnet \
-  --private-connection-resource-id \
-    "/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource" \
-  --group-id account \
-  --connection-name aoai-private-connection \
-  --location eastus
+  --name aoai-pe --resource-group my-rg --location eastus \
+  --vnet-name my-vnet --subnet private-endpoints \
+  --private-connection-resource-id "/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource" \
+  --group-id account --connection-name aoai-connection
+```
 
-# Create private DNS zone for resolution
-az network private-dns zone create \
-  --resource-group my-rg \
-  --name "privatelink.openai.azure.com"
+## 2. DNS
 
-# Add DNS record group to auto-manage A records
+A Foundry resource can have **three** names. Each one that your apps use needs its zone:
+
+| Address | Private zone |
+|---|---|
+| `NAME.openai.azure.com` | `privatelink.openai.azure.com` |
+| `NAME.cognitiveservices.azure.com` | `privatelink.cognitiveservices.azure.com` |
+| `NAME.services.ai.azure.com` | `privatelink.services.ai.azure.com` |
+
+Changed an older Azure OpenAI resource to Foundry? Then you must [make the private endpoint again](https://learn.microsoft.com/en-us/azure/foundry/how-to/upgrade-azure-openai), or two of the names are missing.
+
+What's there already? These only read:
+
+```bash
+az network private-dns zone list --output table
+az network private-dns link vnet list --resource-group my-rg --zone-name privatelink.openai.azure.com --output table
+az network private-dns record-set a list --resource-group my-rg --zone-name privatelink.openai.azure.com --output table
+```
+
+!!! danger "Linking a zone can cut off other systems"
+    A linked zone answers for **every** name in it. If a name has no record there, DNS says that it doesn't exist, **even for a resource of another team** that is still public. ([Microsoft](https://learn.microsoft.com/troubleshoot/azure/private-link/troubleshoot-private-endpoint-dns-resolution)) So first list all names that this network uses, and link **one network at a time**, with approval.
+
+Put the endpoint's record into an existing zone:
+
+```bash
 az network private-endpoint dns-zone-group create \
-  --resource-group my-rg \
-  --endpoint-name aoai-private-ep \
-  --name aoai-dns-zone-group \
-  --private-dns-zone "privatelink.openai.azure.com" \
-  --zone-name openai
+  --resource-group my-rg --endpoint-name aoai-pe --name default \
+  --private-dns-zone privatelink.openai.azure.com --zone-name openai
 ```
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
+Your own DNS servers at home must forward these names to Azure. Ask the network team.
 
-**Before you link the zone:**
+## 3. Test
 
-1. List every name in this zone that **each** network uses, **including systems without private connections**.
-2. Check that every private connection is approved, and that its record has the right address.
-3. Decide how names without records will work. Azure has a fallback setting for each link. **Turning it on is a change**, so review Microsoft's guide and get approval.
-4. Check custom DNS servers, on-premises networks and peered networks. Test on a network that isn't in use if you can, and have a tested way to undo the change.
-5. Get separate approval to link **one network at a time**. Afterwards, test **every** name and app from that network. **"Approved" doesn't prove that apps can connect.**
+From **every** network that has an app:
 
 ```bash
-az network private-dns link vnet create \
-  --resource-group my-rg \
-  --zone-name "privatelink.openai.azure.com" \
-  --name aoai-dns-link \
-  --virtual-network my-vnet \
-  --registration-enabled false
-```
-
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
-
-## Disabling Public Access
-
-**Test every app through the private connection before you turn off public access:**
-
-
-!!! danger "Command that could cut off access removed"
-    The old command turned off public access without checking DNS or testing apps first. Having a private connection **doesn't prove that apps are using it**. **If access may have been cut off, check every app with its owner and the security and network teams straight away.** Check the firewall, private connection, DNS and activity log. **Don't open public access, or delete a connection or rule, without the security team's approval.** Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. This is general safety guidance.
-
-**Before you turn off or limit access:** check that the connection is approved. From **every** network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.
-
-**Don't assume traffic is using the private connection.** Check the network setting, DNS and every app.
-
-## Firewall Rules
-
-If public access must remain on, restrict to known CIDR ranges:
-
-
-!!! danger "Step that could cut off access removed"
-    The old block **blocked other traffic** without first testing the allowed networks. Apps could have **lost access**. **If access may have been cut off, check every app with its owner and the security and network teams straight away.** Check the firewall, private connection, DNS and activity log. **Don't open public access, or delete a connection or rule, without the security team's approval.** Contact Microsoft support if apps have lost access. Keep the logs. If data was lost or people have lost access, treat it as an emergency. The commands below still change access rules, so check the exact addresses and get approval first. **Don't block other traffic until everything has been tested.** This is general safety guidance.
-
-```bash
-# Allow only specific IP ranges
-az cognitiveservices account network-rule add \
-  --name my-aoai-resource \
-  --resource-group my-rg \
-  --ip-address "203.0.113.0/24"
-
-# Allow traffic from a specific VNet subnet
-az cognitiveservices account network-rule add \
-  --name my-aoai-resource \
-  --resource-group my-rg \
-  --vnet-name my-vnet \
-  --subnet app-subnet
-```
-
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
-
-**Before you turn off or limit access:** check that the connection is approved. From **every** network that needs access, check that the name resolves to the right address, then test every app, backup and admin sign-in. Keep a tested way in, and plan how to undo the change. Get separate approval, follow Microsoft's current guide, then test everything again.
-
-## Network Architecture Patterns
-
-| Pattern | Use Case | Pros | Cons |
-|---|---|---|---|
-| Public endpoint + API key | Development | Simple setup | No network isolation |
-| Public endpoint + IP allowlist | Internal tools | Easy, no VNet required | Requires static IPs |
-| Private endpoint + VNet | Production workloads | Full isolation | Requires DNS config |
-| Private endpoint + Azure API Management | Multi-team API gateway | Centralised auth, routing | Added complexity |
-
-## Testing Connectivity
-
-```bash
-# From within the VNet, resolve the private endpoint
 nslookup my-aoai-resource.openai.azure.com
-# Should return a 10.x.x.x or 172.x.x.x private IP
-
-# Test from inside the VNet
-curl -s \
-  "https://my-aoai-resource.openai.azure.com/openai/v1/models" \
-  -H "api-key: $AZURE_OPENAI_API_KEY" | jq '.data[].id'
-
-# From outside the VNet (should fail with private endpoint + public disabled)
-curl -v "https://my-aoai-resource.openai.azure.com/openai/v1/models" \
-  -H "api-key: $AZURE_OPENAI_API_KEY"
-# Expected: connection refused or 403 PublicAccessDisabled
+curl -s -o /dev/null -w '%{http_code}\n' https://my-aoai-resource.openai.azure.com/openai/v1/models
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `nslookup: can't find my-aoai-resource.openai.azure.com: NXDOMAIN` | **Don't link a zone just to clear this error.** It affects **every** name in that zone. With the network team, check that the connection is approved. Then check the exact zone name, record, existing links, custom DNS servers and fallback setting. Follow Microsoft's guide, and get approval before you change a record or link. |
+- `nslookup` must show the **private** address of the endpoint
+- `curl` without a key should give **401**. That's good here: the way is open, and only the sign-in is missing
+- Then test the real app. **"Approved" at the connection doesn't prove that an app uses it**
 
-## Outbound Connectivity for App Services
+## 4. Close public access
 
-When deploying applications on Azure App Service or Azure Functions, use VNet Integration to route outbound calls through the VNet:
+Only when every app is tested. In the portal: **Networking > Firewalls and virtual networks**, then *Disabled*, or *Selected networks*.
+
+With *Selected networks*, **add the addresses first**, then switch:
 
 ```bash
-az webapp vnet-integration add \
-  --name my-app \
-  --resource-group my-rg \
-  --vnet my-vnet \
-  --subnet app-subnet
+az cognitiveservices account network-rule add --resource-group my-rg --name my-aoai-resource --ip-address 203.0.113.0/24
+az cognitiveservices account network-rule list --resource-group my-rg --name my-aoai-resource
 ```
 
-Ensure the subnet has `Microsoft.CognitiveServices` service endpoint enabled if using service endpoints instead of private endpoints.
+Switching first [blocks everything](https://learn.microsoft.com/en-us/azure/ai-services/cognitive-services-virtual-networks) that isn't in the list. Have somebody ready who can switch it back, and test all apps again right away.
+
+## Something doesn't work
+
+| What you see | Often the reason |
+|---|---|
+| The name shows a **public** address | The zone isn't linked, or your own DNS doesn't forward |
+| `NXDOMAIN` | The zone is linked, but the record is missing |
+| 403 and a text about public access or a virtual network | The call came from outside. Check DNS first |
+| 401 | The network is fine. Look at [the sign-in](../security/index.md) |
+| Timeout | A route or a network security group blocks port 443 |
+
+**Don't link a zone or open public access just to clear an error.** Ask the network and security teams.
+
+Nothing here was run on a production system.
+
+Sources: [DNS zones](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns), [Network rules](https://learn.microsoft.com/en-us/azure/ai-services/cognitive-services-virtual-networks), [From Azure OpenAI to Foundry](https://learn.microsoft.com/en-us/azure/foundry/how-to/upgrade-azure-openai).
+
+## See also
+
+- [Azure OpenAI](../index.md)
+- [Security](../security/index.md)

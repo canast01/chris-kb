@@ -1,161 +1,134 @@
 ---
 tags:
+  - azure
   - security
-description: "Azure OpenAI security covers authentication methods, role-based access control (RBAC), managed identity, customer-managed keys (CMK), and content..."
+description: "Secure Azure OpenAI: roles, sign-in without keys, switching keys off, your own encryption key, and the default content filters."
 ---
-# Azure OpenAI Security
+# Azure OpenAI — Security
 
 <div class="kb-summary">
-Azure OpenAI security covers authentication methods, role-based access control (RBAC), managed identity, customer-managed keys (CMK), and content filtering configuration.
+Who may use it, how apps sign in, and what the filters block.
 
-*Applies to: Azure OpenAI*
+*Applies to: Azure OpenAI and Microsoft Foundry*
 </div>
 
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-external: External / Untrusted {shape: rectangle}
-rbac_roles: "RBAC Roles" {shape: rectangle}
-managed_identity_authentication: "Managed Identity Authentication" {shape: rectangle}
-customermanaged_keys: "Customer-Managed Keys" {shape: rectangle}
-content_filters: "Content Filters" {shape: rectangle}
-disabling_api_keys: "Disabling API Keys" {shape: rectangle}
-security_checklist: "Security Checklist" {shape: rectangle}
-core: "Azure OpenAI Core" {shape: hexagon}
-
-external -> rbac_roles: traffic in
-rbac_roles -> managed_identity_authentication
-managed_identity_authentication -> customermanaged_keys
-customermanaged_keys -> content_filters
-content_filters -> disabling_api_keys
-disabling_api_keys -> security_checklist
-security_checklist -> core: secured path
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Your app"
+b: "Managed identity"
+c: "Role: OpenAI User"
+d: "Azure OpenAI,\nkeys switched off"
+a -> b -> c -> d
 ```
 
 ## Before you begin
 
-- **Access:** Admin credentials on all affected systems
-- **Change management:** security changes require CAB approval in most environments
-- **Rollback plan:** document current state before any security control change
-- **Testing:** validate in a non-production environment first where possible
+- You need **Owner** or **User Access Administrator** to give roles
+- Ask which apps still use a key, before you switch keys off
+- Try each step in a test resource first
 
----
+## Roles
 
-## RBAC Roles
-
-Azure RBAC roles control who can manage the resource and who can call the API. API keys are an alternative but managed identity is preferred in production.
-
-| Role | Scope | Can Call API | Can Manage Resource |
+| Role | Call the model without a key | Make deployments | See the keys |
 |---|---|---|---|
-| `Cognitive Services OpenAI User` | Resource | Yes (data plane) | No |
-| `Cognitive Services OpenAI Contributor` | Resource | Yes | Yes (limited) |
-| `Cognitive Services Contributor` | Resource/RG | Yes | Yes (full) |
-| `Owner` / `Contributor` | Subscription/RG | Yes | Yes |
+| **Cognitive Services OpenAI User** | Yes | No | No |
+| **Cognitive Services OpenAI Contributor** | Yes | Yes | No |
+| **Cognitive Services Contributor** | **No** | Yes | **Yes** |
+
+Two surprises:
+
+- *Cognitive Services Contributor* sounds strongest, but **can't call the model with Microsoft Entra ID**. It can read the keys, though, and a key opens everything
+- To see the quota, people need **Cognitive Services Usages Reader** on the subscription
+
+For apps, *OpenAI User* on this one resource is enough:
 
 ```bash
-# Assign OpenAI User role to a service principal
 az role assignment create \
-  --assignee "APP_CLIENT_ID" \
+  --assignee APP_CLIENT_ID \
   --role "Cognitive Services OpenAI User" \
   --scope "/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource"
 ```
 
-## Managed Identity Authentication
+For Foundry projects there are own roles, for example [Foundry User](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry). It was called *Azure AI User* before.
 
-Prefer managed identity over API keys — no secrets to rotate or leak.
+## Sign in without a key
 
 ```python
 from azure.identity import DefaultAzureCredential, get_bearer_token_provider
 from openai import OpenAI
 
-credential = DefaultAzureCredential()
-token_provider = get_bearer_token_provider(
-    credential, "https://ai.azure.com/.default"
-)
-
+token = get_bearer_token_provider(DefaultAzureCredential(), "https://ai.azure.com/.default")
 client = OpenAI(
     base_url="https://my-aoai-resource.openai.azure.com/openai/v1/",
-    api_key=token_provider,
+    api_key=token,
 )
-
-response = client.responses.create(
-    model="summaries-prod",  # the name of your deployment
-    input="Hello",
-    store=False,
-)
+answer = client.responses.create(model="my-deployment", input="Hello", store=False)
+print(answer.output_text)
 ```
 
-`DefaultAzureCredential` automatically uses the system-assigned or user-assigned managed identity when running on Azure, and falls back to developer credentials locally.
+In Azure it uses the app's managed identity. On your own computer it uses your `az login`. The resource needs its own name in the address (*custom subdomain*).
 
-## Customer-Managed Keys
+## Switch the keys off
 
-CMK encrypts the resource's stored data (fine-tuning datasets, conversation history) with a key you control in Azure Key Vault.
+**Every app that still uses a key stops working.** Move them first.
 
-```bash
-# Enable CMK on an existing resource
-az cognitiveservices account update \
-  --name my-aoai-resource \
-  --resource-group my-rg \
-  --encryption '{
-    "keySource": "Microsoft.KeyVault",
-    "keyVaultProperties": {
-      "keyName": "aoai-cmk",
-      "keyVersion": "KEY_VERSION_ID",
-      "keyVaultUri": "https://my-keyvault.vault.azure.net"
-    }
-  }'
+```powershell
+Set-AzCognitiveServicesAccount -ResourceGroupName my-rg -Name my-aoai-resource -DisableLocalAuth $true
+(Get-AzCognitiveServicesAccount -ResourceGroupName my-rg -Name my-aoai-resource).DisableLocalAuth
 ```
 
-The resource's managed identity must have `Key Vault Crypto User` role on the key vault. CMK cannot be removed once enabled without recreating the resource.
+**It isn't immediate.** Old keys can work for some minutes, or [up to several hours](https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth). Try an old key: only an error **401** proves that it's done. To go back, use `$false`.
 
-## Content Filters
+For many resources, there's a ready Azure Policy: *Azure AI Services resources should have key access disabled*.
 
-Content filters are applied automatically but can be customised for specific use cases with an approved configuration request.
+If a key was seen by others, make a new one **at once**. Don't wait for this change.
 
-```python
-# Check content filter results in the response
-response = client.chat.completions.create(
-    model="gpt4o-prod",
-    messages=[{"role": "user", "content": "Write a story about a robot."}]
-)
+## Your own encryption key
 
-choice = response.choices[0]
-if hasattr(choice, "content_filter_results"):
-    filters = choice.content_filter_results
-    for category, result in filters.items():
-        print(f"{category}: filtered={result.filtered}, severity={result.severity}")
-```
+Data is always encrypted, with Microsoft's keys. Use your own only if a rule demands it. Then you need:
 
-Default filter thresholds:
+- [ ] A Key Vault in the **same region** and the same Entra tenant
+- [ ] *Soft delete* **and** *purge protection* switched on
+- [ ] An RSA key with **2048** bits
+- [ ] A managed identity on the resource, with the role **Key Vault Crypto Service Encryption User**
+- [ ] *Trusted Microsoft services* allowed, if the Key Vault has a firewall
 
-| Category | Default Block Threshold |
+Then choose the key in the portal, under **Encryption**. You [can go back](https://learn.microsoft.com/en-us/azure/foundry-classic/openai/encrypt-data-at-rest) to Microsoft's keys there.
+
+!!! danger "Don't remove the key or the identity"
+    Without them, Azure can't read the data any more. Training files and new fine-tuning stop working.
+
+## Content filters
+
+They're on by default, for questions **and** answers:
+
+| Filter | Default |
 |---|---|
-| Hate | Medium and above |
-| Violence | Medium and above |
-| Sexual | Medium and above |
-| Self-harm | Medium and above |
-| Prompt injection | High |
+| Hate, violence, sexual, self-harm | Blocks **medium and high** |
+| Attacks in the user's text (*jailbreak*) | On |
+| Attacks hidden in **documents** | **Off.** Switch it on if your app reads files or web pages |
+| Protected text and code, in answers | On |
 
-## Disabling API Keys
+- You can make them stricter or looser yourself. **Switching them off needs Microsoft's approval**
+- A blocked **question** gives an error. A blocked **answer** can come back cut off. Your app must handle both
+- They make mistakes, in both directions. Test with your own examples
 
-For maximum security, disable API key authentication entirely and require AAD tokens:
+## Checklist
 
-```bash
-az cognitiveservices account update \
-  --name my-aoai-resource \
-  --resource-group my-rg \
-  --api-properties disableLocalAuth=true
-```
+- [ ] Apps use managed identities, and keys are off
+- [ ] Each app has only *OpenAI User*, and only on its resource
+- [ ] The network is [private or limited](../networking/index.md)
+- [ ] [Logs](../monitoring/index.md) are on, and somebody looks at them
+- [ ] The document filter is on, if you use documents
 
-After this change, all callers must use an AAD token — API keys will return 401.
+Nothing here was run on a production system.
 
-## Security Checklist
+Sources: [Roles](https://learn.microsoft.com/en-us/azure/foundry-classic/openai/how-to/role-based-access-control), [Keys off](https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth), [Encryption](https://learn.microsoft.com/en-us/azure/foundry-classic/openai/encrypt-data-at-rest), [Default filters](https://learn.microsoft.com/en-us/azure/foundry/guardrails/default-safety-policies).
 
-| Control | Recommended Setting |
-|---|---|
-| Authentication | Managed identity (disable API keys) |
-| Network | Private endpoint + public access disabled |
-| Encryption | CMK for regulated data |
-| Audit logging | Diagnostic settings to Log Analytics |
-| RBAC | Least-privilege per team/service |
-| Content filters | Tuned per use case, never fully disabled |
+## See also
+
+- [Azure OpenAI](../index.md)
+- [Networking](../networking/index.md)

@@ -2,96 +2,84 @@
 tags:
   - operations
   - vxrail
-description: "VxRail Node Health Review reference covering Overview, Pre-Checks, Steps, Validation, Rollback and 1 more sections."
+description: "Check one VxRail node from top to bottom: vCenter, VxRail views, vSAN disks, iDRAC and the VxRail API, with commands that only read."
 ---
-# VxRail Node Health Review
+# VxRail — Check One Node
 
 <div class="kb-summary">
-VxRail Node Health Review reference covering Overview, Pre-Checks, Steps, Validation, Rollback and 1 more sections.
+Is this one node really healthy? Five places to look, all only reading.
 
-*Applies to: VxRail 7.x / 8.x*
+*Applies to: Dell VxRail 8.0.x*
 </div>
 
 ```d2
-direction: right
-
-prechecks: "Pre-Checks" {shape: rectangle}
-steps_node: "Steps" {shape: rectangle}
-validation: "Validation" {shape: rectangle}
-rollback: "Rollback" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-
-prechecks -> steps_node
-steps_node -> validation
-validation -> rollback
-rollback -> verify
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "vCenter:\nconnected, no alarms"
+b: "VxRail pages:\nparts and versions"
+c: "vSAN:\ndisks and copying"
+d: "iDRAC:\nthe hardware itself"
+a -> b -> c -> d
 ```
+
+Use it when one node behaves differently, or before and after work on it. For the whole cluster, use [Health Checks](health-checks.md).
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- A read-only account in vCenter is enough for the first three
+- For iDRAC and SSH you need their own accounts
 
----
+## Where to look
 
-## Overview
+| Place | What's good |
+|---|---|
+| **vCenter**, the host's *Summary* and *Monitor* | Connected, no alarms, time is right |
+| **vCenter**, the cluster's *VxRail* pages | Node, disks, network cards and power are healthy. No part has a different version |
+| **vSAN**, *Monitor > vSAN > Skyline Health* | No error names this node |
+| **vSAN**, *Resyncing Objects* | Empty |
+| **iDRAC** of this node | No warning for power, fans, memory or disks, and nothing new in the hardware log |
 
-Use this page to review host, hardware, vSAN, and cluster health by node.
+vCenter and iDRAC can disagree. **For broken parts, believe iDRAC**, and show its log to Dell.
 
-## Pre-Checks
+## With commands
 
-- Confirm scope.
-- Confirm maintenance window if changes are planned.
-- Confirm current health.
-- Check recent alerts and tasks.
-- Confirm access to management tools.
-- Confirm rollback path if configuration changes are made.
+On the node, over SSH:
 
-## Steps
+```bash
+esxcli system version get          # same build as the other nodes?
+esxcli hardware platform get       # model and service tag
+esxcli network nic list            # all ports up, with the right speed?
+esxcli vsan storage list           # are all disks there?
+esxcli system time get             # right time? (UTC)
+```
 
-1. Identify the affected object.
-2. Capture current state.
-3. Review alarms, logs, and recent changes.
-4. Apply the planned action.
-5. Validate service health.
-6. Record notes and follow-up items.
+All nodes at once, from the VxRail API (it asks for the password):
 
-## Validation
+```bash
+curl -s --cacert "$CA" --user administrator@vsphere.local https://vxm.example.local/rest/vxm/v1/hosts
+```
 
-- Confirm the object is healthy.
-- Confirm no new critical alarms.
-- Confirm monitoring reflects the expected state.
-- Confirm related systems still have access.
-- Document the result.
+Compare the node with one that works well. The difference is often the answer.
 
-## Rollback
+## What you may find
 
-- Revert the changed setting if possible.
-- Restore prior configuration from documented state.
-- Escalate if rollback requires vendor support.
+| Finding | Next step |
+|---|---|
+| A disk, fan or power supply is broken | Open a Dell service request, with the iDRAC log |
+| Another version than the other nodes | Don't install single packages. Ask Dell how to bring it back in line |
+| A network port is down | Check cable and switch port **with the network team** |
+| vSAN is copying | Wait. Don't restart anything meanwhile |
+| Only the VxRail pages show nothing | [VxRail Manager may be the problem](../troubleshooting/manager-unavailable.md), not the node |
 
-## Notes
+Nothing here was run on a production system.
 
-Keep screenshots, task IDs, error messages, and timestamps with the change or incident record.
-
----
-
-## Verify
-
-- VxRail Manager shows all nodes in `Healthy` state with no active alerts
-- Drive health in the VxRail views of the vSphere Client shows no drive warnings (`disk_state` in `GET /rest/vxm/v1/hosts`)
-- vSAN health check returns no errors for the reviewed node
-- iDRAC hardware summary shows no amber/red indicators on reviewed host
+Sources: [Dell: VxVerify](https://www.dell.com/support/kbdoc/en-us/000021527/vxrail-how-to-run-vxverify).
 
 ## See also
 
-- [VxRail — Backup & Restore](backup-restore.md)
-- [VxRail — CLI Reference](cli-reference.md)
-- [VxRail Cluster Expansion](cluster-expansion.md)
-- [VxRail Operations](index.md)
-- [VxRail — Architecture](../../architecture/)
-- [VxRail — Deploy](../../deploy/)
-- [VxRail Security](../../security/)
-- [VxRail Troubleshooting](../../troubleshooting/)
+- [Take One Node Out of Service](node-maintenance.md)
+- [Health Checks](health-checks.md)
+- [Host Alerts](../troubleshooting/host-alerts.md)
+- [Support Case](support-case-prep.md)

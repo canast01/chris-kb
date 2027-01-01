@@ -19,6 +19,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — Upgrades, VxRail nodes, firewall checks and Azure OpenAI
+
+- **[Going back after a VMware upgrade](virtualization/vmware/reference/upgrade-readiness/rollback-planning.md):** what can be undone, and which steps are final. Two commands that don't work are gone. New [checks after the upgrade](virtualization/vmware/reference/upgrade-readiness/post-upgrade-validation.md) compare with before.
+- **VxRail:** [take one node out](virtualization/vmware/products/vxrail/operations/node-maintenance.md), [check one node](virtualization/vmware/products/vxrail/operations/node-health-review.md) and [checks before an update](virtualization/vmware/products/vxrail/operations/pre-upgrade-checks.md) now have real steps.
+- **[Firewall and VPN checks](networking/security/index.md):** step by step, and not only a list of commands.
+- **Azure OpenAI:** [monitoring](cloud/ai/azure-openai/monitoring/index.md) with the right metric names, [security](cloud/ai/azure-openai/security/index.md) and [networking](cloud/ai/azure-openai/networking/index.md) in a safe order.
+
 ### 2026-12-31 — VMware topics and Amazon Bedrock: corrected from the makers
 
 - **[VMware gotchas](virtualization/vmware/reference/gotchas/index.md):** short, and each point has a source. A vSAN command that doesn't exist and a wrong VCF upgrade order are gone.

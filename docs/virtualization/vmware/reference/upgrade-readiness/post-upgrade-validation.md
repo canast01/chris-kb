@@ -1,140 +1,117 @@
 ---
 tags:
+  - upgrade
+  - vmware
   - reference
-description: "Complete all items after every upgrade (vCenter, ESXi, vSAN, NSX, VxRail). Document evidence for the change record."
+description: "Checks after a VMware upgrade: compare with before, vCenter, hosts, vSAN, NSX, backup and applications, with commands that only read."
 ---
-# Post-Upgrade Validation (Virtualization)
-
+# VMware — After the Upgrade
 
 <div class="kb-summary">
-Complete all items after every upgrade (vCenter, ESXi, vSAN, NSX, VxRail). Document evidence for the change record.
+Prove that everything works, and not only that it has the new version.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8 and 9*
 </div>
 
 ```d2
-direction: right
-
-plan: "Plan" {shape: oval}
-immediate_validation_within_15_minut: "Immediate Validation (within 15 minutes of upgrade\ncompletio" {shape: rectangle}
-vcenter_health: "vCenter Health" {shape: rectangle}
-cluster_ha_and_drs: "Cluster HA and DRS" {shape: rectangle}
-vsan_validation_if_applicable: "vSAN Validation (if applicable)" {shape: rectangle}
-nsx_validation_if_nsx_was_upgraded_o: "NSX Validation (if NSX was upgraded or touched)" {shape: rectangle}
-vxrail_validation_if_applicable: "VxRail Validation (if applicable)" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> immediate_validation_within_15_minut
-immediate_validation_within_15_minut -> vcenter_health
-vcenter_health -> cluster_ha_and_drs
-cluster_ha_and_drs -> vsan_validation_if_applicable
-vsan_validation_if_applicable -> nsx_validation_if_nsx_was_upgraded_o
-nsx_validation_if_nsx_was_upgraded_o -> vxrail_validation_if_applicable
-vxrail_validation_if_applicable -> validate
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Platform:\nvCenter, hosts, vSAN, NSX"
+b: "Services:\nbackup, monitoring"
+c: "Applications:\nask the owners"
+d: "Close the change"
+a -> b -> c -> d
 ```
 
-## Immediate Validation (within 15 minutes of upgrade completion)
+## Compare with before
+
+The best check is a list from **before** the upgrade. Save it on the day, with PowerCLI:
 
 ```powershell
-# 1. Confirm vCenter is reachable and version is correct
-(Get-View ServiceInstance).Content.About.Version
-(Get-View ServiceInstance).Content.About.Build
-
-# 2. All hosts connected
-Get-VMHost | Where-Object {$_.ConnectionState -ne "Connected"} | Select-Object Name, ConnectionState
-
-# 3. No unexpected VM power state changes
-Get-VM | Where-Object {$_.PowerState -ne "PoweredOn" -and $_.PowerState -ne "PoweredOff"} | Select-Object Name, PowerState
+Get-VM | Select-Object Name, PowerState | Export-Csv before-vms.csv -NoTypeInformation
+Get-VMHost | Select-Object Name, ConnectionState, Version, Build | Export-Csv before-hosts.csv -NoTypeInformation
 ```
 
-## vCenter Health
-
-- [ ] Login to vCenter with SSO admin credentials: `administrator@vsphere.local`
-- [ ] vCenter version shows target build number (Administration → About)
-- [ ] vCenter services all running: Administration → Deployments → System Configuration → vCenter Server → Services
-- [ ] Identity source connected: Administration → Single Sign On → Configuration → Identity Sources — `Connected`
-- [ ] vSphere Client loads without certificate errors
-
-## Cluster HA and DRS
+Afterwards, show only what changed:
 
 ```powershell
+$now = Get-VM | Select-Object Name, PowerState | ConvertTo-Csv -NoTypeInformation | ConvertFrom-Csv
+Compare-Object (Import-Csv before-vms.csv) $now -Property Name, PowerState
+```
+
+No output means no difference. `<=` is before, `=>` is now.
+
+## vCenter and clusters
+
+```powershell
+$global:DefaultVIServer | Select-Object Name, Version, Build
+Get-VMHost | Sort-Object Name | Select-Object Name, ConnectionState, Version, Build
 Get-Cluster | Select-Object Name, HAEnabled, HAAdmissionControlEnabled, DrsEnabled, DrsAutomationLevel
 ```
 
-- [ ] HA re-enabled and showing green
-- [ ] DRS re-enabled in correct automation level
-- [ ] No `HA error` events on any host (check host Events tab)
+- [ ] vCenter and **all** hosts show the new version, and are connected
+- [ ] No host is still in maintenance mode
+- [ ] HA, admission control and DRS are set **as before**. They're often switched off for the work and then forgotten
+- [ ] Sign-in works with a normal domain account, not only with `administrator@vsphere.local`
+- [ ] One test VM can move to another host
+- [ ] No new alarms
 
-## vSAN Validation (if applicable)
+## vSAN
 
-```bash
-# On any cluster host
-esxcli vsan health cluster list                    # Every test should be green
-esxcli vsan debug resync summary get               # Should show no active resync
-esxcli vsan debug object health summary get        # Every row except healthy should be 0
-```
-
-## NSX Validation (if NSX was upgraded or touched)
+On one host of the cluster:
 
 ```bash
-# SSH to NSX Manager
-get cluster status        # STABLE
-get services              # All core services running
-get edge-clusters         # All edge clusters healthy
-
-# Verify edge BGP sessions
-get bgp neighbor summary  # All peers Established
+esxcli vsan health cluster list                 # look for yellow and red
+esxcli vsan debug resync summary get            # 0 left to copy
+esxcli vsan debug object health summary get     # only "healthy" has numbers
 ```
 
-## VxRail Validation (if applicable)
+## NSX
 
-```bash
-# VxRail Manager
-# Log in to VxRail Manager → Cluster → Health
-# All nodes should show "Healthy"
-# VxRail version should reflect the upgrade target
+On a Manager:
+
+```text
+get cluster status
 ```
 
-## Aria Suite Validation (if LCM-managed)
+On each Edge node, in the VRF of the Tier-0 service router (`get logical-routers` shows its number):
 
-- [ ] Log in to LCM: all environments show green health
-- [ ] Log in to Aria Operations: collection state `OK` for all adapters
-- [ ] Log in to Aria Automation: service health page shows all services running
-
-## Backup Validation
-
-```powershell
-# Check if backup jobs can still enumerate VMs (Veeam example)
-# Run a "Quick Backup" on a non-critical VM to confirm backup proxy connectivity is intact
+```text
+vrf 1
+get bgp neighbor summary
 ```
 
-- [ ] Trigger a test backup of one non-critical VM — confirm it completes successfully
-- [ ] Confirm monitoring agents are still collecting from all hosts
+- [ ] The cluster is `STABLE`, and the neighbours are `Established`
+- [ ] Two VMs on **different hosts** reach each other, and the outside
+- [ ] A firewall rule that should block still blocks
 
-## Performance Baseline
+## VxRail
 
-Capture post-upgrade versions for CMDB update and future reference:
+- [ ] The cluster's VxRail pages in the vSphere Client show the new version and no errors
+- [ ] Dell's VxVerify has its own [check after an upgrade](https://www.dell.com/support/kbdoc/en-us/000021527/vxrail-how-to-run-vxverify)
 
-```powershell
-# Capture all component versions
-Get-VMHost | Select-Object Name, Version, Build | Sort-Object Name | Export-Csv -Path /tmp/host_versions_$(Get-Date -Format yyyyMMdd).csv
+## Around the platform
 
-# vCenter version
-(Get-View ServiceInstance).Content.About | Select-Object Version, Build
+- [ ] **A backup of one VM works, and one file can be restored**
+- [ ] A new file backup of vCenter and a new NSX backup exist. Old ones only fit the old version
+- [ ] Monitoring and logs show new data from all hosts
+- [ ] Replication and site recovery work, on both sites
+- [ ] The application owners tested, and said so
 
-# NSX version (SSH to NSX Manager)
-# get version
-```
+## Before you close the change
 
-## Change Record Closure
+- [ ] The new versions are in your inventory
+- [ ] There's a date and a name for deleting [snapshots](../../topics/snapshot-impact/index.md) and the old vCenter
+- [ ] There's a date for the [final steps](rollback-planning.md#steps-that-are-final): vSAN disk format, switch version, VM hardware
+- [ ] The [review](upgrade-lessons-learned.md) is planned
 
-- [ ] All hosts connected: confirmed
-- [ ] Target build numbers verified on all components
-- [ ] HA/DRS re-enabled and healthy
-- [ ] vSAN health green
-- [ ] NSX cluster stable
-- [ ] Test backup completed successfully
-- [ ] Monitoring collecting data
-- [ ] Application owner sign-off received
-- [ ] Snapshots removed after 48-hour validation period (schedule snapshot deletion reminder)
-- [ ] Component version table updated in CMDB
+Nothing here was run on a production system.
+
+Sources: [A vCenter backup needs the same version](https://knowledge.broadcom.com/external/article/425740/message-the-restore-process-requires-tha.html), [NSX: the same](https://knowledge.broadcom.com/external/article/373896/troubleshooting-nsx-backup-and-restore-f.html), [Dell: VxVerify](https://www.dell.com/support/kbdoc/en-us/000021527/vxrail-how-to-run-vxverify).
+
+## See also
+
+- [Going Back](rollback-planning.md)
+- [Lessons Learned](upgrade-lessons-learned.md)

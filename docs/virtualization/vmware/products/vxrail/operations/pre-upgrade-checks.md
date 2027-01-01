@@ -2,97 +2,78 @@
 tags:
   - operations
   - vxrail
-description: "VxRail Pre-Upgrade Checks reference covering Overview, Pre-Checks, Steps, Validation, Rollback and 1 more sections."
+description: "Checks before a VxRail update: Update Advisor Report, VxVerify, vSAN, space for one node less, backups and what gets updated in which order."
 ---
-# VxRail Pre-Upgrade Checks
+# VxRail — Checks Before an Update
 
 <div class="kb-summary">
-VxRail Pre-Upgrade Checks reference covering Overview, Pre-Checks, Steps, Validation, Rollback and 1 more sections.
+Find what would stop the update, some days before it starts.
 
-*Applies to: VxRail 7.x / 8.x*
+*Applies to: Dell VxRail 8.0.x*
 </div>
 
 ```d2
-direction: right
-
-prechecks: "Pre-Checks" {shape: rectangle}
-steps_node: "Steps" {shape: rectangle}
-validation: "Validation" {shape: rectangle}
-rollback: "Rollback" {shape: rectangle}
-verify: "Verify" {shape: rectangle}
-
-prechecks -> steps_node
-steps_node -> validation
-validation -> rollback
-rollback -> verify
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Update Advisor\nReport"
+b: "VxVerify"
+c: "All green?" {shape: diamond}
+d: "Backups, then\nstart the update"
+e: "Fix, or ask Dell"
+a -> b -> c
+c -> d: "yes"
+c -> e: "no"
+e -> b
 ```
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- [ ] You read Dell's release notes for the target version
+- [ ] The path from **your** version to the target is allowed
+- [ ] Backup, monitoring and other tools support the new vSphere version
+- [ ] The time is agreed. Nodes are updated **one after the other**, so more nodes need more time
 
----
+## 1. Update Advisor Report
 
-## Overview
+VxRail Manager makes it for each target version. Connected clusters [check again every 24 hours](https://www.dell.com/support/manuals/en-us/vxrail-software/vxrail-8.x_admin_guide/upgrade-workflow-for-lcm?guid=guid-088a1df8-a8f3-4730-ab15-4647b4ed9597&lang=en-us). Green, yellow and red show how much there is to do. Without an internet connection, [upload the small check files first](install-upgrade.md).
 
-Use this page before VxRail lifecycle upgrades or firmware updates.
+## 2. VxVerify
 
-## Pre-Checks
+Dell's own check, which looks at more than the report: services, space, names, time, iDRAC and vSAN on each node. For each error it gives the number of a Dell article.
 
-- Confirm scope.
-- Confirm maintenance window if changes are planned.
-- Confirm current health.
-- Check recent alerts and tasks.
-- Confirm access to management tools.
-- Confirm rollback path if configuration changes are made.
+Get the **newest** version from [Dell's article](https://www.dell.com/support/kbdoc/en-us/000021527/vxrail-how-to-run-vxverify), and follow its steps. Run it **some days before**, and again on the day.
 
-## Steps
+## 3. Your own look
 
-1. Identify the affected object.
-2. Capture current state.
-3. Review alarms, logs, and recent changes.
-4. Apply the planned action.
-5. Validate service health.
-6. Record notes and follow-up items.
+- [ ] vSAN is healthy, and nothing is copying
+- [ ] **No node is in maintenance mode.** [VxVerify reports that as a failure](https://www.dell.com/support/kbdoc/en-us/000043141/vxrail-node-healthcheck-fails-for-test-maintmode?lang=en)
+- [ ] The cluster has room for **one node less**: memory, processor and vSAN space
+- [ ] DRS is fully automatic, so that VMs can move away
+- [ ] No VM is tied to one node: a mounted ISO file, a passed-through device, or a rule that blocks moving
+- [ ] The passwords for vCenter, ESX and iDRAC work, and don't end soon
 
-## Validation
+## 4. The way back
 
-- Confirm the object is healthy.
-- Confirm no new critical alarms.
-- Confirm monitoring reflects the expected state.
-- Confirm related systems still have access.
-- Document the result.
+- [ ] A fresh file backup of vCenter, if VxRail manages it
+- [ ] A backup of [VxRail Manager](backup-restore.md)
+- [ ] The snapshots that Dell's procedure asks for
+- [ ] You know that **you can't simply go back**. If it stops in the middle, call Dell, and don't repair single parts yourself
 
-## Rollback
+## What the update does
 
-- Revert the changed setting if possible.
-- Restore prior configuration from documented state.
-- Escalate if rollback requires vendor support.
+1. VxRail Manager
+2. vCenter, if VxRail manages it
+3. The nodes, one by one: move VMs away, maintenance mode, update, restart, back in
 
-## Notes
+VMs keep running, because they move first. ([Dell: upgrade information](https://www.dell.com/support/kbdoc/en-us/000020129/vxrail-upgrade-information))
 
-Keep screenshots, task IDs, error messages, and timestamps with the change or incident record.
-
----
-
-## Verify
-
-- VxRail upgrade readiness check in VxRail Manager completes with no blocking issues
-- All hosts are `Connected` in vCenter with no pending tasks
-- vSAN health is green and all objects are fully rebuilt (0% resync)
-- Snapshot inventory is clear — no stale snapshots that could block upgrade
-- Change request is approved and maintenance window is confirmed
+Nothing here was run on a production system.
 
 ## See also
 
-- [VxRail — Backup & Restore](backup-restore.md)
-- [VxRail — CLI Reference](cli-reference.md)
-- [VxRail Cluster Expansion](cluster-expansion.md)
-- [VxRail Operations](index.md)
-- [VxRail — Architecture](../../architecture/)
-- [VxRail — Deploy](../../deploy/)
-- [VxRail Security](../../security/)
-- [VxRail Troubleshooting](../../troubleshooting/)
+- [Install and Upgrade](install-upgrade.md)
+- [Update Problems](lcm-failure-triage.md)
+- [After a Change](post-change-validation.md)
+- [VMware — Going Back](../../../reference/upgrade-readiness/rollback-planning.md)

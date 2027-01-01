@@ -2,129 +2,123 @@
 tags:
   - azure
   - ai
-description: "Azure OpenAI integrates with Azure Monitor for metrics, logs, and alerting. Monitoring covers request volume, latency, token usage, error rates, and..."
+description: "Monitor Azure OpenAI with the right metric names: requests by status code, tokens, response time and blocked content, plus logs and an alert for 429."
 ---
-# Azure OpenAI Monitoring
+# Azure OpenAI — Monitoring
 
 <div class="kb-summary">
-Azure OpenAI integrates with Azure Monitor for metrics, logs, and alerting. Monitoring covers request volume, latency, token usage, error rates, and content filtering events.
+See how much is used, how fast it is, and what fails.
 
-*Applies to: Azure OpenAI*
+*Applies to: Azure OpenAI and Microsoft Foundry*
 </div>
 
 ```d2
-direction: right
-
-azure_monitor_metrics: "Azure Monitor Metrics" {shape: rectangle}
-key_metrics: "Key Metrics" {shape: rectangle}
-diagnostic_logs: "Diagnostic Logs" {shape: rectangle}
-log_analytics_queries: "Log Analytics Queries" {shape: rectangle}
-content_filtering_logs: "Content Filtering Logs" {shape: rectangle}
-alerts: "Alerts" {shape: rectangle}
-
-azure_monitor_metrics -> key_metrics
-key_metrics -> diagnostic_logs
-diagnostic_logs -> log_analytics_queries
-log_analytics_queries -> content_filtering_logs
-content_filtering_logs -> alerts
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+r: "Your resource"
+m: "Metrics:\nalways on"
+l: "Logs: only after\nyou switch them on"
+a: "Alerts and charts"
+q: "Search with KQL"
+r -> m -> a
+r -> l -> q
 ```
 
-## Azure Monitor Metrics
+## The important numbers
 
-Metrics are available under the Cognitive Services resource type in Azure Monitor. No configuration is needed — metrics stream automatically.
+| Question | Metric |
+|---|---|
+| How many calls? How many failed? | `AzureOpenAIRequests`, split by **StatusCode** |
+| How many tokens went in? | `ProcessedPromptTokens` |
+| How many came out? | `GeneratedTokens` |
+| Both together | `TokenTransaction` |
+| How long until the **first** answer? | `AzureOpenAITimeToResponse` (for streaming) |
+| How long until the **whole** answer? | `AzureOpenAITTLTInMS` |
+| Is the service itself fine? | `AzureOpenAIAvailabilityRate` |
+| How full is reserved capacity (PTU)? | `AzureOpenAIProvisionedManagedUtilizationV2` |
+| How much was blocked by the filter? | `RAIRejectedRequests` |
+
+**There's no own metric for 429 or 5xx.** They're inside `AzureOpenAIRequests`. The general metrics `Latency`, `ClientErrors`, `ServerErrors` and `BlockedCalls` are [not for Azure OpenAI](https://learn.microsoft.com/en-us/azure/foundry/openai/monitor-openai-reference), although the portal shows them.
+
+Split by `ModelDeploymentName` to see each deployment.
+
+## Look at them
+
+Calls in the last hour, by status code:
 
 ```bash
-# Get request count over the last hour using az CLI
 az monitor metrics list \
   --resource "/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource" \
-  --metric "AzureOpenAIRequests" \
-  --interval PT5M \
-  --start-time $(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ) \
-  --end-time $(date -u +%Y-%m-%dT%H:%M:%SZ) \
-  --aggregation Total \
+  --metric AzureOpenAIRequests \
+  --dimension StatusCode \
+  --aggregation Total --interval PT5M --offset 1h \
   --output table
 ```
 
-## Key Metrics
+All names that your resource knows:
 
-| Metric Name | Unit | Description |
+```bash
+az monitor metrics list-definitions \
+  --resource "/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource" \
+  --query "[].name.value" --output tsv
+```
+
+## An alert for "too many requests"
+
+```bash
+az monitor metrics alert create \
+  --name aoai-429 --resource-group my-rg \
+  --scopes "/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource" \
+  --condition "total AzureOpenAIRequests > 50 where StatusCode includes 429" \
+  --window-size 5m --evaluation-frequency 1m \
+  --action MY_ACTION_GROUP_ID
+```
+
+50 is only an example. Look at a normal week first.
+
+| Code | Means | Do |
 |---|---|---|
-| `AzureOpenAIRequests` | Count | Total API requests |
-| `AzureOpenAISuccessfulRequests` | Count | Requests with 2xx response |
-| `AzureOpenAIThrottledRequests` | Count | Requests rejected with 429 |
-| `AzureOpenAIGeneratedTokens` | Count | Output tokens generated |
-| `AzureOpenAIPromptTokens` | Count | Input tokens consumed |
-| `AzureOpenAIServerErrors` | Count | 5xx errors |
-| `AzureOpenAIFineTunedModelRequests` | Count | Requests to fine-tuned models |
+| 401, 403 | Key, role or network | [Security](../security/index.md), [Networking](../networking/index.md) |
+| 404 | Wrong deployment name or address | Check the name of **your deployment**, not of the model |
+| 429 | Over the limit | Wait and try again, slower each time. Then check [the quota](../deployments/index.md) |
+| 5xx | A problem at Microsoft | Try again, and look at Azure Service Health |
 
-Filter by `DeploymentName` dimension to get per-deployment breakdowns.
+## Logs
 
-## Diagnostic Logs
-
-Enable diagnostic settings to send request logs to a Log Analytics workspace or storage account.
+They're **off** until you make a *diagnostic setting*. Storing them costs money.
 
 ```bash
 az monitor diagnostic-settings create \
   --name aoai-logs \
   --resource "/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource" \
-  --workspace "/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.OperationalInsights/workspaces/my-law" \
-  --logs '[
-    {"category":"Audit","enabled":true},
-    {"category":"RequestResponse","enabled":true}
-  ]' \
-  --metrics '[{"category":"AllMetrics","enabled":true}]'
+  --workspace MY_WORKSPACE_ID \
+  --logs '[{"category":"Audit","enabled":true},{"category":"RequestResponse","enabled":true}]'
 ```
 
-`RequestResponse` logs capture model, deployment, token counts, latency, and status for every request.
+`Audit` shows who listed keys or changed something. `RequestResponse` has one line for each call.
 
-## Log Analytics Queries
-
-```kusto
-// Top deployments by token usage in the last 24 hours
-AzureDiagnostics
-| where ResourceProvider == "MICROSOFT.COGNITIVESERVICES"
-| where OperationName == "ChatCompletions_Create"
-| summarize
-    TotalPromptTokens = sum(toint(properties_s_prompt_tokens_d)),
-    TotalCompletionTokens = sum(toint(properties_s_completion_tokens_d)),
-    RequestCount = count()
-  by DeploymentId = properties_s_deployment_id_s
-| order by TotalCompletionTokens desc
-
-// Error rate by deployment
-AzureDiagnostics
-| where ResourceProvider == "MICROSOFT.COGNITIVESERVICES"
-| summarize
-    Total = count(),
-    Errors = countif(ResultType == "Failed")
-  by DeploymentId = properties_s_deployment_id_s
-| extend ErrorRate = round(100.0 * Errors / Total, 2)
-```
-
-## Content Filtering Logs
-
-When content filtering blocks a request, a `content_filter_result` field appears in the log entry. Query for filter events:
+First look at what's there. Microsoft's own example:
 
 ```kusto
 AzureDiagnostics
-| where ResourceProvider == "MICROSOFT.COGNITIVESERVICES"
-| where properties_s_finish_reason_s == "content_filter"
-| project TimeGenerated, DeploymentId = properties_s_deployment_id_s,
-          Category = properties_s_content_filter_category_s,
-          Severity = properties_s_content_filter_severity_s
-| order by TimeGenerated desc
+| take 100
+| project TimeGenerated, _ResourceId, Category, OperationName, DurationMs, ResultSignature, properties_s
 ```
 
-## Alerts
+Calls and time by result, for one day:
 
-```bash
-# Alert when throttled requests exceed 50 in 5 minutes
-az monitor metrics alert create \
-  --name "aoai-throttle-alert" \
-  --resource-group my-rg \
-  --scopes "/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.CognitiveServices/accounts/my-aoai-resource" \
-  --condition "total AzureOpenAIThrottledRequests > 50" \
-  --window-size 5m \
-  --evaluation-frequency 1m \
-  --action "/subscriptions/SUB_ID/resourceGroups/my-rg/providers/Microsoft.Insights/actionGroups/pagerduty-ag"
+```kusto
+AzureDiagnostics
+| where TimeGenerated > ago(1d)
+| where ResourceProvider == "MICROSOFT.COGNITIVESERVICES" and Category == "RequestResponse"
+| summarize Calls = count(), AverageMs = avg(DurationMs) by OperationName, ResultSignature
+| order by Calls desc
 ```
+
+`properties_s` holds more details as JSON. Look at some lines before you give other people access to the logs. **Need the questions and answers themselves?** Save them in your own application, and clear that with data protection first.
+
+Nothing here was run on a production system.
+
+Sources: [Metrics and logs](https://learn.microsoft.com/en-us/azure/foundry/openai/monitor-openai-reference), [Response time](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/latency), [Monitor Azure OpenAI](https://learn.microsoft.com/en-us/azure/foundry-classic/openai/how-to/monitor-openai).

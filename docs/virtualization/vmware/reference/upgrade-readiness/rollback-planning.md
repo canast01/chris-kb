@@ -1,130 +1,107 @@
 ---
 tags:
+  - upgrade
+  - vmware
   - reference
-description: "Rollback options differ significantly by component. Establish the rollback path before the maintenance window — not during an incident."
+description: "What can be undone after a VMware upgrade: vCenter, ESX, NSX, vSAN, VxRail, VMware Tools and hardware versions, with the steps that make it final."
 ---
-# Rollback Planning
-
+# VMware — Going Back After an Upgrade
 
 <div class="kb-summary">
-Rollback options differ significantly by component. Establish the rollback path before the maintenance window — not during an incident.
+What can be undone, what can't, and which step makes it final.
 
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8 and 9*
 </div>
 
 ```d2
-direction: right
-
-plan: "Plan" {shape: oval}
-rollback_readiness_by_component: "Rollback Readiness by Component" {shape: rectangle}
-vcenter_rollback_filebased_backup: "vCenter Rollback (File-Based Backup)" {shape: rectangle}
-esxi_bootbank_rollback: "ESXi Bootbank Rollback" {shape: rectangle}
-nsx_backup_before_upgrade: "NSX Backup Before Upgrade" {shape: rectangle}
-aria_product_rollback_snapshots: "Aria Product Rollback (Snapshots)" {shape: rectangle}
-go_nogo_decision_framework: "Go / No-Go Decision Framework" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> rollback_readiness_by_component
-rollback_readiness_by_component -> vcenter_rollback_filebased_backup
-vcenter_rollback_filebased_backup -> esxi_bootbank_rollback
-esxi_bootbank_rollback -> nsx_backup_before_upgrade
-nsx_backup_before_upgrade -> aria_product_rollback_snapshots
-aria_product_rollback_snapshots -> go_nogo_decision_framework
-go_nogo_decision_framework -> validate
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "Software upgraded"
+b: "Tested for\nsome days?" {shape: diamond}
+c: "Go back is\nstill possible"
+d: "Now the final steps:\ndisk format, switch,\nVM hardware"
+a -> b
+b -> c: "no"
+b -> d: "yes"
 ```
 
-## Rollback Readiness by Component
+**Do the software first, and the "final" steps some days later.** Most upgrades can be undone until you do one of those.
 
-| Component | Rollback Method | Practical Rollback? | Notes |
-|---|---|---|---|
-| vCenter VCSA | File-based backup restore | Yes | Restore takes 30–60 min; restores to pre-upgrade state |
-| ESXi host | Boot from previous bootbank | Yes | `esxcfg-bootcfg --server` or BIOS boot order |
-| NSX Manager | NSX backup + restore | Partial | NSX restore is complex; plan for 2–4h |
-| vSAN | No direct rollback | No | ESXi rollback covers vSAN; test object health post-upgrade |
-| VxRail | VxRail support-assisted | Vendor-only | Dell must be engaged for any VxRail rollback |
-| Aria LCM / Products | Snapshot before upgrade | Yes (if snapped) | Requires snapshot taken on appliance before upgrade starts |
-| SRM | SRM backup + redeploy | Partial | Site pair must be broken and re-established if SRM is redeployed |
-| VMware Tools | Automatic downgrade via vCenter | Yes | Tools version can be pinned |
-| VM Hardware | No rollback | No | Hardware version upgrades are permanent |
+## What can be undone?
 
-## vCenter Rollback (File-Based Backup)
+| Part | Way back | Good to know |
+|---|---|---|
+| vCenter, **major** upgrade | New one off, old one on | The old appliance must still exist |
+| vCenter, **update** | Snapshot taken while it was **off**, or a restore from the file backup | See *vCenter* below |
+| ESX host | The version before, at start-up | **Only one version back**, and easy to lose. See *ESX* below |
+| NSX | A restore from its own backup | No VM snapshots. See [NSX](nsx-upgrade.md#going-back) |
+| VxRail | Dell support | Don't roll back single parts yourself |
+| VMware Tools | Uninstall, then install the older one | Installing an older one over it [isn't supported](https://knowledge.broadcom.com/external/article/316373/downgrade-of-vmware-tools-is-not-support.html) |
 
-```bash
-# Verify backup exists (VAMI → Backup → show recent backups)
-# Backup location: defined at backup job configuration time
+## Steps that are final
 
-# To restore: boot VCSA installer ISO → choose Restore
-# Provide backup file path (FTP/HTTP/SCP/SMB) and SSO admin credentials
-# Restoration process: ~45 minutes + replication sync time
-```
-
-**Before upgrade:**
-1. Confirm a file-based backup completed within 24 hours of the maintenance window.
-2. Verify the backup is accessible from the restore location.
-3. Document the current vCenter build number: `Get-View ServiceInstance | Select-Object -ExpandProperty ServerVersion`.
-
-## ESXi Bootbank Rollback
-
-ESXi maintains two bootbanks — the active one and the previous version:
-
-```bash
-# SSH to ESXi host — check bootbank contents
-esxcli system version get
-ls /bootbank /altbootbank
-
-# Switch to previous bootbank (requires reboot)
-nextbootdir=/altbootbank
-# Or via Host Client: Manage → System → Boot Options → select previous
-```
-
-This works immediately post-upgrade before any configuration changes are made. After hosts are rejoined to vCenter and NSX re-prepared, bootbank rollback becomes impractical.
-
-## NSX Backup Before Upgrade
-
-```bash
-# Trigger NSX Manager backup via API
-POST https://nsxmanager/api/v1/cluster/backups?action=start
-
-# Verify backup completed
-GET https://nsxmanager/api/v1/cluster/backups/history
-
-# Backup stored to external SFTP target (configured in NSX → Backup & Restore)
-```
-
-## Aria Product Rollback (Snapshots)
-
-Snapshot all Aria appliances before upgrade via LCM or directly:
-
-```powershell
-# Snapshot all Aria appliances before upgrade
-$ariaVMs = @("aria-ops-01","aria-auto-01","aria-li-01","aria-lcm-01")
-foreach ($vm in $ariaVMs) {
-    New-Snapshot -VM $vm -Name "pre-upgrade-$(Get-Date -Format 'yyyyMMdd')" -Memory $false -Quiesce $false
-}
-
-# Command removed. Read the warning below.
-```
-
-!!! danger "Snapshot delete command removed"
-    Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../products/powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
-
-
-## Go / No-Go Decision Framework
-
-Define a decision point at the end of the upgrade window:
-
-| Condition | Decision |
+| Step | Why |
 |---|---|
-| All hosts connected, all VMs running, no critical alarms | Go — close window |
-| 1–2 non-critical issues, workarounds available | Go with action items |
-| Core service degraded (vSAN, NSX DFW, vMotion broken) | No-Go — assess rollback |
-| Production VMs inaccessible | No-Go — initiate rollback immediately |
+| **vSAN disk format** | After it, you [can't roll back the hosts](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-administration/upgrading-the-vsan-cluster/about-the-virtual-san-disk-format.html) |
+| **Distributed switch version** | It [can't go back](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-networking/basic-networking-with-vnetwork-distributed-switches/upgrade-a-vsphere-distributed-switch-to-a-later-version.html), and older hosts can't join. Export its settings first |
+| **VM hardware version** | There's no downgrade button. You need [a snapshot from before, Converter, or a new VM with the old disk](https://knowledge.broadcom.com/external/article/339998/downgrading-the-virtual-machine-hardware.html) |
 
-Document decision and rationale in the change record.
+None of them has to happen on the day of the upgrade.
 
-## Rollback Communication
+## vCenter
 
-1. Declare rollback decision in the change record and notify change bridge.
-2. Engage vendor support proactively (VMware/Broadcom, Dell) — have SR open before initiating rollback.
-3. Communicate estimated recovery time to application owners.
-4. Post-rollback: do not close the change — open a problem record and replan upgrade.
+- **Linked vCenters:** shut **all** of them down, take a snapshot of each while they're off, then start them. To go back, [revert all of them](https://knowledge.broadcom.com/external/article/313886). Reverting only one breaks the link between them
+- Take these snapshots in the **host's** own web page, because vCenter is off
+- After a restore from a backup, some settings are [as old as the backup](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-installation-and-setup/file-based-backup-and-restore-of-a-vcenter-server-environment/restore-considerations-and-limitations.html): resource pools, cluster members, DRS rules. VMs made later must be added again
+
+## ESX
+
+1. Put the host in maintenance mode, and restart it.
+2. While the first bar loads, press **Shift+R**.
+3. Check the build number that it shows, and press **Y**.
+
+This is permanent: you can't switch forward again. ([KB 316592](https://knowledge.broadcom.com/external/article/316592/how-to-rollback-an-esxi-host-to-a-previous.html))
+
+!!! warning "How the old version gets lost"
+    **Every** installed or removed package replaces the stored old version. vSphere HA does this too: from 7 to 8, a host installs a new HA package **as soon as it leaves maintenance mode**. To keep the way back, Broadcom says to [switch HA off before the upgrade](https://knowledge.broadcom.com/external/article/386377/cannot-revert-esxi-version-when-upgradin.html). Without HA, **no VM restarts by itself if a host fails**. So keep that time short.
+
+If the old version is gone, install it new and restore the host's settings. So save them before:
+
+```bash
+vim-cmd hostsvc/firmware/sync_config
+vim-cmd hostsvc/firmware/backup_config     # shows a download link
+```
+
+## Before you begin
+
+- [ ] A backup from today for vCenter and NSX, stored **outside** the platform
+- [ ] The installers of the **old** versions. A backup [only fits its own version](https://knowledge.broadcom.com/external/article/425740/message-the-restore-process-requires-tha.html)
+- [ ] Passwords and passphrases of the backups, where everybody can find them
+- [ ] Room for a second vCenter, or a snapshot taken while it's off
+- [ ] Settings of the hosts and distributed switches saved
+- [ ] The way back was **tried once**, in a test environment
+- [ ] The time it takes is in the plan, with the latest hour to decide
+
+## Go on or go back?
+
+Agree on this **before** the work starts. An example:
+
+| What you see | Do |
+|---|---|
+| All fine, or small problems with a known fix | Go on |
+| One host has problems | Leave it in maintenance mode, and stop there |
+| vSAN, NSX or VM moves don't work | Stop. Call support **before** you change more |
+| Important VMs are down | Restore the service first. Go back if that's the quickest way |
+| The agreed hour is reached | Decide. Don't try "one more thing" |
+
+Snapshots: delete them one by one when you're sure, as in [Snapshot Impact](../../topics/snapshot-impact/index.md).
+
+Nothing here was run on a production system.
+
+## See also
+
+- [Before You Start](pre-upgrade-checklist.md)
+- [After the Upgrade](post-upgrade-validation.md)
+- [vCenter Upgrade Readiness](vcenter-upgrade.md)

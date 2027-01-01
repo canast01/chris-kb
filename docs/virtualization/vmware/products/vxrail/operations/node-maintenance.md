@@ -2,104 +2,84 @@
 tags:
   - operations
   - vxrail
-description: "VxRail Node Maintenance Procedure reference covering Before Starting, Evacuation Mode Selection, Entering Maintenance Mode, Performing the Work, Exiting..."
+description: "Put one VxRail node into maintenance mode, do the work, and bring it back: which vSAN choice to use, and what to wait for."
 ---
-# VxRail Node Maintenance Procedure
+# VxRail — Take One Node Out of Service
 
 <div class="kb-summary">
-VxRail Node Maintenance Procedure reference covering Before Starting, Evacuation Mode Selection, Entering Maintenance Mode, Performing the Work, Exiting Maintenance Mode and 1 more sections.
+Take one node out, do the work, and bring it back safely.
 
-*Applies to: VxRail 7.x / 8.x*
+*Applies to: Dell VxRail 8.0.x*
 </div>
 
-Node Maintenance Mode Lifecycle
-
 ```d2
-direction: right
-
-before_starting: "Before Starting" {shape: rectangle}
-evacuation_mode_selection: "Evacuation Mode Selection" {shape: rectangle}
-entering_maintenance_mode: "Entering Maintenance Mode" {shape: rectangle}
-performing_the_work: "Performing the Work" {shape: rectangle}
-exiting_maintenance_mode: "Exiting Maintenance Mode" {shape: rectangle}
-postmaintenance_validation: "Post-Maintenance Validation" {shape: rectangle}
-
-before_starting -> evacuation_mode_selection
-evacuation_mode_selection -> entering_maintenance_mode
-entering_maintenance_mode -> performing_the_work
-performing_the_work -> exiting_maintenance_mode
-exiting_maintenance_mode -> postmaintenance_validation
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+a: "vSAN healthy,\nnothing copying?" {shape: diamond}
+x: "Fix that first"
+b: "Maintenance mode"
+c: "Do the work"
+d: "Leave maintenance\nmode"
+e: "Wait until vSAN\nhas finished"
+f: "Next node"
+a -> x: "no"
+a -> b: "yes"
+b -> c -> d -> e -> f
 ```
+
+**One node at a time.** The next one only when vSAN has finished copying.
 
 ## Before you begin
 
-- **Access:** vCenter read-only minimum; Administrator role for remediation steps
-- **Timing:** don't assume any step is safe during business hours, even if it has no warning. Check its impact first, and use an approved change window if it could interrupt service or change data or settings. This is a general safety rule
-- **Dependencies:** no active upgrades or migrations on the same infrastructure
-- **Logging:** capture command output — paste into the change record on completion
+- [ ] The vSAN health page has no errors, and **Cluster > Monitor > vSAN > Resyncing Objects** is empty
+- [ ] No VxRail update is running, and no other node is in maintenance mode
+- [ ] The other nodes have enough memory and space for the VMs and data of this one
+- [ ] You can sign in to this node's iDRAC. The address is at **Configure > VxRail > iDRAC Configuration** on the host
+- [ ] For a part that Dell replaces: the service request is open, and you follow **Dell's** steps for your model
 
----
+## Which vSAN choice?
 
-## Before Starting
+| Choice | What it does | Use it for |
+|---|---|---|
+| **Ensure accessibility** | Copies only what VMs need to keep running. Quick | A restart, or short work. **The normal choice** |
+| **Full data migration** | Copies **everything** to other nodes. Slow, needs space | Long work, or a node that leaves for good |
+| **No data migration** | Copies nothing. **VMs can lose their disks** | Only when Dell or Broadcom support tells you |
 
-- Confirm cluster health in vCenter — no critical alarms
-- Confirm vSAN Skyline Health is green
-- Confirm no active vSAN resyncs (or they are at an acceptable level)
-- Confirm cluster has capacity to absorb the workload from this node
+With *Ensure accessibility*, some data has **one copy less** until the node is back. If a second node fails in that time, [data can be lost](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-administration/expanding-and-managing-a-vsan-cluster/working-with-members-of-vsan-cluster-in-maintenance-mode.html).
 
-## Evacuation Mode Selection
+By default, vSAN waits **60 minutes** before it builds the missing copies elsewhere. For longer work, plan for that extra copying.
 
-When entering maintenance mode on a VxRail node:
+## Out
 
-| Option | When to Use |
-|---|---|
-| Ensure Accessibility | Standard maintenance — keeps data accessible without full migration |
-| Full Data Migration | Before disk replacement or extended maintenance |
-| No Data Migration | Only with Dell support guidance |
+1. In the vSphere Client, right-click the node: **Maintenance Mode > Enter Maintenance Mode**.
+2. Pick the vSAN choice from above. Read the warnings.
+3. If DRS isn't fully automatic, move the VMs yourself, or apply its suggestions.
+4. Wait until the node **shows** maintenance mode. Only then restart or switch it off.
 
-## Entering Maintenance Mode
+A *vSAN File Service* VM on this node switches itself off. [That's normal](https://www.dell.com/support/kbdoc/en-us/000194098/how-to-put-the-esxi-host-in-maintenance-mode-when-vsan-file-service-is-enabled).
 
-1. In vCenter, right-click the VxRail node → **Maintenance Mode** → **Enter Maintenance Mode**
-2. Select the appropriate evacuation mode
-3. Monitor vSAN resync if full migration is selected
-4. Wait for maintenance mode to complete before starting hardware or firmware work
+## Back in
 
-## Performing the Work
-
-- Complete only the approved scope of work
-- Do not extend beyond the maintenance window without notification
-- Confirm iDRAC access throughout the maintenance if hardware is involved
-
-## Exiting Maintenance Mode
-
-1. Right-click the host → **Maintenance Mode** → **Exit Maintenance Mode**
-2. Confirm host reconnects to vCenter
-3. Monitor vSAN rebalancing — this is expected and may take time
-4. Confirm vSAN object health is green after rebalancing completes
-
-## Post-Maintenance Validation
-
-- Host is Connected in vCenter
-- No new critical alerts
-- vSAN Skyline Health is green
-- VxRail Manager shows the node as healthy
-- Firmware matches the approved cluster baseline
-
----
+1. Watch the start in iDRAC, until the node is connected again in vCenter.
+2. **Maintenance Mode > Exit Maintenance Mode**.
+3. Open **Cluster > Monitor > vSAN > Resyncing Objects**, and wait until it's empty.
+4. Run the vSAN health check again.
 
 ## Verify
 
-- Confirm the operation completed without errors in the log or management UI
-- Verify the expected state change is visible (service running, object created, config applied)
-- Document the outcome in the change record
+- [ ] The node is connected, and has no new alarms
+- [ ] vSAN is healthy, and nothing is copying
+- [ ] The VxRail pages show the node and its parts as healthy
+- [ ] VMs run on it again
+
+Nothing here was run on a production system.
+
+Sources: [Dell: maintenance mode for a restart](https://www.dell.com/support/kbdoc/en-us/000021829/vxrail-how-to-put-a-node-into-maintenance-mode-for-reboot), [Dell: restart the nodes one by one](https://www.dell.com/support/kbdoc/en-us/000200768/dell-vxrail-customer-upgrade-preparation-guide), [Broadcom: vSAN maintenance mode](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-administration/expanding-and-managing-a-vsan-cluster/working-with-members-of-vsan-cluster-in-maintenance-mode/place-a-member-of-vsan-cluster-in-maintenance-mode.html).
 
 ## See also
 
-- [VxRail — Backup & Restore](backup-restore.md)
-- [VxRail — CLI Reference](cli-reference.md)
-- [VxRail Cluster Expansion](cluster-expansion.md)
-- [VxRail Operations](index.md)
-- [VxRail — Architecture](../../architecture/)
-- [VxRail — Deploy](../../deploy/)
-- [VxRail Security](../../security/)
-- [VxRail Troubleshooting](../../troubleshooting/)
+- [Check One Node](node-health-review.md)
+- [Maintenance Windows](maintenance-window.md)
+- [VxRail — vSAN Alerts](../troubleshooting/vsan-alerts.md)
