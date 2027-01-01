@@ -124,9 +124,17 @@ https://docs.netapp.com/us-en/ontap-cli/system-timeout-show.html
 
 ### Account Lockout Policy
 
-ONTAP does not have a configurable account lockout after N failed attempts in the same way as Active Directory. Enforce this compensating control:
+ONTAP locks a **local** account after 5 wrong passwords in a row, unless someone changed that. The setting belongs to the role:
 
-- Monitor failed login events via EMS: `event log show -message-name security.authentication.failed`
+```bash
+security login role config show -role admin -fields max-failed-login-attempts,lockout-duration
+```
+
+NetApp lists `lockout-duration` as outdated. With the value `0`, the lock lasts **1 hour**.
+
+**Keep a second admin account,** because someone could lock the first one on purpose.
+
+- Look for failed sign-ins: `event log show -message-name security.invalid.login`
 - Use LDAP/AD-integrated accounts where lockout is enforced at the IdP
 - For local accounts, review `security audit log show` for repeated failed attempts
 

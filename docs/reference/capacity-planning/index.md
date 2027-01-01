@@ -202,7 +202,7 @@ Example: 1 TB DB volume, 5% daily change rate, 7-day retention
 | Media / unstructured | 1:1 | Already compressed; dedup/compression yields near-zero gain |
 
 !!! note "Measure, don't assume"
-    These are industry averages. Always run ONTAP Storage Efficiency Savings reports (`volume efficiency show -fields savings-percent`) after 30 days of production use to validate actual ratios before sizing the next capacity increment.
+    These are industry averages. Look at the real savings (`storage aggregate show-efficiency`) after 30 days of production use to validate actual ratios before sizing the next capacity increment.
 
 ---
 

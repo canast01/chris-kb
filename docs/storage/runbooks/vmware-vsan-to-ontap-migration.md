@@ -145,7 +145,7 @@ volume create -vserver svm_vmware \
   -volume vol_nfs_ds01 -aggregate aggr1_node01 \
   -size 10T -space-guarantee none \
   -snapshot-policy default \
-  -export-policy esxi_nfs_policy \
+  -policy esxi_nfs_policy \
   -junction-path /vol_nfs_ds01
 
 # Enable deduplication and compression

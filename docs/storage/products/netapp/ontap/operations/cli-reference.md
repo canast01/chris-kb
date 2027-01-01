@@ -129,10 +129,9 @@ storage aggregate add-disks -aggregate <aggr> -diskcount <n>
 storage disk show
 storage disk show -broken                           # failed or suspect
 storage disk show -container-type spare             # available spares
-storage disk show -fields disk,bay,node,container-type,disk-type,rpm,size,position
+storage disk show -fields disk,bay,owner,container-type,type,rpm,physical-size,position
 
 # Disk operations
-storage disk unfail -disk <disk_name>               # re-add after investigation
 storage disk assign -disk <disk_name> -owner <node_name>
 
 # RAID groups
@@ -219,7 +218,7 @@ volume snapshot policy add-schedule -policy <policy_name> -schedule hourly -coun
 volume modify -vserver <svm> -volume <vol> -snapshot-policy <policy_name>
 
 # Snapshot reserve
-volume show -vserver <svm> -volume <vol> -fields snapshot-percent
+volume show -vserver <svm> -volume <vol> -fields percent-snapshot-space
 volume modify -vserver <svm> -volume <vol> -percent-snapshot-space 15
 
 # Accessing snapshots from the client
@@ -244,7 +243,7 @@ SVMs (also called Vservers) are the data access layer. Each SVM has its own name
 ```bash
 # List and view
 vserver show
-vserver show -fields vserver,type,state,allowed-protocols
+vserver show -fields vserver,type,admin-state,operational-state,allowed-protocols
 vserver show -vserver <svm>
 
 # Create
@@ -278,7 +277,7 @@ vserver nfs create -vserver <svm_name> -access true -v3 enabled -v4.1 enabled
 vserver nfs show -vserver <svm_name>
 
 # Check the SVM state
-vserver show -vserver <svm_name> -fields state
+vserver show -vserver <svm_name> -fields admin-state,operational-state
 ```
 
 ---
@@ -304,7 +303,7 @@ network interface failover-groups show
 # Ports
 network port show
 network port show -type physical
-network port show -fields node,port,speed,health-status,link-status
+network port show -fields node,port,link,speed-oper,health-status
 network port ifgrp show
 network port vlan show
 
@@ -404,7 +403,7 @@ vserver cifs options modify -vserver <svm> -smb1-enabled false
 vserver cifs options modify -vserver <svm> -smb2-enabled true
 
 # AD connectivity check
-vserver cifs show -vserver <svm> -fields ad-status
+vserver cifs check -vserver <svm>
 ```
 
 !!! warning "Common errors"
@@ -477,7 +476,7 @@ snapmirror show -healthy false                                         # unhealt
 snapmirror create \
     -source-path <src_svm>:<src_vol> \
     -destination-path <dest_svm>:<dest_vol> \
-    -type DP \
+    -type XDP \
     -policy MirrorAllSnapshots
 
 # Operations
@@ -633,7 +632,7 @@ system node autosupport invoke -node <node> -type all -message "Manual upload fo
 # History
 system node autosupport history show
 system node autosupport history show -node <node>
-system node autosupport history show -fields seq-num,status,triggered-time,destination
+system node autosupport history show -fields seq-num,status,last-update,destination
 
 # Configuration
 system node autosupport modify -node <node> -state enable

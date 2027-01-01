@@ -1,356 +1,131 @@
 ---
 tags:
   - netapp
+  - ontap
   - operations
-description: "Backup and restore in ONTAP is built around native snapshot technology."
+description: "Snapshots in ONTAP: schedules, getting files back, testing with a clone, and what protects you when the whole system is lost."
 ---
 # ONTAP — Backup & Restore
 
 <div class="kb-summary">
-Backup and restore in ONTAP is built around native snapshot technology. Snapshots are the on-array recovery primitive; SnapMirror and SnapVault extend recovery to remote systems and long-term retention; application-aware tools (SnapCenter, Veeam) add consistency coordination.
+Get files back from a snapshot, and know what a snapshot does not protect.
 
-*Applies to: ONTAP 9.18.1–9.20.1*
+*Applies to: ONTAP 9*
 </div>
+
+!!! note "What was checked"
+    Commands and options were compared with NetApp's [ONTAP command reference](https://docs.netapp.com/us-en/ontap-cli/index.html). Nothing here was run on a real cluster. **ASA r2** systems (such as ASA A70) work differently, so use NetApp's own pages for them.
+
+**A snapshot isn't a backup.** It's in the same volume, on the same disks. For a lost system, you need a copy somewhere else.
+
+| What happened | Use |
+|---|---|
+| A file was deleted or changed | Snapshot |
+| A whole volume is wrong | Snapshot, first as a **clone** |
+| The system or site is lost | [SnapMirror](../../snapmirror/operations/procedures.md#failover-procedure) |
+| You need data from last year | Long-term copy ([SnapMirror vault](../../snapmirror/operations/backup-restore.md)) or backup software |
+| An attacker with admin rights | Copies that nobody can delete, such as locked snapshots or offline copies |
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+w: "What is wrong?"
+f: "Copy it from\n.snapshot"
+c: "Clone the snapshot,\ncheck, copy back"
+s: "SnapMirror or\nbackup software"
+w -> f: "one file"
+w -> c: "a volume"
+w -> s: "the system"
+```
 
 ## Before you begin
 
-- **Access:** the `readonly` role is enough to look. Changes need `admin`, or `vsadmin` inside one SVM
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
+- **Access:** users can get files back themselves. The other steps need `admin` or `vsadmin`
+- **Stop the damage first:** if data is still being changed or encrypted, disconnect that server
+- **Don't delete snapshots** to make room while you look for data
 
----
-
-## Snapshot-Based Restore
-
-ONTAP snapshots are read-only, space-efficient point-in-time copies stored within the volume they protect. They are near-instant to create and consume space only for changed blocks after the snapshot is taken. Snapshots are the first line of recovery for accidental deletions, data corruption, and test/dev rollback.
-
-### Snapshot Policies
+## Snapshot Schedule
 
 ```bash
-# List existing snapshot policies
 volume snapshot policy show
-
-# Show the policy assigned to a specific volume
-volume show -vserver <svm> -volume <vol> -fields snapshot-policy
-
-# Create a snapshot policy (daily schedule, 7 copies retained)
-volume snapshot policy create -policy daily-7 -enabled true
-volume snapshot policy add-schedule -policy daily-7 -schedule daily -count 7
-
-# Assign a policy to a volume
-volume modify -vserver <svm> -volume <vol> -snapshot-policy daily-7
+volume show -vserver svm1 -fields snapshot-policy,percent-snapshot-space
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: "daily-7" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-Recommended snapshot schedule for production volumes:
-
-| Schedule | Retention | Use Case |
-|---|---|---|
-| Hourly | 24 copies | Active development, frequent change workloads |
-| Daily | 7 copies | Standard production data volumes |
-| Weekly | 4 copies | Slower-changing data, compliance retention |
-| Monthly | 12 copies | Long-term on-array retention (use SnapVault for >12 months) |
-
-### Listing and Reviewing Snapshots
+The policy `default` keeps **6 hourly, 2 daily and 2 weekly** snapshots. If that's too short:
 
 ```bash
-# List all snapshots for a volume
-volume snapshot show -vserver <svm> -volume <vol>
-
-# Show snapshot details including size and creation time
-volume snapshot show -vserver <svm> -volume <vol> -fields size,create-time,busy,owners
-
-# Check total snapshot space consumption on a volume
-volume show -vserver <svm> -volume <vol> -fields snapshot-percent,size,used
-
-# Access snapshots directly from an NFS client (read-only)
-ls /mnt/vol/.snapshot/
-
-# Access snapshots from an SMB client (read-only)
-# Navigate to \\server\share\~snapshot\ in Windows Explorer
+volume snapshot policy create -vserver svm1 -policy daily14 -enabled true -schedule1 hourly -count1 24 -schedule2 daily -count2 14
+volume modify -vserver svm1 -volume vol_app01 -snapshot-policy daily14
+volume snapshot show -vserver svm1 -volume vol_app01
 ```
 
-### Restoring a Single File or Directory
+- **Longer means more space.** Each snapshot keeps the old version of what has changed
+- **Databases and VMs** need software that pauses the app, such as [SnapCenter](../../snapcenter/index.md). Without it, the copy is like after a power cut
 
-Clients can access snapshots directly and copy files back without storage administrator intervention:
+## Get One File Back
+
+**The user can do it:**
+
+- **Linux:** `cp -p /mnt/app01/.snapshot/daily.2026-12-30_0010/report.txt /mnt/app01/report-restored.txt`
+- **Windows:** right-click the folder, then *Properties → Previous Versions*
+
+**The administrator** can also restore it inside ONTAP. This is quick, even for a very large file or a LUN:
 
 ```bash
-# NFS client — copy a file from a snapshot back to the live volume
-cp /mnt/vol/.snapshot/daily.2026-05-01_0010/important_file.txt /mnt/vol/important_file.txt
+volume snapshot restore-file -vserver svm1 -volume vol_app01 -snapshot daily.2026-12-30_0010 -path /report.txt -restore-path /report-restored.txt
 ```
 
-For files exposed via SMB, Windows clients can use the Previous Versions tab on any file or folder to restore directly from ONTAP snapshots.
+!!! danger "Always use `-restore-path`"
+    Without it, the current file is **overwritten**. Folders can't be restored this way.
 
-### Restoring a Full Volume to a Snapshot
+## Get a Whole Volume Back
 
-A volume snapshot restore reverts the entire volume to the state at snapshot creation. This is destructive — all changes after the snapshot are lost. Always verify the snapshot contains the required data before proceeding.
-
-!!! danger "Full volume restore steps removed: they could lose newer data"
-    They were all in one block, with no approval or check that the data was protected. **Never force a volume offline, or disconnect clients to clear an error.** Their safety copy was a snapshot on the **same volume**. Don't rely on that, because it might not survive the restore. Keep a tested copy somewhere separate. Restore to a **new** volume or clone first, and have the data owner check it. Check any SnapMirror relationships too. Before anything replaces live data, get approval and use NetApp's guide for your version, or contact NetApp support. This is a general safety rule, not a NetApp procedure.
-
-This command only lists snapshots:
+**Don't start with a full restore.** `volume snapshot restore` puts the whole volume back, and everything newer is lost. A clone shows you the old data **next to** the new data:
 
 ```bash
-volume snapshot show -vserver <svm> -volume <vol> -fields create-time
+volume snapshot show -vserver svm1 -volume vol_app01 -fields create-time
+volume clone create -vserver svm1 -flexclone vol_app01_check -parent-volume vol_app01 -parent-snapshot daily.2026-12-30_0010 -junction-path /vol_app01_check
 ```
 
-```text title="Expected output"
-Output varies by system.
-```
+1. Mount the clone on a **test server**, and have the owner of the data check it
+2. Copy back only what's needed
+3. If really everything must go back, get approval, protect the newer data first, and follow NetApp's [restore steps](https://docs.netapp.com/us-en/ontap/data-protection/restore-contents-volume-snapshot-task.html). If the volume has SnapMirror copies, they must be updated straight afterwards
+4. Remove the clone later. Have a second person check the **exact** name, because it looks like the real volume
 
-### FlexClone for Non-Destructive Test Restore
+## Settings of the Cluster
 
-FlexClone creates an instant writable copy of a volume from a snapshot without consuming additional space. Use this to validate restore content before committing to a production restore:
-
-!!! danger "Clone delete commands removed"
-    They were in the same block that creates the clone. If someone used the name of an existing volume, they could delete live data. Choose a new clone name, and mount it only on an isolated test host. Keep the clone until the data owner has checked it and approves its removal. Then have a second person check the **exact** name, and make sure that it's a clone and nothing uses it. This is a general safety rule, not a NetApp procedure.
+ONTAP saves its own settings by itself, and stores them [on several nodes](https://docs.netapp.com/us-en/ontap/system-admin/config-backup-file-concept.html). **No user data is in it.** Send a copy to another place too (advanced rights):
 
 ```bash
-# Create a FlexClone from a production snapshot
-volume clone create \
-    -vserver <svm> \
-    -flexclone <clone_name> \
-    -parent-volume <source_vol> \
-    -parent-snapshot <snap_name> \
-    -junction-path /<clone_name>
-
-# Mount and verify the data
+set -privilege advanced
+system configuration backup show
+system configuration backup settings modify -destination https://backup.example.com/ontap/ -username ontapbackup
+system configuration backup settings set-password
+set -privilege admin
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: Volume "clone_name" already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: command failed: Junction path "/<clone_name>" is already in use` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
+**Restoring them** is a job for NetApp Support.
 
----
+## Test It
 
-## SnapMirror Relationship Types
+Once a quarter, and write down how long it took:
 
-![SnapMirror Relationship Types](../../../../../assets/storage-netapp-ontap-operations-backup-restore-mermaid-svg.svg)
+1. Get one file back from a snapshot
+2. Clone a volume, and open the data on a test server
+3. Test the [SnapMirror failover](../../snapmirror/operations/procedures.md#test-failover)
 
----
-
-## SnapMirror Failover (DR Restore)
-
-SnapMirror replicates volumes asynchronously to a destination cluster or SVM. The destination volume is read-only under normal operation. Failover (breaking the relationship) makes it writable for disaster recovery.
-
-### DR Failover Sequence
-
-This shows an **unplanned** failover, when the source is down.
-
-```mermaid
-sequenceDiagram
-    participant Admin
-    participant SrcCluster as Source Cluster
-    participant DstCluster as Destination Cluster
-    participant DRHosts as DR Hosts
-
-    Note over Admin,SrcCluster: Confirm the source is stopped, or cut off from users and storage.<br/>Get approval for any data that will be lost. If unsure, stop.
-    Admin->>DstCluster: snapmirror show (check lag)
-    DstCluster-->>Admin: lag-time, last-transfer-end
-    Admin->>DstCluster: snapmirror quiesce
-    DstCluster-->>Admin: quiesced
-    Admin->>DstCluster: snapmirror break
-    DstCluster-->>Admin: destination now writable
-    Admin->>DstCluster: volume mount / create shares
-    Admin->>DRHosts: mount NFS / present iSCSI LUNs
-    DRHosts-->>Admin: I/O active on DR site
-
-    Note over SrcCluster,DstCluster: Primary site recovered
-    Note over Admin,DstCluster: Stop. Confirm which copy is correct,<br/>then follow the SnapMirror failback steps
-```
-
-### Standard Failover Procedure
-
-!!! danger "For a planned failover, use the SnapMirror steps"
-    If the source still works, follow the
-    [planned failover steps](../../../snapmirror/operations/procedures/). Stop all writes,
-    then run a final update and check that it worked **before** the break. Without this,
-    **newer data could be missing from the destination**. If the source is down, use the
-    unplanned failover steps on that page.
-
-!!! danger "Failover commands removed: both copies could be used at once"
-    They didn't check that the source was stopped or cut off. Losing contact with it **doesn't prove** it's off. Follow the [failover steps](../../snapmirror/operations/procedures.md#failover-procedure) in order, and stop if you aren't sure. This is a general safety rule, not a vendor procedure.
-
-### Resync After Primary Recovery
-
-!!! danger "Resync can delete newer data"
-    The old steps ran a resync and then a break, without stopping writes to the DR copy or
-    running a final update. **Newer data could be lost.** Before you resync, confirm which
-    copy has the correct data, and keep a separate backup.
-
-Follow the [SnapMirror resync and failback steps](../../../snapmirror/operations/procedures/).
-
-### SVM DR (Full SVM Failover)
-
-SVM DR replicates the entire SVM configuration — namespace, NFS exports, CIFS shares, LIF configuration, and data volumes — to a destination SVM. This enables full site failover including protocol configuration, not just volume data.
-
-!!! danger "SVM failover command removed: it left out important steps"
-    It ran `break` on its own. SVM failover uses a **different order** from a volume, and both SVMs could be active. Follow the [SVM disaster recovery steps](../../snapmirror/operations/procedures.md#svm-disaster-recovery) and NetApp's guide for your version. If you aren't sure, stop and contact NetApp support.
-
----
-
-## SnapVault (Long-Term Retention)
-
-SnapVault uses the XDP (Extended Data Protection) relationship type to create independent backup copies with configurable long-term retention policies. Destination snapshots are independent of the source — source snapshots can be deleted without affecting SnapVault copies.
-
-### SnapVault Relationship Setup
-
-```bash
-# Create a SnapVault relationship (XDP type)
-snapmirror create \
-    -source-path <src_svm>:<src_vol> \
-    -destination-path <vault_svm>:<vault_vol> \
-    -type XDP \
-    -policy XDPDefault
-
-# Initialize (baseline transfer)
-snapmirror initialize -destination-path <vault_svm>:<vault_vol>
-
-# Monitor initialization progress
-snapmirror show -destination-path <vault_svm>:<vault_vol> -fields status,total-progress
-```
-
-### SnapVault Policy Configuration
-
-```bash
-# Show SnapMirror/SnapVault policies
-snapmirror policy show
-
-# Show retention rules (rule names and keep values) on the default XDP policy
-snapmirror policy show -policy XDPDefault -instance
-
-# Create a custom vault policy with 90-day retention
-snapmirror policy create -vserver <vault_svm> -policy vault-90d -type vault
-snapmirror policy add-rule -vserver <vault_svm> -policy vault-90d \
-    -snapmirror-label daily -keep 90
-
-# Apply custom policy to a SnapVault relationship
-snapmirror modify -destination-path <vault_svm>:<vault_vol> -policy vault-90d
-```
-
-### Manual SnapVault Update
-
-```bash
-# Trigger an immediate backup (manual update)
-snapmirror update -destination-path <vault_svm>:<vault_vol>
-
-# Show vault relationship status
-snapmirror show -type XDP
-
-# Show snapshots on the vault destination
-volume snapshot show -vserver <vault_svm> -volume <vault_vol>
-```
-
-### Restoring from SnapVault
-
-!!! danger "Restore command removed: it wrote to the live source volume"
-    It could replace newer data. Protect the current data, and restore to a **new, separate** volume if you can. Have the data owner check it. Use the [restore steps](../../snapmirror/operations/backup-restore.md), and get approval before anything is written to a live volume. This is a general safety rule, not a vendor procedure.
-
----
-
-## SnapCenter Integration
-
-SnapCenter provides application-consistent backup orchestration for ONTAP. It coordinates pre/post quiesce hooks with VMware, Oracle, SQL Server, SAP HANA, and other applications before triggering ONTAP snapshot creation, ensuring backup consistency beyond crash-consistent.
-
-SnapCenter capabilities relevant to ONTAP:
-- Application-consistent snapshot creation with pre-quiesce/post-quiesce hooks
-- SnapVault replication of application-consistent backups for long-term retention
-- Granular restore: file-level, LUN-level, or full volume restore from SnapCenter UI
-- Clone workflows: writable FlexClone provisioning from backups for dev/test
-
-See the [SnapCenter section](../../snapcenter/index.md) for full configuration and restore procedures.
-
----
-
-## Veeam Integration
-
-Veeam Backup & Replication integrates with ONTAP via the Veeam Storage Integration plugin, enabling backup directly from ONTAP storage snapshots. This avoids VM stun during backup — Veeam orchestrates ONTAP snapshots and reads backup data directly from the snapshot, bypassing the production I/O path.
-
-Key configuration points:
-- Register the ONTAP cluster in Veeam under **Storage Infrastructure** using the cluster-management LIF
-- Use a dedicated `vsadmin` service account with minimum required RBAC permissions
-- Configure SnapVault as the secondary target for Veeam backup jobs requiring off-array retention
-
-See the [Integrations](../architecture/integrations.md) page for configuration commands.
-
----
-
-## Backup Validation Procedures
-
-Backup configurations must be validated periodically — not just configured and forgotten. Test restores confirm that backup data is usable and that the restore process is understood before an incident occurs.
-
-### Monthly Validation Checklist
-
-- [ ] Snapshot policies are configured and running on all protected volumes: `volume snapshot policy show`
-- [ ] At least one snapshot exists from within the last 24 hours on all protected volumes
-- [ ] SnapMirror relationships are healthy and lag is within RPO: `snapmirror show -fields lag-time,healthy`
-- [ ] SnapVault relationships have updated within the expected backup window: `snapmirror show -type XDP`
-- [ ] Restore test: create a FlexClone from a recent production snapshot and verify data integrity
-- [ ] DR test: confirm SnapMirror destination can be activated by running a break on a non-production relationship in a scheduled DR test
-- [ ] SnapCenter or Veeam backup jobs showing success in the backup console
-- [ ] AutoSupport delivering successfully: `system node autosupport history show`
-
-### Restore Test Procedure (FlexClone-Based)
-
-!!! danger "Test clone delete commands removed"
-    They were in the same block that creates the clone, so it could be deleted before anyone checked it. A wrong name could delete live data. Mount the clone only on an isolated test host. Keep it until the test is recorded and the owner approves its removal. Then have a second person check the **exact** name, and make sure that it's a clone and nothing uses it. **Don't paste this whole block.** Run one step at a time. This is a general safety rule, not a NetApp procedure.
-
-```bash
-# 1. Identify the most recent snapshot on a production volume
-volume snapshot show -vserver <svm> -volume <vol> -fields create-time
-#    Choose the newest by its date
-
-# 2. Create a FlexClone from the most recent snapshot
-volume clone create \
-    -vserver <svm> \
-    -flexclone <vol>-restore-test \
-    -parent-volume <vol> \
-    -parent-snapshot <most_recent_snap> \
-    -junction-path /<vol>-restore-test
-
-# 3. Mount the clone and verify data
-# (mount from an NFS client or attach to a test host)
-
-# 4. Record the restore test result and timestamp
-
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: FlexClone "vol-restore-test" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: command failed: Cannot delete FlexClone volume while it is mounted or in use.` | **Stop. Don't unmount it to clear this error.** Check the exact name and find out who's using it. |
-
-### RPO and RTO Reference
-
-| Recovery Method | RPO | RTO | Scope |
-|---|---|---|---|
-| Local snapshot restore (single file) | Hourly (policy-dependent) | Minutes | Single file or directory |
-| Local snapshot restore (full volume) | Hourly (policy-dependent) | Minutes (small), hours (large) | Full volume |
-| SnapMirror failover (volume DR) | Minutes to hours (lag-dependent) | 15–30 minutes | Volume(s); requires DR SVM |
-| SVM DR failover | Minutes to hours (lag-dependent) | 30–60 minutes | Full SVM including protocol config |
-| SnapVault restore | Hours (last backup transfer) | Hours (transfer time from vault) | Full volume or selected files |
-| SnapCenter application restore | Hours (last job run) | Minutes to hours | Application-consistent; granular |
-
----
+**How much you can lose** is the time since the last snapshot or transfer. **How long it takes** is what your test shows, not what a table says.
 
 ## Verify
 
-- `system health alert show` lists nothing new
-- `storage failover show` says that takeover is possible
-- `volume show -state !online` lists nothing unexpected
-
----
+- The owner has opened the restored data
+- `volume snapshot show` lists a snapshot from today for each important volume
+- `snapmirror show -healthy false` lists nothing
 
 ## See also
 
-- [Ontap — Procedures](../procedures/)
-- [Ontap — Health Checks](../health-checks/)
-- [Ontap — Common Issues](../../troubleshooting/common-issues/)
+- [SnapMirror](../../snapmirror/index.md)
+- [SnapCenter](../../snapcenter/index.md)
+- [Procedures](procedures.md)

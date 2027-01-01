@@ -1,95 +1,118 @@
 ---
 tags:
   - netapp
+  - ontap
   - operations
-description: "ONTAP versions, which upgrades can be done directly, support dates and when to plan new hardware."
+description: "Plan and run an ONTAP upgrade: allowed steps between versions, checks before, the automated upgrade, and what to do afterwards."
 ---
-# ONTAP — Install & Upgrade
+# ONTAP — Upgrade
 
 <div class="kb-summary">
-ONTAP versions, which upgrades can be done directly, support dates and when to plan new hardware.
+Plan the steps, check first, let ONTAP do the upgrade, and tidy up afterwards.
 
-*Applies to: ONTAP 9.18.1–9.20.1*
+*Applies to: ONTAP 9.14.1 to 9.20.1*
 </div>
+
+For a new system, see [Deploy](../deploy/index.md).
+
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+p: "Plan the path\nand read the notes"
+c: "Check the cluster\nand the servers"
+v: "cluster image validate"
+u: "cluster image update\none partner after the other"
+a: "Check, addresses home,\ndisk package"
+p -> c -> v -> u -> a
+```
 
 ## Before you begin
 
-- **Access:** the `readonly` role is enough to look. Changes need `admin`, or `vsadmin` inside one SVM
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
+- **Access:** `admin` on the cluster, and an account on the NetApp Support Site for the download
+- **Time:** ONTAP can work out how long it takes (step 5)
+- **Single node?** Then the upgrade **interrupts** the service
 
----
+## Which Steps Are Allowed
 
-## ONTAP Version Matrix
+| From | To 9.20.1 | To 9.19.1 | To 9.18.1 |
+|---|---|---|---|
+| 9.19.1 | Direct | | |
+| 9.18.1 | Direct | Direct | |
+| 9.17.1 | Direct | Direct | Direct |
+| 9.16.1 | Direct | Direct | Direct |
+| 9.15.1 | First 9.19.1 | Direct | Direct |
+| 9.14.1 | First 9.18.1 | First 9.18.1 | Direct |
 
-| Release | Released | Notes |
-|---|---|---|
-| ONTAP 9.20.1 | November 2026 | Current release |
-| ONTAP 9.19.1 | July 2026 | Latest ONTAP CLI reference release |
-| ONTAP 9.18.1 | November 2025 | |
-| ONTAP 9.17.1 | September 2025 | |
-| ONTAP 9.16.1 | January 2025 | |
-| ONTAP 9.15.1 | July 2024 | |
-| ONTAP 9.14.1 | January 2024 | |
+For older versions, see NetApp's [upgrade paths](https://docs.netapp.com/us-en/ontap/upgrade/concept_upgrade_paths.html). First install the newest **patch** of the version that you have.
 
-Release dates are from NetApp's [ONTAP 9 release support](https://docs.netapp.com/us-en/ontap/release-notes/release-support-reference.html) page. Support for each release moves from Full support to Limited support and then Self-service support: per that page, P-releases and vulnerability alerts are provided in years 1–3, technical support and software downloads in years 1–5, and online documentation in years 1–8. Releases before 9.10.1 are likely on Limited or Self-Service support. Verify the support level for your release on the [NetApp Support Site](https://mysupport.netapp.com/).
+**How long is a version supported?** Counted from its release:
 
-## Upgrade Paths
+| Years | You get |
+|---|---|
+| 1 to 3 | Everything, with new patches |
+| 4 and 5 | Help from support, but **no new patches** |
+| 6 to 8 | Only the documentation |
 
-Per NetApp's [supported ONTAP upgrade paths](https://docs.netapp.com/us-en/ontap/upgrade/concept_upgrade_paths.html) page:
+For example, 9.14.1 came out in January 2024, so its patches end around January 2027. NetApp's Support Site has the exact date. [Release dates](https://docs.netapp.com/us-en/ontap/release-notes/release-support-reference.html)
 
-- **Direct**: you can always upgrade directly to the next adjacent release family; for many releases a single image can also go up to four releases later (e.g., 9.17.1 → 9.18.1, or 9.15.1 → 9.19.1)
-- **Direct multi-hop**: for some ANDU upgrades to non-adjacent releases you install the intermediate and the target image; ONTAP upgrades through the intermediate release automatically
-- **Multi-stage**: when no direct path exists, upgrade to a supported intermediate release first (e.g., 9.14.1 → 9.18.1, then 9.18.1 → 9.19.1)
-- **Automated Non-Disruptive Upgrade (ANDU)**: recommended whenever possible; upgrades one node at a time via takeover/giveback
-- Best practice: upgrade to the latest patch release of the running version before a major upgrade
-- Check hardware support in the NetApp Hardware Universe and the exact path on the [upgrade paths page](https://docs.netapp.com/us-en/ontap/upgrade/concept_upgrade_paths.html) before beginning
+## Prepare
 
-```text
-Examples from the vendor page:
-9.17.1 → 9.18.1                   (direct, adjacent)
-9.15.1 → 9.19.1                   (direct, up to four releases later)
-9.14.1 → 9.18.1 → 9.19.1          (multi-stage)
+1. **Get a report:** *Upgrade Advisor* in Digital Advisor, or the *Upgrade Health Checker* if the cluster can't reach the internet. They find most problems early
+2. **Read the release notes** of every version on the way
+3. **Check the servers:** multipath, ESX, SnapCenter and backup software must support the new version. Ask the [NetApp matrix](https://imt.netapp.com/)
+4. **Check SnapMirror:** both sides must be [allowed to work together](https://docs.netapp.com/us-en/ontap/data-protection/compatible-ontap-versions-snapmirror-concept.html) during the upgrade
+5. **Run the [Health Checks](health-checks.md).** Takeover must be possible for each node, and no disk may be broken
+6. **Restart the management controller** (SP or BMC) of each node, as NetApp advises. This doesn't affect data
+7. **Tell the server teams.** At each switch between partners, there's a short pause
+
+## Upgrade
+
+NetApp recommends the automated way, best in **System Manager**: *Cluster → Overview → ONTAP Update*. On the command line:
+
+```bash
+cluster image package get -url https://web.example.com/ontap/image.tgz
+cluster image package show-repository
+cluster image validate -version 9.20.1
+cluster image show-update-progress
+cluster image update -version 9.20.1 -estimate-only
+cluster image update -version 9.20.1
+cluster image show-update-progress
 ```
 
-**Pre-upgrade checks:**
-1. All SnapMirror relationships healthy; lag within RPO
-2. No aggregates above 90% capacity
-3. No failed or degraded RAID groups
-4. AutoSupport delivering successfully
-5. HA storage failover enabled on all pairs (`storage failover show`)
+- **Fix all errors** that `validate` shows, and best all warnings too. Then validate again
+- **Don't move data or change anything** while it runs
+- **It stops by itself** if something fails. Read the message, fix the cause, and then `cluster image resume-update`
+- After each switch, ONTAP waits 8 minutes for the servers. Set another time with `-stabilize-minutes`
+- With 8 or more nodes, it upgrades in two groups
 
-## EOL Tracking
+**Don't take over nodes by hand** for this. The automated upgrade does it in the right order.
 
-- Monitor the NetApp Support lifecycle calendar quarterly
-- Plan upgrades before limited support end dates — limited support means no new bug fixes, only existing fixes available
-- Align ONTAP upgrades with SnapCenter compatibility — SnapCenter has its own supported ONTAP version matrix (see SnapCenter lifecycle)
-- Track end-of-availability (EOA) for hardware platforms; an EOA platform still runs ONTAP but cannot be added to the fleet
+## Afterwards
 
-## Refresh Planning
+```bash
+version
+cluster image show
+network interface show -is-home false
+network interface revert -vserver * -lif *
+```
 
-| Trigger | Action |
-|---|---|
-| ONTAP reaching limited support | Plan upgrade to current GA release within 6 months |
-| Hardware EOA announced | Plan platform replacement within 18–24 months |
-| Performance headroom <20% | Evaluate node addition or platform refresh |
-| Aggregate disk count at shelf max | Add shelf or plan migration to larger-capacity drives |
-| SnapMirror destination ONTAP < source | Upgrade destination first before upgrading source |
+1. Every node shows the new version
+2. All addresses are on their home ports
+3. **Update the disk package** (DQP). It's [not part of the upgrade](https://docs.netapp.com/us-en/ontap/upgrade/task_what_to_do_after_upgrade.html)
+4. Check the paths **on the servers**, and one backup
 
-Refresh projects should be tracked in a capacity and lifecycle register updated quarterly. Use the Active IQ / BlueXP risk advisor to surface hardware and firmware advisories that can trigger unplanned refresh requirements.
-
----
+**Going back** isn't a normal step. It's called *revert*, has many conditions, and needs NetApp's guide. So test on a smaller cluster first.
 
 ## Verify
 
-- `system health alert show` lists nothing new
-- `storage failover show` says that takeover is possible
-- `volume show -state !online` lists nothing unexpected
-
----
+- The [Health Checks](health-checks.md) show the same as before
+- `storage failover show`: takeover is possible for each node
+- SnapMirror has run since the upgrade
 
 ## See also
 
-- [Ontap — Procedures](../procedures/)
-- [Ontap — Health Checks](../health-checks/)
+- [Release Notes](../release-notes.md)
+- [SnapMirror Upgrade](../../snapmirror/operations/install-upgrade.md)
+- [Common Issues](../troubleshooting/common-issues.md)

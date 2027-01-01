@@ -32,8 +32,8 @@ verified.
 
 Check NetApp's
 [cloud requirements](https://docs.netapp.com/us-en/ontap/data-protection/cloud-backup-with-snapmirror-task.html).
-Don't type access keys in commands. The old `snapmirror cloud target modify` command isn't
-in NetApp's command reference.
+Don't type access keys in commands. An older version of this page named a command
+(*cloud target modify*) that isn't in NetApp's command reference.
 
 For other problems, see [Common Issues](../common-issues/).
 

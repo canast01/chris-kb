@@ -32,7 +32,7 @@ Response procedure for SnapMirror lag exceeding RPO targets, SRM replication ale
 
 ```bash
 # ONTAP: list all SnapMirror relationships with lag and health
-snapmirror show -fields source-path,destination-path,lag-time,health,state
+snapmirror show -fields source-path,destination-path,lag-time,healthy,state,unhealthy-reason
 
 # Inspect a specific relationship
 snapmirror show -source-path <svm>:<vol> \
@@ -54,16 +54,17 @@ Common causes: WAN bandwidth saturation, high source change rate, destination fu
 
 ```bash
 # Check intercluster LIF speed and utilisation
-network interface show -service-policy default-intercluster -fields curr-speed,status-oper
+network interface show -service-policy default-intercluster -fields curr-node,curr-port,status-oper
+network port show -fields link,speed-oper
 
 # Check source volume change rate (delta between recent snapshots)
-snapshot show -volume <vol> -fields cumulative-total,name | head -5
+volume snapshot show -vserver <srcsvm> -volume <vol> -fields size,create-time
 
 # Check destination aggregate space
 volume show -vserver <dstsvm> -fields available,percent-used
 
 # Check if a transfer is currently in progress
-snapmirror show -fields transfer-progress,bytes-transferred
+snapmirror show -fields status,total-progress,progress-last-updated
 ```
 
 ## Before You Change Replication
@@ -107,7 +108,7 @@ volume show -vserver <dstsvm> -fields available -volume <dstvol>
 
 ```bash
 # Confirm lag returned within RPO
-snapmirror show -fields lag-time,health
+snapmirror show -fields lag-time,healthy
 
 # Confirm last successful transfer
 snapmirror show -fields last-transfer-end-timestamp
@@ -127,7 +128,7 @@ Also confirm:
 
 ## See Also
 
-- [ONTAP SnapMirror Operations](../../../storage/products/netapp/ontap/operations//)
+- [ONTAP SnapMirror Operations](../../storage/products/netapp/snapmirror/operations/index.md)
 - [DR Failover Runbook](../../storage/runbooks/dr-failover-vmware-srm-snapmirror.md)
-- [VMware SRM Operations](../../../virtualization/vmware/products/srm/operations//)
+- [VMware SRM Operations](../../virtualization/vmware/products/srm/operations/index.md)
 - [Monitoring Thresholds Reference](../monitoring-thresholds/index.md)

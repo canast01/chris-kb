@@ -76,10 +76,10 @@ Essential ONTAP CLI commands for cluster, SVM, volume, aggregate, network, SnapM
 | Command | Description | Example |
 |---|---|---|
 | `vserver nfs show` | Show NFS configuration per SVM | `vserver nfs show -vserver svm1` |
-| `iscsi show` | Show iSCSI service status | `iscsi show -vserver svm1` |
-| `fcp show` | Show FC protocol status | `fcp show -vserver svm1` |
+| `vserver iscsi show` | Show iSCSI service status | `vserver iscsi show -vserver svm1` |
+| `vserver fcp show` | Show FC protocol status | `vserver fcp show -vserver svm1` |
 | `lun show` | List LUNs on the cluster | `lun show -vserver svm1` |
-| `lun map show` | Show LUN-to-initiator-group mappings | `lun map show -vserver svm1` |
+| `lun mapping show` | Show LUN-to-initiator-group mappings | `lun mapping show -vserver svm1` |
 
 ## Health & Support
 

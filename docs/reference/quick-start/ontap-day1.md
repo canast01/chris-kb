@@ -3,188 +3,98 @@ tags:
   - netapp
   - ontap
   - quick-start
-description: "What to do in your first hour with a new ONTAP cluster. Covers cluster orientation, health validation, key metrics to capture, and the first operational tasks."
+description: "Your first hour with an ONTAP cluster that you take over: what it is, whether it is healthy, who uses it, and what to write down."
 ---
 # ONTAP Day 1 — New Cluster Checklist
 
-*Applies to: All products*
-
 <div class="kb-summary">
-What to do in your first hour with a new ONTAP cluster. Covers cluster orientation, health validation, key metrics to capture, and the first operational tasks.
+Your first hour with a cluster that you take over: what is it, is it healthy, and who uses it?
+
+*Applies to: ONTAP 9*
 </div>
 
-![ONTAP Day 1](../../assets/reference-quick-start-ontap-day1.svg)
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+w: "1. What is it?"
+h: "2. Is it healthy?"
+u: "3. Who uses it?"
+r: "4. Could you get\nthe data back?"
+n: "5. Write it down"
+w -> h -> u -> r -> n
+```
 
----
+**In the first hour, only look.** All commands on this page read, and change nothing.
 
-## 1. Orient
+## Before you begin
 
-Establish the basic topology before anything else.
+- **Access:** your own account with the role `readonly`. Ask for `admin` later
+- **Sign in** with SSH to the address of the cluster
+- **People:** who looked after it before? Which changes are planned?
+
+## 1. What Is It?
 
 ```bash
-# Cluster identity
+version
 cluster show
-
-# Node list with versions
-system node show -fields node,model,serial-number,uptime
-
-# ONTAP version per node
-system image show
-
-# SVM list
-vserver show -fields vserver,type,state,allowed-protocols
-
-# Aggregate layout
-storage aggregate show -fields aggregate,node,state,size,used-size,percent-used
+system node show -fields node,model,serialnumber,uptime
+system license show
+vserver show -fields vserver,type,admin-state,operational-state,allowed-protocols
+storage aggregate show -fields aggregate,node,state,size,usedsize,percent-used
 ```
 
-Record these facts:
+- Do all nodes have the same version? `cluster image show`
+- Is that version [still supported](../../storage/products/netapp/ontap/operations/install-upgrade.md#which-steps-are-allowed)?
+- Is there a support contract for each serial number?
 
-| Item | Command | Note |
-|------|---------|------|
-| Cluster name | `cluster show` | Match DNS entry |
-| Node count | `system node show` | Note HA pairs |
-| ONTAP version | `system image show` | Flag if mixed versions exist |
-| SVM count | `vserver show` | Note data vs. admin vs. system SVMs |
-| Aggregate count | `storage aggregate show` | Check all aggregates are online |
+## 2. Is It Healthy?
 
----
+Run the [Health Checks](../../storage/products/netapp/ontap/operations/health-checks.md). Write down everything that they show, **also the old problems**. Otherwise you'll look for the cause of something that was always there.
 
-## 2. First Health Checks
-
-Run these checks in sequence. A failure at any step should be investigated before continuing.
-
-### Cluster Health
+## 3. Who Uses It?
 
 ```bash
-cluster show
+vserver nfs connected-clients show
+vserver cifs session show
+vserver iscsi session show
+lun mapping show
+event log show -severity EMERGENCY|ALERT|ERROR -time >7d
 ```
 
-The `Health` column should show `true` for all nodes. Any `false` indicates an active problem.
-
-### System Health
+## 4. Could You Get the Data Back?
 
 ```bash
-system health status show
-system health alert show
+volume show -fields snapshot-policy,percent-used
+snapmirror show -fields source-path,destination-path,state,healthy,lag-time
+snapmirror list-destinations
+system node autosupport history show
 ```
 
-`Status: ok` is the target. Review any open alerts — they map to specific subsystems (SAS, network, RAID).
+- **Which volumes have no snapshots and no copy?** Ask the owner whether that's right
+- `snapmirror show` runs on the **destination**. On the source, use `snapmirror list-destinations`
+- When was the last **restore test**?
 
-### Aggregate Space
+## 5. Write It Down
 
-```bash
-storage aggregate show-space -fields aggregate,size,used,available,percent-used
-```
+| What | Where from |
+|---|---|
+| Name, address, place, serial numbers | `cluster show`, `system node show` |
+| Version, and end of support | `version`, and NetApp's Support Site |
+| Used space for each local tier | `storage aggregate show`. Do it again in a month, and you know how fast it grows |
+| Important volumes, with their owner | Ask. ONTAP doesn't know |
+| Who gets the alerts | `event notification show`, `system node autosupport show` |
+| Where the admin password is kept | Password store. Change it, because other people know it |
 
-Flag aggregates above **80% used**. Above **90%** is a hard risk for volume guarantee failures and snapshot deletion cascades.
+## Verify
 
-### Volume Space
+- You can say which apps stop if this cluster stops
+- You get a test alert yourself
+- Each problem from step 2 has a ticket
 
-```bash
-volume show -fields volume,vserver,state,size,used,available,percent-used | sort -k6 -n
-```
+## See also
 
-Note any volumes approaching their size limit or with autogrow disabled.
-
-### SnapMirror Lag
-
-```bash
-snapmirror show -fields source-path,destination-path,lag-time,mirror-state,relationship-status
-```
-
-Expected lag depends on schedule — for hourly replication, anything over 2 hours is worth flagging. Broken relationships show `relationship-status: broken-off`.
-
-### AutoSupport Last Sent
-
-```bash
-system node autosupport history show -node * -type all | head -5
-```
-
-If the last AutoSupport is more than 24 hours old, check connectivity and SMTP/HTTPS transport:
-
-```bash
-system node autosupport show -node * -fields transport,mail-hosts,state
-```
-
----
-
-## 3. Know the Numbers
-
-Capture these metrics in a site record or handoff document.
-
-| Metric | Command | Healthy Range |
-|--------|---------|---------------|
-| Aggregate used % | `storage aggregate show-space` | &lt; 80% |
-| Volume count | `volume show -state online | wc -l` | Know your count |
-| SnapMirror lag | `snapmirror show -fields lag-time` | &lt; 2× schedule interval |
-| AutoSupport last sent | `system node autosupport history show` | &lt; 24 hours |
-| Shelf/disk count | `storage disk show | wc -l` | Matches expected |
-| Spare disks | `storage disk show -container-type spare` | At least 1 per shelf |
-
----
-
-## 4. Common First Tasks
-
-### Create a Volume
-
-```bash
-volume create -vserver <svm-name> -volume <vol-name> \
-  -aggregate <aggr-name> -size 100G \
-  -junction-path /<vol-name> \
-  -snapshot-policy default \
-  -space-guarantee none
-```
-
-Verify:
-
-```bash
-volume show -volume <vol-name> -fields state,size,junction-path
-```
-
-### Create a LIF
-
-```bash
-network interface create -vserver <svm-name> \
-  -lif <lif-name> -service-policy default-data-files \
-  -home-node <node-name> -home-port <e0c> \
-  -address <ip> -netmask <mask>
-```
-
-Verify:
-
-```bash
-network interface show -vserver <svm-name> -fields lif,address,status-oper,is-home
-```
-
-### Set Up a Snapshot Policy
-
-Create or assign a policy to a volume:
-
-```bash
-# List existing policies
-volume snapshot policy show
-
-# Assign an existing policy to a volume
-volume modify -vserver <svm-name> -volume <vol-name> -snapshot-policy <policy-name>
-
-# Create a new policy
-volume snapshot policy create -policy <policy-name> -enabled true \
-  -schedule1 hourly -count1 24 \
-  -schedule2 daily -count2 7 \
-  -schedule3 weekly -count3 4
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Snapshot policy "backup-policy" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
----
-
-## See Also
-
-- [ONTAP Cheat Sheet](../../cheat-sheets/ontap-cli/) — top CLI commands
-- [NetApp ONTAP Architecture](../../../storage/products/netapp/ontap/architecture/)
-- [ONTAP Health Check Runbook](../../../storage/products/netapp/ontap/operations/health-checks/)
-- [Pure FlashArray Day 1](../pure-flasharray-day1/) — if Pure is also in the environment
+- [ONTAP Cheat Sheet](../cheat-sheets/ontap-cli.md)
+- [Procedures](../../storage/products/netapp/ontap/operations/procedures.md)
+- [Pure FlashArray Day 1](pure-flasharray-day1.md)

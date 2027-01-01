@@ -247,16 +247,13 @@ volume clone create -vserver svm_vault \
   -flexclone vol_vault_browse \
   -parent-volume vol_vault_vmware \
   -parent-snapshot <snapshot-name> \
-  -type RO \
   -junction-path /vol_vault_browse
 
 # Mount the clone on a Linux recovery host (NFS)
 # mount -t nfs <vault-lif-ip>:/vol_vault_browse /mnt/restore
-
-# Copy specific files out, then destroy clone when done
-volume unmount -vserver svm_vault -volume vol_vault_browse
-volume clone delete -vserver svm_vault -volume vol_vault_browse
 ```
+
+Mount it **read-only** on the recovery host, and copy out only the files that you need. Remove the clone later, in a separate step. Check the exact name with a second person first, because a clone is deleted like any other volume. [Delete a volume](../products/netapp/ontap/operations/procedures.md#delete-a-volume)
 
 ```powershell
 # Or use Veeam Explorer for granular file-level restore

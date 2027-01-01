@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KB site audit — 79 checks.
+KB site audit — 80 checks.
 
 Usage:
     python3 scripts/site_audit.py               # run all checks, print summary
@@ -1941,6 +1941,18 @@ for _p in all_md():
     for _n, _line in enumerate(open(_p, encoding='utf-8').read().split('\n'), 1):
         if _fill79.search(_line):
             warn(issues, f'{os.path.relpath(_p, DOCS)}:{_n}: filler text, write what this page really needs')
+
+
+# ── Check 80: ONTAP commands ─────────────────────────────────────────────────
+# Found 2026-12-31: options and field names that ONTAP doesn't have (snapmirror show -fields health,
+# vserver show -fields state), and "| sort" on ONTAP's own command line.
+issues = check(80, "ONTAP commands NetApp doesn't list")
+from ontap_cli_check import problems as _ontap_problems
+for _p in all_md():
+    _t = open(_p, encoding='utf-8').read()
+    if '/netapp/' in _p or re.search(r'\bONTAP\b', _t):
+        for _c, _r in _ontap_problems(_t):
+            warn(issues, f'{os.path.relpath(_p, DOCS)}: {_r}: {_c}')
 
 
 # ── Report ────────────────────────────────────────────────────────────────────

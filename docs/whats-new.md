@@ -19,6 +19,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — NetApp ONTAP: commands and scripts checked
+
+- **Every ONTAP command on the site** was compared with NetApp's own list. About 30 used options that don't exist. They're fixed, and a new check finds such errors from now on.
+- **[Scripts](storage/products/netapp/ontap/operations/scripts.md) replaced.** The old ones could show green when they got no answer. The two new ones say so, and never need the admin password.
+- **[Procedures](storage/products/netapp/ontap/operations/procedures.md), [upgrade](storage/products/netapp/ontap/operations/install-upgrade.md) and [backup](storage/products/netapp/ontap/operations/backup-restore.md) rewritten:** shorter, with the check after each task, and which version can go to which.
+- **[Day 1 with ONTAP](reference/quick-start/ontap-day1.md):** what to look at in the first hour, without changing anything.
+- **Corrected:** ONTAP locks local accounts after 5 wrong passwords. The [hardening page](storage/products/netapp/ontap/security/hardening.md#account-lockout-policy) said it can't.
+
 ### 2026-12-31 — Brocade switches: commands that work
 
 - **11 [Fabric OS](san/brocade/fabric-os/index.md) pages rewritten.** Several commands on them didn't exist or did something else, for example `portdisable --range`. All were checked against Broadcom's own list.

@@ -137,7 +137,7 @@ storage aggregate show -aggregate <aggr_name> -fields encrypt-with-aggr-key
 
 ```bash
 # Convert a non-NAE aggregate to an NAE aggregate
-storage aggregate modify -aggregate <aggr_name> -node <node_name> -encrypt-with-aggr-key true
+storage aggregate modify -aggregate <aggr_name> -encrypt-with-aggr-key true
 
 # Verify the aggregate is enabled for aggregate-level encryption
 storage aggregate show -aggregate <aggr_name> -fields encrypt-with-aggr-key
@@ -166,11 +166,9 @@ https://docs.netapp.com/us-en/ontap/encryption-at-rest/enable-aggregate-level-en
 NSE uses hardware-level self-encrypting drives (SEDs). Encryption happens at the drive firmware level, with no ONTAP CPU overhead. NSE is often combined with NVE (double encryption) for defense-in-depth.
 
 ```bash
-# Show NSE drive status
-storage disk show -fields disk,is-fips-compliant,drive-protection-mode
-
-# Show storage encryption key status
+# Show the drives with their protection mode. "open" means: data is NOT protected
 storage encryption disk show
+storage encryption disk show -fields protection-mode
 
 # Assign authentication keys to NSE drives
 storage encryption disk modify -disk <disk_id> -data-key-id <key_id>
@@ -381,11 +379,10 @@ security certificate show
 security certificate show -vserver <svm>
 
 # Show certificate details including expiration
-security certificate show -vserver <svm> -fields common-name,expiration-date,type
+security certificate show -vserver <svm> -fields common-name,expiration,type
 
-# Identify certificates expiring within 60 days
-security certificate show -fields common-name,expiration-date | \
-    awk 'NR>1 {print}' | sort -k2
+# All certificates of servers, with their last day
+security certificate show -type server -fields common-name,expiration
 ```
 
 ### Generating a CSR and Installing a Signed Certificate
@@ -435,13 +432,13 @@ Set up EMS alerting for certificate expiry:
 
 ```bash
 # Check if any EMS events fire for certificate expiry
-event log show -message-name sslcert.expired*
-event log show -message-name sslcert.expiring*
+event log show -message-name mgmtgwd.certificate.expired
+event log show -message-name mgmtgwd.certificate.expiring
 
 # Configure email alert for certificate expiry events
 event notification destination create -name cert-alerts -email ops@corp.local
 event filter create -filter-name cert-filter
-event filter rule add -filter-name cert-filter -type include -message-name sslcert.*
+event filter rule add -filter-name cert-filter -type include -message-name mgmtgwd.certificate.*
 event notification create -filter-name cert-filter -destinations cert-alerts
 ```
 
