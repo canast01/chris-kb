@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Scripts for ESXi: storage paths, logs, time settings and basic setup, for Linux, Ansible and Windows.">
+        <meta name="description" content="A read-only PowerCLI script that checks every ESXi host of a vCenter: status, sensors, storage paths, datastores, services and clock.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Scripts", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Scripts for ESXi: storage paths, logs, time settings and basic setup, for Linux, Ansible and Windows.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Scripts", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/operations/scripts/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A read-only PowerCLI script that checks every ESXi host of a vCenter: status, sensors, storage paths, datastores, services and clock.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ESXi — Scripts - Chris KB" />
-<meta property="og:description" content="Scripts for ESXi: storage paths, logs, time settings and basic setup, for Linux, Ansible and Windows." />
+<meta property="og:description" content="A read-only PowerCLI script that checks every ESXi host of a vCenter: status, sensors, storage paths, datastores, services and clock." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/operations/scripts.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/esxi/operations/scripts/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ESXi — Scripts - Chris KB" />
-<meta property="twitter:description" content="Scripts for ESXi: storage paths, logs, time settings and basic setup, for Linux, Ansible and Windows." />
+<meta property="twitter:description" content="A read-only PowerCLI script that checks every ESXi host of a vCenter: status, sensors, storage paths, datastores, services and clock." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/operations/scripts.png" />
 </head>
   
@@ -2128,38 +2128,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#storage-path-health-check-bash-esxcli" class="md-nav__link">
+  <a href="#run-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Storage Path Health Check (Bash / esxcli)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Storage Path Health Check (Bash / esxcli)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#how-to-run-this-script-step-by-step" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        How to run this script — step by step
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#esxi-syslog-and-event-collector-python" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ESXi Syslog and Event Collector (Python)
+        Run It
       
     </span>
   </a>
@@ -2167,10 +2139,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ntp-configuration-audit-bash" class="md-nav__link">
+  <a href="#the-script" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NTP Configuration Audit (Bash)
+        The Script
       
     </span>
   </a>
@@ -2178,10 +2150,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ansible-esxi-configuration-playbook" class="md-nav__link">
+  <a href="#what-it-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ansible ESXi Configuration Playbook
+        What It Checks
       
     </span>
   </a>
@@ -2189,10 +2161,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#windows-esxi-host-health-via-rest-api-powershell" class="md-nav__link">
+  <a href="#why-not-over-ssh" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Windows: ESXi Host Health via REST API (PowerShell)
+        Why Not over SSH?
       
     </span>
   </a>
@@ -2200,21 +2172,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#windows-esxi-esxcli-commands-via-plink-cmd" class="md-nav__link">
+  <a href="#change-settings" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Windows: ESXi ESXCLI Commands via Plink (CMD)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        See also
+        Change Settings
       
     </span>
   </a>
@@ -2226,6 +2187,17 @@
     <span class="md-ellipsis">
       
         Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -9235,392 +9207,218 @@
 
 <h1 id="esxi-scripts">ESXi — Scripts<a class="headerlink" href="#esxi-scripts" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Scripts for ESXi: storage paths, logs, time settings and basic setup, for Linux, Ansible and Windows.</p>
-<p><em>Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)</em></p>
+<p>One read-only PowerCLI script that checks all the ESXi hosts of a vCenter. It needs no SSH and no root password.</p>
+<p><em>Applies to: ESX 9.x · ESXi 8.0 U3</em></p>
 </div>
-<p>ESXi Automation Scripts — Tool Selection</p>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> <em>Read-only</em> in vCenter is enough to look. <code>esxcli</code> needs SSH to the host</li>
-<li><strong>Timing:</strong> some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes</li>
-<li><strong>Not at the same time:</strong> no upgrade or data move is running on the same systems</li>
-<li><strong>Notes:</strong> save what you see before and after</li>
+<li><strong>Access:</strong> <em>Read-only</em> in vCenter, on all hosts and datastores</li>
+<li><strong>Computer:</strong> PowerShell 7 with VCF PowerCLI or VMware PowerCLI</li>
+<li><strong>Certificate:</strong> your computer must trust the vCenter certificate. The script stops if it doesn't</li>
+<li><strong>Tested:</strong> with fake commands that answer in the documented format, not with a real vCenter. Try it in a lab first</li>
 </ul>
 <hr />
-<h2 id="storage-path-health-check-bash-esxcli">Storage Path Health Check (Bash / esxcli)<a class="headerlink" href="#storage-path-health-check-bash-esxcli" title="Permanent link">&para;</a></h2>
-<p>Run on an ESXi host via SSH. Report per-device path counts (active / standby / dead) and exit non-zero if any dead paths exist.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># esxi_path_health.sh</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Usage: ssh root@esxi-host 'bash -s' &lt; esxi_path_health.sh</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nv">CRIT</span><span class="o">=</span><span class="m">0</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nv">TS</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span><span class="s1">'+%Y-%m-%dT%H:%M:%SZ'</span><span class="k">)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"==================================="</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">" ESXi Storage Path Health Check"</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">" </span><span class="nv">$TS</span><span class="s2">"</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"==================================="</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nb">printf</span><span class="w"> </span><span class="s2">"%-40s %8s %8s %8s %8s %s\n"</span><span class="w"> </span><span class="s2">"Device"</span><span class="w"> </span><span class="s2">"Active"</span><span class="w"> </span><span class="s2">"Standby"</span><span class="w"> </span><span class="s2">"Dead"</span><span class="w"> </span><span class="s2">"Total"</span><span class="w"> </span><span class="s2">"Status"</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">printf</span><span class="w"> </span><span class="s2">"%-40s %8s %8s %8s %8s %s\n"</span><span class="w"> </span><span class="s2">"------"</span><span class="w"> </span><span class="s2">"------"</span><span class="w"> </span><span class="s2">"-------"</span><span class="w"> </span><span class="s2">"----"</span><span class="w"> </span><span class="s2">"-----"</span><span class="w"> </span><span class="s2">"------"</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="nb">declare</span><span class="w"> </span>-A<span class="w"> </span>path_active<span class="w"> </span>path_standby<span class="w"> </span>path_dead
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="k">while</span><span class="w"> </span><span class="nv">IFS</span><span class="o">=</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>line<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="nv">$line</span><span class="w"> </span><span class="o">=</span>~<span class="w"> </span>^<span class="o">[[</span>:space:<span class="o">]]</span>Device:<span class="se">\ </span><span class="o">(</span>.*<span class="o">)</span><span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">        </span><span class="nv">dev</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">BASH_REMATCH</span><span class="p">[1]// /</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">    </span><span class="k">elif</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="nv">$line</span><span class="w"> </span><span class="o">=</span>~<span class="w"> </span>State:<span class="se">\ </span><span class="o">(</span>active<span class="p">|</span>standby<span class="p">|</span>dead<span class="p">|</span>disabled<span class="o">)</span><span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">        </span><span class="nv">state</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">BASH_REMATCH</span><span class="p">[1]</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="s2">"</span><span class="nv">$state</span><span class="s2">"</span><span class="w"> </span><span class="k">in</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">            </span>active<span class="o">)</span><span class="w">   </span><span class="o">((</span><span class="w"> </span>path_active<span class="o">[</span><span class="s2">"</span><span class="nv">$dev</span><span class="s2">"</span><span class="o">]</span>++<span class="w">  </span><span class="o">))</span><span class="w"> </span><span class="p">;;</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">            </span>standby<span class="o">)</span><span class="w">  </span><span class="o">((</span><span class="w"> </span>path_standby<span class="o">[</span><span class="s2">"</span><span class="nv">$dev</span><span class="s2">"</span><span class="o">]</span>++<span class="w"> </span><span class="o">))</span><span class="w"> </span><span class="p">;;</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">            </span>dead<span class="o">)</span><span class="w">     </span><span class="o">((</span><span class="w"> </span>path_dead<span class="o">[</span><span class="s2">"</span><span class="nv">$dev</span><span class="s2">"</span><span class="o">]</span>++<span class="w">    </span><span class="o">))</span><span class="w"> </span><span class="p">;;</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">        </span><span class="k">esac</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">    </span><span class="k">fi</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="k">done</span><span class="w"> </span>&lt;<span class="w"> </span>&lt;<span class="o">(</span>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="o">)</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="k">for</span><span class="w"> </span>dev<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="p">!path_active[@]</span><span class="si">}</span><span class="s2"> </span><span class="si">${</span><span class="p">!path_standby[@]</span><span class="si">}</span><span class="s2"> </span><span class="si">${</span><span class="p">!path_dead[@]</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span><span class="s1">' '</span><span class="w"> </span><span class="s1">'\n'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="w">    </span><span class="nv">a</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">path_active</span><span class="p">[</span><span class="nv">$dev</span><span class="p">]</span><span class="k">:-</span><span class="nv">0</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="w">    </span><span class="nv">s</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">path_standby</span><span class="p">[</span><span class="nv">$dev</span><span class="p">]</span><span class="k">:-</span><span class="nv">0</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="w">    </span><span class="nv">d</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">path_dead</span><span class="p">[</span><span class="nv">$dev</span><span class="p">]</span><span class="k">:-</span><span class="nv">0</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="w">    </span><span class="nv">t</span><span class="o">=</span><span class="k">$((</span><span class="w"> </span><span class="nv">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nv">s</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nv">d</span><span class="w"> </span><span class="k">))</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="o">((</span><span class="w"> </span>d<span class="w"> </span>&gt;<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">))</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="w">        </span><span class="nv">status</span><span class="o">=</span><span class="s2">"DEAD_PATHS"</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="w">        </span><span class="nv">CRIT</span><span class="o">=</span><span class="m">1</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="w">    </span><span class="k">elif</span><span class="w"> </span><span class="o">((</span><span class="w"> </span><span class="nv">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">))</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a><span class="w">        </span><span class="nv">status</span><span class="o">=</span><span class="s2">"NO_ACTIVE"</span>
-<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a><span class="w">        </span><span class="nv">CRIT</span><span class="o">=</span><span class="m">1</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a><span class="w">    </span><span class="k">else</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a><span class="w">        </span><span class="nv">status</span><span class="o">=</span><span class="s2">"OK"</span>
-<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a><span class="w">    </span><span class="k">fi</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a><span class="w">    </span><span class="nb">printf</span><span class="w"> </span><span class="s2">"%-40s %8d %8d %8d %8d %s\n"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$dev</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$a</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$s</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$d</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$t</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$status</span><span class="s2">"</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a><span class="k">done</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>
-<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a><span class="nb">echo</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="nv">$CRIT</span><span class="w"> </span>-eq<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"RESULT: CRITICAL — dead or missing paths detected"</span>
-<a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a><span class="k">else</span>
-<a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"RESULT: PASS — all paths healthy"</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a><span class="k">fi</span>
-<a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a><span class="nb">exit</span><span class="w"> </span><span class="nv">$CRIT</span>
+<h2 id="run-it">Run It<a class="headerlink" href="#run-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">./</span><span class="n">esxi_health</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-Server</span> <span class="n">vc</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="s2">"code: $LASTEXITCODE"</span>
 </code></pre></div>
-<h3 id="how-to-run-this-script-step-by-step">How to run this script — step by step<a class="headerlink" href="#how-to-run-this-script-step-by-step" title="Permanent link">&para;</a></h3>
-<p><strong>Before you start — what you need</strong>
-- SSH must be enabled on the ESXi host: vSphere Client → select the host → Manage → Services → SSH → click Start
-- An SSH client on your Windows PC — Git Bash, PuTTY, or WSL
-- The root password for your ESXi host</p>
-<p><strong>Run it</strong></p>
-<p>Replace <code>192.168.1.100</code> with your ESXi host's IP:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ssh<span class="w"> </span>root@192.168.1.100<span class="w"> </span><span class="s1">'bash -s'</span><span class="w"> </span>&lt;<span class="w"> </span>~/Desktop/esxi_path_health.sh
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Result</th>
+<th>Code</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Connection refused</code></td>
-<td>Ensure the ESXi host is reachable and SSH is enabled by pinging the host and checking the SSH service status in the ESXi Host Client (Host → Manage → Services).</td>
+<td><code>OK</code></td>
+<td>0</td>
+<td>These checks found nothing. Other faults are still possible</td>
+</tr>
+<tr>
+<td><code>PROBLEM</code></td>
+<td>2</td>
+<td>Read the <code>PROBLEM</code> lines and start with the first one</td>
+</tr>
+<tr>
+<td><code>UNKNOWN</code></td>
+<td>3, or any other code</td>
+<td>A check got no clear answer. <strong>Never read this as healthy</strong></td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="esxi-syslog-and-event-collector-python">ESXi Syslog and Event Collector (Python)<a class="headerlink" href="#esxi-syslog-and-event-collector-python" title="Permanent link">&para;</a></h2>
-<p>Connect to vCenter via pyVmomi, retrieve events from the last 24 hours filtered by severity, and report NMP/storage errors.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="ch">#!/usr/bin/env python3</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="sd">"""</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="sd">esxi_event_collector.py</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="sd">Usage: python3 esxi_event_collector.py</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="sd">Deps: pip install pyVmomi</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="sd">"""</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">ssl</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span><span class="p">,</span> <span class="n">timezone</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyVim.connect</span><span class="w"> </span><span class="kn">import</span> <span class="n">SmartConnect</span><span class="p">,</span> <span class="n">Disconnect</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyVmomi</span><span class="w"> </span><span class="kn">import</span> <span class="n">vim</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">VCENTER_HOST</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"VCENTER_HOST"</span><span class="p">,</span> <span class="s2">"vcenter.local"</span><span class="p">)</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">VC_USER</span>      <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"VC_USER"</span><span class="p">,</span>      <span class="s2">"administrator@vsphere.local"</span><span class="p">)</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">VC_PASS</span>      <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"VC_PASS"</span><span class="p">,</span>      <span class="s2">""</span><span class="p">)</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">HOURS_BACK</span>   <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"HOURS_BACK"</span><span class="p">,</span> <span class="s2">"24"</span><span class="p">))</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">WARN_TYPES</span> <span class="o">=</span> <span class="p">{</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">vim</span><span class="o">.</span><span class="n">event</span><span class="o">.</span><span class="n">EventEx</span><span class="p">,</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="n">vim</span><span class="o">.</span><span class="n">event</span><span class="o">.</span><span class="n">GeneralHostWarningEvent</span><span class="p">,</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="n">vim</span><span class="o">.</span><span class="n">event</span><span class="o">.</span><span class="n">GeneralHostErrorEvent</span><span class="p">,</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="n">vim</span><span class="o">.</span><span class="n">event</span><span class="o">.</span><span class="n">VmFailedToSuspendEvent</span><span class="p">,</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    <span class="n">vim</span><span class="o">.</span><span class="n">event</span><span class="o">.</span><span class="n">DatastoreCapacityIncreasedEvent</span><span class="p">,</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="p">}</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="n">NMP_PATTERNS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"NMP"</span><span class="p">,</span> <span class="s2">"Dead path"</span><span class="p">,</span> <span class="s2">"SCSI"</span><span class="p">,</span> <span class="s2">"storage"</span><span class="p">,</span> <span class="s2">"LUN"</span><span class="p">,</span> <span class="s2">"vmhba"</span><span class="p">]</span>
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="k">def</span><span class="w"> </span><span class="nf">connect_vcenter</span><span class="p">():</span>
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>    <span class="n">context</span> <span class="o">=</span> <span class="n">ssl</span><span class="o">.</span><span class="n">SSLContext</span><span class="p">(</span><span class="n">ssl</span><span class="o">.</span><span class="n">PROTOCOL_TLS_CLIENT</span><span class="p">)</span>
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>    <span class="n">context</span><span class="o">.</span><span class="n">check_hostname</span> <span class="o">=</span> <span class="kc">False</span>
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>    <span class="n">context</span><span class="o">.</span><span class="n">verify_mode</span> <span class="o">=</span> <span class="n">ssl</span><span class="o">.</span><span class="n">CERT_NONE</span>
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>    <span class="n">si</span> <span class="o">=</span> <span class="n">SmartConnect</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="n">VCENTER_HOST</span><span class="p">,</span> <span class="n">user</span><span class="o">=</span><span class="n">VC_USER</span><span class="p">,</span> <span class="n">pwd</span><span class="o">=</span><span class="n">VC_PASS</span><span class="p">,</span> <span class="n">sslContext</span><span class="o">=</span><span class="n">context</span><span class="p">)</span>
-<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>    <span class="k">return</span> <span class="n">si</span>
-<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>
-<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a><span class="k">def</span><span class="w"> </span><span class="nf">collect_events</span><span class="p">(</span><span class="n">si</span><span class="p">):</span>
-<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>    <span class="n">content</span> <span class="o">=</span> <span class="n">si</span><span class="o">.</span><span class="n">RetrieveContent</span><span class="p">()</span>
-<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>    <span class="n">em</span> <span class="o">=</span> <span class="n">content</span><span class="o">.</span><span class="n">eventManager</span>
-<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>    <span class="n">start_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="n">HOURS_BACK</span><span class="p">)</span>
-<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>    <span class="n">filter_spec</span> <span class="o">=</span> <span class="n">vim</span><span class="o">.</span><span class="n">event</span><span class="o">.</span><span class="n">EventFilterSpec</span><span class="p">(</span>
-<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a>        <span class="n">time</span><span class="o">=</span><span class="n">vim</span><span class="o">.</span><span class="n">event</span><span class="o">.</span><span class="n">EventFilterSpec</span><span class="o">.</span><span class="n">ByTime</span><span class="p">(</span><span class="n">beginTime</span><span class="o">=</span><span class="n">start_time</span><span class="p">),</span>
-<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a>    <span class="p">)</span>
-<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a>    <span class="k">return</span> <span class="n">em</span><span class="o">.</span><span class="n">QueryEvents</span><span class="p">(</span><span class="nb">filter</span><span class="o">=</span><span class="n">filter_spec</span><span class="p">)</span>
-<a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a>
-<a id="__codelineno-2-44" name="__codelineno-2-44" href="#__codelineno-2-44"></a><span class="n">si</span> <span class="o">=</span> <span class="n">connect_vcenter</span><span class="p">()</span>
-<a id="__codelineno-2-45" name="__codelineno-2-45" href="#__codelineno-2-45"></a><span class="n">events</span> <span class="o">=</span> <span class="n">collect_events</span><span class="p">(</span><span class="n">si</span><span class="p">)</span>
-<a id="__codelineno-2-46" name="__codelineno-2-46" href="#__codelineno-2-46"></a>
-<a id="__codelineno-2-47" name="__codelineno-2-47" href="#__codelineno-2-47"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Events from last </span><span class="si">{</span><span class="n">HOURS_BACK</span><span class="si">}</span><span class="s2">h on </span><span class="si">{</span><span class="n">VCENTER_HOST</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-2-48" name="__codelineno-2-48" href="#__codelineno-2-48"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Total events retrieved: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">events</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-2-49" name="__codelineno-2-49" href="#__codelineno-2-49"></a>
-<a id="__codelineno-2-50" name="__codelineno-2-50" href="#__codelineno-2-50"></a><span class="n">issues</span> <span class="o">=</span> <span class="p">[]</span>
-<a id="__codelineno-2-51" name="__codelineno-2-51" href="#__codelineno-2-51"></a><span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">events</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">createdTime</span><span class="p">):</span>
-<a id="__codelineno-2-52" name="__codelineno-2-52" href="#__codelineno-2-52"></a>    <span class="n">msg</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="s1">'fullFormattedMessage'</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
-<a id="__codelineno-2-53" name="__codelineno-2-53" href="#__codelineno-2-53"></a>    <span class="n">lvl</span> <span class="o">=</span> <span class="s2">"INFO"</span>
-<a id="__codelineno-2-54" name="__codelineno-2-54" href="#__codelineno-2-54"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="p">(</span><span class="n">vim</span><span class="o">.</span><span class="n">event</span><span class="o">.</span><span class="n">GeneralHostErrorEvent</span><span class="p">,)):</span>
-<a id="__codelineno-2-55" name="__codelineno-2-55" href="#__codelineno-2-55"></a>        <span class="n">lvl</span> <span class="o">=</span> <span class="s2">"ERROR"</span>
-<a id="__codelineno-2-56" name="__codelineno-2-56" href="#__codelineno-2-56"></a>    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="p">(</span><span class="n">vim</span><span class="o">.</span><span class="n">event</span><span class="o">.</span><span class="n">GeneralHostWarningEvent</span><span class="p">,)):</span>
-<a id="__codelineno-2-57" name="__codelineno-2-57" href="#__codelineno-2-57"></a>        <span class="n">lvl</span> <span class="o">=</span> <span class="s2">"WARNING"</span>
-<a id="__codelineno-2-58" name="__codelineno-2-58" href="#__codelineno-2-58"></a>    <span class="k">if</span> <span class="n">lvl</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ERROR"</span><span class="p">,</span> <span class="s2">"WARNING"</span><span class="p">):</span>
-<a id="__codelineno-2-59" name="__codelineno-2-59" href="#__codelineno-2-59"></a>        <span class="n">ts</span> <span class="o">=</span> <span class="n">e</span><span class="o">.</span><span class="n">createdTime</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y-%m-</span><span class="si">%d</span><span class="s1">T%H:%M:%SZ'</span><span class="p">)</span>
-<a id="__codelineno-2-60" name="__codelineno-2-60" href="#__codelineno-2-60"></a>        <span class="n">host</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">host</span><span class="p">,</span> <span class="s1">'name'</span><span class="p">,</span> <span class="s1">'N/A'</span><span class="p">)</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="s1">'host'</span><span class="p">)</span> <span class="k">else</span> <span class="s1">'N/A'</span>
-<a id="__codelineno-2-61" name="__codelineno-2-61" href="#__codelineno-2-61"></a>        <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [</span><span class="si">{</span><span class="n">lvl</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">ts</span><span class="si">}</span><span class="s2">  host=</span><span class="si">{</span><span class="n">host</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">msg</span><span class="p">[:</span><span class="mi">120</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-2-62" name="__codelineno-2-62" href="#__codelineno-2-62"></a>
-<a id="__codelineno-2-63" name="__codelineno-2-63" href="#__codelineno-2-63"></a><span class="k">if</span> <span class="n">issues</span><span class="p">:</span>
-<a id="__codelineno-2-64" name="__codelineno-2-64" href="#__codelineno-2-64"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Host events (WARNING/ERROR):"</span><span class="p">)</span>
-<a id="__codelineno-2-65" name="__codelineno-2-65" href="#__codelineno-2-65"></a>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">issues</span><span class="p">:</span>
-<a id="__codelineno-2-66" name="__codelineno-2-66" href="#__codelineno-2-66"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
-<a id="__codelineno-2-67" name="__codelineno-2-67" href="#__codelineno-2-67"></a><span class="k">else</span><span class="p">:</span>
-<a id="__codelineno-2-68" name="__codelineno-2-68" href="#__codelineno-2-68"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"No WARNING/ERROR host events found."</span><span class="p">)</span>
-<a id="__codelineno-2-69" name="__codelineno-2-69" href="#__codelineno-2-69"></a>
-<a id="__codelineno-2-70" name="__codelineno-2-70" href="#__codelineno-2-70"></a><span class="n">Disconnect</span><span class="p">(</span><span class="n">si</span><span class="p">)</span>
-<a id="__codelineno-2-71" name="__codelineno-2-71" href="#__codelineno-2-71"></a><span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span> <span class="k">if</span> <span class="n">issues</span> <span class="k">else</span> <span class="mi">0</span><span class="p">)</span>
+<h2 id="the-script">The Script<a class="headerlink" href="#the-script" title="Permanent link">&para;</a></h2>
+<p>Save it as <code>esxi_health.ps1</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="cm">&lt;#</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="sd">.SYNOPSIS</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="cm">Read-only check of the ESXi hosts that a vCenter manages. It never changes a host.</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="cm">Result codes: 0 = OK, 2 = PROBLEM, 3 = UNKNOWN. Treat any other code as UNKNOWN.</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="cm">Run it in a new PowerShell 7 window.</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="cm">#&gt;</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">param</span><span class="p">(</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="p">[</span><span class="k">Parameter</span><span class="p">(</span><span class="k">Mandatory</span><span class="p">)]</span> <span class="no">[string]</span> <span class="nv">$Server</span><span class="p">,</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="p">[</span><span class="k">ValidateRange</span><span class="p">(</span><span class="n">1</span><span class="p">,</span> <span class="n">3600</span><span class="p">)]</span> <span class="no">[int]</span> <span class="nv">$MaxDriftSeconds</span> <span class="p">=</span> <span class="n">5</span><span class="p">,</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="no">[pscredential]</span> <span class="nv">$Credential</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="p">)</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="nv">$ErrorActionPreference</span> <span class="p">=</span> <span class="s1">'Stop'</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="nb">Set-StrictMode</span> <span class="n">-Version</span> <span class="n">Latest</span>   <span class="c"># a field that doesn't exist is an error, not an empty value</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="nv">$problems</span> <span class="p">=</span> <span class="no">[System.Collections.Generic.List[string]]</span><span class="p">::</span><span class="n">new</span><span class="p">()</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="nv">$unknowns</span> <span class="p">=</span> <span class="no">[System.Collections.Generic.List[string]]</span><span class="p">::</span><span class="n">new</span><span class="p">()</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="nv">$conn</span> <span class="p">=</span> <span class="nv">$null</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="k">function</span> <span class="nb">Test-Part</span><span class="p">(</span><span class="no">[string]</span> <span class="nv">$Name</span><span class="p">,</span> <span class="no">[scriptblock]</span> <span class="nv">$Code</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    <span class="k">try</span> <span class="p">{</span> <span class="p">.</span> <span class="nv">$Code</span> <span class="p">}</span> <span class="k">catch</span> <span class="p">{</span> <span class="nv">$unknowns</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s2">"${Name}: </span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Exception</span><span class="p">.</span><span class="n">Message</span><span class="p">)</span><span class="s2">"</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="p">}</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="k">try</span> <span class="p">{</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    <span class="c"># This session only: never connect if the certificate isn't valid</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    <span class="nb">Set-PowerCLIConfiguration</span> <span class="n">-Scope</span> <span class="n">Session</span> <span class="n">-InvalidCertificateAction</span> <span class="n">Fail</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span> <span class="p">|</span> <span class="nb">Out-Null</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>    <span class="nv">$login</span> <span class="p">=</span> <span class="p">@{</span> <span class="n">Server</span> <span class="p">=</span> <span class="nv">$Server</span><span class="p">;</span> <span class="n">NotDefault</span> <span class="p">=</span> <span class="nv">$true</span><span class="p">;</span> <span class="n">ErrorAction</span> <span class="p">=</span> <span class="s1">'Stop'</span> <span class="p">}</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$Credential</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$login</span><span class="p">.</span><span class="n">Credential</span> <span class="p">=</span> <span class="nv">$Credential</span> <span class="p">}</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>    <span class="nv">$conn</span> <span class="p">=</span> <span class="nb">Connect-VIServer</span> <span class="nv">@login</span>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    <span class="k">if</span> <span class="p">(@(</span><span class="nv">$conn</span><span class="p">).</span><span class="n">Count</span> <span class="o">-ne</span> <span class="n">1</span> <span class="o">-or</span> <span class="o">-not</span> <span class="nv">$conn</span><span class="p">.</span><span class="n">IsConnected</span><span class="p">)</span> <span class="p">{</span> <span class="k">throw</span> <span class="s1">'not connected to exactly one server'</span> <span class="p">}</span>
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>    <span class="nv">$on</span> <span class="p">=</span> <span class="p">@{</span> <span class="n">Server</span> <span class="p">=</span> <span class="nv">$conn</span><span class="p">;</span> <span class="n">ErrorAction</span> <span class="p">=</span> <span class="s1">'Stop'</span> <span class="p">}</span>
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>    <span class="nv">$all</span> <span class="p">=</span> <span class="p">@(</span><span class="nb">Get-VMHost</span> <span class="nv">@on</span><span class="p">)</span>
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$all</span><span class="p">.</span><span class="n">Count</span> <span class="o">-eq</span> <span class="n">0</span><span class="p">)</span> <span class="p">{</span> <span class="k">throw</span> <span class="s1">'no hosts were listed. Check your access'</span> <span class="p">}</span>
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>    <span class="k">foreach</span> <span class="p">(</span><span class="nv">$h</span> <span class="k">in</span> <span class="nv">$all</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>        <span class="nv">$n</span> <span class="p">=</span> <span class="nv">$h</span><span class="p">.</span><span class="n">Name</span>
+<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>        <span class="k">if</span> <span class="p">(</span><span class="s2">"</span><span class="p">$(</span><span class="nv">$h</span><span class="p">.</span><span class="n">ConnectionState</span><span class="p">)</span><span class="s2">"</span> <span class="n">-notin</span> <span class="s1">'Connected'</span><span class="p">,</span> <span class="s1">'Maintenance'</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$problems</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s2">"${n}: </span><span class="p">$(</span><span class="nv">$h</span><span class="p">.</span><span class="n">ConnectionState</span><span class="p">)</span><span class="s2">"</span><span class="p">);</span> <span class="k">continue</span> <span class="p">}</span>
+<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>        <span class="s2">"Reading $n (</span><span class="p">$(</span><span class="nv">$h</span><span class="p">.</span><span class="n">ConnectionState</span><span class="p">)</span><span class="s2">, </span><span class="p">$(</span><span class="nv">$h</span><span class="p">.</span><span class="n">Version</span><span class="p">)</span><span class="s2"> build </span><span class="p">$(</span><span class="nv">$h</span><span class="p">.</span><span class="n">Build</span><span class="p">)</span><span class="s2">)"</span>
+<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>        <span class="nv">$view</span> <span class="p">=</span> <span class="nv">$h</span><span class="p">.</span><span class="n">ExtensionData</span>
+<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>
+<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>        <span class="nb">Test-Part</span> <span class="s2">"$n status"</span> <span class="p">{</span>
+<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>            <span class="nv">$s</span> <span class="p">=</span> <span class="s2">"</span><span class="p">$(</span><span class="nv">$view</span><span class="p">.</span><span class="n">OverallStatus</span><span class="p">)</span><span class="s2">"</span>
+<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>            <span class="k">if</span> <span class="p">(</span><span class="nv">$s</span> <span class="n">-in</span> <span class="s1">'yellow'</span><span class="p">,</span> <span class="s1">'red'</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$problems</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s2">"${n}: vCenter shows $s"</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>            <span class="k">elseif</span> <span class="p">(</span><span class="nv">$s</span> <span class="o">-ne</span> <span class="s1">'green'</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$unknowns</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s2">"${n}: vCenter has no clear status ('$s')"</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>            <span class="k">if</span> <span class="p">(</span><span class="nv">$view</span><span class="p">.</span><span class="n">Summary</span><span class="p">.</span><span class="n">RebootRequired</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$problems</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s2">"${n}: needs a reboot"</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>        <span class="p">}</span>
+<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>        <span class="nb">Test-Part</span> <span class="s2">"$n sensors"</span> <span class="p">{</span>
+<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>            <span class="nv">$sensors</span> <span class="p">=</span> <span class="p">@(</span><span class="nv">$view</span><span class="p">.</span><span class="n">Runtime</span><span class="p">.</span><span class="n">HealthSystemRuntime</span><span class="p">.</span><span class="n">SystemHealthInfo</span><span class="p">.</span><span class="n">NumericSensorInfo</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span> <span class="p">})</span>
+<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>            <span class="k">if</span> <span class="p">(</span><span class="nv">$sensors</span><span class="p">.</span><span class="n">Count</span> <span class="o">-eq</span> <span class="n">0</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$unknowns</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s2">"${n}: no hardware sensors were listed"</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>            <span class="k">foreach</span> <span class="p">(</span><span class="nv">$x</span> <span class="k">in</span> <span class="nv">$sensors</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>                <span class="k">if</span> <span class="p">(</span><span class="nv">$x</span><span class="p">.</span><span class="n">HealthState</span> <span class="o">-and</span> <span class="nv">$x</span><span class="p">.</span><span class="n">HealthState</span><span class="p">.</span><span class="n">Key</span> <span class="n">-in</span> <span class="s1">'yellow'</span><span class="p">,</span> <span class="s1">'red'</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$problems</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s2">"${n}: sensor </span><span class="p">$(</span><span class="nv">$x</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2"> is </span><span class="p">$(</span><span class="nv">$x</span><span class="p">.</span><span class="n">HealthState</span><span class="p">.</span><span class="n">Key</span><span class="p">)</span><span class="s2">"</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>            <span class="p">}</span>
+<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>            <span class="nv">$read</span> <span class="p">=</span> <span class="p">@(</span><span class="nv">$sensors</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">HealthState</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">HealthState</span><span class="p">.</span><span class="n">Key</span> <span class="n">-in</span> <span class="s1">'green'</span><span class="p">,</span> <span class="s1">'yellow'</span><span class="p">,</span> <span class="s1">'red'</span> <span class="p">}).</span><span class="n">Count</span>
+<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>            <span class="s2">"  Sensors with a known state: $read of </span><span class="p">$(</span><span class="nv">$sensors</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span><span class="s2">"</span>
+<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>            <span class="k">if</span> <span class="p">(</span><span class="nv">$sensors</span><span class="p">.</span><span class="n">Count</span> <span class="o">-and</span> <span class="o">-not</span> <span class="nv">$read</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$unknowns</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s2">"${n}: no sensor has a known state"</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>        <span class="p">}</span>
+<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>        <span class="nb">Test-Part</span> <span class="s2">"$n paths"</span> <span class="p">{</span>
+<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>            <span class="nv">$paths</span> <span class="p">=</span> <span class="p">@(</span><span class="nv">$view</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">StorageDevice</span><span class="p">.</span><span class="n">MultipathInfo</span><span class="p">.</span><span class="n">Lun</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span> <span class="p">}</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Path</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span> <span class="p">})</span>
+<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>            <span class="k">if</span> <span class="p">(</span><span class="nv">$paths</span><span class="p">.</span><span class="n">Count</span> <span class="o">-eq</span> <span class="n">0</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$unknowns</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s2">"${n}: no storage paths were listed"</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>            <span class="k">foreach</span> <span class="p">(</span><span class="nv">$p</span> <span class="k">in</span> <span class="nv">$paths</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>                <span class="k">if</span> <span class="p">(</span><span class="nv">$p</span><span class="p">.</span><span class="n">State</span> <span class="o">-eq</span> <span class="s1">'dead'</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$problems</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s2">"${n}: path </span><span class="p">$(</span><span class="nv">$p</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2"> is dead"</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a>                <span class="k">elseif</span> <span class="p">(</span><span class="nv">$p</span><span class="p">.</span><span class="n">State</span> <span class="n">-notin</span> <span class="s1">'active'</span><span class="p">,</span> <span class="s1">'standby'</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$unknowns</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s2">"${n}: path </span><span class="p">$(</span><span class="nv">$p</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2"> is '</span><span class="p">$(</span><span class="nv">$p</span><span class="p">.</span><span class="n">State</span><span class="p">)</span><span class="s2">'"</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a>            <span class="p">}</span>
+<a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>            <span class="s2">"  Storage paths: </span><span class="p">$(</span><span class="nv">$paths</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span><span class="s2">"</span>
+<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>        <span class="p">}</span>
+<a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a>        <span class="nb">Test-Part</span> <span class="s2">"$n datastores"</span> <span class="p">{</span>
+<a id="__codelineno-1-66" name="__codelineno-1-66" href="#__codelineno-1-66"></a>            <span class="nv">$stores</span> <span class="p">=</span> <span class="p">@(</span><span class="nb">Get-Datastore</span> <span class="n">-VMHost</span> <span class="nv">$h</span> <span class="nv">@on</span><span class="p">)</span>
+<a id="__codelineno-1-67" name="__codelineno-1-67" href="#__codelineno-1-67"></a>            <span class="k">if</span> <span class="p">(</span><span class="nv">$stores</span><span class="p">.</span><span class="n">Count</span> <span class="o">-eq</span> <span class="n">0</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$unknowns</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s2">"${n}: no datastores were listed"</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-1-68" name="__codelineno-1-68" href="#__codelineno-1-68"></a>            <span class="k">foreach</span> <span class="p">(</span><span class="nv">$d</span> <span class="k">in</span> <span class="nv">$stores</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-1-69" name="__codelineno-1-69" href="#__codelineno-1-69"></a>                <span class="nv">$mount</span> <span class="p">=</span> <span class="p">@(</span><span class="nv">$d</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Host</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="s2">"</span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Key</span><span class="p">)</span><span class="s2">"</span> <span class="o">-eq</span> <span class="s2">"</span><span class="p">$(</span><span class="nv">$view</span><span class="p">.</span><span class="n">MoRef</span><span class="p">)</span><span class="s2">"</span> <span class="p">})</span>
+<a id="__codelineno-1-70" name="__codelineno-1-70" href="#__codelineno-1-70"></a>                <span class="k">if</span> <span class="p">(</span><span class="nv">$mount</span><span class="p">.</span><span class="n">Count</span> <span class="o">-ne</span> <span class="n">1</span> <span class="o">-or</span> <span class="nv">$null</span> <span class="o">-eq</span> <span class="nv">$mount</span><span class="p">[</span><span class="n">0</span><span class="p">].</span><span class="n">MountInfo</span><span class="p">.</span><span class="n">Accessible</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$unknowns</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s2">"${n}: datastore </span><span class="p">$(</span><span class="nv">$d</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2"> gave no answer"</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-1-71" name="__codelineno-1-71" href="#__codelineno-1-71"></a>                <span class="k">elseif</span> <span class="p">(</span><span class="o">-not</span> <span class="nv">$mount</span><span class="p">[</span><span class="n">0</span><span class="p">].</span><span class="n">MountInfo</span><span class="p">.</span><span class="n">Accessible</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$problems</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s2">"${n}: can't reach datastore </span><span class="p">$(</span><span class="nv">$d</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2">"</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-1-72" name="__codelineno-1-72" href="#__codelineno-1-72"></a>            <span class="p">}</span>
+<a id="__codelineno-1-73" name="__codelineno-1-73" href="#__codelineno-1-73"></a>        <span class="p">}</span>
+<a id="__codelineno-1-74" name="__codelineno-1-74" href="#__codelineno-1-74"></a>        <span class="nb">Test-Part</span> <span class="s2">"$n services"</span> <span class="p">{</span>
+<a id="__codelineno-1-75" name="__codelineno-1-75" href="#__codelineno-1-75"></a>            <span class="nv">$services</span> <span class="p">=</span> <span class="p">@(</span><span class="nb">Get-VMHostService</span> <span class="n">-VMHost</span> <span class="nv">$h</span> <span class="nv">@on</span><span class="p">)</span>
+<a id="__codelineno-1-76" name="__codelineno-1-76" href="#__codelineno-1-76"></a>            <span class="nv">$time</span> <span class="p">=</span> <span class="p">@(</span><span class="nv">$services</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Key</span> <span class="n">-in</span> <span class="s1">'ntpd'</span><span class="p">,</span> <span class="s1">'ptpd'</span> <span class="p">})</span>
+<a id="__codelineno-1-77" name="__codelineno-1-77" href="#__codelineno-1-77"></a>            <span class="k">if</span> <span class="p">(</span><span class="nv">$time</span><span class="p">.</span><span class="n">Count</span> <span class="o">-eq</span> <span class="n">0</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$unknowns</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s2">"${n}: no time service was listed"</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-1-78" name="__codelineno-1-78" href="#__codelineno-1-78"></a>            <span class="k">elseif</span> <span class="p">(</span><span class="o">-not</span> <span class="p">@(</span><span class="nv">$time</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Running</span> <span class="p">}).</span><span class="n">Count</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$problems</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s2">"${n}: no time service is running"</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-1-79" name="__codelineno-1-79" href="#__codelineno-1-79"></a>            <span class="k">foreach</span> <span class="p">(</span><span class="nv">$x</span> <span class="k">in</span> <span class="nv">$services</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Key</span> <span class="n">-in</span> <span class="s1">'TSM'</span><span class="p">,</span> <span class="s1">'TSM-SSH'</span> <span class="o">-and</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Running</span> <span class="p">})</span> <span class="p">{</span> <span class="nv">$problems</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s2">"${n}: </span><span class="p">$(</span><span class="nv">$x</span><span class="p">.</span><span class="n">Label</span><span class="p">)</span><span class="s2"> is running. Is someone using it?"</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-1-80" name="__codelineno-1-80" href="#__codelineno-1-80"></a>        <span class="p">}</span>
+<a id="__codelineno-1-81" name="__codelineno-1-81" href="#__codelineno-1-81"></a>        <span class="nb">Test-Part</span> <span class="s2">"$n clock"</span> <span class="p">{</span>
+<a id="__codelineno-1-82" name="__codelineno-1-82" href="#__codelineno-1-82"></a>            <span class="nv">$before</span> <span class="p">=</span> <span class="no">[datetime]</span><span class="p">::</span><span class="n">UtcNow</span>
+<a id="__codelineno-1-83" name="__codelineno-1-83" href="#__codelineno-1-83"></a>            <span class="nv">$clock</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-View</span> <span class="n">-Id</span> <span class="nv">$view</span><span class="p">.</span><span class="n">ConfigManager</span><span class="p">.</span><span class="n">DateTimeSystem</span> <span class="nv">@on</span><span class="p">).</span><span class="n">QueryDateTime</span><span class="p">()</span>
+<a id="__codelineno-1-84" name="__codelineno-1-84" href="#__codelineno-1-84"></a>            <span class="nv">$after</span> <span class="p">=</span> <span class="no">[datetime]</span><span class="p">::</span><span class="n">UtcNow</span>
+<a id="__codelineno-1-85" name="__codelineno-1-85" href="#__codelineno-1-85"></a>            <span class="c"># vSphere answers in UTC. Without a time zone in the answer, read it as UTC</span>
+<a id="__codelineno-1-86" name="__codelineno-1-86" href="#__codelineno-1-86"></a>            <span class="nv">$clock</span> <span class="p">=</span> <span class="k">if</span> <span class="p">(</span><span class="nv">$clock</span><span class="p">.</span><span class="n">Kind</span> <span class="o">-eq</span> <span class="s1">'Unspecified'</span><span class="p">)</span> <span class="p">{</span> <span class="no">[datetime]</span><span class="p">::</span><span class="n">SpecifyKind</span><span class="p">(</span><span class="nv">$clock</span><span class="p">,</span> <span class="s1">'Utc'</span><span class="p">)</span> <span class="p">}</span> <span class="k">else</span> <span class="p">{</span> <span class="nv">$clock</span><span class="p">.</span><span class="n">ToUniversalTime</span><span class="p">()</span> <span class="p">}</span>
+<a id="__codelineno-1-87" name="__codelineno-1-87" href="#__codelineno-1-87"></a>            <span class="nv">$drift</span> <span class="p">=</span> <span class="k">if</span> <span class="p">(</span><span class="nv">$clock</span> <span class="o">-lt</span> <span class="nv">$before</span><span class="p">)</span> <span class="p">{</span> <span class="p">(</span><span class="nv">$before</span> <span class="p">-</span> <span class="nv">$clock</span><span class="p">).</span><span class="n">TotalSeconds</span> <span class="p">}</span> <span class="k">elseif</span> <span class="p">(</span><span class="nv">$clock</span> <span class="o">-gt</span> <span class="nv">$after</span><span class="p">)</span> <span class="p">{</span> <span class="p">(</span><span class="nv">$clock</span> <span class="p">-</span> <span class="nv">$after</span><span class="p">).</span><span class="n">TotalSeconds</span> <span class="p">}</span> <span class="k">else</span> <span class="p">{</span> <span class="n">0</span> <span class="p">}</span>
+<a id="__codelineno-1-88" name="__codelineno-1-88" href="#__codelineno-1-88"></a>            <span class="k">if</span> <span class="p">(</span><span class="nv">$drift</span> <span class="o">-gt</span> <span class="nv">$MaxDriftSeconds</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$problems</span><span class="p">.</span><span class="n">Add</span><span class="p">((</span><span class="s1">'{0}: clock differs {1:N0} seconds from this computer'</span> <span class="o">-f</span> <span class="nv">$n</span><span class="p">,</span> <span class="nv">$drift</span><span class="p">))</span> <span class="p">}</span>
+<a id="__codelineno-1-89" name="__codelineno-1-89" href="#__codelineno-1-89"></a>        <span class="p">}</span>
+<a id="__codelineno-1-90" name="__codelineno-1-90" href="#__codelineno-1-90"></a>    <span class="p">}</span>
+<a id="__codelineno-1-91" name="__codelineno-1-91" href="#__codelineno-1-91"></a><span class="p">}</span>
+<a id="__codelineno-1-92" name="__codelineno-1-92" href="#__codelineno-1-92"></a><span class="k">catch</span> <span class="p">{</span> <span class="nv">$unknowns</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s2">"the check stopped: </span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Exception</span><span class="p">.</span><span class="n">Message</span><span class="p">)</span><span class="s2">"</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-1-93" name="__codelineno-1-93" href="#__codelineno-1-93"></a><span class="k">finally</span> <span class="p">{</span>
+<a id="__codelineno-1-94" name="__codelineno-1-94" href="#__codelineno-1-94"></a>    <span class="c"># Close only this script's connection</span>
+<a id="__codelineno-1-95" name="__codelineno-1-95" href="#__codelineno-1-95"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$conn</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-1-96" name="__codelineno-1-96" href="#__codelineno-1-96"></a>        <span class="k">try</span> <span class="p">{</span> <span class="nb">Disconnect-VIServer</span> <span class="n">-Server</span> <span class="nv">$conn</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span> <span class="p">|</span> <span class="nb">Out-Null</span> <span class="p">}</span>
+<a id="__codelineno-1-97" name="__codelineno-1-97" href="#__codelineno-1-97"></a>        <span class="k">catch</span> <span class="p">{</span> <span class="nv">$unknowns</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="s1">'could not disconnect. Check for an open session'</span><span class="p">)</span> <span class="p">}</span>
+<a id="__codelineno-1-98" name="__codelineno-1-98" href="#__codelineno-1-98"></a>    <span class="p">}</span>
+<a id="__codelineno-1-99" name="__codelineno-1-99" href="#__codelineno-1-99"></a><span class="p">}</span>
+<a id="__codelineno-1-100" name="__codelineno-1-100" href="#__codelineno-1-100"></a>
+<a id="__codelineno-1-101" name="__codelineno-1-101" href="#__codelineno-1-101"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$x</span> <span class="k">in</span> <span class="nv">$problems</span><span class="p">)</span> <span class="p">{</span> <span class="s2">"PROBLEM: $x"</span> <span class="p">}</span>
+<a id="__codelineno-1-102" name="__codelineno-1-102" href="#__codelineno-1-102"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$x</span> <span class="k">in</span> <span class="nv">$unknowns</span><span class="p">)</span> <span class="p">{</span> <span class="s2">"UNKNOWN: $x"</span> <span class="p">}</span>
+<a id="__codelineno-1-103" name="__codelineno-1-103" href="#__codelineno-1-103"></a><span class="k">if</span> <span class="p">(</span><span class="nv">$problems</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span> <span class="p">{</span> <span class="s1">'RESULT: PROBLEM'</span> <span class="p">+</span> <span class="p">$(</span><span class="k">if</span> <span class="p">(</span><span class="nv">$unknowns</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span> <span class="p">{</span> <span class="s1">' (some checks are also UNKNOWN)'</span> <span class="p">});</span> <span class="n">exit</span> <span class="n">2</span> <span class="p">}</span>
+<a id="__codelineno-1-104" name="__codelineno-1-104" href="#__codelineno-1-104"></a><span class="k">if</span> <span class="p">(</span><span class="nv">$unknowns</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span> <span class="p">{</span> <span class="s2">"RESULT: UNKNOWN. Don't treat this as healthy"</span><span class="p">;</span> <span class="n">exit</span> <span class="n">3</span> <span class="p">}</span>
+<a id="__codelineno-1-105" name="__codelineno-1-105" href="#__codelineno-1-105"></a><span class="s1">'RESULT: OK (these checks only)'</span>
+<a id="__codelineno-1-106" name="__codelineno-1-106" href="#__codelineno-1-106"></a><span class="n">exit</span> <span class="n">0</span>
 </code></pre></div>
-<p><strong>Before you start:</strong> Python 3.8+ and <code>pip install pyVmomi</code>. Set <code>VCENTER_HOST</code>, <code>VC_USER</code>, <code>VC_PASS</code> as environment variables then run <code>python3 esxi_event_collector.py</code>.</p>
-<hr />
-<h2 id="ntp-configuration-audit-bash">NTP Configuration Audit (Bash)<a class="headerlink" href="#ntp-configuration-audit-bash" title="Permanent link">&para;</a></h2>
-<p>SSH to each ESXi host (or run locally), verify NTP service state, configured servers, and time offset.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># esxi_ntp_audit.sh</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Usage: ESXI_HOSTS="host1 host2 host3" ./esxi_ntp_audit.sh</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Requires passwordless SSH to each host as root.</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nv">ESXI_HOSTS</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">ESXI_HOSTS</span><span class="k">:-</span><span class="nv">esxi01</span><span class="p"> esxi02 esxi03</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nv">SSH_OPTS</span><span class="o">=</span><span class="s2">"-o StrictHostKeyChecking=no -o ConnectTimeout=10 -o BatchMode=yes"</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nv">OFFSET_WARN_MS</span><span class="o">=</span><span class="m">500</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nv">OFFSET_CRIT_MS</span><span class="o">=</span><span class="m">2000</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nv">overall</span><span class="o">=</span><span class="m">0</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="nb">printf</span><span class="w"> </span><span class="s2">"%-25s %-20s %-10s %-12s %s\n"</span><span class="w"> </span><span class="s2">"Hostname"</span><span class="w"> </span><span class="s2">"NTP Server(s)"</span><span class="w"> </span><span class="s2">"Service"</span><span class="w"> </span><span class="s2">"Offset(ms)"</span><span class="w"> </span><span class="s2">"Status"</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="nb">printf</span><span class="w"> </span><span class="s2">"%-25s %-20s %-10s %-12s %s\n"</span><span class="w"> </span><span class="s2">"--------"</span><span class="w"> </span><span class="s2">"-------------"</span><span class="w"> </span><span class="s2">"-------"</span><span class="w"> </span><span class="s2">"----------"</span><span class="w"> </span><span class="s2">"------"</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="k">for</span><span class="w"> </span>host<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="nv">$ESXI_HOSTS</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">    </span>run<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>ssh<span class="w"> </span><span class="nv">$SSH_OPTS</span><span class="w"> </span><span class="s2">"root@</span><span class="si">${</span><span class="nv">host</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="w">    </span><span class="nv">svc_status</span><span class="o">=</span><span class="k">$(</span>run<span class="w"> </span><span class="s2">"/etc/init.d/ntpd status"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-io<span class="w"> </span><span class="s1">'running\|stopped\|not running'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">    </span><span class="nv">svc_status</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">svc_status</span><span class="k">:-</span><span class="nv">unknown</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="w">    </span><span class="nv">ntp_servers</span><span class="o">=</span><span class="k">$(</span>run<span class="w"> </span><span class="s2">"esxcli system ntp get"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'/NTP Servers:/{for(i=3;i&lt;=NF;i++) printf $i" "; print ""}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="k">)</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="w">    </span><span class="o">[</span><span class="w"> </span>-z<span class="w"> </span><span class="s2">"</span><span class="nv">$ntp_servers</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">ntp_servers</span><span class="o">=</span><span class="s2">"NOT_CONFIGURED"</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="w">    </span><span class="nv">offset_raw</span><span class="o">=</span><span class="k">$(</span>run<span class="w"> </span><span class="s2">"ntpq -p 2&gt;/dev/null | awk 'NR&gt;2{print \$9}' | head -1"</span><span class="k">)</span>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$offset_raw</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span>~<span class="w"> </span>^-?<span class="o">[</span><span class="m">0</span>-9<span class="o">]</span>+<span class="o">(</span><span class="se">\.</span><span class="o">[</span><span class="m">0</span>-9<span class="o">]</span>+<span class="o">)</span>?$<span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a><span class="w">        </span><span class="nv">offset_ms</span><span class="o">=</span><span class="k">$(</span><span class="nb">printf</span><span class="w"> </span><span class="s2">"%.0f"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$offset_raw</span><span class="s2">"</span><span class="k">)</span>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a><span class="w">        </span><span class="nv">abs_offset</span><span class="o">=</span><span class="si">${</span><span class="nv">offset_ms</span><span class="p">#-</span><span class="si">}</span>
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a><span class="w">    </span><span class="k">else</span>
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a><span class="w">        </span><span class="nv">offset_ms</span><span class="o">=</span><span class="s2">"N/A"</span>
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a><span class="w">        </span><span class="nv">abs_offset</span><span class="o">=</span><span class="m">0</span>
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a><span class="w">    </span><span class="k">fi</span>
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a><span class="w">    </span><span class="nv">status</span><span class="o">=</span><span class="s2">"OK"</span>
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$svc_status</span><span class="s2">"</span><span class="w"> </span>!<span class="o">=</span><span class="w"> </span><span class="s2">"running"</span><span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a><span class="w">        </span><span class="nv">status</span><span class="o">=</span><span class="s2">"SVC_DOWN"</span><span class="p">;</span><span class="w"> </span><span class="nv">overall</span><span class="o">=</span><span class="m">2</span>
-<a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a><span class="w">    </span><span class="k">elif</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$ntp_servers</span><span class="s2">"</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">"NOT_CONFIGURED"</span><span class="w"> </span><span class="o">]]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a><span class="w">        </span><span class="nv">status</span><span class="o">=</span><span class="s2">"NO_NTP_SERVER"</span><span class="p">;</span><span class="w"> </span><span class="nv">overall</span><span class="o">=</span><span class="m">2</span>
-<a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a><span class="w">    </span><span class="k">elif</span><span class="w"> </span><span class="o">((</span><span class="w"> </span>abs_offset<span class="w"> </span>&gt;<span class="o">=</span><span class="w"> </span>OFFSET_CRIT_MS<span class="w"> </span><span class="o">))</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a><span class="w">        </span><span class="nv">status</span><span class="o">=</span><span class="s2">"HIGH_DRIFT"</span><span class="p">;</span><span class="w"> </span><span class="nv">overall</span><span class="o">=</span><span class="m">2</span>
-<a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a><span class="w">    </span><span class="k">elif</span><span class="w"> </span><span class="o">((</span><span class="w"> </span>abs_offset<span class="w"> </span>&gt;<span class="o">=</span><span class="w"> </span>OFFSET_WARN_MS<span class="w"> </span><span class="o">))</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-3-41" name="__codelineno-3-41" href="#__codelineno-3-41"></a><span class="w">        </span><span class="nv">status</span><span class="o">=</span><span class="s2">"WARN_DRIFT"</span>
-<a id="__codelineno-3-42" name="__codelineno-3-42" href="#__codelineno-3-42"></a><span class="w">        </span><span class="o">[</span><span class="w"> </span><span class="nv">$overall</span><span class="w"> </span>-lt<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">overall</span><span class="o">=</span><span class="m">1</span>
-<a id="__codelineno-3-43" name="__codelineno-3-43" href="#__codelineno-3-43"></a><span class="w">    </span><span class="k">fi</span>
-<a id="__codelineno-3-44" name="__codelineno-3-44" href="#__codelineno-3-44"></a>
-<a id="__codelineno-3-45" name="__codelineno-3-45" href="#__codelineno-3-45"></a><span class="w">    </span><span class="nb">printf</span><span class="w"> </span><span class="s2">"%-25s %-20s %-10s %-12s %s\n"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$host</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">ntp_servers</span><span class="p">:</span><span class="nv">0</span><span class="p">:</span><span class="nv">20</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$svc_status</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">offset_ms</span><span class="si">}</span><span class="s2">ms"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$status</span><span class="s2">"</span>
-<a id="__codelineno-3-46" name="__codelineno-3-46" href="#__codelineno-3-46"></a><span class="k">done</span>
-<a id="__codelineno-3-47" name="__codelineno-3-47" href="#__codelineno-3-47"></a>
-<a id="__codelineno-3-48" name="__codelineno-3-48" href="#__codelineno-3-48"></a><span class="nb">echo</span>
-<a id="__codelineno-3-49" name="__codelineno-3-49" href="#__codelineno-3-49"></a><span class="k">case</span><span class="w"> </span><span class="nv">$overall</span><span class="w"> </span><span class="k">in</span>
-<a id="__codelineno-3-50" name="__codelineno-3-50" href="#__codelineno-3-50"></a><span class="w">    </span><span class="m">0</span><span class="o">)</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Overall: PASS"</span><span class="w">    </span><span class="p">;;</span>
-<a id="__codelineno-3-51" name="__codelineno-3-51" href="#__codelineno-3-51"></a><span class="w">    </span><span class="m">1</span><span class="o">)</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Overall: WARNING"</span><span class="w"> </span><span class="p">;;</span>
-<a id="__codelineno-3-52" name="__codelineno-3-52" href="#__codelineno-3-52"></a><span class="w">    </span><span class="m">2</span><span class="o">)</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Overall: CRITICAL"</span><span class="p">;;</span>
-<a id="__codelineno-3-53" name="__codelineno-3-53" href="#__codelineno-3-53"></a><span class="k">esac</span>
-<a id="__codelineno-3-54" name="__codelineno-3-54" href="#__codelineno-3-54"></a><span class="nb">exit</span><span class="w"> </span><span class="nv">$overall</span>
-</code></pre></div>
-<p><strong>Usage:</strong> <code>ESXI_HOSTS="192.168.1.101 192.168.1.102" ./esxi_ntp_audit.sh</code></p>
-<hr />
-<h2 id="ansible-esxi-configuration-playbook">Ansible ESXi Configuration Playbook<a class="headerlink" href="#ansible-esxi-configuration-playbook" title="Permanent link">&para;</a></h2>
-<p>Use the <code>community.vmware</code> collection to verify NTP, DNS, syslog, and SSH security profile compliance across all ESXi hosts in a cluster.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nn">---</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># esxi_compliance.yml</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Usage: ansible-playbook -i inventory esxi_compliance.yml</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Deps: ansible-galaxy collection install community.vmware</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ESXi Host Configuration Compliance Check</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="nt">hosts</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">localhost</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="nt">gather_facts</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span><span class="nt">vars</span><span class="p">:</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">    </span><span class="nt">vcenter_hostname</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vcenter.local</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">    </span><span class="nt">datacenter_name</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">Production</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">    </span><span class="nt">cluster_name</span><span class="p">:</span><span class="w">     </span><span class="l l-Scalar l-Scalar-Plain">Cluster-01</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">    </span><span class="nt">vc_username</span><span class="p">:</span><span class="w">      </span><span class="s">"{{</span><span class="nv"> </span><span class="s">lookup('env','VC_USER')</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">    </span><span class="nt">vc_password</span><span class="p">:</span><span class="w">      </span><span class="s">"{{</span><span class="nv"> </span><span class="s">lookup('env','VC_PASS')</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">    </span><span class="nt">ntp_servers</span><span class="p">:</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">192.168.1.1</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">192.168.1.2</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">    </span><span class="nt">dns_servers</span><span class="p">:</span>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">192.168.1.53</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">    </span><span class="nt">syslog_host</span><span class="p">:</span><span class="w"> </span><span class="s">"udp://syslog.local:514"</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="w">  </span><span class="nt">tasks</span><span class="p">:</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Gather ESXi host facts</span>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="w">      </span><span class="nt">community.vmware.vmware_host_facts</span><span class="p">:</span>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="w">        </span><span class="nt">hostname</span><span class="p">:</span><span class="w">   </span><span class="s">"{{</span><span class="nv"> </span><span class="s">vcenter_hostname</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="w">        </span><span class="nt">username</span><span class="p">:</span><span class="w">   </span><span class="s">"{{</span><span class="nv"> </span><span class="s">vc_username</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="w">        </span><span class="nt">password</span><span class="p">:</span><span class="w">   </span><span class="s">"{{</span><span class="nv"> </span><span class="s">vc_password</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="w">        </span><span class="nt">cluster</span><span class="p">:</span><span class="w">    </span><span class="s">"{{</span><span class="nv"> </span><span class="s">cluster_name</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a><span class="w">        </span><span class="nt">validate_certs</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a><span class="w">      </span><span class="nt">register</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">host_facts</span>
-<a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a>
-<a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Check NTP configuration per host</span>
-<a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a><span class="w">      </span><span class="nt">community.vmware.vmware_host_ntp</span><span class="p">:</span>
-<a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a><span class="w">        </span><span class="nt">hostname</span><span class="p">:</span><span class="w">   </span><span class="s">"{{</span><span class="nv"> </span><span class="s">vcenter_hostname</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a><span class="w">        </span><span class="nt">username</span><span class="p">:</span><span class="w">   </span><span class="s">"{{</span><span class="nv"> </span><span class="s">vc_username</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-37" name="__codelineno-4-37" href="#__codelineno-4-37"></a><span class="w">        </span><span class="nt">password</span><span class="p">:</span><span class="w">   </span><span class="s">"{{</span><span class="nv"> </span><span class="s">vc_password</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-38" name="__codelineno-4-38" href="#__codelineno-4-38"></a><span class="w">        </span><span class="nt">esxi_hostname</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">item</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-39" name="__codelineno-4-39" href="#__codelineno-4-39"></a><span class="w">        </span><span class="nt">ntp_servers</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">ntp_servers</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-40" name="__codelineno-4-40" href="#__codelineno-4-40"></a><span class="w">        </span><span class="nt">validate_certs</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<a id="__codelineno-4-41" name="__codelineno-4-41" href="#__codelineno-4-41"></a><span class="w">        </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">present</span>
-<a id="__codelineno-4-42" name="__codelineno-4-42" href="#__codelineno-4-42"></a><span class="w">      </span><span class="nt">loop</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">host_facts.hosts_facts.keys()</span><span class="nv"> </span><span class="s">|</span><span class="nv"> </span><span class="s">list</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-43" name="__codelineno-4-43" href="#__codelineno-4-43"></a>
-<a id="__codelineno-4-44" name="__codelineno-4-44" href="#__codelineno-4-44"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Check syslog target per host</span>
-<a id="__codelineno-4-45" name="__codelineno-4-45" href="#__codelineno-4-45"></a><span class="w">      </span><span class="nt">community.vmware.vmware_host_config_manager</span><span class="p">:</span>
-<a id="__codelineno-4-46" name="__codelineno-4-46" href="#__codelineno-4-46"></a><span class="w">        </span><span class="nt">hostname</span><span class="p">:</span><span class="w">   </span><span class="s">"{{</span><span class="nv"> </span><span class="s">vcenter_hostname</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-47" name="__codelineno-4-47" href="#__codelineno-4-47"></a><span class="w">        </span><span class="nt">username</span><span class="p">:</span><span class="w">   </span><span class="s">"{{</span><span class="nv"> </span><span class="s">vc_username</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-48" name="__codelineno-4-48" href="#__codelineno-4-48"></a><span class="w">        </span><span class="nt">password</span><span class="p">:</span><span class="w">   </span><span class="s">"{{</span><span class="nv"> </span><span class="s">vc_password</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-49" name="__codelineno-4-49" href="#__codelineno-4-49"></a><span class="w">        </span><span class="nt">esxi_hostname</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">item</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-50" name="__codelineno-4-50" href="#__codelineno-4-50"></a><span class="w">        </span><span class="nt">options</span><span class="p">:</span>
-<a id="__codelineno-4-51" name="__codelineno-4-51" href="#__codelineno-4-51"></a><span class="w">          </span><span class="s">'Syslog.global.logHost'</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">syslog_host</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-52" name="__codelineno-4-52" href="#__codelineno-4-52"></a><span class="w">        </span><span class="nt">validate_certs</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<a id="__codelineno-4-53" name="__codelineno-4-53" href="#__codelineno-4-53"></a><span class="w">      </span><span class="nt">loop</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">host_facts.hosts_facts.keys()</span><span class="nv"> </span><span class="s">|</span><span class="nv"> </span><span class="s">list</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-54" name="__codelineno-4-54" href="#__codelineno-4-54"></a>
-<a id="__codelineno-4-55" name="__codelineno-4-55" href="#__codelineno-4-55"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Check SSH security profile (SSH should be disabled in production)</span>
-<a id="__codelineno-4-56" name="__codelineno-4-56" href="#__codelineno-4-56"></a><span class="w">      </span><span class="nt">community.vmware.vmware_host_service</span><span class="p">:</span>
-<a id="__codelineno-4-57" name="__codelineno-4-57" href="#__codelineno-4-57"></a><span class="w">        </span><span class="nt">hostname</span><span class="p">:</span><span class="w">   </span><span class="s">"{{</span><span class="nv"> </span><span class="s">vcenter_hostname</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-58" name="__codelineno-4-58" href="#__codelineno-4-58"></a><span class="w">        </span><span class="nt">username</span><span class="p">:</span><span class="w">   </span><span class="s">"{{</span><span class="nv"> </span><span class="s">vc_username</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-59" name="__codelineno-4-59" href="#__codelineno-4-59"></a><span class="w">        </span><span class="nt">password</span><span class="p">:</span><span class="w">   </span><span class="s">"{{</span><span class="nv"> </span><span class="s">vc_password</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-60" name="__codelineno-4-60" href="#__codelineno-4-60"></a><span class="w">        </span><span class="nt">esxi_hostname</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">item</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-61" name="__codelineno-4-61" href="#__codelineno-4-61"></a><span class="w">        </span><span class="nt">service_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TSM-SSH</span>
-<a id="__codelineno-4-62" name="__codelineno-4-62" href="#__codelineno-4-62"></a><span class="w">        </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">stopped</span>
-<a id="__codelineno-4-63" name="__codelineno-4-63" href="#__codelineno-4-63"></a><span class="w">        </span><span class="nt">validate_certs</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<a id="__codelineno-4-64" name="__codelineno-4-64" href="#__codelineno-4-64"></a><span class="w">      </span><span class="nt">loop</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">host_facts.hosts_facts.keys()</span><span class="nv"> </span><span class="s">|</span><span class="nv"> </span><span class="s">list</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-65" name="__codelineno-4-65" href="#__codelineno-4-65"></a><span class="w">      </span><span class="nt">register</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ssh_result</span>
-<a id="__codelineno-4-66" name="__codelineno-4-66" href="#__codelineno-4-66"></a><span class="w">      </span><span class="nt">failed_when</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<a id="__codelineno-4-67" name="__codelineno-4-67" href="#__codelineno-4-67"></a>
-<a id="__codelineno-4-68" name="__codelineno-4-68" href="#__codelineno-4-68"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Assert compliance summary</span>
-<a id="__codelineno-4-69" name="__codelineno-4-69" href="#__codelineno-4-69"></a><span class="w">      </span><span class="nt">ansible.builtin.assert</span><span class="p">:</span>
-<a id="__codelineno-4-70" name="__codelineno-4-70" href="#__codelineno-4-70"></a><span class="w">        </span><span class="nt">that</span><span class="p">:</span>
-<a id="__codelineno-4-71" name="__codelineno-4-71" href="#__codelineno-4-71"></a><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">host_facts.hosts_facts | length &gt; 0</span>
-<a id="__codelineno-4-72" name="__codelineno-4-72" href="#__codelineno-4-72"></a><span class="w">        </span><span class="nt">fail_msg</span><span class="p">:</span><span class="w"> </span><span class="s">"No</span><span class="nv"> </span><span class="s">hosts</span><span class="nv"> </span><span class="s">found</span><span class="nv"> </span><span class="s">in</span><span class="nv"> </span><span class="s">cluster</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">cluster_name</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-4-73" name="__codelineno-4-73" href="#__codelineno-4-73"></a><span class="w">        </span><span class="nt">success_msg</span><span class="p">:</span><span class="w"> </span><span class="s">"Compliance</span><span class="nv"> </span><span class="s">check</span><span class="nv"> </span><span class="s">complete</span><span class="nv"> </span><span class="s">for</span><span class="nv"> </span><span class="s">{{</span><span class="nv"> </span><span class="s">host_facts.hosts_facts</span><span class="nv"> </span><span class="s">|</span><span class="nv"> </span><span class="s">length</span><span class="nv"> </span><span class="s">}}</span><span class="nv"> </span><span class="s">hosts"</span>
-</code></pre></div>
-<p><strong>Before you start:</strong> Install Ansible via WSL (<code>sudo apt install -y ansible</code>), then <code>ansible-galaxy collection install community.vmware</code> and <code>pip3 install pyVmomi requests</code>. Set <code>VC_USER</code> and <code>VC_PASS</code> environment variables before running.</p>
-<hr />
-<h2 id="windows-esxi-host-health-via-rest-api-powershell">Windows: ESXi Host Health via REST API (PowerShell)<a class="headerlink" href="#windows-esxi-host-health-via-rest-api-powershell" title="Permanent link">&para;</a></h2>
-<p>Use the ESXi Embedded Host Client REST API (available on ESXi 6.x and newer) to check system health and list services — no extra modules needed.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># esxi_rest_health.ps1</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">param</span><span class="p">(</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="no">[string]</span><span class="nv">$EsxiHost</span> <span class="p">=</span> <span class="s2">"192.168.1.100"</span><span class="p">,</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="no">[string]</span><span class="nv">$EsxiUser</span> <span class="p">=</span> <span class="s2">"root"</span><span class="p">,</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="no">[string]</span><span class="nv">$EsxiPass</span> <span class="p">=</span> <span class="s2">"YourRootPasswordHere"</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="p">)</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nb">Add-Type</span> <span class="sh">@"</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="sh">using System.Net;</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="sh">using System.Security.Cryptography.X509Certificates;</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="sh">public class TrustAll : ICertificatePolicy {</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="sh">    public bool CheckValidationResult(ServicePoint sp, X509Certificate cert, WebRequest req, int prob) { return true; }</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="sh">}</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="sh">"@</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="no">[System.Net.ServicePointManager]</span><span class="p">::</span><span class="n">CertificatePolicy</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">TrustAll</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="no">[System.Net.ServicePointManager]</span><span class="p">::</span><span class="n">SecurityProtocol</span> <span class="p">=</span> <span class="no">[System.Net.SecurityProtocolType]</span><span class="p">::</span><span class="n">Tls12</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="nv">$BaseUrl</span> <span class="p">=</span> <span class="s2">"https://$EsxiHost/rest"</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="nv">$authBytes</span> <span class="p">=</span> <span class="no">[System.Text.Encoding]</span><span class="p">::</span><span class="n">ASCII</span><span class="p">.</span><span class="n">GetBytes</span><span class="p">(</span><span class="s2">"${EsxiUser}:${EsxiPass}"</span><span class="p">)</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="nv">$authB64</span>   <span class="p">=</span> <span class="no">[System.Convert]</span><span class="p">::</span><span class="n">ToBase64String</span><span class="p">(</span><span class="nv">$authBytes</span><span class="p">)</span>
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="nv">$authHeaders</span> <span class="p">=</span> <span class="p">@{</span> <span class="n">Authorization</span> <span class="p">=</span> <span class="s2">"Basic $authB64"</span> <span class="p">}</span>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="nv">$sessionResp</span> <span class="p">=</span> <span class="nb">Invoke-RestMethod</span> <span class="n">-Uri</span> <span class="s2">"$BaseUrl/com/vmware/cis/session"</span> <span class="n">-Method</span> <span class="n">POST</span> <span class="n">-Headers</span> <span class="nv">$authHeaders</span>
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="nv">$sessionToken</span> <span class="p">=</span> <span class="nv">$sessionResp</span><span class="p">.</span><span class="n">value</span>
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a><span class="nv">$apiHeaders</span> <span class="p">=</span> <span class="p">@{</span> <span class="s2">"vmware-api-session-id"</span> <span class="p">=</span> <span class="nv">$sessionToken</span> <span class="p">}</span>
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a><span class="nv">$health</span> <span class="p">=</span> <span class="nb">Invoke-RestMethod</span> <span class="n">-Uri</span> <span class="s2">"$BaseUrl/appliance/health/system"</span> <span class="n">-Method</span> <span class="n">GET</span> <span class="n">-Headers</span> <span class="nv">$apiHeaders</span>
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a><span class="nb">Write-Host</span> <span class="s2">"System Health: </span><span class="p">$(</span><span class="nv">$health</span><span class="p">.</span><span class="n">value</span><span class="p">.</span><span class="n">ToUpper</span><span class="p">())</span><span class="s2">"</span>
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>
-<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a><span class="nv">$services</span> <span class="p">=</span> <span class="nb">Invoke-RestMethod</span> <span class="n">-Uri</span> <span class="s2">"$BaseUrl/appliance/vmon/service"</span> <span class="n">-Method</span> <span class="n">GET</span> <span class="n">-Headers</span> <span class="nv">$apiHeaders</span>
-<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$svc</span> <span class="k">in</span> <span class="p">(</span><span class="nv">$services</span><span class="p">.</span><span class="n">value</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">key</span> <span class="p">}))</span> <span class="p">{</span>
-<a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a>    <span class="nb">Write-Host</span> <span class="p">(</span><span class="s2">"{0,-40} {1,-15} {2}"</span> <span class="o">-f</span> <span class="nv">$svc</span><span class="p">.</span><span class="n">key</span><span class="p">,</span> <span class="nv">$svc</span><span class="p">.</span><span class="n">value</span><span class="p">.</span><span class="n">state</span><span class="p">,</span> <span class="nv">$svc</span><span class="p">.</span><span class="n">value</span><span class="p">.</span><span class="n">startup_type</span><span class="p">)</span>
-<a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a><span class="p">}</span>
-<a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a>
-<a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a><span class="nb">Invoke-RestMethod</span> <span class="n">-Uri</span> <span class="s2">"$BaseUrl/com/vmware/cis/session"</span> <span class="n">-Method</span> <span class="n">DELETE</span> <span class="n">-Headers</span> <span class="nv">$apiHeaders</span> <span class="p">|</span> <span class="nb">Out-Null</span>
-</code></pre></div>
-<p><strong>Usage:</strong> Update <code>$EsxiHost</code>, <code>$EsxiUser</code>, <code>$EsxiPass</code> then run <code>.\esxi_rest_health.ps1</code> from an elevated PowerShell prompt.</p>
-<hr />
-<h2 id="windows-esxi-esxcli-commands-via-plink-cmd">Windows: ESXi ESXCLI Commands via Plink (CMD)<a class="headerlink" href="#windows-esxi-esxcli-commands-via-plink-cmd" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">@</span><span class="k">echo</span> off
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1">REM esxi_esxcli_check.bat — ESXi diagnostic commands via SSH (plink)</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1">REM Download plink from https://www.putty.org</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">set</span> <span class="nv">ESXI_HOST</span><span class="p">=</span>192.168.1.100
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="k">set</span> <span class="nv">SSH_USER</span><span class="p">=</span>root
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="k">set</span> <span class="nv">PLINK</span><span class="p">=</span><span class="s2">"C:\Program Files\PuTTY\plink.exe"</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="k">echo</span> === ESXi ESXCLI Diagnostic Check: <span class="nv">%ESXI_HOST%</span> ===
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="k">echo</span>.
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="k">echo</span> --- ESXi Version ---
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="nv">%PLINK%</span> -ssh -l <span class="nv">%SSH_USER%</span> -batch <span class="nv">%ESXI_HOST%</span> <span class="s2">"esxcli system version get"</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="k">echo</span>.
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="k">echo</span> --- Storage Multipath Devices ---
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="nv">%PLINK%</span> -ssh -l <span class="nv">%SSH_USER%</span> -batch <span class="nv">%ESXI_HOST%</span> <span class="s2">"esxcli storage nmp device list | head -40"</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="k">echo</span>.
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="k">echo</span> --- Network NICs ---
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="nv">%PLINK%</span> -ssh -l <span class="nv">%SSH_USER%</span> -batch <span class="nv">%ESXI_HOST%</span> <span class="s2">"esxcli network nic list"</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="k">echo</span>.
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="k">echo</span> --- System Uptime ---
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="nv">%PLINK%</span> -ssh -l <span class="nv">%SSH_USER%</span> -batch <span class="nv">%ESXI_HOST%</span> <span class="s2">"esxcli system stats uptime get"</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="k">echo</span>.
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="k">echo</span> === Diagnostic check complete ===
-</code></pre></div>
-<p><strong>Before first use:</strong> Accept the SSH fingerprint once by running <code>plink.exe -ssh root@&lt;esxi-ip&gt;</code> and typing <code>y</code>.</p>
+<h2 id="what-it-checks">What It Checks<a class="headerlink" href="#what-it-checks" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Problem when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connection</td>
+<td>vCenter has lost the host</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>vCenter shows yellow or red, or the host needs a reboot</td>
+</tr>
+<tr>
+<td>Sensors</td>
+<td>a hardware sensor is yellow or red</td>
+</tr>
+<tr>
+<td>Storage paths</td>
+<td>a path is dead</td>
+</tr>
+<tr>
+<td>Datastores</td>
+<td>the host can't reach one</td>
+</tr>
+<tr>
+<td>Services</td>
+<td>no time service runs, or SSH or the ESXi Shell is on</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>it differs by over 5 seconds from your computer</td>
+</tr>
+</tbody>
+</table>
+<p>The clock check is only as good as your computer's own clock.</p>
+<p><strong>Not checked:</strong> network cards, patch level, certificates and VMs.</p>
+<h2 id="why-not-over-ssh">Why Not over SSH?<a class="headerlink" href="#why-not-over-ssh" title="Permanent link">&para;</a></h2>
+<ul>
+<li>SSH needs <code>root</code> or another strong account. <em>Read-only</em> in vCenter is enough here.</li>
+<li>SSH should normally be off on ESXi hosts.</li>
+<li>One host at a time is slow, and a host that doesn't answer is easy to miss.</li>
+</ul>
+<p>To look at <strong>one</strong> host with a fault, use the <a href="../cli-reference/">ESXi command line</a>.</p>
+<h2 id="change-settings">Change Settings<a class="headerlink" href="#change-settings" title="Permanent link">&para;</a></h2>
+<p>This script never changes a host. To set time servers or logging, follow the <a href="../procedures/">ESXi procedures</a>. For many hosts, use vSphere Configuration Profiles or host profiles.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The script shows a <code>Reading</code> line for each host that you expect</li>
+<li>Turn on SSH on a test host: the script must show <code>PROBLEM</code>. Turn it off again</li>
+</ul>
 <hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../cli-reference/">ESXi CLI Reference</a></li>
+<li><a href="../health-checks/">ESXi — Health Checks</a></li>
+<li><a href="../cli-reference/">ESXi — CLI Reference</a></li>
 <li><a href="../procedures/">ESXi — Procedures</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
+<li><a href="../../../vcenter/operations/scripts/">vCenter — Scripts</a></li>
 </ul>
 
 
@@ -9644,7 +9442,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 02:15:27 UTC"><span class="timeago" datetime="2027-01-01T02:15:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 02:15:27 UTC">2027-01-01</span>
   </span>
 
     
