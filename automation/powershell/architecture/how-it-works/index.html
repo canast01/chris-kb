@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="PowerShell is a cross-platform task automation shell built on .NET. This page covers the execution engine, pipeline model, remoting, module system, and runspace architecture.">
+        <meta name="description" content="How PowerShell works: the two versions, objects in the pipeline, errors that do not stop a script, modules, and commands on other computers.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — How It Works", "url": "https://chrisanastasiadis.com/automation/powershell/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "PowerShell is a cross-platform task automation shell built on .NET. This page covers the execution engine, pipeline model, remoting, module system, and runspace architecture.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PowerShell — How It Works", "url": "https://chrisanastasiadis.com/automation/powershell/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How PowerShell works: the two versions, objects in the pipeline, errors that do not stop a script, modules, and commands on other computers.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PowerShell — How It Works - Chris KB" />
-<meta property="og:description" content="PowerShell is a cross-platform task automation shell built on .NET. This page covers the execution engine, pipeline model, remoting, module system, and runspace architecture." />
+<meta property="og:description" content="How PowerShell works: the two versions, objects in the pipeline, errors that do not stop a script, modules, and commands on other computers." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/powershell/architecture/how-it-works/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/powershell/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="PowerShell — How It Works - Chris KB" />
-<meta property="twitter:description" content="PowerShell is a cross-platform task automation shell built on .NET. This page covers the execution engine, pipeline model, remoting, module system, and runspace architecture." />
+<meta property="twitter:description" content="How PowerShell works: the two versions, objects in the pipeline, errors that do not stop a script, modules, and commands on other computers." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/powershell/architecture/how-it-works/index.png" />
 </head>
   
@@ -7364,49 +7364,33 @@
 
 <h1 id="powershell-how-it-works">PowerShell — How It Works<a class="headerlink" href="#powershell-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>PowerShell is a cross-platform task automation shell built on .NET. This page covers the execution engine, pipeline model, remoting, module system, and runspace architecture.</p>
-<p><em>Applies to: PowerShell 7.6 (LTS) and 7.7</em></p>
+<p>How PowerShell works: the two versions, objects in the pipeline, errors that do not stop a script, modules, and commands on other computers.</p>
+<p><em>Applies to: PowerShell 7.6 (LTS) and Windows PowerShell 5.1</em></p>
 </div>
-<hr />
-<h2 id="powershell-core-vs-windows-powershell">PowerShell Core vs Windows PowerShell<a class="headerlink" href="#powershell-core-vs-windows-powershell" title="Permanent link">&para;</a></h2>
+<h2 id="two-different-programs">Two Different Programs<a class="headerlink" href="#two-different-programs" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Attribute</th>
-<th>Windows PowerShell</th>
-<th>PowerShell Core / PowerShell 7+</th>
+<th></th>
+<th>Windows PowerShell 5.1</th>
+<th>PowerShell 7</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Runtime</td>
-<td>.NET Framework 4.x</td>
-<td>.NET 10 (7.6 LTS) / .NET 11 (7.7) — cross-platform</td>
+<td>Start it with</td>
+<td><code>powershell</code></td>
+<td><code>pwsh</code></td>
 </tr>
 <tr>
-<td>Platforms</td>
-<td>Windows only</td>
-<td>Windows, Linux, macOS</td>
+<td>Runs on</td>
+<td>Windows, already installed</td>
+<td>Windows, Linux, macOS. You install it</td>
 </tr>
 <tr>
-<td>Version</td>
-<td>5.1 (Windows component; deprecated beginning Windows Server 2028 preview)</td>
-<td>7.6 LTS / 7.7 (active development)</td>
-</tr>
-<tr>
-<td>Module support</td>
-<td>Full Windows module library</td>
-<td>Some Windows-only modules unavailable</td>
-</tr>
-<tr>
-<td>Remoting</td>
-<td>WinRM only</td>
-<td>WinRM + SSH</td>
-</tr>
-<tr>
-<td>Release cadence</td>
-<td>Security patches only</td>
-<td>Active feature releases</td>
+<td>New features</td>
+<td>No</td>
+<td>Yes</td>
 </tr>
 <tr>
 <td><code>$PSVersionTable.PSEdition</code></td>
@@ -7415,108 +7399,118 @@
 </tr>
 </tbody>
 </table>
-<p>Always target PowerShell 7 for new automation unless a dependency is hard-bound to Desktop edition.</p>
-<hr />
-<h2 id="execution-engine">Execution Engine<a class="headerlink" href="#execution-engine" title="Permanent link">&para;</a></h2>
-<p>The PowerShell execution engine processes input through the <strong>parser</strong> → <strong>AST (Abstract Syntax Tree)</strong> → <strong>runtime</strong> against the active <strong>runspace</strong>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
-</div>
-<hr />
-<h2 id="module-system">Module System<a class="headerlink" href="#module-system" title="Permanent link">&para;</a></h2>
-<p>A module is a directory containing a manifest (<code>.psd1</code>) and script files (<code>.psm1</code>) or binary DLLs.</p>
-<p><img alt="PowerShell — How It Works — Diagram" src="../../../../assets/automation-powershell-architecture-how-it-works-diagram.svg" /></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Install-Module</span> <span class="n">-Name</span> <span class="n">PSFramework</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span> <span class="n">-Repository</span> <span class="n">PSGallery</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Import-Module</span> <span class="n">MyModule</span> <span class="n">-RequiredVersion</span> <span class="n">2</span><span class="p">.</span><span class="n">3</span><span class="p">.</span><span class="n">1</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Get-Module</span> <span class="n">MyModule</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">ExportedFunctions</span>
+<p>Both can be on the same computer. <strong>Use 7 for new scripts</strong>, unless a module only works in 5.1. Version 7.6 is supported until November 2028. Versions 7.4 and 7.5 ended in November 2026.</p>
+<p>Some old commands are gone in 7, such as <code>Get-WmiObject</code> (use <code>Get-CimInstance</code>) and <code>Get-EventLog</code> (use <code>Get-WinEvent</code>).</p>
+<p>Sources: <a href="https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle">support dates</a>, <a href="https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell">differences</a>.</p>
+<h2 id="objects-not-text">Objects, Not Text<a class="headerlink" href="#objects-not-text" title="Permanent link">&para;</a></h2>
+<p><img alt="Objects, Not Text diagram: Get-Service gives objects, Where-Object keeps the stopped ones, Select-Object keeps name and status, Screen: only now it becomes text" src="kroki-generated-8781f7ee-5335-327a-b127-a1cdeffd9d3f.svg" /></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-Service</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Status</span> <span class="o">-eq</span> <span class="s1">'Stopped'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Status</span>
 </code></pre></div>
-<hr />
-<h2 id="runspace-model">Runspace Model<a class="headerlink" href="#runspace-model" title="Permanent link">&para;</a></h2>
-<p>A runspace is an isolated instance of the PowerShell execution environment. For parallelism, multiple runspaces can be managed via runspace pools.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$pool</span> <span class="p">=</span> <span class="no">[RunspaceFactory]</span><span class="p">::</span><span class="n">CreateRunspacePool</span><span class="p">(</span><span class="n">1</span><span class="p">,</span> <span class="n">8</span><span class="p">)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$pool</span><span class="p">.</span><span class="n">Open</span><span class="p">()</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nv">$jobs</span> <span class="p">=</span> <span class="k">foreach</span> <span class="p">(</span><span class="nv">$server</span> <span class="k">in</span> <span class="nv">$servers</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="nv">$ps</span> <span class="p">=</span> <span class="no">[PowerShell]</span><span class="p">::</span><span class="n">Create</span><span class="p">()</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="nv">$ps</span><span class="p">.</span><span class="n">RunspacePool</span> <span class="p">=</span> <span class="nv">$pool</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="no">[void]</span><span class="nv">$ps</span><span class="p">.</span><span class="n">AddScript</span><span class="p">({</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="k">param</span><span class="p">(</span><span class="nv">$s</span><span class="p">)</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="nb">Test-Connection</span> <span class="n">-ComputerName</span> <span class="nv">$s</span> <span class="n">-Count</span> <span class="n">1</span> <span class="n">-Quiet</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="p">}).</span><span class="n">AddArgument</span><span class="p">(</span><span class="nv">$server</span><span class="p">)</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>        <span class="n">Server</span>     <span class="p">=</span> <span class="nv">$server</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>        <span class="n">PowerShell</span> <span class="p">=</span> <span class="nv">$ps</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>        <span class="n">Handle</span>     <span class="p">=</span> <span class="nv">$ps</span><span class="p">.</span><span class="n">BeginInvoke</span><span class="p">()</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="p">}</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="p">}</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="nv">$results</span> <span class="p">=</span> <span class="k">foreach</span> <span class="p">(</span><span class="nv">$job</span> <span class="k">in</span> <span class="nv">$jobs</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>        <span class="n">Server</span> <span class="p">=</span> <span class="nv">$job</span><span class="p">.</span><span class="n">Server</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>        <span class="n">Online</span> <span class="p">=</span> <span class="nv">$job</span><span class="p">.</span><span class="n">PowerShell</span><span class="p">.</span><span class="n">EndInvoke</span><span class="p">(</span><span class="nv">$job</span><span class="p">.</span><span class="n">Handle</span><span class="p">)[</span><span class="n">0</span><span class="p">]</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    <span class="p">}</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    <span class="nv">$job</span><span class="p">.</span><span class="n">PowerShell</span><span class="p">.</span><span class="n">Dispose</span><span class="p">()</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="p">}</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="nv">$pool</span><span class="p">.</span><span class="n">Close</span><span class="p">();</span> <span class="nv">$pool</span><span class="p">.</span><span class="n">Dispose</span><span class="p">()</span>
+<p>Each command passes on real objects with properties. So you don't have to cut text into pieces. To see what an object has, add <code>| Get-Member</code>.</p>
+<p><strong>Put <code>Format-Table</code> only at the very end.</strong> After it, the objects are only good for the screen, and <code>Export-Csv</code> writes nonsense.</p>
+<h2 id="errors-often-dont-stop-a-script">Errors Often Don't Stop a Script<a class="headerlink" href="#errors-often-dont-stop-a-script" title="Permanent link">&para;</a></h2>
+<p>This surprises most people. Many errors are only shown, and <strong>the script goes on with the next line</strong>. <code>try</code>/<code>catch</code> doesn't notice them either.</p>
+<p>Put this at the top of scripts that change something:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$ErrorActionPreference</span> <span class="p">=</span> <span class="s1">'Stop'</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">try</span> <span class="p">{</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="nb">Copy-Item</span> <span class="n">-Path</span> <span class="s1">'C:\Data\report.csv'</span> <span class="n">-Destination</span> <span class="s1">'D:\Archive'</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="nb">Remove-Item</span> <span class="n">-Path</span> <span class="s1">'C:\Data\report.csv'</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">}</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">catch</span> <span class="p">{</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="nb">Write-Error</span> <span class="s2">"Stopped: $_"</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">exit</span> <span class="n">1</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">}</span>
 </code></pre></div>
-<p>PowerShell 7 also exposes <code>ForEach-Object -Parallel</code> for moderate parallelism:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">$servers</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="n">-Parallel</span> <span class="p">{</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="nb">Test-Connection</span> <span class="n">-ComputerName</span> <span class="nv">$_</span> <span class="n">-Count</span> <span class="n">1</span> <span class="n">-Quiet</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">}</span> <span class="n">-ThrottleLimit</span> <span class="n">10</span>
+<p>Without the first line, a failed copy would be followed by the delete.</p>
+<p>Programs such as <code>robocopy</code> or <code>git</code> are different. Check <code>$LASTEXITCODE</code> after them. Source: <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_error_handling">errors</a>.</p>
+<h2 id="modules">Modules<a class="headerlink" href="#modules" title="Permanent link">&para;</a></h2>
+<p>A module is a folder with commands. PowerShell loads it when you first use one of them. It looks in the folders of <code>$env:PSModulePath</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>MyModule/
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  MyModule.psd1     name, version, what it offers
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  MyModule.psm1     loads the files below
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  Public/           commands for users
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  Private/          helpers
 </code></pre></div>
-<hr />
-<h2 id="key-automatic-variables">Key Automatic Variables<a class="headerlink" href="#key-automatic-variables" title="Permanent link">&para;</a></h2>
+<p>PowerShell 5.1 and 7 have <strong>different module folders</strong>. That's why a module can be there in one and missing in the other.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Get-Module</span> <span class="n">-ListAvailable</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">Path</span>
+</code></pre></div>
+<h2 id="commands-on-other-computers">Commands on Other Computers<a class="headerlink" href="#commands-on-other-computers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Variable</th>
-<th>Description</th>
+<th>Way</th>
+<th>Port</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>$_</code> / <code>$PSItem</code></td>
-<td>Current pipeline object</td>
+<td>WinRM, standard on Windows</td>
+<td>5985 (HTTP), 5986 (HTTPS)</td>
 </tr>
 <tr>
-<td><code>$PSVersionTable</code></td>
-<td>Runtime version information</td>
-</tr>
-<tr>
-<td><code>$Error</code></td>
-<td>Array of recent error records (newest at index 0)</td>
-</tr>
-<tr>
-<td><code>$LASTEXITCODE</code></td>
-<td>Exit code of the last native command</td>
-</tr>
-<tr>
-<td><code>$PSCommandPath</code></td>
-<td>Full path of the running script file</td>
-</tr>
-<tr>
-<td><code>$PSScriptRoot</code></td>
-<td>Directory containing the running script</td>
-</tr>
-<tr>
-<td><code>$env:PSModulePath</code></td>
-<td>Module search paths</td>
-</tr>
-<tr>
-<td><code>$ErrorActionPreference</code></td>
-<td>Default action on non-terminating errors</td>
+<td>SSH, only PowerShell 7</td>
+<td>22</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Invoke-Command</span> <span class="n">-ComputerName</span> <span class="n">server1</span><span class="p">,</span> <span class="n">server2</span> <span class="n">-ScriptBlock</span> <span class="p">{</span> <span class="nb">Get-Service</span> <span class="n">W32Time</span> <span class="p">}</span>
+</code></pre></div>
+<ul>
+<li>The commands run <strong>there</strong>, and the results come back as copies. You can read them, but methods such as <code>.Stop()</code> are gone.</li>
+<li>Your own variables aren't known there. Write <code>$using:name</code>.</li>
+<li><strong>From there to a third computer</strong>, for example a file share, you usually get "access denied". Your login isn't passed on. This is called the <em>second hop</em>.</li>
+</ul>
+<p>Source: <a href="https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/ps-remoting-second-hop">second hop</a>.</p>
+<h2 id="several-things-at-once">Several Things at Once<a class="headerlink" href="#several-things-at-once" title="Permanent link">&para;</a></h2>
+<p>Only in PowerShell 7:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">$servers</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="n">-Parallel</span> <span class="p">{</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="no">[pscustomobject]</span><span class="p">@{</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>        <span class="n">Server</span> <span class="p">=</span> <span class="nv">$_</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>        <span class="n">Online</span> <span class="p">=</span> <span class="nb">Test-Connection</span> <span class="n">-TargetName</span> <span class="nv">$_</span> <span class="n">-Count</span> <span class="n">1</span> <span class="n">-Quiet</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="p">}</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="p">}</span> <span class="n">-ThrottleLimit</span> <span class="n">10</span>
+</code></pre></div>
+<p>The default is 5 at a time. It helps when the script mostly <strong>waits</strong>, for example for servers. For short calculations it's slower.</p>
+<h2 id="the-execution-policy-isnt-protection">The Execution Policy Isn't Protection<a class="headerlink" href="#the-execution-policy-isnt-protection" title="Permanent link">&para;</a></h2>
+<p>It prevents accidents, such as a double-click on an unknown script. Anyone can get around it. Microsoft says itself that it's no security boundary. What really helps: no admin rights for daily work, logging, and App Control. See <a href="../../security/hardening/">Hardening</a>.</p>
+<p>Source: <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies">execution policies</a>.</p>
+<h2 id="useful-built-in-variables">Useful Built-in Variables<a class="headerlink" href="#useful-built-in-variables" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$_</code></td>
+<td>The current object</td>
+</tr>
+<tr>
+<td><code>$Error[0]</code></td>
+<td>The newest error</td>
+</tr>
+<tr>
+<td><code>$LASTEXITCODE</code></td>
+<td>Result of the last program. 0 usually means good</td>
+</tr>
+<tr>
+<td><code>$PSScriptRoot</code></td>
+<td>Folder of the script that's running</td>
+</tr>
+<tr>
+<td><code>$PSVersionTable</code></td>
+<td>Your version</td>
+</tr>
+</tbody>
+</table>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Powershell — Design Standards</a></li>
-<li><a href="../integrations/">Powershell — Integrations</a></li>
-<li><a href="../../deploy/">Powershell — Deploy</a></li>
+<li><a href="../design-standards/">PowerShell — Design Standards</a></li>
+<li><a href="../integrations/">PowerShell — Integrations</a></li>
+<li><a href="../../deploy/">PowerShell — Deploy</a></li>
 </ul>
 
 
@@ -7540,7 +7534,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 21:22:18 UTC"><span class="timeago" datetime="2027-01-01T21:22:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 21:22:18 UTC">2027-01-01</span>
   </span>
 
     

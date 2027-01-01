@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python is the dominant language for infrastructure automation, data pipelines, and API integration in modern enterprise environments.">
+        <meta name="description" content="How Python runs a script, why each project needs its own environment, and when doing several things at once helps.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python Automation — How It Works", "url": "https://chrisanastasiadis.com/automation/python/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Python is the dominant language for infrastructure automation, data pipelines, and API integration in modern enterprise environments.", "dateModified": "2027-01-01", "datePublished": "2026-05-15"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Python Automation — How It Works", "url": "https://chrisanastasiadis.com/automation/python/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Python runs a script, why each project needs its own environment, and when doing several things at once helps.", "dateModified": "2027-01-01", "datePublished": "2026-05-15"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Python Automation — How It Works - Chris KB" />
-<meta property="og:description" content="Python is the dominant language for infrastructure automation, data pipelines, and API integration in modern enterprise environments." />
+<meta property="og:description" content="How Python runs a script, why each project needs its own environment, and when doing several things at once helps." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/automation/python/architecture/how-it-works/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/automation/python/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Python Automation — How It Works - Chris KB" />
-<meta property="twitter:description" content="Python is the dominant language for infrastructure automation, data pipelines, and API integration in modern enterprise environments." />
+<meta property="twitter:description" content="How Python runs a script, why each project needs its own environment, and when doing several things at once helps." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/automation/python/architecture/how-it-works/index.png" />
 </head>
   
@@ -7364,75 +7364,133 @@
 
 <h1 id="python-automation-how-it-works">Python Automation — How It Works<a class="headerlink" href="#python-automation-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Python is the dominant language for infrastructure automation, data pipelines, and API integration in modern enterprise environments. This page covers architecture patterns, runtime models, and execution strategies for production Python automation.</p>
-<p><em>Applies to: Python 3.x</em></p>
+<p>How Python runs a script, why each project needs its own environment, and when doing several things at once helps.</p>
+<p><em>Applies to: Python 3.11 to 3.15</em></p>
 </div>
-<hr />
-<h2 id="architecture-model">Architecture Model<a class="headerlink" href="#architecture-model" title="Permanent link">&para;</a></h2>
+<p><img alt="Python Automation — How It Works diagram: Your script, Python from the project environment, Packages of this project only, Servers, APIs, files" src="kroki-generated-6a6ca55e-ffe2-30e2-a088-839d9a1fb071.svg" /></p>
+<p>Python reads the script from top to bottom and runs it. Many mistakes only show up <strong>when that line runs</strong>, not before. So test the rare paths too, such as "server doesn't answer".</p>
+<h2 id="one-environment-per-project">One Environment per Project<a class="headerlink" href="#one-environment-per-project" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>.venv/bin/python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>.venv/bin/python<span class="w"> </span>my_script.py
+</code></pre></div>
+<ul>
+<li>Each project gets its own packages, so two projects can't break each other.</li>
+<li>In <strong>cron or systemd</strong>, use the full path: <code>/opt/myproject/.venv/bin/python</code>. Otherwise the system's Python runs, without your packages.</li>
+<li>Don't move the folder <code>.venv</code> or copy it to another computer. Create it again.</li>
+</ul>
 <div class="admonition warning">
-<p class="admonition-title">Diagram removed: don't use old copies</p>
-<p>The diagram that was here had lost some of its labels or arrows, so it could be misleading. <strong>Don't use saved or printed copies of it to plan or make changes.</strong> Check the vendor's guide for your exact version instead.</p>
+<p class="admonition-title">error: externally-managed-environment</p>
+<p>Many Linux systems block <code>pip</code> outside of an environment, because the system itself needs its Python. <strong>Don't force it with <code>--break-system-packages</code>.</strong> Create an environment.</p>
 </div>
-<hr />
-<h2 id="async-patterns">Async Patterns<a class="headerlink" href="#async-patterns" title="Permanent link">&para;</a></h2>
-<p>Use <code>asyncio</code> when automation involves high concurrency (many API calls, multiple SSH connections).</p>
+<p>Source: <a href="https://docs.python.org/3/library/venv.html">virtual environments</a>, <a href="https://packaging.python.org/en/latest/specifications/externally-managed-environments/">the error</a>.</p>
+<h2 id="which-version">Which Version?<a class="headerlink" href="#which-version" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Scenario</th>
-<th>Use asyncio?</th>
+<th>Version</th>
+<th>Security fixes until</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Many concurrent HTTP/API calls</td>
-<td>Yes</td>
+<td>3.15</td>
+<td>October 2031</td>
 </tr>
 <tr>
-<td>Multiple SSH connections in parallel</td>
-<td>Yes (with <code>asyncssh</code>)</td>
+<td>3.14</td>
+<td>October 2030</td>
 </tr>
 <tr>
-<td>CPU-bound data processing</td>
-<td>No — use <code>multiprocessing</code></td>
+<td>3.13</td>
+<td>October 2029</td>
 </tr>
 <tr>
-<td>Simple sequential script</td>
-<td>No — adds unnecessary complexity</td>
+<td>3.12</td>
+<td>October 2028</td>
+</tr>
+<tr>
+<td>3.11</td>
+<td><strong>October 2027</strong></td>
+</tr>
+<tr>
+<td>3.10 and older</td>
+<td>Ended</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">aiohttp</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">fetch_widget</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">semaphore</span><span class="p">):</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="k">async</span> <span class="k">with</span> <span class="n">semaphore</span><span class="p">:</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="k">async</span> <span class="k">with</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"/api/widgets/</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="k">as</span> <span class="n">resp</span><span class="p">:</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>            <span class="n">resp</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>            <span class="k">return</span> <span class="k">await</span> <span class="n">resp</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">fetch_all</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">sem</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Semaphore</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="k">async</span> <span class="k">with</span> <span class="n">aiohttp</span><span class="o">.</span><span class="n">ClientSession</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://api.example.com"</span><span class="p">)</span> <span class="k">as</span> <span class="n">s</span><span class="p">:</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="k">return</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="o">*</span><span class="p">[</span><span class="n">fetch_widget</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">sem</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span><span class="p">])</span>
+<p>The Python of your Linux system can be older. There, the maker of the system provides the fixes. Source: <a href="https://devguide.python.org/versions/">versions</a>.</p>
+<h2 id="several-things-at-once">Several Things at Once<a class="headerlink" href="#several-things-at-once" title="Permanent link">&para;</a></h2>
+<p>First ask: does the script <strong>wait</strong> or does it <strong>calculate</strong>?</p>
+<table>
+<thead>
+<tr>
+<th>It mostly…</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Waits for a few dozen servers or APIs</td>
+<td>Threads</td>
+</tr>
+<tr>
+<td>Waits for hundreds or thousands</td>
+<td><code>asyncio</code></td>
+</tr>
+<tr>
+<td>Calculates</td>
+<td>Several processes (<code>ProcessPoolExecutor</code>)</td>
+</tr>
+<tr>
+<td>Is fast enough</td>
+<td>Nothing. Simple scripts break less often</td>
+</tr>
+</tbody>
+</table>
+<p>In normal Python, only one thread calculates at a time. While one waits, others can work. That's why threads help with waiting, but not with calculating. Since 3.14, a build without this limit is supported, but it isn't the standard one.</p>
+<p>This checks port 443 on many servers, ten at a time, without extra packages:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="n">host</span><span class="p">):</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>        <span class="k">with</span> <span class="n">socket</span><span class="o">.</span><span class="n">create_connection</span><span class="p">((</span><span class="n">host</span><span class="p">,</span> <span class="mi">443</span><span class="p">),</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">5</span><span class="p">):</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>            <span class="k">return</span> <span class="n">host</span><span class="p">,</span> <span class="s2">"open"</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="k">return</span> <span class="n">host</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"no answer: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">hosts</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"server1.example.com"</span><span class="p">,</span> <span class="s2">"server2.example.com"</span><span class="p">]</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="k">for</span> <span class="n">host</span><span class="p">,</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">check</span><span class="p">,</span> <span class="n">hosts</span><span class="p">):</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">host</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
 </code></pre></div>
-<hr />
-<h2 id="containerisation-with-docker">Containerisation with Docker<a class="headerlink" href="#containerisation-with-docker" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">python:3.12-slim</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">RUN</span><span class="w"> </span>useradd<span class="w"> </span>--system<span class="w"> </span>--create-home<span class="w"> </span>automation
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">WORKDIR</span><span class="w"> </span><span class="s">/app</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">COPY</span><span class="w"> </span>pyproject.toml<span class="w"> </span>poetry.lock<span class="w"> </span>./
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">RUN</span><span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-cache-dir<span class="w"> </span>poetry<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span>poetry<span class="w"> </span>config<span class="w"> </span>virtualenvs.create<span class="w"> </span><span class="nb">false</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span>poetry<span class="w"> </span>install<span class="w"> </span>--only<span class="w"> </span>main<span class="w"> </span>--no-root
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">COPY</span><span class="w"> </span>--chown<span class="o">=</span>automation:automation<span class="w"> </span>.<span class="w"> </span>.
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="k">USER</span><span class="w"> </span><span class="s">automation</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="k">ENTRYPOINT</span><span class="w"> </span><span class="p">[</span><span class="s2">"python"</span><span class="p">,</span><span class="w"> </span><span class="s2">"-m"</span><span class="p">,</span><span class="w"> </span><span class="s2">"widget_automation"</span><span class="p">]</span>
+<p><strong>Always set a timeout.</strong> Without one, a script can hang forever. And keep the number low: a hundred logins at once can look like an attack, or overload a small management server.</p>
+<p>Source: <a href="https://docs.python.org/3/howto/free-threading-python.html">free threading</a>.</p>
+<h2 id="folders-of-a-project">Folders of a Project<a class="headerlink" href="#folders-of-a-project" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>my-project/
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  pyproject.toml       name, version, packages
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  requirements.txt     exact versions
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  README.md
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  src/my_project/
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    __main__.py        the start
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    config.py          settings
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    api.py             calls to other systems
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  tests/
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    test_api.py
 </code></pre></div>
-<hr />
-<h2 id="project-layout">Project Layout<a class="headerlink" href="#project-layout" title="Permanent link">&para;</a></h2>
-<p><img alt="Python Automation — How It Works — Diagram" src="../../../../assets/automation-python-architecture-how-it-works-diagram.svg" /></p>
-<hr />
+<p>Passwords don't belong in any of these files. See <a href="../../security/authentication/">Authentication</a>.</p>
+<h2 id="in-a-container">In a Container<a class="headerlink" href="#in-a-container" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">python:3.14-slim</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">WORKDIR</span><span class="w"> </span><span class="s">/app</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">COPY</span><span class="w"> </span>requirements.txt<span class="w"> </span>.
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">RUN</span><span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-cache-dir<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">COPY</span><span class="w"> </span>src/<span class="w"> </span>.
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">RUN</span><span class="w"> </span>useradd<span class="w"> </span>--system<span class="w"> </span>automation
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="k">USER</span><span class="w"> </span><span class="s">automation</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">CMD</span><span class="w"> </span><span class="p">[</span><span class="s2">"python"</span><span class="p">,</span><span class="w"> </span><span class="s2">"-m"</span><span class="p">,</span><span class="w"> </span><span class="s2">"my_project"</span><span class="p">]</span>
+</code></pre></div>
+<p>The container is already separate, so it needs no <code>.venv</code>. <code>USER</code> makes sure that the script doesn't run as root. Build it again regularly, because that's how you get security fixes.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../design-standards/">Python — Design Standards</a></li>
@@ -7461,7 +7519,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 21:22:18 UTC"><span class="timeago" datetime="2027-01-01T21:22:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 21:22:18 UTC">2027-01-01</span>
   </span>
 
     

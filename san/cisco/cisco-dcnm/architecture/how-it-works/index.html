@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How Cisco DCNM is built: single server, two servers or federation, its network needs, and what changed with NDFC.">
+        <meta name="description" content="What Cisco DCNM does for a SAN, what still works when it fails, how it is built, and how the move to Nexus Dashboard goes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — How It Works", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How Cisco DCNM is built: single server, two servers or federation, its network needs, and what changed with NDFC.", "dateModified": "2027-01-01", "datePublished": "2026-05-15"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — How It Works", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "What Cisco DCNM does for a SAN, what still works when it fails, how it is built, and how the move to Nexus Dashboard goes.", "dateModified": "2027-01-01", "datePublished": "2026-05-15"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Cisco DCNM — How It Works - Chris KB" />
-<meta property="og:description" content="How Cisco DCNM is built: single server, two servers or federation, its network needs, and what changed with NDFC." />
+<meta property="og:description" content="What Cisco DCNM does for a SAN, what still works when it fails, how it is built, and how the move to Nexus Dashboard goes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/cisco-dcnm/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Cisco DCNM — How It Works - Chris KB" />
-<meta property="twitter:description" content="How Cisco DCNM is built: single server, two servers or federation, its network needs, and what changed with NDFC." />
+<meta property="twitter:description" content="What Cisco DCNM does for a SAN, what still works when it fails, how it is built, and how the move to Nexus Dashboard goes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/architecture/how-it-works.png" />
 </head>
   
@@ -2028,10 +2028,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#what-it-does" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        What It Does
       
     </span>
   </a>
@@ -2039,60 +2039,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#deployment-models" class="md-nav__link">
+  <a href="#how-it-can-be-built" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Deployment Models
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Deployment Models">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#standalone-mode" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Standalone Mode
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#native-ha-mode" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Native HA Mode
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#federation-mode" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Federation Mode
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#management-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Management Flow
+        How It Can Be Built
       
     </span>
   </a>
@@ -2100,10 +2050,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#network-requirements" class="md-nav__link">
+  <a href="#size-for-san" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Network Requirements
+        Size, for SAN
       
     </span>
   </a>
@@ -2111,10 +2061,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vm-sizing-standalone-11x" class="md-nav__link">
+  <a href="#ports" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VM Sizing (Standalone, 11.x)
+        Ports
       
     </span>
   </a>
@@ -2122,10 +2072,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#dcnm-11x-vs-ndfc-12x" class="md-nav__link">
+  <a href="#moving-to-nexus-dashboard" class="md-nav__link">
     <span class="md-ellipsis">
       
-        DCNM 11.x vs. NDFC 12.x
+        Moving to Nexus Dashboard
       
     </span>
   </a>
@@ -7660,144 +7610,130 @@
 
 <h1 id="cisco-dcnm-how-it-works">Cisco DCNM — How It Works<a class="headerlink" href="#cisco-dcnm-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How Cisco DCNM is built: single server, two servers or federation, its network needs, and what changed with NDFC.</p>
-<p><em>Applies to: Cisco MDS · Nexus</em></p>
+<p>What Cisco DCNM does for a SAN, what still works when it fails, how it is built, and how the move to Nexus Dashboard goes.</p>
+<p><em>Applies to: Cisco DCNM 11.5 (no longer supported) with MDS switches</em></p>
 </div>
-<p><img alt="Cisco DCNM — How It Works diagram: SAN Admin, DCNM (Data Center Network Manager), MDS Switch (NX-OS), Nexus Switch (Ethernet fabric), Endpoint (host / storage)" src="kroki-generated-b79fa394-d678-314c-bea0-1de1a4d70ff6.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Cisco Data Center Network Manager (DCNM) is Cisco's SAN and LAN management platform for Cisco MDS 9000 Fibre Channel switches. DCNM 11.x is the last standalone appliance release. Starting with version 12 (2021), DCNM was renamed <strong>Nexus Dashboard Fabric Controller (NDFC)</strong> and runs as an application on the Cisco Nexus Dashboard platform.</p>
-<h2 id="deployment-models">Deployment Models<a class="headerlink" href="#deployment-models" title="Permanent link">&para;</a></h2>
-<h3 id="standalone-mode">Standalone Mode<a class="headerlink" href="#standalone-mode" title="Permanent link">&para;</a></h3>
-<p>Single DCNM server. Suitable for environments up to approximately 1,000 managed devices. No high availability.</p>
-<h3 id="native-ha-mode">Native HA Mode<a class="headerlink" href="#native-ha-mode" title="Permanent link">&para;</a></h3>
-<p>Two DCNM servers (active + standby) with shared external database (Oracle or PostgreSQL). Requires a Virtual IP (VIP) for client access.</p>
-<h3 id="federation-mode">Federation Mode<a class="headerlink" href="#federation-mode" title="Permanent link">&para;</a></h3>
-<p>Multiple DCNM instances managing separate fabrics, federated under a single login (available in 11.5+). Useful for large environments spanning multiple data centres.</p>
-<h2 id="management-flow">Management Flow<a class="headerlink" href="#management-flow" title="Permanent link">&para;</a></h2>
-<p><img alt="Management Flow" src="../../../../../assets/san-cisco-cisco-dcnm-architecture-how-it-works-mermaid-svg.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">No longer supported</p>
+<p>Cisco ended support for DCNM 11.5 on <strong>30 April 2026</strong>. Plan the move to <a href="../../../nexus-dashboard/">Nexus Dashboard</a>.</p>
+</div>
+<p><img alt="Cisco DCNM — How It Works diagram: You, in the browser, DCNM, MDS switches, Servers and storage, HTTPS, settings: SSH, SNMP, alarms: SNMP, syslog, data" src="kroki-generated-06d8ee09-4637-3b5d-bcd6-e6468f2b9ab9.svg" /></p>
+<p>DCNM is only the <strong>control desk</strong>. The data goes through the switches, never through DCNM.</p>
+<p><strong>If DCNM fails, servers still reach their storage.</strong> The zones are stored on the switches. Until DCNM is back, you have no overview, no alarms from it and no history. You can change zones on the command line of the switches.</p>
+<h2 id="what-it-does">What It Does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Discovery</strong> — DCNM discovers switches via SNMP and SSH/Telnet (SNMPv3 preferred)</li>
-<li><strong>Inventory</strong> — Discovered devices added to inventory; topology built from CDP/LLDP and SNMP MIB data</li>
-<li><strong>Configuration push</strong> — Zone changes, VSAN configuration, device alias updates pushed via SSH (NX-OS CLI) or SNMP</li>
-<li><strong>Monitoring</strong> — SNMP traps, syslog, and performance MIB polling provide real-time and historical data</li>
-<li><strong>Reporting</strong> — Built-in reports cover inventory, performance, events, and compliance</li>
+<li><strong>Finds</strong> the switches and draws the map.</li>
+<li><strong>Changes</strong> zones, aliases and VSANs, and sends them to the switches.</li>
+<li><strong>Listens</strong> for alarms and measures the traffic.</li>
+<li><strong>Reports</strong> what's there and what has changed.</li>
 </ol>
-<h2 id="network-requirements">Network Requirements<a class="headerlink" href="#network-requirements" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Two ways to change zones</p>
+<p>If one person uses DCNM and another the command line, one can overwrite the other. Agree on one way. <em>Enhanced</em> zoning helps, because it locks the fabric while someone is making a change.</p>
+</div>
+<h2 id="how-it-can-be-built">How It Can Be Built<a class="headerlink" href="#how-it-can-be-built" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Communication</th>
-<th>Protocol</th>
-<th>Port</th>
-<th>Direction</th>
+<th>Form</th>
+<th>Installed as</th>
+<th>If one server fails</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>DCNM → switch</td>
-<td>SSH</td>
-<td>22</td>
-<td>Outbound from DCNM</td>
+<td>Single server</td>
+<td>Windows, Linux or appliance (OVA/ISO)</td>
+<td>DCNM is down</td>
 </tr>
 <tr>
-<td>DCNM → switch</td>
-<td>SNMP v3</td>
-<td>161/UDP</td>
-<td>Outbound from DCNM</td>
+<td><strong>Native HA</strong></td>
+<td>Two appliances (OVA/ISO) only</td>
+<td>The second one takes over. Each has its own built-in database, and they're kept the same all the time</td>
 </tr>
 <tr>
-<td>Switch → DCNM</td>
-<td>SNMP trap</td>
-<td>162/UDP</td>
-<td>Inbound to DCNM</td>
-</tr>
-<tr>
-<td>Switch → DCNM</td>
-<td>Syslog</td>
-<td>514/UDP</td>
-<td>Inbound to DCNM</td>
-</tr>
-<tr>
-<td>Browser → DCNM</td>
-<td>HTTPS</td>
-<td>443</td>
-<td>Inbound to DCNM</td>
+<td><strong>Federation</strong></td>
+<td>Windows or Linux servers that share one database</td>
+<td>Another server takes over its fabrics. The shared database must be up</td>
 </tr>
 </tbody>
 </table>
-<h2 id="vm-sizing-standalone-11x">VM Sizing (Standalone, 11.x)<a class="headerlink" href="#vm-sizing-standalone-11x" title="Permanent link">&para;</a></h2>
+<p>Sources: <a href="https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/ipfm/cisco-dcnm-ipfm-install-and-upgrade-guide-1154/installing_cisco_dcnm.html">Native HA</a>, <a href="https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154.pdf">Federation</a>.</p>
+<h2 id="size-for-san">Size, for SAN<a class="headerlink" href="#size-for-san" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Environment</th>
-<th>vCPU</th>
-<th>RAM</th>
-<th>Storage</th>
-<th>Max Switches</th>
+<th></th>
+<th>CPU</th>
+<th>Memory</th>
+<th>Disk</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Small</td>
+<td>Small, for a lab</td>
 <td>8</td>
+<td>24 GB</td>
+<td>500 GB</td>
+</tr>
+<tr>
+<td>Large, for production</td>
+<td>16</td>
 <td>32 GB</td>
 <td>500 GB</td>
-<td>50</td>
 </tr>
 <tr>
-<td>Medium</td>
-<td>16</td>
-<td>64 GB</td>
-<td>1 TB</td>
-<td>200</td>
-</tr>
-<tr>
-<td>Large</td>
-<td>24</td>
+<td>With SAN Insights (not on Windows)</td>
+<td>32</td>
 <td>128 GB</td>
 <td>2 TB</td>
-<td>1,000</td>
 </tr>
 </tbody>
 </table>
-<h2 id="dcnm-11x-vs-ndfc-12x">DCNM 11.x vs. NDFC 12.x<a class="headerlink" href="#dcnm-11x-vs-ndfc-12x" title="Permanent link">&para;</a></h2>
+<p>Source: <a href="https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/overview.html">Cisco's guide for 11.5(4)</a>.</p>
+<h2 id="ports">Ports<a class="headerlink" href="#ports" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>DCNM 11.x (standalone)</th>
-<th>NDFC 12.x (on Nexus Dashboard)</th>
+<th>From</th>
+<th>To</th>
+<th>Port</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Monolithic Java appliance</td>
-<td>Application running on ND cluster</td>
+<td>Browser</td>
+<td>DCNM</td>
+<td>443</td>
 </tr>
 <tr>
-<td>OVA or ISO deployment</td>
-<td>ND cluster + NDFC app install</td>
+<td>DCNM</td>
+<td>Switches</td>
+<td>22 (SSH), 161 UDP (SNMP)</td>
 </tr>
 <tr>
-<td>Standalone HA (2-node)</td>
-<td>3 or 5-node ND cluster</td>
-</tr>
-<tr>
-<td>Limited multi-site</td>
-<td>Native multi-site via ND</td>
-</tr>
-<tr>
-<td><strong>Support ended 2026-04-30</strong></td>
-<td>Check Cisco for supported releases</td>
+<td>Switches</td>
+<td>DCNM</td>
+<td>162 UDP (SNMP traps), 514 UDP (syslog)</td>
 </tr>
 </tbody>
 </table>
-<p>Migration from DCNM 11.x to NDFC requires re-deploying ND and re-discovering managed switches. Zone databases and device aliases can be exported and re-imported into NDFC.</p>
-<hr />
+<p>Your installation may use more. See <a href="../ports/">Ports</a>.</p>
+<h2 id="moving-to-nexus-dashboard">Moving to Nexus Dashboard<a class="headerlink" href="#moving-to-nexus-dashboard" title="Permanent link">&para;</a></h2>
+<p>You <strong>can't upgrade in place</strong>. Cisco's way:</p>
+<ol>
+<li>Bring DCNM to <strong>11.5(4)</strong>, if your target version needs it.</li>
+<li>Make a backup with Cisco's migration tool <strong>for that target version</strong>.</li>
+<li>Build a new Nexus Dashboard.</li>
+<li>Restore the backup there. A SAN installation becomes <em>SAN Controller</em>.</li>
+</ol>
+<p>The switches keep running during all of this. Save their settings first anyway. What Nexus Dashboard needs: <a href="../../../nexus-dashboard/architecture/how-it-works/">How It Works</a>.</p>
+<p>Source: <a href="https://www.cisco.com/c/en/us/td/docs/dcn/nd/3x/deployment/cisco-nexus-dashboard-and-services-deployment-guide-321/nd-deploy-upgrade-dcnm-32x.html">moving from DCNM</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Cisco Dcnm — Design Standards</a></li>
-<li><a href="../integrations/">Cisco Dcnm — Integrations</a></li>
-<li><a href="../../deploy/">Cisco Dcnm — Deploy</a></li>
+<li><a href="../design-standards/">Cisco DCNM — Design Standards</a></li>
+<li><a href="../../operations/backup-restore/">Cisco DCNM — Backup &amp; Restore</a></li>
+<li><a href="../../../mds/architecture/how-it-works/">Cisco MDS — How It Works</a></li>
 </ul>
 
 
@@ -7821,7 +7757,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 21:22:18 UTC"><span class="timeago" datetime="2027-01-01T21:22:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 21:22:18 UTC">2027-01-01</span>
   </span>
 
     

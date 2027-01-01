@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="MySQL architecture — InnoDB storage engine, buffer pool, query execution pipeline, redo/undo logs, replication binlog, and connection threading model.">
+        <meta name="description" content="How MySQL and MariaDB store a change safely, what the memory is for, how copies to other servers work, and what can go wrong.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — How It Works", "url": "https://chrisanastasiadis.com/compute/linux/mysql/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL architecture — InnoDB storage engine, buffer pool, query execution pipeline, redo/undo logs, replication binlog, and connection threading model.", "dateModified": "2026-12-31", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — How It Works", "url": "https://chrisanastasiadis.com/compute/linux/mysql/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How MySQL and MariaDB store a change safely, what the memory is for, how copies to other servers work, and what can go wrong.", "dateModified": "2027-01-01", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="MySQL / MariaDB — How It Works - Chris KB" />
-<meta property="og:description" content="MySQL architecture — InnoDB storage engine, buffer pool, query execution pipeline, redo/undo logs, replication binlog, and connection threading model." />
+<meta property="og:description" content="How MySQL and MariaDB store a change safely, what the memory is for, how copies to other servers work, and what can go wrong." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/mysql/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="MySQL / MariaDB — How It Works - Chris KB" />
-<meta property="twitter:description" content="MySQL architecture — InnoDB storage engine, buffer pool, query execution pipeline, redo/undo logs, replication binlog, and connection threading model." />
+<meta property="twitter:description" content="How MySQL and MariaDB store a change safely, what the memory is for, how copies to other servers work, and what can go wrong." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/architecture/how-it-works.png" />
 </head>
   
@@ -2470,10 +2470,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#storage-engine-innodb" class="md-nav__link">
+  <a href="#what-happens-when-you-save-something" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Storage Engine: InnoDB
+        What Happens When You Save Something
       
     </span>
   </a>
@@ -2481,10 +2481,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#query-execution-pipeline" class="md-nav__link">
+  <a href="#settings-that-matter-most" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Query Execution Pipeline
+        Settings That Matter Most
       
     </span>
   </a>
@@ -2492,10 +2492,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#replication-architecture" class="md-nav__link">
+  <a href="#copies-on-other-servers-replication" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Replication Architecture
+        Copies on Other Servers (Replication)
       
     </span>
   </a>
@@ -2503,10 +2503,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-configuration-parameters" class="md-nav__link">
+  <a href="#many-users-at-the-same-time" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key Configuration Parameters
+        Many Users at the Same Time
       
     </span>
   </a>
@@ -2514,10 +2514,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#transaction-isolation" class="md-nav__link">
+  <a href="#differences-between-versions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Transaction Isolation
+        Differences Between Versions
       
     </span>
   </a>
@@ -8026,107 +8026,133 @@
 
 <h1 id="mysql-mariadb-how-it-works">MySQL / MariaDB — How It Works<a class="headerlink" href="#mysql-mariadb-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>MySQL architecture — InnoDB storage engine, buffer pool, query execution pipeline, redo/undo logs, replication binlog, and connection threading model.</p>
-<p><em>Applies to: MySQL 8.x · MariaDB 10.x</em></p>
+<p>How MySQL and MariaDB store a change safely, what the memory is for, how copies to other servers work, and what can go wrong.</p>
+<p><em>Applies to: MySQL 8.4 LTS and 9.7 LTS · MariaDB 10.11, 11.4, 11.8 and 12.3</em></p>
 </div>
-<p><img alt="MySQL / MariaDB — How It Works diagram: MySQL Primary, Binary Log (binlog), MySQL Replica (async), Relay Log, SQL Thread" src="kroki-generated-b84d7e45-9c3a-37b8-9d2d-8678833f88c1.svg" /></p>
-<h2 id="storage-engine-innodb">Storage Engine: InnoDB<a class="headerlink" href="#storage-engine-innodb" title="Permanent link">&para;</a></h2>
-<p>InnoDB is the default storage engine. Key components:</p>
+<p>MySQL and MariaDB started as the same product, but they have grown apart. This page says where they differ.</p>
+<h2 id="what-happens-when-you-save-something">What Happens When You Save Something<a class="headerlink" href="#what-happens-when-you-save-something" title="Permanent link">&para;</a></h2>
+<p><img alt="What Happens When You Save Something diagram: App sends COMMIT, Data changes in memory, Change is written to the redo log on disk, App gets OK" src="kroki-generated-3e3360a2-18e1-33fe-9c11-49cfd0d0655e.svg" /></p>
+<p>The database says "OK" when the change is in the <strong>redo log</strong>, not when it's in the data files. After a crash, it reads the redo log and finishes the work. So <strong>never delete the redo log files by hand.</strong></p>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Role</th>
+<th>Part</th>
+<th>Job</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Buffer pool</td>
-<td>In-memory cache of data and index pages; target 70–80% of available RAM</td>
+<td>Keeps data and indexes in memory. The most important setting for speed</td>
 </tr>
 <tr>
 <td>Redo log</td>
-<td>Write-ahead log for crash recovery; size set by <code>innodb_redo_log_capacity</code></td>
+<td>Makes saved changes survive a crash</td>
 </tr>
 <tr>
 <td>Undo log</td>
-<td>Stores old row versions for MVCC and rollback</td>
+<td>Keeps old versions, for taking changes back and for others who are still reading</td>
 </tr>
 <tr>
-<td>Change buffer</td>
-<td>Caches secondary index changes when the index page is not in buffer pool</td>
-</tr>
-<tr>
-<td>Doublewrite buffer</td>
-<td>Prevents partial-page writes on crash; enabled by default</td>
+<td>Binary log (binlog)</td>
+<td>A list of all changes, for replicas and for restoring to a point in time</td>
 </tr>
 </tbody>
 </table>
-<h2 id="query-execution-pipeline">Query Execution Pipeline<a class="headerlink" href="#query-execution-pipeline" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Client → Connection thread → Parser → Optimizer → Storage engine
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>         (thread cache)       (SQL)    (query plan)  (InnoDB/MyISAM)
-</code></pre></div>
-<ol>
-<li><strong>Parse</strong> — SQL tokenised, syntax validated</li>
-<li><strong>Optimise</strong> — cost-based query planner selects index access path</li>
-<li><strong>Execute</strong> — storage engine reads/writes pages via buffer pool</li>
-<li><strong>Return</strong> — result set sent to client; connection returned to thread cache</li>
-</ol>
-<h2 id="replication-architecture">Replication Architecture<a class="headerlink" href="#replication-architecture" title="Permanent link">&para;</a></h2>
-<p>MySQL replication is asynchronous by default:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Primary: writes → binary log (binlog) → replica I/O thread reads binlog
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Replica: relay log → SQL thread applies → committed to replica data files
-</code></pre></div>
-<ul>
-<li><strong>GTID mode</strong> (<code>gtid_mode=ON</code>) identifies transactions globally; simplifies failover</li>
-<li><strong>Semi-sync replication</strong> (<code>rpl_semi_sync_source_enabled</code> in MySQL, <code>rpl_semi_sync_master_enabled</code> in MariaDB) waits for at least one replica ACK before commit — reduces data loss on failover</li>
-<li><strong>Binlog format</strong>: <code>ROW</code> preferred (deterministic); <code>STATEMENT</code> smaller but can diverge</li>
-</ul>
-<h2 id="key-configuration-parameters">Key Configuration Parameters<a class="headerlink" href="#key-configuration-parameters" title="Permanent link">&para;</a></h2>
+<p>All of this is <strong>InnoDB</strong>, the standard storage engine.</p>
+<h2 id="settings-that-matter-most">Settings That Matter Most<a class="headerlink" href="#settings-that-matter-most" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
+<th>Setting</th>
 <th>Default</th>
-<th>Notes</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>innodb_buffer_pool_size</code></td>
-<td>128M</td>
-<td>Set to 70–80% of RAM</td>
-</tr>
-<tr>
-<td><code>innodb_redo_log_capacity</code></td>
-<td>Version-dependent</td>
-<td>A larger log can reduce flushing but use more disk space</td>
-</tr>
-<tr>
-<td><code>max_connections</code></td>
-<td>151</td>
-<td>Each connection uses ~1 MB RAM</td>
+<td>128 MB</td>
+<td>Far too small for a real server. On a server only for the database, up to <strong>80%</strong> of the memory. Less if other programs run there</td>
 </tr>
 <tr>
 <td><code>innodb_flush_log_at_trx_commit</code></td>
 <td>1</td>
-<td><code>1</code> = full ACID; <code>2</code> = risk 1 sec data loss on crash</td>
+<td><strong>1</strong> is safe. With 2, a power failure or a crash of the system can lose about the last second</td>
 </tr>
 <tr>
 <td><code>sync_binlog</code></td>
 <td>1</td>
-<td><code>1</code> = binlog flushed per commit; safest</td>
+<td><strong>1</strong> is safe</td>
+</tr>
+<tr>
+<td><code>max_connections</code></td>
+<td>151</td>
+<td>More connections need more memory. How much depends on the queries</td>
+</tr>
+<tr>
+<td>Size of the redo log</td>
+<td>Differs</td>
+<td>MySQL: <code>innodb_redo_log_capacity</code>. MariaDB: <code>innodb_log_file_size</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="transaction-isolation">Transaction Isolation<a class="headerlink" href="#transaction-isolation" title="Permanent link">&para;</a></h2>
-<p>InnoDB defaults to <code>REPEATABLE READ</code>. MVCC provides non-blocking reads by keeping old row versions in the undo log. Long-running transactions hold undo log space — watch <code>innodb_history_list_length</code>.</p>
-<hr />
+<p>If the server starts to swap, the buffer pool is too big. Then everything gets slow.</p>
+<p>Sources: <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-buffer-pool.html">MySQL buffer pool</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html">MySQL settings</a>, <a href="https://mariadb.com/docs/server/server-usage/storage-engines/innodb/innodb-redo-log">MariaDB redo log</a>.</p>
+<h2 id="copies-on-other-servers-replication">Copies on Other Servers (Replication)<a class="headerlink" href="#copies-on-other-servers-replication" title="Permanent link">&para;</a></h2>
+<p><img alt="Copies on Other Servers (Replication) diagram: Main server writes to its binlog, Replica fetches it into its own relay log, Replica makes the same changes" src="kroki-generated-18d4c7c6-281f-34dc-aaf0-a8aa2429cb1b.svg" /></p>
+<p>Normally the main server <strong>doesn't wait</strong> for the replicas. If it fails, the last changes may be missing on them.</p>
+<p><strong>Semi-synchronous</strong> replication makes it wait until one replica has <em>received</em> the change. Two things to know:</p>
+<ul>
+<li>After <strong>10 seconds</strong> without an answer, it goes back to not waiting, by default. The app notices nothing. So monitor it.</li>
+<li>Received doesn't mean applied. The replica can still be behind when you read from it.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>MySQL</th>
+<th>MariaDB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Is the replica working?</td>
+<td><code>SHOW REPLICA STATUS\G</code></td>
+<td>The same</td>
+</tr>
+<tr>
+<td>Is semi-sync on?</td>
+<td><code>SHOW STATUS LIKE 'Rpl_semi_sync_source_status';</code></td>
+<td><code>SHOW STATUS LIKE 'Rpl_semi_sync_master_status';</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>A replica isn't a backup.</strong> If someone deletes a table, it's gone on the replica a moment later. See <a href="../../operations/backup-restore/">Backup &amp; Restore</a>.</p>
+<p>Sources: <a href="https://dev.mysql.com/doc/refman/8.4/en/replication-semisync.html">MySQL</a>, <a href="https://mariadb.com/docs/server/ha-and-performance/standard-replication/semisynchronous-replication">MariaDB</a>.</p>
+<h2 id="many-users-at-the-same-time">Many Users at the Same Time<a class="headerlink" href="#many-users-at-the-same-time" title="Permanent link">&para;</a></h2>
+<p>Someone who reads doesn't block someone who writes. The reader sees the old version from the undo log.</p>
+<p>The catch: <strong>a transaction that stays open for hours</strong> forces the server to keep all old versions. The disk fills up and queries get slower. Look for it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">trx_id</span><span class="p">,</span><span class="w"> </span><span class="n">trx_started</span><span class="p">,</span><span class="w"> </span><span class="n">trx_mysql_thread_id</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">innodb_trx</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">trx_started</span><span class="p">;</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">ENGINE</span><span class="w"> </span><span class="n">INNODB</span><span class="w"> </span><span class="n">STATUS</span><span class="err">\</span><span class="k">G</span>
+</code></pre></div>
+<p>In the long output, find <strong>History list length</strong>. If it keeps growing, an old transaction is usually the reason.</p>
+<h2 id="differences-between-versions">Differences Between Versions<a class="headerlink" href="#differences-between-versions" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>MySQL 8.0 has had no more normal updates since April 2026.</strong> Move to 8.4 or 9.7: <a href="../../operations/install-upgrade/">Install &amp; Upgrade</a>.</li>
+<li><strong>MariaDB 10.6</strong> community support ended in July 2026.</li>
+<li>The <strong>change buffer</strong>, which delays some index writes, is off by default in MySQL 8.4. MariaDB removed it in 11.0.</li>
+<li>You can't simply put MariaDB on the files of a current MySQL, or the other way round. Export the data and import it.</li>
+</ul>
+<p>Sources: <a href="https://www.mysql.com/support/eol-notice.html">MySQL end of support</a>, <a href="https://mariadb.org/about/#maintenance-policy">MariaDB versions</a>, <a href="https://mariadb.com/docs/server/server-usage/storage-engines/innodb/innodb-change-buffering">MariaDB change buffer</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Mysql — Design Standards</a></li>
-<li><a href="../integrations/">Mysql — Integrations</a></li>
-<li><a href="../../deploy/">Mysql — Deploy</a></li>
+<li><a href="../design-standards/">MySQL — Design Standards</a></li>
+<li><a href="../../troubleshooting/common-issues/">MySQL — Common Issues</a></li>
+<li><a href="../../deploy/">MySQL — Deploy</a></li>
 </ul>
 
 
@@ -8150,7 +8176,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 12:32:39 UTC"><span class="timeago" datetime="2026-12-31T12:32:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 12:32:39 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 21:22:18 UTC"><span class="timeago" datetime="2027-01-01T21:22:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 21:22:18 UTC">2027-01-01</span>
   </span>
 
     
