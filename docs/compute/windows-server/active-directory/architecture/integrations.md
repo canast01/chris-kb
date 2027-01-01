@@ -90,11 +90,11 @@ vCenter uses the vSphere SSO domain (`vsphere.local`) as its primary identity so
 3. For LDAPS, import the AD Domain Controller certificate into the vCenter trusted certificate store first.
 4. Map AD groups to vCenter roles:
 
-```powershell
+```bash
 # Verify LDAP connectivity from vCenter to AD (run on vCenter appliance)
 ldapsearch -H ldaps://dc01.corp.example.com:636 \
   -D "svc-vcenter@corp.example.com" \
-  -w '<password>' \
+  -W \
   -b "DC=corp,DC=example,DC=com" \
   "(sAMAccountName=testuser)" cn
 ```

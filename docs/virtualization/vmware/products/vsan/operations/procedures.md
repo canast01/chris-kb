@@ -185,7 +185,7 @@ vSphere Client → Menu → Policies and Profiles → VM Storage Policies → Cr
 
 Enter a policy name and description. Under Rules, add a vSAN rule set:
 - `hostFailuresToTolerate`: FTT value (1 or 2)
-- `replicaPreference`: RAID-1, RAID-5, or RAID-6
+- `replicaPreference`: `RAID-1 (Mirroring) - Performance` or `RAID-5/6 (Erasure Coding) - Capacity`. With the second one, FTT 1 gives RAID-5 and FTT 2 gives RAID-6
 - `checksumDisabled`: false (keep enabled)
 
 **Step 3 — Create via PowerCLI (alternative)**
@@ -194,19 +194,11 @@ Enter a policy name and description. Under Rules, add a vSAN rule set:
 Connect-VIServer <vcenter>
 New-SpbmStoragePolicy -Name "VSAN-T1-FTT2-RAID6" `
     -Description "Tier-1 databases: FTT=2 RAID-6 (6+ node cluster)" `
-    -AnyOfRuleSets @(
-        New-SpbmRuleSet -AllOfRules @(
-            New-SpbmRule -AnyOfCapabilities @(
-                New-SpbmCapability -Name "VSAN.hostFailuresToTolerate" -Value 2
-            ),
-            New-SpbmRule -AnyOfCapabilities @(
-                New-SpbmCapability -Name "VSAN.replicaPreference" -Value "RAID-6"
-            ),
-            New-SpbmRule -AnyOfCapabilities @(
-                New-SpbmCapability -Name "VSAN.checksumDisabled" -Value $false
-            )
-        )
-    )
+    -AnyOfRuleSets (New-SpbmRuleSet -AllOfRules @(
+    (New-SpbmRule -Capability (Get-SpbmCapability -Name "VSAN.hostFailuresToTolerate") -Value 2),
+    (New-SpbmRule -Capability (Get-SpbmCapability -Name "VSAN.replicaPreference") -Value "RAID-5/6 (Erasure Coding) - Capacity"),
+    (New-SpbmRule -Capability (Get-SpbmCapability -Name "VSAN.checksumDisabled") -Value $false)
+))
 ```
 
 **Step 4 — Verify the policy was created**
@@ -238,7 +230,7 @@ Right-click VM → VM Policies → Edit VM Storage Policies → select policy �
 ```powershell
 $vm = Get-VM "my-vm"
 $policy = Get-SpbmStoragePolicy "VSAN-T1-FTT2-RAID6"
-Set-SpbmEntityConfiguration -StoragePolicy $policy -Entity $vm
+Set-SpbmEntityConfiguration -Configuration $vm -StoragePolicy $policy
 ```
 
 **Step 3 — Apply to each virtual disk (PowerCLI)**
@@ -276,8 +268,8 @@ Get-SpbmEntityConfiguration | Where-Object { $_.ComplianceStatus -ne "compliant"
 **Step 2 — Check a specific VM**
 
 ```powershell
-Get-SpbmEntityConfiguration -Entity (Get-VM "my-vm") |
-    Select Entity, StoragePolicy, ComplianceStatus, ComplianceTaskStatus
+Get-SpbmEntityConfiguration -VM (Get-VM "my-vm") -CheckComplianceNow |
+    Select Entity, StoragePolicy, ComplianceStatus, TimeOfCheck
 ```
 
 **Step 3 — Check via vCenter UI**
@@ -446,8 +438,8 @@ esxcli vsan cluster get
 
 ```powershell
 Get-VsanSpaceUsage -Cluster (Get-Cluster "VSAN-LON-01") |
-    Select TotalCapacityGB, FreeCapacityGB, UsedCapacityGB,
-           @{N='UsedPct';E={[Math]::Round($_.UsedCapacityGB/$_.TotalCapacityGB*100,1)}}
+    Select CapacityGB, FreeSpaceGB,
+           @{N='UsedPct';E={[Math]::Round(100*(1-$_.FreeSpaceGB/$_.CapacityGB),1)}}
 ```
 
 **Step 4 — UI view**
@@ -485,7 +477,7 @@ Get-VM "my-vm" | % { $_.ExtensionData.ConsolidateVMDisks() }
 
 ```powershell
 Get-VsanSpaceUsage -Cluster (Get-Cluster "VSAN-LON-01") |
-    Select TotalCapacityGB, FreeCapacityGB, UsedCapacityGB
+    Select CapacityGB, FreeSpaceGB
 ```
 
 ### Add Capacity to an Existing Cluster
@@ -1035,7 +1027,7 @@ Confirm all-flash OSA, encryption disabled, and > 30% free capacity:
 
 ```powershell
 Get-VsanSpaceUsage -Cluster (Get-Cluster "VSAN-LON-01") |
-    Select TotalCapacityGB, FreeCapacityGB
+    Select CapacityGB, FreeSpaceGB
 ```
 
 **Step 2 — Enable via vCenter UI**
@@ -1096,7 +1088,7 @@ Cluster → Monitor → vSAN → Capacity — shows deduplicated and compressed 
 
 ```powershell
 Get-VsanSpaceUsage -Cluster (Get-Cluster "VSAN-LON-01") |
-    Select TotalCapacityGB, UsedCapacityGB, DeduplicationSavingsGB, CompressionSavingsGB
+    Select CapacityGB, FreeSpaceGB, SpaceEfficiencyRatio
 ```
 
 ---
@@ -1325,9 +1317,9 @@ Cluster → Configure → vSAN → Fault Domains → Add Fault Domain
 === "PowerCLI"
     ```powershell
     $cluster = Get-Cluster "VSAN-LON-01"
-    New-VsanFaultDomain -Name "Rack-A" -VMHost (Get-VMHost esxi-01, esxi-02) -Cluster $cluster
-    New-VsanFaultDomain -Name "Rack-B" -VMHost (Get-VMHost esxi-03, esxi-04) -Cluster $cluster
-    New-VsanFaultDomain -Name "Rack-C" -VMHost (Get-VMHost esxi-05, esxi-06) -Cluster $cluster
+    New-VsanFaultDomain -Name "Rack-A" -VMHost (Get-VMHost esxi-01, esxi-02 -Location $cluster)
+    New-VsanFaultDomain -Name "Rack-B" -VMHost (Get-VMHost esxi-03, esxi-04 -Location $cluster)
+    New-VsanFaultDomain -Name "Rack-C" -VMHost (Get-VMHost esxi-05, esxi-06 -Location $cluster)
     ```
 
 **Step 3 — Monitor rebalance**
@@ -1415,7 +1407,7 @@ Get-SpbmEntityConfiguration | Where-Object { $_.ComplianceStatus -ne "compliant"
 
 ```powershell
 $usage = Get-VsanSpaceUsage -Cluster (Get-Cluster "VSAN-LON-01")
-$pct = [Math]::Round($usage.UsedCapacityGB / $usage.TotalCapacityGB * 100, 1)
+$pct = [Math]::Round(100 * (1 - $usage.FreeSpaceGB / $usage.CapacityGB), 1)
 Write-Host "Used: $pct%"
 # Must be below 60% — upgrade rebalance needs 30%+ headroom
 ```
@@ -1655,13 +1647,10 @@ Do not use RAID-5 or RAID-6 — they require a minimum of 4 and 6 nodes respecti
 ```powershell
 New-SpbmStoragePolicy -Name "VSAN-ROBO-FTT1" `
     -Description "2-node ROBO: RAID-1 across both data nodes" `
-    -AnyOfRuleSets @(
-        New-SpbmRuleSet -AllOfRules @(
-            New-SpbmRule -AnyOfCapabilities @(
-                New-SpbmCapability -Name "VSAN.hostFailuresToTolerate" -Value 1
-            )
-        )
-    )
+    -AnyOfRuleSets (New-SpbmRuleSet -AllOfRules @(
+    (New-SpbmRule -Capability (Get-SpbmCapability -Name "VSAN.hostFailuresToTolerate") -Value 1),
+    (New-SpbmRule -Capability (Get-SpbmCapability -Name "VSAN.replicaPreference") -Value "RAID-1 (Mirroring) - Performance")
+))
 ```
 
 **Step 2 — Apply the policy to all VMs**

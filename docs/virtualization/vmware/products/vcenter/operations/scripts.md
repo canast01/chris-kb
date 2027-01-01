@@ -4,346 +4,124 @@ tags:
   - vcenter
   - vmware
   - vsphere-8
-description: "Scripts for vCenter: list of VMs, cluster space, daily check, checks before a change and first look at a problem."
+description: "Small read-only PowerCLI commands for vCenter: daily check, VM list, checks before a change, and a first look at a problem."
 ---
 # vCenter — Scripts
 
 <div class="kb-summary">
-Scripts for vCenter: list of VMs, cluster space, daily check, checks before a change and first look at a problem.
+Small commands that only read: the daily check, a list of VMs, checks before a change, and a first look at a problem.
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
+!!! danger "Stop using the old scripts from this page"
+    - **All of them** switched off the certificate check before they sent the password
+    - **The VM report could never run:** it wrote to `$host`, a name that PowerShell keeps for itself
+    - **The daily check** ignored some errors, so a check that failed could look fine
+
 ## Before you begin
 
-- **Access:** *Read-only* is enough to look. For changes, use a role with only the rights you need
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
+- **PowerShell 7** with PowerCLI: [install it](../../powercli/deploy/index.md)
+- **An account that can only read** is enough for this page
+- **A valid vCenter certificate**
 
----
+These commands were compared with [Broadcom's list](https://developer.broadcom.com/powercli/latest/products/vmwarevsphereandvsan), but **not run on a real vCenter**.
 
-## VM Health and Inventory Report (PowerShell / PowerCLI)
-
-Connect to vCenter, enumerate all VMs, flag hygiene issues (stale snapshots, outdated Tools, missing backup tag), and export to CSV.
+## Sign In
 
 ```powershell
-#Requires -Modules VMware.PowerCLI
-# vcenter_vm_inventory.ps1
-# Usage: pwsh -File vcenter_vm_inventory.ps1
-# Env vars: VCENTER_HOST, VC_USER, VC_PASS
+Set-PowerCLIConfiguration -Scope Session -InvalidCertificateAction Fail -Confirm:$false
+$ErrorActionPreference = 'Stop'
+Connect-VIServer -Server vc.example.com
+```
 
-param(
-    [string]$VCenterHost = $env:VCENTER_HOST,
-    [string]$VCUser      = $env:VC_USER,
-    [string]$VCPass      = $env:VC_PASS,
-    [string]$CsvOutput   = "vm_inventory_$(Get-Date -Format 'yyyyMMdd_HHmmss').csv",
-    [int]$SnapAgeDays    = 7
-)
+It asks for your name and password. **Never write them into a script.**
 
-Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false | Out-Null
-$cred = New-Object System.Management.Automation.PSCredential(
-    $VCUser, (ConvertTo-SecureString $VCPass -AsPlainText -Force)
-)
-Connect-VIServer -Server $VCenterHost -Credential $cred -ErrorAction Stop | Out-Null
+`$ErrorActionPreference = 'Stop'` matters: without it, a command that failed can look like "nothing found".
 
-$now = Get-Date
-$report = [System.Collections.Generic.List[PSObject]]::new()
-$flagged = 0
+## Daily Check
 
-foreach ($vm in (Get-VM | Sort-Object Name)) {
-    $host    = $vm.VMHost.Name
-    $cluster = (Get-Cluster -VMHost $vm.VMHost -ErrorAction SilentlyContinue).Name
-    $ds      = ($vm | Get-Datastore | Select-Object -First 1).Name
-    $snaps   = Get-Snapshot -VM $vm -ErrorAction SilentlyContinue
-    $oldSnaps = @($snaps | Where-Object { ($now - $_.Created).TotalDays -gt $SnapAgeDays })
-    $toolsVersion = $vm.ExtensionData.Guest.ToolsVersionStatus2
-    $tags    = Get-TagAssignment -Entity $vm -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Tag | ForEach-Object { $_.Name }
-    $hasBackupTag = ($tags -match 'backup') -as [bool]
+Use [vsphere_health.ps1](../../powercli/operations/scripts.md#vsphere_healthps1). It checks HA, hosts, snapshots and datastores, and it tells you when it couldn't look. With vSAN, also use [vsan_health.ps1](../../vsan/operations/scripts.md#vsan_healthps1).
 
-    $flags = @()
-    if ($toolsVersion -eq 'guestToolsNeedUpgrade') { $flags += 'ToolsOutdated' }
-    if ($oldSnaps.Count -gt 0) { $flags += "OldSnaps:$($oldSnaps.Count)" }
-    if (-not $hasBackupTag)    { $flags += 'NoBackupTag' }
-    if ($flags) { $flagged++ }
+## List of VMs
 
-    $row = [PSCustomObject]@{
-        Name            = $vm.Name
-        PowerState      = $vm.PowerState
-        Host            = $host
-        Cluster         = $cluster
-        Datastore       = $ds
-        vCPU            = $vm.NumCpu
-        MemoryGB        = [Math]::Round($vm.MemoryGB, 1)
-        SnapshotCount   = $snaps.Count
-        Flags           = $flags -join '; '
+Use the [VM inventory report](../../powercli/operations/scripts.md#vm-inventory-report).
+
+## Space in Each Cluster
+
+```powershell
+Get-Cluster | ForEach-Object {
+    $h = @(Get-VMHost -Location $_ -State Connected)
+    [pscustomobject]@{
+        Cluster  = $_.Name
+        Hosts    = $h.Count
+        CpuPct   = [math]::Round(100 * ($h | Measure-Object CpuUsageMhz -Sum).Sum / [math]::Max(1, ($h | Measure-Object CpuTotalMhz -Sum).Sum))
+        MemPct   = [math]::Round(100 * ($h | Measure-Object MemoryUsageGB -Sum).Sum / [math]::Max(1, ($h | Measure-Object MemoryTotalGB -Sum).Sum))
     }
-    $report.Add($row)
-}
-
-$report | Export-Csv -Path $CsvOutput -NoTypeInformation
-Write-Host "Total VMs : $($report.Count)"
-Write-Host "Flagged   : $flagged"
-Write-Host "CSV saved : $CsvOutput"
-
-Disconnect-VIServer -Confirm:$false
-exit ($flagged -gt 0 ? 1 : 0)
+} | Format-Table -AutoSize
 ```
 
----
+This is **one moment**, not a trend. And remember that the cluster must still fit if one host fails.
 
-## Cluster Capacity Report (PowerShell / PowerCLI)
+## Before a Change
 
-Print a formatted table of CPU and memory utilization per cluster, including HA overhead and VM density, and warn above 80%.
+Each command should show **nothing**:
 
 ```powershell
-#Requires -Modules VMware.PowerCLI
-# vcenter_cluster_capacity.ps1
-# Usage: pwsh -File vcenter_cluster_capacity.ps1
+# Hosts that aren't simply connected
+Get-VMHost | Where-Object { "$($_.ConnectionState)" -ne 'Connected' } | Select-Object Name, ConnectionState
 
-param(
-    [string]$VCenterHost = $env:VCENTER_HOST,
-    [string]$VCUser      = $env:VC_USER,
-    [string]$VCPass      = $env:VC_PASS,
-    [int]$WarnPercent    = 80
-)
+# Datastores that can't be reached
+Get-Datastore | Where-Object { "$($_.State)" -ne 'Available' } | Select-Object Name, State
 
-Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false | Out-Null
-$cred = New-Object System.Management.Automation.PSCredential(
-    $VCUser, (ConvertTo-SecureString $VCPass -AsPlainText -Force)
-)
-Connect-VIServer -Server $VCenterHost -Credential $cred -ErrorAction Stop | Out-Null
+# Tasks that are still running
+Get-Task -Status Running | Select-Object Name, PercentComplete, StartTime
 
-$header = "{0,-30} {1,6} {2,6} {3,8} {4,8} {5,8} {6,8} {7,6} {8,6} {9}"
-$divider = "-" * 95
-Write-Host ($header -f "Cluster", "Hosts", "VMs", "CPU GHz", "CPU Used", "CPU%", "Mem GB", "Mem Used", "Mem%", "Status")
-Write-Host $divider
+# Hosts without a time server
+Get-VMHost | Where-Object { -not (Get-VMHostNtpServer -VMHost $_) } | Select-Object Name
+```
 
-$overallExit = 0
+Before you trust an empty answer, check that `(Get-VMHost).Count` shows the number of hosts that you expect.
 
-foreach ($cluster in (Get-Cluster | Sort-Object Name)) {
-    $hosts = Get-VMHost -Location $cluster
-    $vms   = Get-VM -Location $cluster
+## First Look at a Problem
 
-    $totalCpuGHz  = [Math]::Round(($hosts | Measure-Object -Property CpuTotalMhz -Sum).Sum / 1000, 1)
-    $usedCpuGHz   = [Math]::Round(($hosts | Measure-Object -Property CpuUsageMhz -Sum).Sum / 1000, 1)
-    $cpuPct       = if ($totalCpuGHz -gt 0) { [Math]::Round($usedCpuGHz / $totalCpuGHz * 100, 1) } else { 0 }
+```powershell
+# Errors in the last 2 hours
+Get-VIEvent -Start (Get-Date).AddHours(-2) -Types Error -MaxSamples 200 |
+    Select-Object CreatedTime, UserName, FullFormattedMessage | Format-Table -Wrap
 
-    $totalMemGB   = [Math]::Round(($hosts | Measure-Object -Property MemoryTotalGB -Sum).Sum, 1)
-    $usedMemGB    = [Math]::Round(($hosts | Measure-Object -Property MemoryUsageGB -Sum).Sum, 1)
-    $memPct       = if ($totalMemGB -gt 0) { [Math]::Round($usedMemGB / $totalMemGB * 100, 1) } else { 0 }
+# Tasks that failed
+Get-Task -Status Error | Select-Object Name, StartTime, FinishTime
 
-    $status = "OK"
-    if ($cpuPct -ge $WarnPercent -or $memPct -ge $WarnPercent) {
-        $status = "WARNING"
-        $overallExit = 1
+# Alarms that are on now
+$top = Get-Folder -NoRecursion
+$top.ExtensionData.TriggeredAlarmState | ForEach-Object {
+    [pscustomobject]@{
+        Since  = $_.Time
+        Status = $_.OverallStatus
+        Alarm  = (Get-AlarmDefinition -Id $_.Alarm).Name
+        Where  = (Get-View -Id $_.Entity).Name
     }
-
-    Write-Host ($header -f $cluster.Name, $hosts.Count, $vms.Count,
-        $totalCpuGHz, $usedCpuGHz, "${cpuPct}%",
-        $totalMemGB, $usedMemGB, "${memPct}%", $status)
 }
-
-Write-Host $divider
-Disconnect-VIServer -Confirm:$false
-exit $overallExit
 ```
 
----
+Write down the times first. Then look for the **first** error, not the loudest one.
 
-## Daily Check Script (PowerShell/PowerCLI)
-
-Connect to vCenter and run daily operational checks: host connection states, datastore capacity, stale snapshots, active alarms, and vCenter service health.
+## Sign Out
 
 ```powershell
-#Requires -Modules VMware.PowerCLI
-# vc_daily_check.ps1
-# Usage: pwsh -File vc_daily_check.ps1
-# Env vars: VCENTER_HOST, VC_USER, VC_PASS
-
-param(
-    [string]$VCenterHost = $env:VCENTER_HOST,
-    [string]$VCUser      = $env:VC_USER,
-    [string]$VCPass      = $env:VC_PASS,
-    [int]$SnapAgeDays    = 7,
-    [double]$DsFreeMinPct = 20
-)
-
-Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false | Out-Null
-$cred = New-Object System.Management.Automation.PSCredential(
-    $VCUser, (ConvertTo-SecureString $VCPass -AsPlainText -Force)
-)
-Connect-VIServer -Server $VCenterHost -Credential $cred -ErrorAction Stop | Out-Null
-
-$exit = 0
-$now  = Get-Date
-
-function Pass($msg) { Write-Host "  [PASS] $msg" -ForegroundColor Green }
-function Fail($msg) { Write-Host "  [FAIL] $msg" -ForegroundColor Red; $script:exit = 1 }
-function Warn($msg) { Write-Host "  [WARN] $msg" -ForegroundColor Yellow }
-
-Write-Host "`n=== vCenter Daily Check: $VCenterHost ===" -ForegroundColor Cyan
-
-# Host connectivity
-Write-Host "--- Host Connectivity ---"
-$disconnected = Get-VMHost | Where-Object { $_.ConnectionState -ne 'Connected' }
-if ($disconnected) {
-    $disconnected | ForEach-Object { Fail "Host $($_.Name) is $($_.ConnectionState)" }
-} else {
-    Pass "All hosts connected ($(( Get-VMHost ).Count) hosts)"
-}
-
-# Datastore capacity
-Write-Host "`n--- Datastore Capacity ---"
-$lowDs = Get-Datastore | Where-Object {
-    $_.CapacityMB -gt 0 -and ($_.FreeSpaceMB / $_.CapacityMB * 100) -lt $DsFreeMinPct
-}
-if ($lowDs) {
-    $lowDs | ForEach-Object {
-        $pct = [Math]::Round($_.FreeSpaceMB / $_.CapacityMB * 100, 1)
-        Fail "Datastore $($_.Name): only ${pct}% free"
-    }
-} else {
-    Pass "All datastores above ${DsFreeMinPct}% free"
-}
-
-# Stale snapshots
-Write-Host "`n--- Stale Snapshots (>$SnapAgeDays days) ---"
-$staleSnaps = Get-VM | Get-Snapshot -ErrorAction SilentlyContinue |
-    Where-Object { ($now - $_.Created).TotalDays -gt $SnapAgeDays }
-if ($staleSnaps) {
-    $staleSnaps | ForEach-Object {
-        $age = [Math]::Floor(($now - $_.Created).TotalDays)
-        Warn "VM $($_.VM.Name): snapshot '$($_.Name)' is ${age} days old"
-    }
-} else {
-    Pass "No snapshots older than $SnapAgeDays days"
-}
-
-Disconnect-VIServer -Confirm:$false
-if ($exit -eq 0) { Write-Host "RESULT: PASS" -ForegroundColor Green }
-else             { Write-Host "RESULT: FAIL" -ForegroundColor Red }
-exit $exit
+Disconnect-VIServer -Server vc.example.com -Confirm:$false
 ```
 
----
+## Verify
 
-## Change Pre-Check Script (PowerShell/PowerCLI)
-
-Run before any maintenance window. Confirms no disconnected hosts, no inaccessible datastores, no critical alarms, no running migrations, healthy vCenter services, and NTP in sync.
-
-```powershell
-#Requires -Modules VMware.PowerCLI
-# vc_precheck.ps1
-# Usage: pwsh -File vc_precheck.ps1
-# Env vars: VCENTER_HOST, VC_USER, VC_PASS
-
-param(
-    [string]$VCenterHost = $env:VCENTER_HOST,
-    [string]$VCUser      = $env:VC_USER,
-    [string]$VCPass      = $env:VC_PASS
-)
-
-Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false | Out-Null
-$cred = New-Object System.Management.Automation.PSCredential(
-    $VCUser, (ConvertTo-SecureString $VCPass -AsPlainText -Force)
-)
-Connect-VIServer -Server $VCenterHost -Credential $cred -ErrorAction Stop | Out-Null
-
-$exit = 0
-function Go($msg)   { Write-Host "  [GO]    $msg" -ForegroundColor Green }
-function NoGo($msg) { Write-Host "  [NO-GO] $msg" -ForegroundColor Red; $script:exit = 2 }
-
-Write-Host "`n=== vCenter Change Pre-Check: $VCenterHost ===" -ForegroundColor Cyan
-
-$disc = (Get-VMHost | Where-Object { $_.ConnectionState -ne 'Connected' }).Count
-if ($disc -gt 0) { NoGo "$disc host(s) disconnected" } else { Go "All hosts connected" }
-
-$inacc = (Get-Datastore | Where-Object { -not $_.ExtensionData.Summary.Accessible }).Count
-if ($inacc -gt 0) { NoGo "$inacc inaccessible datastore(s)" } else { Go "All datastores accessible" }
-
-$running = Get-Task -Status Running -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -match 'Migrate|vMotion|RelocateVM' }
-if ($running) { NoGo "$($running.Count) migration task(s) in progress" }
-else { Go "No migrations running" }
-
-$ntpBad = Get-VMHost | Where-Object {
-    $ntp = $_ | Get-VMHostNTPServer
-    -not $ntp -or $ntp.Count -eq 0
-}
-if ($ntpBad) { NoGo "$($ntpBad.Count) host(s) have no NTP configured" }
-else { Go "NTP configured on all hosts" }
-
-Disconnect-VIServer -Confirm:$false
-if ($exit -eq 0) { Write-Host "VERDICT: GO" -ForegroundColor Green }
-else             { Write-Host "VERDICT: NO-GO" -ForegroundColor Red }
-exit $exit
-```
-
----
-
-## Incident Triage Script (PowerShell/PowerCLI)
-
-Capture disconnected hosts, inaccessible datastores, powered-off VMs, active alarms, recent tasks with errors, and vCenter service health to a timestamped file.
-
-```powershell
-#Requires -Modules VMware.PowerCLI
-# vc_incident_triage.ps1
-# Usage: pwsh -File vc_incident_triage.ps1
-# Env vars: VCENTER_HOST, VC_USER, VC_PASS
-
-param(
-    [string]$VCenterHost = $env:VCENTER_HOST,
-    [string]$VCUser      = $env:VC_USER,
-    [string]$VCPass      = $env:VC_PASS
-)
-
-Set-PowerCLIConfiguration -InvalidCertificateAction Ignore -Confirm:$false | Out-Null
-$cred = New-Object System.Management.Automation.PSCredential(
-    $VCUser, (ConvertTo-SecureString $VCPass -AsPlainText -Force)
-)
-Connect-VIServer -Server $VCenterHost -Credential $cred -ErrorAction Stop | Out-Null
-
-$TS  = Get-Date -Format "yyyyMMdd_HHmmss"
-$OUT = "vc_triage_${VCenterHost}_${TS}.txt"
-
-function Log($msg) { $msg | Tee-Object -FilePath $OUT -Append }
-
-Log "=== vCenter Incident Triage: $VCenterHost ==="
-Log "Timestamp: $(Get-Date)"
-Log ""
-
-Log "--- Disconnected Hosts ---"
-Get-VMHost | Where-Object { $_.ConnectionState -ne 'Connected' } |
-    Select-Object Name, ConnectionState | Format-Table | Out-String | ForEach-Object { Log $_ }
-
-Log "--- Inaccessible Datastores ---"
-Get-Datastore | Where-Object { -not $_.ExtensionData.Summary.Accessible } |
-    Select-Object Name, Type | Format-Table | Out-String | ForEach-Object { Log $_ }
-
-Log "--- Powered-Off VMs ---"
-Get-VM | Where-Object { $_.PowerState -ne 'PoweredOn' } |
-    Select-Object Name, PowerState, VMHost | Format-Table | Out-String | ForEach-Object { Log $_ }
-
-Log "--- Recent Tasks with Errors ---"
-Get-Task -Status Error -ErrorAction SilentlyContinue | Select-Object -First 20 |
-    Select-Object Name, State, StartTime, FinishTime |
-    Format-Table | Out-String | ForEach-Object { Log $_ }
-
-Log "Triage data saved to: $OUT"
-Disconnect-VIServer -Confirm:$false
-Write-Host "Triage data saved to: $OUT" -ForegroundColor Cyan
-```
+- The number of hosts and VMs is the one that you expect
+- `$global:DefaultVIServers` is empty after you signed out
 
 ---
 
 ## See also
 
-- [vCenter — CLI Reference (PowerCLI & DCLI)](../cli-reference/)
-- [vCenter — Procedures](../procedures/)
-
-## Verify
-
-- **Alarms:** vSphere Client → Home → Alarms — no new critical alarms after the operation
-- **Events:** monitor the vCenter Events view for the affected object for 5 minutes
-- **Health check:** run the morning health-check sequence for the affected product tier
+- [PowerCLI — Scripts](../../powercli/operations/scripts.md)
+- [vCenter — CLI Reference](cli-reference.md)
+- [vCenter — Procedures](procedures.md)

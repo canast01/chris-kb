@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KB site audit — 80 checks.
+KB site audit — 81 checks.
 
 Usage:
     python3 scripts/site_audit.py               # run all checks, print summary
@@ -1953,6 +1953,16 @@ for _p in all_md():
     if '/netapp/' in _p or re.search(r'\bONTAP\b', _t):
         for _c, _r in _ontap_problems(_t):
             warn(issues, f'{os.path.relpath(_p, DOCS)}: {_r}: {_c}')
+
+
+# ── Check 81: esxcli and PowerCLI commands ───────────────────────────────────
+# Found 2026-12-31: PowerCLI options and fields that don't exist (Get-VsanSpaceUsage has no
+# UsedCapacityGB, so the space reports calculated with nothing), and scripts that write to $host.
+issues = check(81, "VMware commands and fields Broadcom doesn't list")
+from vmware_cli_check import problems as _vmware_problems
+for _p in all_md():
+    for _c, _r in _vmware_problems(open(_p, encoding='utf-8').read()):
+        warn(issues, f'{os.path.relpath(_p, DOCS)}: {_r}: {_c}')
 
 
 # ── Report ────────────────────────────────────────────────────────────────────

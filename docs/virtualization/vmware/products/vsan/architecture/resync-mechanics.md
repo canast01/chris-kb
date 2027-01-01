@@ -134,7 +134,7 @@ Read the real numbers in the vSphere Client: **Cluster → Monitor → vSAN → 
 ```powershell
 # PowerCLI capacity check with percentage
 $u = Get-VsanSpaceUsage -Cluster (Get-Cluster "VSAN-LON-01")
-[Math]::Round($u.UsedCapacityGB / $u.TotalCapacityGB * 100, 1)
+[Math]::Round(100 * (1 - $u.FreeSpaceGB / $u.CapacityGB), 1)
 ```
 
 ---

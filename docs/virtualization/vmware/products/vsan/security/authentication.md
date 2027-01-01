@@ -72,7 +72,7 @@ New-VIRole -Name "vSAN-Monitor-RO" -Privilege (Get-VIPrivilege -Id $permissions)
 
 # Assign the role to the monitoring service account on the cluster
 $principal = "EXAMPLE\svc-aria-vcenter"
-Set-VIPermission -Entity (Get-Cluster "VSAN-LON-01") `
+New-VIPermission -Entity (Get-Cluster "VSAN-LON-01") `
                  -Principal $principal `
                  -Role "vSAN-Monitor-RO" `
                  -Propagate $true

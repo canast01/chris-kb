@@ -210,21 +210,16 @@ At the network layer, vCenter management traffic (HTTPS/443) should only be reac
 
 Encrypt all vSAN host-to-host data traffic to prevent packet capture on the vSAN network:
 
-```powershell
-Connect-VIServer <vcenter>
-$config = Get-VsanClusterConfiguration -Cluster (Get-Cluster "VSAN-LON-01")
-Set-VsanClusterConfiguration -Configuration $config -DataInTransitEncryptionEnabled $true
-```
+vSphere Client → Cluster → Configure → vSAN → Services → Data Services → **Data-In-Transit Encryption**
+
+`Set-VsanClusterConfiguration` in PowerCLI has no option for this.
 
 ### Enable Data-at-Rest Encryption
 
 See the Encryption page for full KMS setup. Enable only after KMS is configured and validated:
 
 ```powershell
-Set-VsanClusterConfiguration `
-    -Configuration $config `
-    -EncryptionEnabled $true `
-    -KmsCluster (Get-KeyManagementServer "prod-kms")
+Start-VsanEncryptionConfiguration -Cluster (Get-Cluster "VSAN-LON-01") -EncryptionEnabled $true -KeyProvider "prod-kms"
 ```
 
 ### Disable vSAN iSCSI Target Service (if Not Used)
@@ -247,8 +242,8 @@ Keep vSAN disk format at the current version for each vSAN release. Older disk f
 
 ```powershell
 # Check disk format version
-Get-VsanClusterConfiguration -Cluster (Get-Cluster "VSAN-LON-01") |
-    Select DiskFormatVersion
+Get-VMHost -Location (Get-Cluster "VSAN-LON-01") | Get-VsanDiskGroup | Get-VsanDisk |
+    Select Name, DiskFormatVersion
 ```
 
 Upgrade disk format after cluster upgrades:

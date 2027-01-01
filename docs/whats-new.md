@@ -19,6 +19,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## December 2026
 
+### 2026-12-31 — VMware: PowerCLI and esxcli commands checked
+
+- **Every PowerCLI and `esxcli` command in a code block** was compared with Broadcom's own list. `esxcli` was nearly all right. About 30 PowerCLI lines used options or fields that don't exist. They're fixed, and a new check finds such errors from now on.
+- **vSAN space:** several commands calculated with fields that don't exist, so the result was empty or wrong. See [vSAN procedures](virtualization/vmware/products/vsan/operations/procedures.md).
+- **vSAN encryption and storage policies:** the PowerCLI steps now use the commands that exist. See [vSAN encryption](virtualization/vmware/products/vsan/security/encryption.md).
+- **Scripts replaced** for [vSAN](virtualization/vmware/products/vsan/operations/scripts.md) and [vCenter](virtualization/vmware/products/vcenter/operations/scripts.md). The old ones switched off the certificate check, and one could never run.
+- **Full vSAN datastore:** the page suggested removing a disk to get space back. That makes it worse, so it's [corrected](reference/incident-response/storage-array-full.md).
+
 ### 2026-12-31 — NetApp ONTAP: commands and scripts checked
 
 - **Every ONTAP command on the site** was compared with NetApp's own list. About 30 used options that don't exist. They're fixed, and a new check finds such errors from now on.

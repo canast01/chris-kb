@@ -85,7 +85,7 @@ nslookup vcenter.example.local
 ```bash
 # Verify NTP on the target ESXi host
 esxcli system ntp get
-esxcli system ntp stats
+esxcli system ntp stats get
 # Both NTP sources should show synchronized
 ```
 

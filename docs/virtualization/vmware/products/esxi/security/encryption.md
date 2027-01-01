@@ -67,7 +67,8 @@ vCenter: **Cluster → Configure → vSAN → Services → Encryption → Edit**
 ```powershell
 # Enable vSAN encryption (PowerCLI)
 $cluster = Get-Cluster "CL-PROD"
-Set-VsanClusterConfiguration -Cluster $cluster -EncryptionEnabled $true
+# "prod-kms" is the name of the key provider in vCenter
+Start-VsanEncryptionConfiguration -Cluster $cluster -EncryptionEnabled $true -KeyProvider "prod-kms"
 ```
 
 **Warning**: Enabling vSAN encryption on an existing cluster triggers a full disk reformat. All data is re-written with encryption. Schedule a maintenance window and confirm data is protected by backups before enabling.
@@ -78,10 +79,7 @@ Encrypts vSAN traffic between hosts on the vSAN network. Does not require a KMS.
 
 vCenter: **Cluster → Configure → vSAN → Services → Encryption → In-Transit Encryption → Enable**
 
-```powershell
-# Check in-transit encryption status
-Get-VsanClusterConfiguration -Cluster "CL-PROD" | Select-Object EncryptionEnabled, InTransitEncryptionEnabled
-```
+PowerCLI's `Get-VsanClusterConfiguration` shows only the data-at-rest setting (`EncryptionEnabled`). For data in transit, look in the vSphere Client.
 
 ---
 

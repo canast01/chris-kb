@@ -86,12 +86,9 @@ A single KMS server is a critical single point of failure. Always configure:
 ```powershell
 Connect-VIServer <vcenter>
 $cluster = Get-Cluster "VSAN-LON-01"
-$kmsCluster = Get-KeyManagementServer -Name "prod-kms"
 
-Set-VsanClusterConfiguration `
-    -Configuration (Get-VsanClusterConfiguration -Cluster $cluster) `
-    -EncryptionEnabled $true `
-    -KmsCluster $kmsCluster
+# "prod-kms" is the name of the key provider in vCenter
+Start-VsanEncryptionConfiguration -Cluster $cluster -EncryptionEnabled $true -KeyProvider "prod-kms"
 ```
 
 ### Verify Encryption Status
@@ -107,7 +104,7 @@ vsish -e get /vmkModules/lsom/disks/<disk_uuid>/info | grep encrypt
 ```powershell
 # PowerCLI — verify encryption is enabled
 Get-VsanClusterConfiguration -Cluster (Get-Cluster "VSAN-LON-01") |
-    Select EncryptionEnabled, KmsCluster
+    Select EncryptionEnabled, EncryptionChanging, KeyProvider
 ```
 
 ---
@@ -123,17 +120,9 @@ Data-in-transit encryption can be enabled independently of D@RE and does not req
 1. vSphere Client → Cluster → Configure → vSAN → Services → Data Services
 2. Enable **vSAN Data-In-Transit Encryption** → click Apply.
 
-### Enable via PowerCLI
+### With PowerCLI
 
-```powershell
-Connect-VIServer <vcenter>
-$cluster = Get-Cluster "VSAN-LON-01"
-$config = Get-VsanClusterConfiguration -Cluster $cluster
-
-Set-VsanClusterConfiguration `
-    -Configuration $config `
-    -DataInTransitEncryptionEnabled $true
-```
+`Set-VsanClusterConfiguration` **has no option** for this in [Broadcom's list](https://developer.broadcom.com/powercli/latest/vmware.vimautomation.storage/commands/set-vsanclusterconfiguration). Use the vSphere Client.
 
 ### Verify In-Transit Encryption
 

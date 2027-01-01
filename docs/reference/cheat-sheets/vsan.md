@@ -27,7 +27,7 @@ esxcli vsan storage add -s <cache_naa> -d <cap_naa>   # add disk group
 
 # Objects and components
 esxcli vsan debug object list                  # all objects: health, policy compliance
-esxcli vsan debug component list               # component placement per disk
+esxcli vsan debug object list -u <object_uuid> # one object, with its components and where they are
 
 # Health
 esxcli vsan health cluster get                 # overall cluster health summary

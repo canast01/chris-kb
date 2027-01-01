@@ -837,10 +837,10 @@ Host Profiles enforce a standardised ESXi configuration baseline across all host
 
 ```powershell
 # PowerCLI — check compliance for all hosts in a cluster
-$profile = Get-VMHostProfile -Name "prod-esxi-baseline-2026"
+# It tests each host against the profile that's attached to it
 $cluster = Get-Cluster "Production-Cluster"
-Test-VMHostProfileCompliance -VMHost (Get-VMHost -Location $cluster) -VMHostProfile $profile |
-  Select-Object VMHost, ComplianceStatus, IncomplianceDescription | Format-Table -AutoSize
+Test-VMHostProfileCompliance -VMHost (Get-VMHost -Location $cluster) |
+  Select-Object VMHost, VMHostProfile, IncomplianceElementList | Format-List
 ```
 
 ### Step 4 — Remediate Non-Compliant Hosts

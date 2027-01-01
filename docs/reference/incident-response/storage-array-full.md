@@ -227,18 +227,12 @@ volume snapshot autodelete show -vserver SVM -volume vol_name
 
 ```powershell
 # Check vSAN datastore capacity
-Get-VsanView -Id "VsanSpaceReportSystem-vsan-space-report-system" |
-  Invoke-Method -MethodName "VsanQuerySpaceUsage" -Arguments @{cluster=(Get-Cluster "ClusterName").Id}
+Get-VsanSpaceUsage -Cluster (Get-Cluster "ClusterName") | Select-Object CapacityGB, FreeSpaceGB
 ```
 
 **vSAN slack space rule:** vSAN requires at least 30% free (slack space) to rebuild after disk failure. If below 30%, DO NOT add more VMs — resolve space first.
 
-To decommission a disk and return its space:
-
-```powershell
-# Evacuate disk first, then remove
-Set-VMHostDisk -Disk (Get-VMHostDisk -VMHost $vmhost | Where-Object {$_.ScsiLun -eq "naa.xxx"}) -Evacuate
-```
+**Don't remove a disk to get space back.** It makes the vSAN datastore smaller, and vSAN must first copy the disk's data to the others, which are full too. Delete or move data, or add disks or a host.
 
 ---
 

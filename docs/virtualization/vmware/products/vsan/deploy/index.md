@@ -154,7 +154,7 @@ esxcli system ntp set -e yes
 
 # Verify NTP
 esxcli system ntp get
-esxcli system ntp stats
+esxcli system ntp stats get
 
 # Confirm hostname
 esxcli system hostname get
@@ -367,36 +367,24 @@ Connect-VIServer <vcenter>
 
 # FTT=1 RAID-5 (4+ nodes) — general workloads
 New-SpbmStoragePolicy -Name "VSAN-T2-FTT1-RAID5" `
-    -AnyOfRuleSets @(
-        New-SpbmRuleSet -AllOfRules @(
-            New-SpbmRule -AnyOfCapabilities @(
-                New-SpbmCapability -Name "VSAN.hostFailuresToTolerate" -Value 1),
-            New-SpbmRule -AnyOfCapabilities @(
-                New-SpbmCapability -Name "VSAN.replicaPreference" -Value "RAID-5")
-        )
-    )
+    -AnyOfRuleSets (New-SpbmRuleSet -AllOfRules @(
+    (New-SpbmRule -Capability (Get-SpbmCapability -Name "VSAN.hostFailuresToTolerate") -Value 1),
+    (New-SpbmRule -Capability (Get-SpbmCapability -Name "VSAN.replicaPreference") -Value "RAID-5/6 (Erasure Coding) - Capacity")
+))
 
 # FTT=2 RAID-6 (6+ nodes) — Tier-1 databases
 New-SpbmStoragePolicy -Name "VSAN-T1-FTT2-RAID6" `
-    -AnyOfRuleSets @(
-        New-SpbmRuleSet -AllOfRules @(
-            New-SpbmRule -AnyOfCapabilities @(
-                New-SpbmCapability -Name "VSAN.hostFailuresToTolerate" -Value 2),
-            New-SpbmRule -AnyOfCapabilities @(
-                New-SpbmCapability -Name "VSAN.replicaPreference" -Value "RAID-6")
-        )
-    )
+    -AnyOfRuleSets (New-SpbmRuleSet -AllOfRules @(
+    (New-SpbmRule -Capability (Get-SpbmCapability -Name "VSAN.hostFailuresToTolerate") -Value 2),
+    (New-SpbmRule -Capability (Get-SpbmCapability -Name "VSAN.replicaPreference") -Value "RAID-5/6 (Erasure Coding) - Capacity")
+))
 
 # FTT=1 RAID-1 (3 nodes minimum) — dev/test
 New-SpbmStoragePolicy -Name "VSAN-DEV-FTT1-RAID1" `
-    -AnyOfRuleSets @(
-        New-SpbmRuleSet -AllOfRules @(
-            New-SpbmRule -AnyOfCapabilities @(
-                New-SpbmCapability -Name "VSAN.hostFailuresToTolerate" -Value 1),
-            New-SpbmRule -AnyOfCapabilities @(
-                New-SpbmCapability -Name "VSAN.replicaPreference" -Value "RAID-1")
-        )
-    )
+    -AnyOfRuleSets (New-SpbmRuleSet -AllOfRules @(
+    (New-SpbmRule -Capability (Get-SpbmCapability -Name "VSAN.hostFailuresToTolerate") -Value 1),
+    (New-SpbmRule -Capability (Get-SpbmCapability -Name "VSAN.replicaPreference") -Value "RAID-1 (Mirroring) - Performance")
+))
 ```
 
 ### Enable vSAN Performance Service

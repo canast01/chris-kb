@@ -51,7 +51,7 @@ Get-VM | Select-Object Name, PowerState, NumCpu, MemoryGB, VMHost | Format-Table
 # Power operations
 Start-VM -VM <name>
 Stop-VM -VM <name> -Confirm:$false
-Shutdown-VMGuest -VM <name> -Confirm:$false
+Stop-VMGuest -VM <name> -Confirm:$false      # clean shutdown, needs VMware Tools
 Restart-VM -VM <name> -Confirm:$false
 
 # VM configuration

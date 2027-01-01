@@ -65,7 +65,7 @@ clear -> retire: "Yes  "
 
 ```bash
 # Verify vSAN health before starting
-esxcli vsan health cluster list --cluster-name <cluster>
+esxcli vsan health cluster list   # on a host of the cluster
 
 # Confirm vCenter version
 Get-PowerCLIVersion   # PowerCLI

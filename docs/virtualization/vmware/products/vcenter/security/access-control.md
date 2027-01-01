@@ -188,9 +188,9 @@ Get-VIPermission | Where-Object { $_.Role -eq "Admin" } |
     Select-Object Entity, Principal, IsGroup, Propagate |
     Format-Table -AutoSize
 
-# Identify users with global permissions
-Get-VIPermission -Global | Select-Object Principal, Role, IsGroup
 ```
+
+**Global permissions** aren't in this list, and `Get-VIPermission` has no option for them. Look in the vSphere Client: **Administration → Access Control → Global Permissions**.
 
 ---
 

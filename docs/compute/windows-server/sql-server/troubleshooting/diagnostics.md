@@ -235,11 +235,10 @@ Get-WinEvent -FilterHashtable @{ LogName = 'Application', 'System'; StartTime = 
   Export-Csv C:\Temp\app-eventlog-$(Get-Date -Format yyyyMMdd).csv
 
 # SQL Server ERRORLOG files
-Copy-Item "$(sqlcmd -Q 'SELECT SERVERPROPERTY(''ErrorLogFileName'')' -h -1 -W | Out-String | Trim())" `
-  C:\Temp\ -Force
-# Simpler: find via SQL
-# SELECT SERVERPROPERTY('ErrorLogFileName')
-# Then copy from the returned path
+$q = "SET NOCOUNT ON; SELECT CONVERT(nvarchar(512), SERVERPROPERTY('ErrorLogFileName'))"
+$log = "$(sqlcmd -h -1 -W -Q $q | Select-Object -First 1)".Trim()
+$log                                     # check the path first
+Copy-Item -LiteralPath $log -Destination C:\Temp\ -Force
 ```
 
 ```sql
