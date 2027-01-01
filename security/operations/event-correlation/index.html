@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Put events from many systems on one timeline: which system depends on which, and where each one keeps its logs.">
+        <meta name="description" content="Put events from many systems on one timeline to find what happened first, with commands for each system.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Event Correlation", "url": "https://chrisanastasiadis.com/security/operations/event-correlation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Put events from many systems on one timeline: which system depends on which, and where each one keeps its logs.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Event Correlation", "url": "https://chrisanastasiadis.com/security/operations/event-correlation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Put events from many systems on one timeline to find what happened first, with commands for each system.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Event Correlation - Chris KB" />
-<meta property="og:description" content="Put events from many systems on one timeline: which system depends on which, and where each one keeps its logs." />
+<meta property="og:description" content="Put events from many systems on one timeline to find what happened first, with commands for each system." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/operations/event-correlation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/operations/event-correlation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Event Correlation - Chris KB" />
-<meta property="twitter:description" content="Put events from many systems on one timeline: which system depends on which, and where each one keeps its logs." />
+<meta property="twitter:description" content="Put events from many systems on one timeline to find what happened first, with commands for each system." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/operations/event-correlation/index.png" />
 </head>
   
@@ -6871,7 +6871,7 @@
 
     
     <a href="../log-retention/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">Log Retention Policy</span>
+      <span class="kb-topnav__title">Log Retention</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -6905,74 +6905,161 @@
 
 <h1 id="event-correlation">Event Correlation<a class="headerlink" href="#event-correlation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Put events from many systems on one timeline: which system depends on which, and where each one keeps its logs.</p>
+<p>Several systems show errors at the same time? Put all events on one timeline. The first unusual one is often the cause.</p>
+<p><em>Applies to: Linux, Windows, VMware, NetApp, Cisco and Brocade</em></p>
 </div>
 <p><img alt="Event Correlation diagram: Collect the logs of all systems, Bring them to one time zone, Sort by time, Find the first unusual event" src="kroki-generated-b496534d-4172-3322-ad11-96dd1033c89a.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> use your own account, with only the access you need</li>
-<li><strong>Timing:</strong> some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes</li>
-<li><strong>Not at the same time:</strong> no upgrade or data move is running on the same systems</li>
-<li><strong>Notes:</strong> save what you see before and after</li>
+<li><strong>Access:</strong> permission to read logs. You don't need to change anything</li>
+<li><strong>Is it an attack?</strong> Then stop here, and follow <a href="../../incident-handling/">Incident Handling</a>. Copy logs before anyone restarts a system</li>
+<li><strong>Time window:</strong> when was the first complaint? Start 30 minutes earlier</li>
 </ul>
-<hr />
-<h2 id="dependency-map-template">Dependency Map (template)<a class="headerlink" href="#dependency-map-template" title="Permanent link">&para;</a></h2>
-<p>Document for each critical service:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Service: ERP Application
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  → App server: app01, app02
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>      → Database: db01 (Oracle)
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>          → Storage: ONTAP SVM prod-svm, volume erp-data
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>              → SAN fabric: MDS-A, MDS-B, Zone: erp_zone
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>      → Load balancer: F5-prod VIP 10.10.10.100
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  → Auth: AD domain controllers dc01, dc02
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  → DNS: 10.10.10.53
-</code></pre></div>
-<h2 id="cross-platform-log-locations">Cross-Platform Log Locations<a class="headerlink" href="#cross-platform-log-locations" title="Permanent link">&para;</a></h2>
+<h2 id="1-check-the-clocks">1. Check the Clocks<a class="headerlink" href="#1-check-the-clocks" title="Permanent link">&para;</a></h2>
+<p>A clock that's 3 minutes wrong turns cause and effect around.</p>
 <table>
 <thead>
 <tr>
 <th>System</th>
-<th>Log location</th>
+<th>Command</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Linux OS</td>
-<td><code>/var/log/messages</code>, <code>/var/log/syslog</code>, <code>journalctl</code></td>
+<td>Linux</td>
+<td><code>timedatectl</code> and <code>chronyc tracking</code></td>
 </tr>
 <tr>
 <td>Windows</td>
-<td>Event Viewer: System, Application, Security</td>
+<td><code>w32tm /query /status</code></td>
+</tr>
+<tr>
+<td>ESXi</td>
+<td><code>esxcli system time get</code></td>
 </tr>
 <tr>
 <td>ONTAP</td>
-<td>EMS: <code>event log show -severity error</code></td>
+<td><code>cluster date show</code></td>
 </tr>
 <tr>
-<td>VMware</td>
-<td><code>/var/log/vmkernel.log</code>, vCenter Events</td>
-</tr>
-<tr>
-<td>Cisco NX-OS</td>
-<td><code>show logging last 100</code></td>
-</tr>
-<tr>
-<td>Brocade FOS</td>
-<td><code>errShow</code></td>
+<td>Cisco</td>
+<td><code>show clock</code></td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p>Write down the difference for each system. ESXi writes its logs in <strong>UTC</strong>. Many others use local time.</p>
+<h2 id="2-collect-the-logs">2. Collect the Logs<a class="headerlink" href="#2-collect-the-logs" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux</td>
+<td><code>journalctl --utc --since '&lt;date&gt; 08:00' --until '&lt;date&gt; 10:00' -p warning</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>See below</td>
+</tr>
+<tr>
+<td>ESXi</td>
+<td><code>/var/run/log/vmkernel.log</code> and <code>vobd.log</code></td>
+</tr>
+<tr>
+<td>vCenter</td>
+<td><em>Monitor → Events</em> on the object</td>
+</tr>
+<tr>
+<td>ONTAP</td>
+<td><code>event log show -severity &lt;=ERROR</code></td>
+</tr>
+<tr>
+<td>Cisco NX-OS</td>
+<td><code>show logging last 200</code></td>
+</tr>
+<tr>
+<td>Brocade</td>
+<td><code>errdump</code></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">$from</span> <span class="p">=</span> <span class="nb">Get-Date</span> <span class="s1">'2026-12-01 08:00'</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">'System'</span><span class="p">,</span> <span class="s1">'Application'</span><span class="p">;</span> <span class="n">Level</span> <span class="p">=</span> <span class="n">1</span><span class="p">,</span> <span class="n">2</span><span class="p">,</span> <span class="n">3</span><span class="p">;</span> <span class="n">StartTime</span> <span class="p">=</span> <span class="nv">$from</span><span class="p">;</span> <span class="n">EndTime</span> <span class="p">=</span> <span class="nv">$from</span><span class="p">.</span><span class="n">AddHours</span><span class="p">(</span><span class="n">2</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="nb">Sort-Object</span> <span class="n">TimeCreated</span> <span class="p">|</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="nb">Select-Object</span> <span class="p">@{</span> <span class="n">N</span> <span class="p">=</span> <span class="s1">'UTC'</span><span class="p">;</span> <span class="n">E</span> <span class="p">=</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">TimeCreated</span><span class="p">.</span><span class="n">ToUniversalTime</span><span class="p">().</span><span class="n">ToString</span><span class="p">(</span><span class="s1">'s'</span><span class="p">)</span> <span class="p">}</span> <span class="p">},</span> <span class="n">ProviderName</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
+</code></pre></div>
+<p>A central log server makes this much easier. You then search all systems at once.</p>
+<h2 id="3-make-the-timeline">3. Make the Timeline<a class="headerlink" href="#3-make-the-timeline" title="Permanent link">&para;</a></h2>
+<p>One line for each event. Also add changes, restarts and jobs:</p>
+<table>
+<thead>
+<tr>
+<th>Time (UTC)</th>
+<th>System</th>
+<th>Event</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>08:01:10</td>
+<td>Switch A</td>
+<td>Port 12 down</td>
+<td>Log</td>
+</tr>
+<tr>
+<td>08:01:12</td>
+<td>ESXi 3</td>
+<td>Path to storage lost</td>
+<td><code>vobd.log</code></td>
+</tr>
+<tr>
+<td>08:02:40</td>
+<td>Database</td>
+<td>Write took 30 seconds</td>
+<td>Application log</td>
+</tr>
+<tr>
+<td>08:05:00</td>
+<td>Users</td>
+<td>"It's slow"</td>
+<td>Service desk</td>
+</tr>
+</tbody>
+</table>
+<p>Here, the switch port comes first and explains the rest.</p>
+<h2 id="4-find-the-cause">4. Find the Cause<a class="headerlink" href="#4-find-the-cause" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Take the <strong>first</strong> unusual event. Does it explain all later ones?</li>
+<li>What do the broken systems have in common, and what do the healthy ones <strong>not</strong> have? It may be a switch, a storage system, a domain controller or an update.</li>
+<li>Look at the change calendar for the hours before.</li>
+<li>Prove it. "At the same time" isn't a proof. Look for a log line that connects the two, or test it.</li>
+</ol>
+<h2 id="know-what-depends-on-what">Know What Depends on What<a class="headerlink" href="#know-what-depends-on-what" title="Permanent link">&para;</a></h2>
+<p>For each important service, write this down <strong>before</strong> something breaks:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Service:      Shop
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Servers:      app01, app02 (cluster CL-PROD)
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Database:     db01, on volume shop_data
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Storage path: switch A port 12, switch B port 12
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Needs:        DNS, domain controllers dc01 and dc02, load balancer
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Owner:        &lt;team&gt;, &lt;phone&gt;
+</code></pre></div>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>All events are on <strong>one</strong> timeline, in the same time zone</li>
-<li>The cause you found explains <strong>all</strong> of them, and it came first</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All events are on <strong>one</strong> timeline, in the same time zone</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The cause came first, and it explains <strong>all</strong> of them</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You have a proof, not only the same time</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The timeline is saved with the ticket</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../log-retention/">Security Operations — Log Retention</a></li>
 <li><a href="../runbooks/">Security Operations — Runbooks</a></li>
-<li><a href="../../troubleshooting/authentication-failures/">Security — Authentication Failures</a></li>
+<li><a href="../../../virtualization/vmware/operations/runbooks/evidence-collection/">Collect evidence in VMware</a></li>
 </ul>
 
 
@@ -6996,7 +7083,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:11:28 UTC"><span class="timeago" datetime="2027-01-01T05:11:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:11:28 UTC">2027-01-01</span>
   </span>
 
     
@@ -7044,7 +7131,7 @@
 
     
     <a href="../log-retention/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">Log Retention Policy</span>
+      <span class="kb-topnav__title">Log Retention</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -7063,7 +7150,7 @@
     </a>
 
     
-    <a href="../log-retention/" class="kb-mobile-nav__btn" title="Next: Log Retention Policy">
+    <a href="../log-retention/" class="kb-mobile-nav__btn" title="Next: Log Retention">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -7102,13 +7189,13 @@
         
         
           
-          <a href="../log-retention/" class="md-footer__link md-footer__link--next" aria-label="Next: Log Retention Policy">
+          <a href="../log-retention/" class="md-footer__link md-footer__link--next" aria-label="Next: Log Retention">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Log Retention Policy
+                Log Retention
               </div>
             </div>
             <div class="md-footer__button md-icon">

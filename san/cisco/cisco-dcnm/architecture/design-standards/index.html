@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Rules for running Cisco DCNM until you replace it, and for the MDS switches that it manages.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Cisco DCNM — Design Standards - Chris KB</title>
+        <title>Cisco DCNM — Standards - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Design Standards", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-31", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cisco DCNM — Standards", "url": "https://chrisanastasiadis.com/san/cisco/cisco-dcnm/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Rules for running Cisco DCNM until you replace it, and for the MDS switches that it manages.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Cisco DCNM — Design Standards - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="Cisco DCNM — Standards - Chris KB" />
+<meta property="og:description" content="Rules for running Cisco DCNM until you replace it, and for the MDS switches that it manages." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/architecture/design-standards.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/san/cisco/cisco-dcnm/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Cisco DCNM — Design Standards - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="Cisco DCNM — Standards - Chris KB" />
+<meta property="twitter:description" content="Rules for running Cisco DCNM until you replace it, and for the MDS switches that it manages." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/cisco/cisco-dcnm/architecture/design-standards.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#cisco-dcnm-design-standards" class="md-skip">
+        <a href="#cisco-dcnm-standards" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Cisco DCNM — Design Standards
+              Cisco DCNM — Standards
             
           </span>
         </div>
@@ -1956,7 +1956,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco DCNM — Design Standards
+    Cisco DCNM — Standards
   
 
     
@@ -1974,7 +1974,7 @@
   <span class="md-ellipsis">
     
   
-    Cisco DCNM — Design Standards
+    Cisco DCNM — Standards
   
 
     
@@ -1998,6 +1998,28 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#until-you-replace-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Until You Replace It
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rules-for-the-switches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rules for the Switches
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
@@ -7553,22 +7575,95 @@
   
 
 
-<h1 id="cisco-dcnm-design-standards">Cisco DCNM — Design Standards<a class="headerlink" href="#cisco-dcnm-design-standards" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Cisco MDS / NX-OS</em></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On each MDS switch (NX-OS CLI)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>zone<span class="w"> </span>default-zone<span class="w"> </span>permit<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Expected after setting deny:</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>no<span class="w"> </span>zone<span class="w"> </span>default-zone<span class="w"> </span>permit<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Verify:</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>show<span class="w"> </span>zone<span class="w"> </span>status<span class="w"> </span>vsan<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Mode: Basic, Default-zone: deny</span>
+<h1 id="cisco-dcnm-standards">Cisco DCNM — Standards<a class="headerlink" href="#cisco-dcnm-standards" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>Rules for DCNM until you replace it, and for the switches that it manages.</p>
+<p><em>Applies to: Cisco DCNM 11.5 (no longer supported) with MDS switches</em></p>
+</div>
+<div class="admonition danger">
+<p class="admonition-title">DCNM is no longer supported</p>
+<p>Cisco ended support for DCNM 11.5 on <strong>30 April 2026</strong>. There are no more security fixes. Plan the move to <a href="../../../nexus-dashboard/">Nexus Dashboard</a>.</p>
+</div>
+<h2 id="until-you-replace-it">Until You Replace It<a class="headerlink" href="#until-you-replace-it" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Only reachable from the management network</td>
+<td>It gets no security fixes any more</td>
+</tr>
+<tr>
+<td>No new switches or features</td>
+<td>You'd have to move them again soon</td>
+</tr>
+<tr>
+<td>A backup each week, stored on another system</td>
+<td>You need it for the move. See <a href="../../operations/backup-restore/">Backup &amp; Restore</a></td>
+</tr>
+<tr>
+<td>Save the switch settings separately</td>
+<td>DCNM isn't a backup of the switches</td>
+</tr>
+<tr>
+<td>Users come from a central login, one account per person</td>
+<td>You can see who changed what</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The switches don't need DCNM to work.</strong> If it fails, servers still reach their storage. You then manage the switches on the command line.</p>
+<h2 id="rules-for-the-switches">Rules for the Switches<a class="headerlink" href="#rules-for-the-switches" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two separate fabrics</td>
+<td>A and B, never connected with each other</td>
+</tr>
+<tr>
+<td>VSANs</td>
+<td>Different numbers in A and B, for example 10 and 20. Don't use VSAN 1 for data</td>
+</tr>
+<tr>
+<td>Zones</td>
+<td>One server port with the storage ports it needs</td>
+</tr>
+<tr>
+<td>Zoning mode</td>
+<td>Enhanced. Only one person can then change zones at a time</td>
+</tr>
+<tr>
+<td>Default zone</td>
+<td>Deny</td>
+</tr>
+<tr>
+<td>Names</td>
+<td>Device aliases, with the same pattern everywhere</td>
+</tr>
+</tbody>
+</table>
+<p>Check the default zone:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>show zone status vsan 10
 </code></pre></div>
-<hr />
+<p>It should say <code>default-zone: deny</code>. If it says <code>permit</code>, all devices without a zone can see each other.</p>
+<div class="admonition warning">
+<p class="admonition-title">Changing it can cut off servers</p>
+<p><code>no zone default-zone permit vsan 10</code> sets it to deny. First make sure that every device is in a zone. Change fabric A, check all servers, and only then change fabric B.</p>
+</div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Cisco Dcnm — How It Works</a></li>
-<li><a href="../integrations/">Cisco Dcnm — Integrations</a></li>
-<li><a href="../../deploy/">Cisco Dcnm — Deploy</a></li>
+<li><a href="../how-it-works/">Cisco DCNM — How It Works</a></li>
+<li><a href="../../../mds/architecture/design-standards/">Cisco MDS — Standards</a></li>
+<li><a href="../../../nexus-dashboard/">Nexus Dashboard</a></li>
 </ul>
 
 
@@ -7592,7 +7687,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:11:28 UTC"><span class="timeago" datetime="2027-01-01T05:11:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:11:28 UTC">2027-01-01</span>
   </span>
 
     

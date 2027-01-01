@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Security platform troubleshooting — certificate validation failures, CyberArk vault connectivity, Venafi policy errors, MFA authentication issues, and SIEM connectivity problems.">
+        <meta name="description" content="First steps for login, certificate, CyberArk, Duo, Kerberos and log server problems.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Security — Troubleshooting", "url": "https://chrisanastasiadis.com/security/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Security platform troubleshooting — certificate validation failures, CyberArk vault connectivity, Venafi policy errors, MFA authentication issues, and SIEM connectivity problems.", "dateModified": "2027-01-01", "datePublished": "2026-06-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Security — Troubleshooting", "url": "https://chrisanastasiadis.com/security/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "First steps for login, certificate, CyberArk, Duo, Kerberos and log server problems.", "dateModified": "2027-01-01", "datePublished": "2026-06-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Security — Troubleshooting - Chris KB" />
-<meta property="og:description" content="Security platform troubleshooting — certificate validation failures, CyberArk vault connectivity, Venafi policy errors, MFA authentication issues, and SIEM connectivity problems." />
+<meta property="og:description" content="First steps for login, certificate, CyberArk, Duo, Kerberos and log server problems." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Security — Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="Security platform troubleshooting — certificate validation failures, CyberArk vault connectivity, Venafi policy errors, MFA authentication issues, and SIEM connectivity problems." />
+<meta property="twitter:description" content="First steps for login, certificate, CyberArk, Duo, Kerberos and log server problems." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/troubleshooting/index.png" />
 </head>
   
@@ -6749,107 +6749,171 @@
 
 <h1 id="security-troubleshooting">Security — Troubleshooting<a class="headerlink" href="#security-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Security platform troubleshooting — certificate validation failures, CyberArk vault connectivity, Venafi policy errors, MFA authentication issues, and SIEM connectivity problems.</p>
+<p>First steps when a login, a certificate, the password vault, Duo or the log server doesn't work.</p>
+<p><em>Applies to: Active Directory, TLS, CyberArk and Duo</em></p>
 </div>
+<p><img alt="Security — Troubleshooting diagram: What fails?, Login, Certificate, Password vault, Logs are missing" src="kroki-generated-6735e18a-35de-3b31-95e3-05937f611283.svg" /></p>
 <div class="kb-grid kb-grid-1">
-<a class="kb-card" href="authentication-failures/"><strong>Authentication Failures</strong><span>AD, Kerberos, LDAP, certificate, and MFA authentication failure diagnosis and resolution.</span></a>
+<a class="kb-card" href="authentication-failures/"><strong>Authentication Failures</strong><span>Logins with Active Directory, Kerberos, LDAP, certificates and MFA, step by step.</span></a>
 </div>
 
-<h2 id="symptom-index">Symptom Index<a class="headerlink" href="#symptom-index" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Don't switch the protection off to test</p>
+<p>Turning off MFA, certificate checks or the firewall "for a moment" is how many attacks begin. If you must, get approval, do it for one account or one server, and write down when it goes back on.</p>
+</div>
+<h2 id="where-to-start">Where to Start<a class="headerlink" href="#where-to-start" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Component</th>
-<th>First steps</th>
+<th>What you see</th>
+<th>First step</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Certificate not trusted</td>
-<td>PKI / TLS</td>
-<td>Check chain, expiry, CA trust store</td>
+<td>Nobody can log in</td>
+<td>Domain controllers, DNS, and the time. See <a href="#kerberos">Kerberos</a></td>
 </tr>
 <tr>
-<td>CyberArk account locked</td>
-<td>CyberArk</td>
-<td>Check CPM log; check max allowed requests</td>
+<td>One person can't log in</td>
+<td>Is the account locked, disabled, or has the password ended?</td>
 </tr>
 <tr>
-<td>Venafi policy violation error</td>
-<td>Venafi</td>
-<td>Check policy zone; verify CSR attributes</td>
+<td><em>Certificate not trusted</em></td>
+<td>See <a href="#certificates">Certificates</a></td>
 </tr>
 <tr>
-<td>MFA push not arriving</td>
-<td>MFA / Duo</td>
-<td>Check Duo proxy; verify user enrolled</td>
+<td>CyberArk doesn't change a password</td>
+<td>See <a href="#cyberark">CyberArk</a></td>
 </tr>
 <tr>
-<td>LDAP bind failing</td>
-<td>Identity</td>
-<td><code>ldapsearch</code> test; check svc account password</td>
+<td>No Duo message on the phone</td>
+<td>See <a href="#duo">Duo</a></td>
 </tr>
 <tr>
-<td>SIEM not receiving logs</td>
-<td>SIEM</td>
-<td>Check syslog forwarding; firewall UDP/514 or TCP/514</td>
-</tr>
-<tr>
-<td>Kerberos auth fails</td>
-<td>AD / DNS</td>
-<td>Check NTP sync; <code>klist -e</code>; check SPN</td>
+<td>The log server gets nothing</td>
+<td>See <a href="#logs">Logs</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="tls-certificate-failures">TLS / Certificate Failures<a class="headerlink" href="#tls-certificate-failures" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check certificate chain</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>host:443<span class="w"> </span>-servername<span class="w"> </span>host.example.com<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'verify|subject|issuer|Cipher|Protocol'</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Check expiry</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates<span class="w"> </span>-in<span class="w"> </span>/etc/ssl/certs/cert.crt
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Check if CA in trust store</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>openssl<span class="w"> </span>verify<span class="w"> </span>-CAfile<span class="w"> </span>/etc/ssl/certs/ca-certificates.crt<span class="w"> </span>cert.crt
+<h2 id="certificates">Certificates<a class="headerlink" href="#certificates" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;host&gt;<span class="w"> </span>-showcerts<span class="w"> </span>&lt;/dev/null
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>&lt;certificate&gt;.crt<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-dates<span class="w"> </span>-ext<span class="w"> </span>subjectAltName
 </code></pre></div>
-<p><strong>Expected output:</strong> Chain check shows <code>verify return:1</code> for each cert in the chain and <code>Verification: OK</code> at the end. <code>openssl verify</code> returns <code>cert.crt: OK</code>. Absence of <code>OK</code> or presence of <code>verify error:num=</code> indicates a chain or trust store problem.</p>
-<p>See <a href="../../networking/protocols/tls/troubleshooting/">TLS Troubleshooting</a> for detailed steps.</p>
-<h2 id="cyberark-vault-connectivity">CyberArk Vault Connectivity<a class="headerlink" href="#cyberark-vault-connectivity" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Test vault reachability (port 1858)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>vault.corp.local<span class="w"> </span><span class="m">1858</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Test CPM → target account</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Review: PrivateArk → Monitoring → Last PM Action log</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Verify CPM service running</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>sc<span class="w"> </span>query<span class="w"> </span>CyberArk_CPM<span class="w">   </span><span class="c1"># Windows</span>
+<table>
+<thead>
+<tr>
+<th><code>Verify return code</code></th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0 (ok)</code></td>
+<td>All good</td>
+</tr>
+<tr>
+<td><code>10 (certificate has expired)</code></td>
+<td>Renew it</td>
+</tr>
+<tr>
+<td><code>20</code> or <code>21</code></td>
+<td>The server doesn't send the certificate in the middle, or your computer doesn't trust the root</td>
+</tr>
+<tr>
+<td><code>18</code> or <code>19</code></td>
+<td>Self-signed</td>
+</tr>
+</tbody>
+</table>
+<p>If the name is wrong, the browser complains although <code>openssl</code> says <code>ok</code>. Compare the name with <code>subjectAltName</code>. More in <a href="../../networking/protocols/tls/troubleshooting/">TLS — Troubleshooting</a>.</p>
+<h2 id="cyberark">CyberArk<a class="headerlink" href="#cyberark" title="Permanent link">&para;</a></h2>
+<p>On the server with the problem, for example the CPM:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Test-NetConnection</span> <span class="p">&lt;</span><span class="n">vault</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">1858</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-Service</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">DisplayName</span> <span class="o">-Match</span> <span class="s1">'CyberArk|Idira'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">DisplayName</span><span class="p">,</span> <span class="n">Status</span>
 </code></pre></div>
-<p><strong>Expected output:</strong> <code>nc</code> returns <code>Connection to vault.corp.local port 1858 [tcp] succeeded</code>. <code>sc query CyberArk_CPM</code> shows <code>STATE: 4 RUNNING</code>. If connection refused, check firewall rule for TCP 1858 between the CPM server and the Vault.</p>
-<h2 id="mfa-duo-troubleshooting">MFA / Duo Troubleshooting<a class="headerlink" href="#mfa-duo-troubleshooting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Symptom: User not receiving push
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Check:
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>1. Mobile app connectivity (iOS/Android not blocked by corporate MDM)
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>2. Duo Authentication Proxy: tail /var/log/duo/authproxy.log
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>3. User enrolled: Duo Admin Panel → Users → search user
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>4. Failopen vs failclosed: check duoproxy.cfg fail_mode
+<p>All services should be <code>Running</code>. Then see <a href="../products/cyberark/troubleshooting/common-issues/">CyberArk — Common Issues</a>. It has the log files for each part.</p>
+<h2 id="duo">Duo<a class="headerlink" href="#duo" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Does the person have a phone in the <em>Duo Admin Panel</em>, under <em>Users</em>? What does the <em>Authentication Log</em> say?</li>
+<li>If other people can log in, the phone has no network. A code from the app works without one.</li>
+<li>If nobody can log in, check the Authentication Proxy:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Linux</th>
+<th>Windows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Log</td>
+<td><code>/opt/duoauthproxy/log/authproxy.log</code></td>
+<td><code>C:\Program Files\Duo Security Authentication Proxy\log\authproxy.log</code></td>
+</tr>
+<tr>
+<td>Test</td>
+<td><code>/opt/duoauthproxy/bin/authproxy_connectivity_tool</code></td>
+<td><code>authproxy_connectivity_tool.exe</code>, in the folder <code>bin</code></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">What if Duo can't be reached?</p>
+<p>In <code>authproxy.cfg</code>, <code>failmode=safe</code> is the <strong>default</strong>. It lets people in <strong>with only their password</strong>. <code>failmode=secure</code> lets nobody in. Choose on purpose, and write it down (<a href="https://help.duo.com/s/article/2215">Duo</a>).</p>
+</div>
+<h2 id="kerberos">Kerberos<a class="headerlink" href="#kerberos" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>timedatectl
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>klist<span class="w"> </span>-e
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>kinit<span class="w"> </span>&lt;user&gt;@&lt;REALM&gt;
 </code></pre></div>
-<h2 id="kerberos-authentication-failures">Kerberos Authentication Failures<a class="headerlink" href="#kerberos-authentication-failures" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check time sync (&lt; 5 min drift required)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>date<span class="p">;</span><span class="w"> </span>ntpq<span class="w"> </span>-pn
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>timedatectl<span class="w"> </span>status
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># List current Kerberos tickets</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>klist<span class="w"> </span>-e
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Test kinit</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>kinit<span class="w"> </span>username@CORP.LOCAL
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>klist
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># Check SPN</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>setspn<span class="w"> </span>-L<span class="w"> </span>hostname<span class="w">   </span><span class="c1"># Windows</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldap://dc<span class="w"> </span>-D<span class="w"> </span><span class="s2">"CORP\admin"</span><span class="w"> </span>-W<span class="w"> </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=local"</span><span class="w"> </span><span class="s2">"(servicePrincipalName=HTTP/host.corp.local)"</span>
+<p>On Windows:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">status</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">klist</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">setspn</span> <span class="n">-Q</span> <span class="n">HTTP</span><span class="p">/&lt;</span><span class="n">host</span><span class="p">&gt;</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">setspn</span> <span class="n">-X</span>
 </code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Cause</th>
+<th>Sign</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clocks more than 5 minutes apart</td>
+<td><code>Clock skew too great</code></td>
+</tr>
+<tr>
+<td>Service name is missing</td>
+<td><code>setspn -Q</code> finds nothing</td>
+</tr>
+<tr>
+<td>Service name exists twice</td>
+<td><code>setspn -X</code> lists it</td>
+</tr>
+<tr>
+<td>Realm in small letters</td>
+<td>It must be in capitals: <code>EXAMPLE.COM</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Send a test: <code>logger -n &lt;log_server&gt; -P 514 -T "log test"</code>. Without <code>-T</code>, it uses UDP.</li>
+<li>Does it arrive? On the log server: <code>tcpdump -n -i any port 514</code></li>
+<li>If it arrives, but you can't find it: look at the time zone, and at the rules that sort the messages.</li>
+</ol>
+<p>With UDP, nobody notices lost messages. Use TCP with TLS, on port 6514. See <a href="../../networking/protocols/syslog/">Syslog</a>.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../">Security</a></li>
+<li><a href="../../networking/troubleshooting/">Networking — Troubleshooting</a></li>
+<li><a href="../operations/event-correlation/">Event Correlation</a></li>
+</ul>
 
 
 
@@ -6872,7 +6936,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:11:28 UTC"><span class="timeago" datetime="2027-01-01T05:11:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:11:28 UTC">2027-01-01</span>
   </span>
 
     

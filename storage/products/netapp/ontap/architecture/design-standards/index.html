@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Rules for a new ONTAP cluster: names, basic settings, how to plan the size and a checklist.">
+        <meta name="description" content="Rules for a new ONTAP cluster: names, basic settings, free space, limits and a checklist to finish.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Standards", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Rules for a new ONTAP cluster: names, basic settings, how to plan the size and a checklist.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Standards", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Rules for a new ONTAP cluster: names, basic settings, free space, limits and a checklist to finish.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ONTAP — Standards - Chris KB" />
-<meta property="og:description" content="Rules for a new ONTAP cluster: names, basic settings, how to plan the size and a checklist." />
+<meta property="og:description" content="Rules for a new ONTAP cluster: names, basic settings, free space, limits and a checklist to finish." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/architecture/design-standards.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/ontap/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ONTAP — Standards - Chris KB" />
-<meta property="twitter:description" content="Rules for a new ONTAP cluster: names, basic settings, how to plan the size and a checklist." />
+<meta property="twitter:description" content="Rules for a new ONTAP cluster: names, basic settings, free space, limits and a checklist to finish." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/architecture/design-standards.png" />
 </head>
   
@@ -2111,10 +2111,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#naming-conventions" class="md-nav__link">
+  <a href="#names" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Naming Conventions
+        Names
       
     </span>
   </a>
@@ -2122,10 +2122,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#build-baseline" class="md-nav__link">
+  <a href="#basic-settings" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Build Baseline
+        Basic Settings
       
     </span>
   </a>
@@ -2133,10 +2133,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sizing-guidelines" class="md-nav__link">
+  <a href="#volumes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sizing Guidelines
+        Volumes
       
     </span>
   </a>
@@ -2144,10 +2144,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#configuration-checklist" class="md-nav__link">
+  <a href="#free-space" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Configuration Checklist
+        Free Space
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#disk-protection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Disk Protection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#speed-limits-qos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Speed Limits (QoS)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#final-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Final Check
       
     </span>
   </a>
@@ -8368,10 +8412,15 @@
 
 <h1 id="ontap-standards">ONTAP — Standards<a class="headerlink" href="#ontap-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Rules for a new ONTAP cluster: names, basic settings, how to plan the size and a checklist.</p>
+<p>Rules for a new ONTAP cluster, so that all of them look and behave the same.</p>
 <p><em>Applies to: ONTAP 9.18.1–9.20.1</em></p>
 </div>
-<h2 id="naming-conventions">Naming Conventions<a class="headerlink" href="#naming-conventions" title="Permanent link">&para;</a></h2>
+<p><img alt="ONTAP — Standards diagram: Names, Basic settings, Free space, Protection, Final check" src="kroki-generated-a6a5bacc-e246-3637-ad29-7ceed041575e.svg" /></p>
+<div class="admonition note">
+<p class="admonition-title">These are suggestions</p>
+<p>Your company's rules come first. Write down each exception, with an owner and an end date.</p>
+</div>
+<h2 id="names">Names<a class="headerlink" href="#names" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -8383,119 +8432,210 @@
 <tbody>
 <tr>
 <td>Cluster</td>
-<td><code>&lt;site&gt;-&lt;platform&gt;-cl&lt;nn&gt;</code></td>
-<td><code>lon-affa400-cl01</code></td>
+<td><code>&lt;site&gt;-&lt;model&gt;-cl&lt;nn&gt;</code></td>
+<td><code>lon-a400-cl01</code></td>
 </tr>
 <tr>
-<td>Node</td>
-<td><code>&lt;cluster-name&gt;-0&lt;n&gt;</code></td>
-<td><code>lon-affa400-cl01-01</code></td>
+<td>Local tier (aggregate)</td>
+<td><code>&lt;node&gt;_&lt;type&gt;_&lt;nn&gt;</code></td>
+<td><code>n01_ssd_01</code></td>
 </tr>
 <tr>
-<td>HA pair</td>
-<td><code>&lt;cluster-name&gt;-hap&lt;n&gt;</code></td>
-<td><code>lon-affa400-cl01-hap1</code></td>
+<td>Storage VM</td>
+<td><code>&lt;use&gt;-&lt;team&gt;-svm</code></td>
+<td><code>prod-oracle-svm</code></td>
 </tr>
 <tr>
-<td>Aggregate</td>
-<td><code>&lt;node-short&gt;_aggr&lt;n&gt;_&lt;tier&gt;</code></td>
-<td><code>cl01n01_aggr1_ssd</code></td>
-</tr>
-<tr>
-<td>SVM</td>
-<td><code>&lt;env&gt;-&lt;app/team&gt;-svm</code></td>
-<td><code>prod-oracle-svm</code>, <code>dev-vmware-svm</code></td>
-</tr>
-<tr>
-<td>Data volume</td>
-<td><code>&lt;svm-short&gt;_&lt;app&gt;_&lt;purpose&gt;_&lt;nn&gt;</code></td>
-<td><code>prodoracle_db01_data_01</code></td>
-</tr>
-<tr>
-<td>Root volume</td>
-<td><code>&lt;svm-name&gt;_root</code></td>
-<td><code>prod-oracle-svm_root</code></td>
-</tr>
-<tr>
-<td>LUN</td>
-<td><code>&lt;host&gt;_&lt;app&gt;_&lt;type&gt;_&lt;nn&gt;</code></td>
-<td><code>dbhost01_oracle_data_01</code></td>
+<td>Volume</td>
+<td><code>&lt;app&gt;_&lt;purpose&gt;_&lt;nn&gt;</code></td>
+<td><code>erp_data_01</code></td>
 </tr>
 <tr>
 <td>igroup</td>
-<td><code>&lt;host&gt;_&lt;protocol&gt;_ig</code></td>
-<td><code>dbhost01_fc_ig</code></td>
+<td><code>&lt;host&gt;_&lt;protocol&gt;</code></td>
+<td><code>dbhost01_fc</code></td>
 </tr>
 <tr>
-<td>Snapshot policy</td>
-<td><code>&lt;frequency&gt;-&lt;retention&gt;</code></td>
-<td><code>daily-7</code>, <code>hourly-24</code></td>
-</tr>
-<tr>
-<td>SnapMirror policy</td>
-<td><code>&lt;type&gt;-&lt;purpose&gt;</code></td>
-<td><code>async-dr</code>, <code>xdp-vault</code></td>
-</tr>
-<tr>
-<td>QoS policy group</td>
-<td><code>&lt;tier&gt;-&lt;env&gt;-qos</code></td>
-<td><code>gold-prod-qos</code>, <code>silver-dev-qos</code></td>
-</tr>
-<tr>
-<td>Intercluster LIF</td>
-<td><code>&lt;node-short&gt;_ic_lif&lt;n&gt;</code></td>
-<td><code>cl01n01_ic_lif1</code></td>
-</tr>
-<tr>
-<td>Data LIF</td>
-<td><code>&lt;svm-short&gt;_&lt;protocol&gt;_lif&lt;n&gt;</code></td>
-<td><code>prodoracle_nfs_lif1</code></td>
+<td>Network address (LIF)</td>
+<td><code>&lt;svm&gt;_&lt;protocol&gt;_&lt;nn&gt;</code></td>
+<td><code>prodoracle_nfs_01</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="build-baseline">Build Baseline<a class="headerlink" href="#build-baseline" title="Permanent link">&para;</a></h2>
-<ul>
-<li>ONTAP version: track the current recommended release on the <a href="https://mysupport.netapp.com">NetApp support site</a>; prefer the latest 9.x GA build shown in BlueXP upgrade advisor</li>
-<li>All clusters must have AutoSupport configured and confirmed sending (HTTPS preferred over SMTP)</li>
-<li>Cluster-management LIF must have a resolvable DNS entry</li>
-<li>NTP configured on all nodes with at least two external NTP sources</li>
-<li>SNMP v3 only; no SNMP v1/v2c in production</li>
-<li>SSH access to cluster management only; RSA-4096 or Ed25519 keys required; password auth disabled for admin</li>
-<li>Volume space guarantee: <code>none</code> (thin provisioning) on all data volumes; fractional reserve set to 0%</li>
-<li>Autogrow enabled on all volumes with an explicit maximum no greater than 2× initial size</li>
-<li>Snapshot policies: default <code>daily-7</code> on data volumes; no snapshots on temp/scratch volumes</li>
-<li>Aggregates: RAID-DP on AFF (SSD); RAID-DP on hybrid FAS; RAID-TEC on large SATA aggregates</li>
-</ul>
-<h2 id="sizing-guidelines">Sizing Guidelines<a class="headerlink" href="#sizing-guidelines" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Nodes per cluster</strong>: 2–24 nodes; AFF A-series for all-flash, FAS for hybrid; ONTAP Select for software-defined deployments</li>
-<li><strong>Aggregates</strong>: Keep usable capacity below 90% to avoid WAFL metadata overhead and Snapshot spill-over; target 70–80% for production</li>
-<li><strong>Volumes per SVM</strong>: Supported up to several thousand per cluster; practical limit depends on workload mix and management overhead</li>
-<li><strong>HA pair fan-out</strong>: Each HA pair supports up to 12–24 disk shelves depending on platform; consult the NetApp Hardware Universe for exact limits</li>
-<li><strong>Protocols per SVM</strong>: An SVM can serve multiple protocols simultaneously; for security and isolation, dedicated SVMs per protocol are common in regulated environments</li>
-<li><strong>QoS</strong>: Set throughput floors (minimum) and ceilings (maximum) per volume or workload using adaptive QoS policies to prevent noisy-neighbor issues in mixed workload clusters</li>
-</ul>
-<h2 id="configuration-checklist">Configuration Checklist<a class="headerlink" href="#configuration-checklist" title="Permanent link">&para;</a></h2>
+<p>Volume names can only have letters, numbers and <code>_</code>, and can't start with a number.</p>
+<h2 id="basic-settings">Basic Settings<a class="headerlink" href="#basic-settings" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Standard</th>
+<th>Check it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Version</td>
+<td>The one NetApp recommends for your model, with the newest patch</td>
+<td><code>version</code></td>
+</tr>
+<tr>
+<td>Time</td>
+<td>At least 3 time servers</td>
+<td><code>cluster time-service ntp server show</code></td>
+</tr>
+<tr>
+<td>AutoSupport</td>
+<td>On, over HTTPS</td>
+<td><code>system node autosupport show -fields state,transport</code></td>
+</tr>
+<tr>
+<td>Failover</td>
+<td>Possible on every node</td>
+<td><code>storage failover show</code></td>
+</tr>
+<tr>
+<td>Administrators</td>
+<td>One account per person, with MFA. <code>admin</code> only for emergencies</td>
+<td><code>security login show</code></td>
+</tr>
+<tr>
+<td>SNMP</td>
+<td>Version 3, or off</td>
+<td><code>system snmp show</code></td>
+</tr>
+<tr>
+<td>Logs</td>
+<td>Sent to a central server</td>
+<td><code>cluster log-forwarding show</code></td>
+</tr>
+</tbody>
+</table>
+<p>NetApp lists its recommended versions on the <a href="https://kb.netapp.com/Support_Bulletins/Customer_Bulletins/SU2">support site</a>. For the security settings, see <a href="../../security/hardening/">Hardening</a>.</p>
+<h2 id="volumes">Volumes<a class="headerlink" href="#volumes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Standard</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Space guarantee</td>
+<td><code>none</code> (thin)</td>
+<td>Space is only used when data is written</td>
+</tr>
+<tr>
+<td>Autosize</td>
+<td><code>grow</code>, with a maximum</td>
+<td>The volume doesn't fill up at night</td>
+</tr>
+<tr>
+<td>Snapshots</td>
+<td>A policy on every volume with real data</td>
+<td>The quickest way back after a mistake</td>
+</tr>
+<tr>
+<td>Protection against ransomware</td>
+<td>On, if your licence has it</td>
+<td>It notices unusual changes, and takes a snapshot</td>
+</tr>
+</tbody>
+</table>
+<p>Thin volumes can promise more than you have. So watch the <strong>local tier</strong>, not only the volumes.</p>
+<h2 id="free-space">Free Space<a class="headerlink" href="#free-space" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Local tier is used</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Up to 80%</td>
+<td>Fine</td>
+</tr>
+<tr>
+<td>80 to 90%</td>
+<td>Order more space, or move volumes</td>
+</tr>
+<tr>
+<td>More than 90%</td>
+<td>Act now. ONTAP gets slower, and volumes may stop growing</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>availsize,percent-used
+</code></pre></div>
+<h2 id="disk-protection">Disk Protection<a class="headerlink" href="#disk-protection" title="Permanent link">&para;</a></h2>
+<p>ONTAP chooses this by itself: RAID-DP for SSDs, and RAID-TEC for big, slow disks from 6 TB. <strong>Keep the default.</strong> It survives two or three broken disks. See <a href="https://docs.netapp.com/us-en/ontap/disks-aggregates/default-raid-policies-aggregates-concept.html">NetApp's page</a>.</p>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Cluster</th>
+<th>Nodes at most</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Only files (NFS, SMB)</td>
+<td>24</td>
+</tr>
+<tr>
+<td>With block storage (FC, iSCSI, NVMe)</td>
+<td>12</td>
+</tr>
+</tbody>
+</table>
+<p>Everything else depends on the model. Look it up in the <a href="https://hwu.netapp.com/">Hardware Universe</a>.</p>
+<h2 id="speed-limits-qos">Speed Limits (QoS)<a class="headerlink" href="#speed-limits-qos" title="Permanent link">&para;</a></h2>
+<p>One busy volume can slow down the others. <strong>Adaptive QoS</strong> sets a limit that grows with the volume. Three policies are ready to use:</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Expected, for each TB</th>
+<th>At most, for each TB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>extreme</code></td>
+<td>6,144 IOPS</td>
+<td>12,288 IOPS</td>
+</tr>
+<tr>
+<td><code>performance</code></td>
+<td>2,048 IOPS</td>
+<td>4,096 IOPS</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>128 IOPS</td>
+<td>512 IOPS</td>
+</tr>
+</tbody>
+</table>
+<h2 id="final-check">Final Check<a class="headerlink" href="#final-check" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Cluster name, time zone, and NTP sources set</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> AutoSupport enabled, HTTPS delivery tested, proxy configured if needed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Admin account uses public-key authentication; built-in <code>admin</code> password rotated and stored in vault</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SNMPv3 trap host configured; SNMP v1/v2 disabled</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Cluster management LIF on dedicated management VLAN</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Intercluster LIFs created on each node for SnapMirror and cluster peering</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> HA storage failover enabled and verified (<code>storage failover show</code>)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Aggregates named and within 80% capacity at build</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Root SVM created; data SVMs created per application domain with appropriate protocol licenses</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Broadcast domains and failover groups match physical NIC/switch topology</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> QoS adaptive policy groups created and assigned to production volumes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> EMS email notifications configured for CRITICAL and ERROR severity events</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SnapMirror relationships initialized for all protected volumes</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Names follow the pattern</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Time, DNS and the central login work</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> An AutoSupport test arrived</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>storage failover show</code> says <code>true</code> for every node, and a failover was tested</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Each network address can move to another port</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every volume has snapshots, and important ones have a copy on another system</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Alarms arrive by mail</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>system health alert show</code> is empty</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The password of <code>admin</code> is in the password safe</li>
 </ul>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Ontap — How It Works</a></li>
-<li><a href="../integrations/">Ontap — Integrations</a></li>
+<li><a href="../how-it-works/">ONTAP — How It Works</a></li>
+<li><a href="../../deploy/">ONTAP — Deploy</a></li>
+<li><a href="../../security/hardening/">ONTAP — Hardening</a></li>
 </ul>
 
 
@@ -8519,7 +8659,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:11:28 UTC"><span class="timeago" datetime="2027-01-01T05:11:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:11:28 UTC">2027-01-01</span>
   </span>
 
     

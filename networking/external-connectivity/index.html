@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Covers infrastructure paths for internet egress, WAN/MPLS, cloud direct connections, and partner API connectivity.">
+        <meta name="description" content="Ways out of your network: internet, other sites, cloud and partners, with tests and common faults.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "External Connectivity", "url": "https://chrisanastasiadis.com/networking/external-connectivity/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Covers infrastructure paths for internet egress, WAN/MPLS, cloud direct connections, and partner API connectivity.", "dateModified": "2026-12-31", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "External Connectivity", "url": "https://chrisanastasiadis.com/networking/external-connectivity/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ways out of your network: internet, other sites, cloud and partners, with tests and common faults.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="External Connectivity - Chris KB" />
-<meta property="og:description" content="Covers infrastructure paths for internet egress, WAN/MPLS, cloud direct connections, and partner API connectivity." />
+<meta property="og:description" content="Ways out of your network: internet, other sites, cloud and partners, with tests and common faults." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/external-connectivity/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/external-connectivity/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="External Connectivity - Chris KB" />
-<meta property="twitter:description" content="Covers infrastructure paths for internet egress, WAN/MPLS, cloud direct connections, and partner API connectivity." />
+<meta property="twitter:description" content="Ways out of your network: internet, other sites, cloud and partners, with tests and common faults." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/external-connectivity/index.png" />
 </head>
   
@@ -6649,187 +6649,166 @@
 
 <h1 id="external-connectivity">External Connectivity<a class="headerlink" href="#external-connectivity" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Covers infrastructure paths for internet egress, WAN/MPLS, cloud direct connections, and partner API connectivity.</p>
+<p>The ways out of your own network: to the internet, other sites, the cloud and partners. And how to test each one.</p>
+<p><em>Applies to: Linux, Windows, AWS and Azure</em></p>
 </div>
-<hr />
 <p><img alt="External Connectivity diagram: Server, Firewall, Where does it go?, Internet: proxy or NAT, Cloud: VPN or private line, Other site: WAN" src="kroki-generated-f54d7130-9c4e-3749-b147-a8d8d91f4d6f.svg" /></p>
-<h2 id="on-premises-to-cloud-network-topology">On-Premises to Cloud — Network Topology<a class="headerlink" href="#on-premises-to-cloud-network-topology" title="Permanent link">&para;</a></h2>
-<p>How traffic flows from an ESXi host through your core network out to AWS or Azure over a VPN tunnel.</p>
-<hr />
-<h2 id="connectivity-paths">Connectivity Paths<a class="headerlink" href="#connectivity-paths" title="Permanent link">&para;</a></h2>
+<h2 id="the-ways-out">The Ways Out<a class="headerlink" href="#the-ways-out" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Path Type</th>
-<th>Description</th>
-<th>Typical Components</th>
+<th>Way</th>
+<th>What it is</th>
+<th>Good to know</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Internet egress (NAT/proxy)</strong></td>
-<td>Outbound traffic from servers or VMs to the public internet, routed via NAT gateway or explicit proxy</td>
-<td>NAT gateway, forward proxy (Squid/Zscaler), firewall outbound policy</td>
+<td><strong>Internet, with NAT</strong></td>
+<td>Many servers share one public address</td>
+<td>Partners must allow <strong>this</strong> address</td>
 </tr>
 <tr>
-<td><strong>WAN / MPLS</strong></td>
-<td>Private layer-3 connectivity between data centres or branch offices without traversing the public internet</td>
-<td>MPLS PE router, CE router, BGP or OSPF peering, QoS policy</td>
+<td><strong>Internet, with a proxy</strong></td>
+<td>A server in between checks each request</td>
+<td>The application must know the proxy</td>
 </tr>
 <tr>
-<td><strong>Cloud Direct Connect / ExpressRoute</strong></td>
-<td>Dedicated private circuit from on-premises to AWS (Direct Connect) or Azure (ExpressRoute) — bypasses the public internet</td>
-<td>Direct Connect hosted connection or dedicated connection, Virtual Private Gateway or Transit Gateway; Azure: ExpressRoute circuit, virtual network gateway</td>
+<td><strong>WAN to other sites</strong></td>
+<td>MPLS or SD-WAN from a provider</td>
+<td>MPLS is private, but <strong>not encrypted</strong></td>
 </tr>
 <tr>
-<td><strong>Partner API connections</strong></td>
-<td>Outbound HTTPS calls from internal systems to third-party APIs (payment processors, SaaS platforms, suppliers)</td>
-<td>Application server, proxy or NAT, firewall allow rule for destination CIDR/FQDN, partner-provided credentials</td>
+<td><strong>VPN to the cloud</strong></td>
+<td>Encrypted, over the internet</td>
+<td>Quick to set up. Speed goes up and down</td>
+</tr>
+<tr>
+<td><strong>Private line to the cloud</strong></td>
+<td>AWS Direct Connect or Azure ExpressRoute</td>
+<td>Steady speed. Takes weeks, and <strong>isn't encrypted</strong> by itself</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="health-check-commands">Health Check Commands<a class="headerlink" href="#health-check-commands" title="Permanent link">&para;</a></h2>
-<h3 id="outbound-internet-reachability">Outbound internet reachability<a class="headerlink" href="#outbound-internet-reachability" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># HTTP/HTTPS reachability and response code</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-s<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}  %{time_total}s\n"</span><span class="w"> </span>https://api.example.com/health
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># TLS certificate expiry check (days remaining)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>api.example.com:443<span class="w"> </span>-servername<span class="w"> </span>api.example.com<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># MTU path discovery — detect PMTUD black holes (Linux)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>ping<span class="w"> </span>-M<span class="w"> </span><span class="k">do</span><span class="w"> </span>-s<span class="w"> </span><span class="m">1400</span><span class="w"> </span>-c<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="m">8</span>.8.8.8
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Windows equivalent</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>ping<span class="w"> </span>-f<span class="w"> </span>-l<span class="w"> </span><span class="m">1400</span><span class="w"> </span><span class="m">8</span>.8.8.8
+<p>Always plan a second way. A VPN is a common backup for a private line.</p>
+<h2 id="test-the-way-out">Test the Way Out<a class="headerlink" href="#test-the-way-out" title="Permanent link">&para;</a></h2>
+<p><strong>1. Name:</strong> does it give the right address?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>dig<span class="w"> </span>+short<span class="w"> </span>&lt;name&gt;
 </code></pre></div>
-<h3 id="route-and-latency">Route and latency<a class="headerlink" href="#route-and-latency" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Traceroute to confirm path and hop count (Linux)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>traceroute<span class="w"> </span>-n<span class="w"> </span>api.example.com
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Windows equivalent</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>tracert<span class="w"> </span>-d<span class="w"> </span>api.example.com
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Test TCP reachability on a specific port (Windows)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Test-NetConnection<span class="w"> </span>-ComputerName<span class="w"> </span>api.example.com<span class="w"> </span>-Port<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Test TCP port reachability (Linux)</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>nc<span class="w"> </span>-zv<span class="w"> </span>api.example.com<span class="w"> </span><span class="m">443</span>
+<p><strong>2. Port:</strong> can you reach it?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;name&gt;<span class="w"> </span><span class="m">443</span>
 </code></pre></div>
-<h3 id="dns-resolution">DNS resolution<a class="headerlink" href="#dns-resolution" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Confirm DNS resolves to expected addresses</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>dig<span class="w"> </span>+short<span class="w"> </span>api.example.com
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Test with a specific resolver (check split-DNS behaviour)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>dig<span class="w"> </span>@10.0.0.53<span class="w"> </span>api.example.com
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Windows</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>Resolve-DnsName<span class="w"> </span>api.example.com
+<p>On Windows: <code>Test-NetConnection &lt;name&gt; -Port 443</code></p>
+<p><strong>3. Web:</strong> what does the server answer, and how fast?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code} %{time_total}s\n'</span><span class="w"> </span>https://&lt;name&gt;/
 </code></pre></div>
-<h3 id="cloud-direct-connect-expressroute">Cloud Direct Connect / ExpressRoute<a class="headerlink" href="#cloud-direct-connect-expressroute" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># AWS: verify BGP session state on a virtual interface</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws<span class="w"> </span>directconnect<span class="w"> </span>describe-virtual-interfaces<span class="w"> </span>--query<span class="w"> </span><span class="s1">'virtualInterfaces[*].[virtualInterfaceId,bgpPeers[*].bgpStatus]'</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Azure: verify ExpressRoute circuit peering state</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>az<span class="w"> </span>network<span class="w"> </span>express-route<span class="w"> </span>show<span class="w"> </span>--name<span class="w"> </span>&lt;circuit-name&gt;<span class="w"> </span>--resource-group<span class="w"> </span>&lt;rg&gt;<span class="w"> </span>--query<span class="w"> </span><span class="s1">'serviceProviderProvisioningState'</span>
+<p><strong>4. Certificate:</strong> until when is it valid, and who made it?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;name&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;name&gt;<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-issuer<span class="w"> </span>-enddate
 </code></pre></div>
-<hr />
-<h2 id="firewall-rule-verification">Firewall Rule Verification<a class="headerlink" href="#firewall-rule-verification" title="Permanent link">&para;</a></h2>
+<p>Is the issuer your own company? Then your firewall or proxy opens the traffic to check it. The server must trust that certificate too.</p>
+<p><strong>5. Your public address:</strong> which one does the partner see?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>curl<span class="w"> </span>-sS<span class="w"> </span>https://checkip.amazonaws.com
+</code></pre></div>
+<h2 id="test-the-private-line">Test the Private Line<a class="headerlink" href="#test-the-private-line" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">AWS</label><label for="__tabbed_1_2">Azure</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>aws<span class="w"> </span>directconnect<span class="w"> </span>describe-virtual-interfaces<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'virtualInterfaces[*].[virtualInterfaceId,virtualInterfaceState,bgpPeers[*].bgpStatus]'</span>
+</code></pre></div>
+<p>The state should be <code>available</code>, and BGP <code>up</code>.</p>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>az<span class="w"> </span>network<span class="w"> </span>express-route<span class="w"> </span>show<span class="w"> </span>--name<span class="w"> </span>&lt;circuit&gt;<span class="w"> </span>--resource-group<span class="w"> </span>&lt;group&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>--query<span class="w"> </span><span class="s1">'{provider:serviceProviderProvisioningState, circuit:circuitProvisioningState}'</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>az<span class="w"> </span>network<span class="w"> </span>express-route<span class="w"> </span>peering<span class="w"> </span>list<span class="w"> </span>--circuit-name<span class="w"> </span>&lt;circuit&gt;<span class="w"> </span>--resource-group<span class="w"> </span>&lt;group&gt;<span class="w"> </span>--output<span class="w"> </span>table
+</code></pre></div>
+<p>The provider should be <code>Provisioned</code>, and the circuit <code>Enabled</code>.</p>
+</div>
+</div>
+</div>
+<h2 id="check-the-firewall">Check the Firewall<a class="headerlink" href="#check-the-firewall" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Platform</th>
-<th>Command / Method</th>
-<th>What to Confirm</th>
+<th>Firewall</th>
+<th>Command</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Cisco ASA</strong></td>
-<td><code>show access-list &lt;acl-name&gt;</code></td>
-<td>Rule exists, hit count is non-zero (confirms traffic is matching).</td>
+<td>Cisco ASA</td>
+<td><code>packet-tracer input &lt;interface&gt; tcp &lt;source&gt; 12345 &lt;target&gt; 443</code> shows which rule decides</td>
 </tr>
 <tr>
-<td><strong>Cisco ASA</strong></td>
-<td><code>packet-tracer input &lt;interface&gt; tcp &lt;src-ip&gt; 1024 &lt;dst-ip&gt; 443 detail</code></td>
-<td>Simulates a packet — confirm result is <code>ALLOW</code>.</td>
+<td>Palo Alto</td>
+<td><code>test security-policy-match source &lt;source&gt; destination &lt;target&gt; protocol 6 destination-port 443</code></td>
 </tr>
 <tr>
-<td><strong>Palo Alto (PAN-OS)</strong></td>
-<td><code>show running security-policy \| match &lt;destination&gt;</code></td>
-<td>Confirm the expected rule name appears.</td>
+<td>Windows</td>
+<td><code>Get-NetFirewallRule -Direction Outbound -Action Block -Enabled True</code></td>
 </tr>
 <tr>
-<td><strong>Palo Alto</strong></td>
-<td>Traffic log query: source, destination, port, action=allow</td>
-<td>Verify recent hits. Absence of hits when traffic is expected points to a routing or DNS issue.</td>
-</tr>
-<tr>
-<td><strong>Windows Firewall</strong></td>
-<td><code>Get-NetFirewallRule -DisplayName "*&lt;name&gt;*" \| Get-NetFirewallPortFilter</code></td>
-<td>Confirm rule is enabled and port/protocol match expected values.</td>
-</tr>
-<tr>
-<td><strong>iptables (Linux)</strong></td>
-<td><code>iptables -L OUTPUT -v -n \| grep &lt;destination&gt;</code></td>
-<td>Confirm the rule is present and packet/byte counts are incrementing.</td>
+<td>Linux</td>
+<td><code>nft list ruleset</code>, or <code>firewall-cmd --list-all</code></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<p>Then look for the connection in the firewall's log. If it isn't there at all, the packet never reached the firewall: check the route.</p>
+<h2 id="common-faults">Common Faults<a class="headerlink" href="#common-faults" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Check</th>
-<th>Action</th>
+<th>What you see</th>
+<th>Likely cause</th>
+<th>What to do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>DNS resolution fails for external hostname</td>
-<td><code>dig</code> returns SERVFAIL or NXDOMAIN</td>
-<td>Confirm the resolver can reach upstream DNS. For split-DNS environments, check whether the FQDN should be resolved internally or externally.</td>
+<td>Timeout</td>
+<td>A firewall drops it</td>
+<td>Ask for a rule: source, target, port</td>
 </tr>
 <tr>
-<td>TCP connection times out (no RST)</td>
-<td><code>traceroute</code> loses packets at a firewall hop</td>
-<td>A firewall is silently dropping the traffic. Identify the hop and verify the outbound rule allows the destination port.</td>
+<td><em>Connection refused</em></td>
+<td>You reach the server, but the service is off</td>
+<td>Ask the other side</td>
 </tr>
 <tr>
-<td>TCP connection refused (RST received)</td>
-<td><code>nc -zv</code> reports <code>Connection refused</code></td>
-<td>The destination host is reachable but the service is not listening on that port, or a host-based firewall is sending RST.</td>
+<td><code>407 Proxy Authentication Required</code></td>
+<td>The proxy wants a login</td>
+<td>Check the proxy settings of the application</td>
 </tr>
 <tr>
-<td>TLS handshake fails</td>
-<td><code>openssl s_client</code> shows <code>handshake failure</code></td>
-<td>Check TLS version compatibility. Some older servers reject TLS 1.3. Try forcing TLS 1.2: <code>openssl s_client -tls1_2 -connect host:443</code>.</td>
+<td><code>403</code> from a partner</td>
+<td>Your address isn't on their list, or the key has ended</td>
+<td>Send them your public address</td>
 </tr>
 <tr>
-<td>Proxy authentication error</td>
-<td>Application logs show <code>407 Proxy Authentication Required</code></td>
-<td>Confirm proxy credentials are current. Check whether the application is configured to use the proxy (<code>http_proxy</code>/<code>HTTPS_PROXY</code> env vars or system proxy settings).</td>
+<td><code>unable to get local issuer certificate</code></td>
+<td>The server doesn't trust the certificate</td>
+<td>Install the missing root certificate. <strong>Never switch the check off</strong></td>
 </tr>
 <tr>
-<td>Intermittent packet loss on WAN/MPLS</td>
-<td><code>ping</code> shows variable loss, <code>traceroute</code> shows jitter at WAN hops</td>
-<td>Engage the WAN carrier. Collect <code>mtr</code> output over 60 seconds to share with the provider: <code>mtr -r -c 60 &lt;remote-ip&gt;</code>.</td>
+<td>Small requests work, big ones hang</td>
+<td>Packet size, common with VPNs</td>
+<td><a href="../troubleshooting/#7-packet-size">Test the packet size</a></td>
 </tr>
 <tr>
-<td>Direct Connect / ExpressRoute BGP down</td>
-<td>AWS/Azure portal shows circuit state as <code>Not provisioned</code> or BGP peer as <code>Down</code></td>
-<td>Confirm physical layer is up with the carrier. Verify BGP peer config (ASN, auth key) on the CE router matches the cloud-side configuration.</td>
-</tr>
-<tr>
-<td>Partner API returns 403 Forbidden</td>
-<td>Authentication succeeds but requests are rejected</td>
-<td>Confirm the source egress IP is on the partner's allowlist. Check whether the API key has expired or the required scope is missing.</td>
+<td>BGP is down</td>
+<td>Line, number (ASN) or password</td>
+<td>Ask the provider first if the line is up</td>
 </tr>
 </tbody>
 </table>
+<p>For your provider, collect <code>mtr --report --report-cycles 100 &lt;address&gt;</code> from <strong>both</strong> sides, with the time.</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../troubleshooting/">Networking — Troubleshooting</a></li>
+<li><a href="../../cloud/azure/networking/expressroute/">Azure ExpressRoute</a></li>
+<li><a href="../../cloud/azure/networking/vpn-gateway/">Azure VPN Gateway</a></li>
+</ul>
 
 
 
@@ -6852,7 +6831,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:11:28 UTC"><span class="timeago" datetime="2027-01-01T05:11:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:11:28 UTC">2027-01-01</span>
   </span>
 
     

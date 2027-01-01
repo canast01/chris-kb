@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for PostgreSQL. Covers client connections, replication (streaming and logical), pgBouncer connection pooler, and Patroni HA cluster.">
+        <meta name="description" content="Which firewall ports PostgreSQL needs for apps, replicas, PgBouncer, Patroni, etcd and monitoring.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>PostgreSQL — Ports and Network Requirements - Chris KB</title>
+        <title>PostgreSQL — Ports - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for PostgreSQL. Covers client connections, replication (streaming and logical), pgBouncer connection pooler, and Patroni HA cluster.", "dateModified": "2027-01-01", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PostgreSQL — Ports", "url": "https://chrisanastasiadis.com/compute/linux/postgresql/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Which firewall ports PostgreSQL needs for apps, replicas, PgBouncer, Patroni, etcd and monitoring.", "dateModified": "2027-01-01", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="PostgreSQL — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for PostgreSQL. Covers client connections, replication (streaming and logical), pgBouncer connection pooler, and Patroni HA cluster." />
+<meta property="og:title" content="PostgreSQL — Ports - Chris KB" />
+<meta property="og:description" content="Which firewall ports PostgreSQL needs for apps, replicas, PgBouncer, Patroni, etcd and monitoring." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/postgresql/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="PostgreSQL — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for PostgreSQL. Covers client connections, replication (streaming and logical), pgBouncer connection pooler, and Patroni HA cluster." />
+<meta property="twitter:title" content="PostgreSQL — Ports - Chris KB" />
+<meta property="twitter:description" content="Which firewall ports PostgreSQL needs for apps, replicas, PgBouncer, Patroni, etcd and monitoring." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/postgresql/architecture/ports.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#postgresql-ports-and-network-requirements" class="md-skip">
+        <a href="#postgresql-ports" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              PostgreSQL — Ports and Network Requirements
+              PostgreSQL — Ports
             
           </span>
         </div>
@@ -2634,7 +2634,7 @@
   <span class="md-ellipsis">
     
   
-    PostgreSQL — Ports and Network Requirements
+    PostgreSQL — Ports
   
 
     
@@ -2652,7 +2652,7 @@
   <span class="md-ellipsis">
     
   
-    PostgreSQL — Ports and Network Requirements
+    PostgreSQL — Ports
   
 
     
@@ -2678,10 +2678,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#inbound-client-connections" class="md-nav__link">
+  <a href="#the-ports" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Client Connections
+        The Ports
       
     </span>
   </a>
@@ -2689,10 +2689,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#streaming-replication-primary-to-replica" class="md-nav__link">
+  <a href="#patroni" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Streaming Replication (Primary to Replica)
+        Patroni
       
     </span>
   </a>
@@ -2700,32 +2700,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#patroni-ha-cluster-management" class="md-nav__link">
+  <a href="#two-locks-not-one" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Patroni HA (Cluster Management)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#monitoring" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Monitoring
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        Two Locks, Not One
       
     </span>
   </a>
@@ -8063,184 +8041,144 @@
   
 
 
-<h1 id="postgresql-ports-and-network-requirements">PostgreSQL — Ports and Network Requirements<a class="headerlink" href="#postgresql-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
+<h1 id="postgresql-ports">PostgreSQL — Ports<a class="headerlink" href="#postgresql-ports" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Firewall port reference for PostgreSQL. Covers client connections, replication (streaming and logical), pgBouncer connection pooler, and Patroni HA cluster.</p>
-<p><em>Applies to: PostgreSQL 14+ / Patroni 3.x</em></p>
+<p>The ports PostgreSQL uses, who needs them, and how to test them.</p>
+<p><em>Applies to: PostgreSQL 15 to 19 on Linux</em></p>
 </div>
-<h2 id="inbound-client-connections">Inbound — Client Connections<a class="headerlink" href="#inbound-client-connections" title="Permanent link">&para;</a></h2>
+<p><img alt="PostgreSQL — Ports diagram: App servers, HAProxy, Primary, Replica, etcd: who is the primary?" src="kroki-generated-e5011f86-1aa0-35cb-a031-9d5d3dfc6191.svg" /></p>
+<p>This picture shows a cluster with Patroni. With one server, you only need port 5432.</p>
+<h2 id="the-ports">The Ports<a class="headerlink" href="#the-ports" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
+<th>Who connects</th>
+<th>What it's for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>5432</td>
-<td>TCP</td>
-<td>Application servers, DBA workstations</td>
-<td>PostgreSQL standard client connections</td>
+<td><strong>5432</strong></td>
+<td>App servers, administrators, replicas</td>
+<td>Normal connections and replication</td>
 </tr>
 <tr>
 <td>6432</td>
-<td>TCP</td>
-<td>Application servers</td>
-<td>pgBouncer connection pooler (if deployed in front of PostgreSQL)</td>
+<td>App servers</td>
+<td>PgBouncer, if you use it</td>
+</tr>
+<tr>
+<td>9187</td>
+<td>Prometheus</td>
+<td><code>postgres_exporter</code>, if you installed it</td>
 </tr>
 </tbody>
 </table>
-<h2 id="streaming-replication-primary-to-replica">Streaming Replication (Primary to Replica)<a class="headerlink" href="#streaming-replication-primary-to-replica" title="Permanent link">&para;</a></h2>
+<p>A replica connects <strong>to the primary</strong>. After a failover the roles change, so open 5432 in both directions.</p>
+<h2 id="patroni">Patroni<a class="headerlink" href="#patroni" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
 <th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>5432</td>
-<td>TCP</td>
-<td>Replica → Primary</td>
-<td>WAL streaming replication — replica connects to primary on 5432</td>
-</tr>
-</tbody>
-</table>
-<h2 id="patroni-ha-cluster-management">Patroni HA (Cluster Management)<a class="headerlink" href="#patroni-ha-cluster-management" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
+<th>What it's for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>8008</td>
-<td>TCP</td>
-<td>Patroni nodes (and HAProxy health check)</td>
-<td>Patroni REST API — leader election, health check</td>
+<td>HAProxy and the other members to Patroni</td>
+<td>Asks who is the primary</td>
 </tr>
 <tr>
 <td>2379</td>
-<td>TCP</td>
-<td>Patroni → etcd cluster</td>
-<td>etcd client port (consensus store for Patroni)</td>
+<td>Patroni to etcd</td>
+<td>Stores who is the primary</td>
 </tr>
 <tr>
 <td>2380</td>
-<td>TCP</td>
-<td>etcd nodes ↔ etcd nodes</td>
-<td>etcd peer replication</td>
+<td>Between the etcd servers</td>
+<td>etcd keeps itself in sync</td>
 </tr>
 <tr>
 <td>5000</td>
-<td>TCP</td>
-<td>App servers → HAProxy</td>
-<td>HAProxy write VIP (primary)</td>
+<td>App servers to HAProxy</td>
+<td>Goes to the primary</td>
 </tr>
 <tr>
 <td>5001</td>
-<td>TCP</td>
-<td>App servers → HAProxy</td>
-<td>HAProxy read VIP (replica)</td>
+<td>App servers to HAProxy</td>
+<td>Goes to the replicas</td>
 </tr>
 </tbody>
 </table>
-<h2 id="monitoring">Monitoring<a class="headerlink" href="#monitoring" title="Permanent link">&para;</a></h2>
+<p>5000 and 5001 are only the usual choice from Patroni's examples. Look in your <code>haproxy.cfg</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Protect 8008 and 2379</p>
+<p>Whoever reaches etcd can change which server is the primary. With Patroni's port, they can restart a server. Allow only the cluster itself and HAProxy, and turn on passwords and TLS for both.</p>
+</div>
+<h2 id="two-locks-not-one">Two Locks, Not One<a class="headerlink" href="#two-locks-not-one" title="Permanent link">&para;</a></h2>
+<p>An open firewall isn't enough. PostgreSQL has its own two settings:</p>
 <table>
 <thead>
 <tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
+<th>Setting</th>
+<th>File</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>9187</td>
-<td>TCP</td>
-<td>Prometheus server</td>
-<td>postgres_exporter — PostgreSQL metrics</td>
-</tr>
-</tbody>
-</table>
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
-<th>To</th>
-<th>Ports</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>App servers</td>
-<td>PostgreSQL / pgBouncer</td>
-<td>5432 or 6432</td>
-<td>Client connections</td>
+<td><code>listen_addresses</code></td>
+<td><code>postgresql.conf</code></td>
+<td>On which address it listens. The default is only <code>localhost</code>. Needs a restart</td>
 </tr>
 <tr>
-<td>PostgreSQL replica</td>
-<td>PostgreSQL primary</td>
-<td>5432</td>
-<td>Streaming replication</td>
-</tr>
-<tr>
-<td>Patroni nodes</td>
-<td>etcd</td>
-<td>2379</td>
-<td>Cluster consensus</td>
-</tr>
-<tr>
-<td>etcd nodes</td>
-<td>etcd nodes</td>
-<td>2380</td>
-<td>etcd peer replication</td>
-</tr>
-<tr>
-<td>HAProxy health</td>
-<td>Patroni</td>
-<td>8008</td>
-<td>Leader detection</td>
-</tr>
-<tr>
-<td>Prometheus</td>
-<td>PostgreSQL</td>
-<td>9187</td>
-<td>Metrics</td>
+<td>A line for each client</td>
+<td><code>pg_hba.conf</code></td>
+<td>Who may log in, from where, and how. Needs a reload</td>
 </tr>
 </tbody>
 </table>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From app server</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>psql<span class="w"> </span>-h<span class="w"> </span>&lt;postgres-host&gt;<span class="w"> </span>-U<span class="w"> </span>appuser<span class="w"> </span>-d<span class="w"> </span>appdb<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT version();"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Test pgBouncer</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>psql<span class="w"> </span>-h<span class="w"> </span>&lt;postgres-host&gt;<span class="w"> </span>-p<span class="w"> </span><span class="m">6432</span><span class="w"> </span>-U<span class="w"> </span>appuser<span class="w"> </span>-d<span class="w"> </span>pgbouncer<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SHOW POOLS;"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Patroni cluster status</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>patronictl<span class="w"> </span>-c<span class="w"> </span>/etc/patroni/config.yml<span class="w"> </span>list
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Replication lag</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>psql<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT now() - pg_last_xact_replay_timestamp() AS replication_lag;"</span>
+<p>On the server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ss<span class="w"> </span>-tlnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'5432|6432|8008|2379'</span>
+</code></pre></div>
+<p>From an app server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pg_isready<span class="w"> </span>-h<span class="w"> </span>&lt;server&gt;<span class="w"> </span>-p<span class="w"> </span><span class="m">5432</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>psql<span class="w"> </span><span class="s2">"host=&lt;server&gt; dbname=&lt;database&gt; user=&lt;user&gt; sslmode=require"</span><span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT version();"</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Answer</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accepting connections</code></td>
+<td>Firewall and address are fine</td>
+</tr>
+<tr>
+<td><code>no response</code></td>
+<td>A firewall drops it</td>
+</tr>
+<tr>
+<td><code>no pg_hba.conf entry for host</code></td>
+<td>The network is fine. A line in <code>pg_hba.conf</code> is missing</td>
+</tr>
+</tbody>
+</table>
+<p>For a cluster, and for the replicas:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>patronictl<span class="w"> </span>-c<span class="w"> </span>/etc/patroni/patroni.yml<span class="w"> </span>list
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>psql<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT client_addr, state, sync_state FROM pg_stat_replication;"</span>
 </code></pre></div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">PostgreSQL — Architecture</a></li>
-<li><a href="../../operations/">PostgreSQL — Operations</a></li>
-<li><a href="../../../mysql/architecture/ports/">MySQL — Ports</a></li>
+<li><a href="../how-it-works/">PostgreSQL — How It Works</a></li>
+<li><a href="../../security/hardening/">PostgreSQL — Hardening</a></li>
 <li><a href="../../../architecture/ports/">Linux — Ports</a></li>
 </ul>
 
@@ -8265,7 +8203,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:11:28 UTC"><span class="timeago" datetime="2027-01-01T05:11:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:11:28 UTC">2027-01-01</span>
   </span>
 
     

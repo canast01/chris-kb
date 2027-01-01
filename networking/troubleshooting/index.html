@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Networking troubleshooting — Layer 1-3 diagnostics, DNS/DHCP failures, routing issues, VLAN misconfigurations, and connectivity tools.">
+        <meta name="description" content="Find a network fault step by step: cable, address, route, name, port, certificate and packet size.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Networking — Troubleshooting", "url": "https://chrisanastasiadis.com/networking/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Networking troubleshooting — Layer 1-3 diagnostics, DNS/DHCP failures, routing issues, VLAN misconfigurations, and connectivity tools.", "dateModified": "2026-12-31", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Networking — Troubleshooting", "url": "https://chrisanastasiadis.com/networking/troubleshooting/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find a network fault step by step: cable, address, route, name, port, certificate and packet size.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Networking — Troubleshooting - Chris KB" />
-<meta property="og:description" content="Networking troubleshooting — Layer 1-3 diagnostics, DNS/DHCP failures, routing issues, VLAN misconfigurations, and connectivity tools." />
+<meta property="og:description" content="Find a network fault step by step: cable, address, route, name, port, certificate and packet size." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/troubleshooting/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Networking — Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="Networking troubleshooting — Layer 1-3 diagnostics, DNS/DHCP failures, routing issues, VLAN misconfigurations, and connectivity tools." />
+<meta property="twitter:description" content="Find a network fault step by step: cable, address, route, name, port, certificate and packet size." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/troubleshooting/index.png" />
 </head>
   
@@ -6809,170 +6809,204 @@
 
 <h1 id="networking-troubleshooting">Networking — Troubleshooting<a class="headerlink" href="#networking-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Networking troubleshooting — Layer 1-3 diagnostics, DNS/DHCP failures, routing issues, VLAN misconfigurations, and connectivity tools.</p>
+<p>Something can't connect? Go through these steps in order. Stop at the first one that fails: that's where the fault is.</p>
+<p><em>Applies to: Linux, Windows and Cisco switches</em></p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nslookup<span class="w"> </span>&lt;hostname&gt;
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>dig<span class="w"> </span>&lt;hostname&gt;
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>dig<span class="w"> </span>&lt;hostname&gt;<span class="w"> </span>@&lt;dns_server_ip&gt;<span class="w">    </span><span class="c1"># query a specific server directly</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ping<span class="w"> </span>&lt;dns_server_ip&gt;
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>nslookup<span class="w"> </span>&lt;hostname&gt;<span class="w"> </span>&lt;dns_server_ip&gt;
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Forward: name → IP</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>dig<span class="w"> </span>&lt;hostname&gt;
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Reverse: IP → name (PTR)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>dig<span class="w"> </span>-x<span class="w"> </span>&lt;ip&gt;
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>nslookup<span class="w"> </span>&lt;ip&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ipconfig /flushdns
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>resolvectl<span class="w"> </span>flush-caches
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># or</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>systemctl<span class="w"> </span>restart<span class="w"> </span>systemd-resolved
-</code></pre></div></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Linux — check interface link state</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ip<span class="w"> </span>link<span class="w"> </span>show
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>ethtool<span class="w"> </span>&lt;interface&gt;<span class="w">    </span><span class="c1"># speed, duplex, link detected</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Check ARP table (confirm MAC resolved)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>arp<span class="w"> </span>-a
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>ip<span class="w"> </span>neigh<span class="w"> </span>show
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Check interface is in correct VLAN</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># On switch: show interface status, show vlan brief</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Confirm IP configuration</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>ip<span class="w"> </span>addr<span class="w"> </span>show
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Confirm route exists</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>ip<span class="w"> </span>route<span class="w"> </span>show
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>ip<span class="w"> </span>route<span class="w"> </span>get<span class="w"> </span>&lt;destination_ip&gt;
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># Default gateway</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>ip<span class="w"> </span>route<span class="w"> </span>show<span class="w"> </span>default
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>ping<span class="w"> </span>&lt;gateway_ip&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Test specific TCP port</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;host&gt;<span class="w"> </span>&lt;port&gt;
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>telnet<span class="w"> </span>&lt;host&gt;<span class="w"> </span>&lt;port&gt;
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>curl<span class="w"> </span>-v<span class="w"> </span>http://&lt;host&gt;:&lt;port&gt;/
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Check local firewall</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>iptables<span class="w"> </span>-L<span class="w"> </span>-n<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;port&gt;
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>firewall-cmd<span class="w"> </span>--list-all
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>traceroute<span class="w"> </span>&lt;destination&gt;<span class="w">    </span><span class="c1"># Linux/Mac</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>tracert<span class="w"> </span>&lt;destination&gt;<span class="w">       </span><span class="c1"># Windows</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>mtr<span class="w"> </span>&lt;destination&gt;<span class="w">           </span><span class="c1"># continuous path trace</span>
-</code></pre></div>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># ICMP ping</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">4</span><span class="w"> </span>&lt;host&gt;
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># MTU test (verify no fragmentation)</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>ping<span class="w"> </span>-M<span class="w"> </span><span class="k">do</span><span class="w"> </span>-s<span class="w"> </span><span class="m">1472</span><span class="w"> </span>&lt;host&gt;<span class="w">    </span><span class="c1"># Linux (1500 MTU = 1472 payload + 28 headers)</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>ping<span class="w"> </span>-f<span class="w"> </span>-l<span class="w"> </span><span class="m">1472</span><span class="w"> </span>&lt;host&gt;<span class="w">       </span><span class="c1"># Windows</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># DNS and then connect</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>curl<span class="w"> </span>-v<span class="w"> </span>https://&lt;fqdn&gt;/
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">host</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="p">&lt;</span><span class="n">port</span><span class="p">&gt;</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">Test-NetConnection</span> <span class="p">&lt;</span><span class="n">host</span><span class="p">&gt;</span>    <span class="c"># ICMP test</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="nb">Resolve-DnsName</span> <span class="p">&lt;</span><span class="n">host</span><span class="p">&gt;</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Extended ping to observe loss pattern</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">100</span><span class="w"> </span>&lt;destination&gt;
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Continuous path trace with loss stats per hop</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>mtr<span class="w"> </span>&lt;destination&gt;
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>mtr<span class="w"> </span>--report<span class="w"> </span>--report-cycles<span class="w"> </span><span class="m">100</span><span class="w"> </span>&lt;destination&gt;
-</code></pre></div></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Linux</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>ethtool<span class="w"> </span>-S<span class="w"> </span>&lt;interface&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>error
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>ip<span class="w"> </span>-s<span class="w"> </span>link<span class="w"> </span>show<span class="w"> </span>&lt;interface&gt;
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># Show interface errors</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>netstat<span class="w"> </span>-i
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="c1"># Network interface stats</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>cat<span class="w"> </span>/proc/net/dev
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>ethtool<span class="w"> </span>&lt;interface&gt;
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="c1"># Look for: Speed: 1000Mb/s, Duplex: Full</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>show<span class="w"> </span>interface<span class="w"> </span>&lt;int&gt;
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="c1"># Look for: duplex full, 1000 Mbps</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Linux — show interface TX/RX drops</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>ip<span class="w"> </span>-s<span class="w"> </span>link<span class="w"> </span>show<span class="w"> </span>&lt;interface&gt;
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>show<span class="w"> </span>interface<span class="w"> </span>&lt;int&gt;<span class="w"> </span>counters<span class="w">    </span><span class="c1"># Cisco</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>show<span class="w"> </span>interface<span class="w"> </span>&lt;int&gt;<span class="w">             </span><span class="c1"># look for output drops</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Check SFP/cable on the switch port</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>show<span class="w"> </span>interface<span class="w"> </span>&lt;int&gt;<span class="w"> </span>transceiver<span class="w">    </span><span class="c1"># Cisco</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="c1"># Check Rx power — should be within spec</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>ping<span class="w"> </span>-M<span class="w"> </span><span class="k">do</span><span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;destination&gt;<span class="w">    </span><span class="c1"># iSCSI/NFS MTU test (9000 bytes)</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>ping<span class="w"> </span>-M<span class="w"> </span><span class="k">do</span><span class="w"> </span>-s<span class="w"> </span><span class="m">1472</span><span class="w"> </span>&lt;destination&gt;<span class="w">    </span><span class="c1"># standard MTU test</span>
-</code></pre></div>
+<p><img alt="Networking — Troubleshooting diagram: 1. Cable and link, 2. Address and gateway, 3. Name, 4. Route, 5. Port, 6. Certificate, 7. Packet size" src="kroki-generated-1b7a32c9-00db-3764-93c3-5fa4581f5e72.svg" /></p>
 <div class="kb-grid kb-grid-3">
-<a class="kb-card" href="network-connectivity/"><strong>Network Connectivity</strong><span>End-to-end connectivity troubleshooting — L1 through L7 diagnostic procedures and tools.</span></a>
-<a class="kb-card" href="dns-resolution/"><strong>DNS Resolution Failures</strong><span>DNS resolution failure diagnosis — resolver, zone, and client-side troubleshooting steps.</span></a>
+<a class="kb-card" href="network-connectivity/"><strong>Network Connectivity</strong><span>The same steps in more detail, with VLANs, routes and firewalls.</span></a>
+<a class="kb-card" href="dns-resolution/"><strong>DNS Resolution Failures</strong><span>Names that don't resolve, or give the wrong address.</span></a>
+<a class="kb-card" href="known-issues/"><strong>Known Issues</strong><span>Where to find known faults for each device.</span></a>
 </div>
 
-<h2 id="protocol-symptom-index">Protocol Symptom Index<a class="headerlink" href="#protocol-symptom-index" title="Permanent link">&para;</a></h2>
+<p><strong>Ask first:</strong> is it one computer or many? Did it ever work? What changed?</p>
+<h2 id="1-cable-and-link">1. Cable and Link<a class="headerlink" href="#1-cable-and-link" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Linux</label><label for="__tabbed_1_2">Windows</label><label for="__tabbed_1_3">Cisco switch</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ip<span class="w"> </span>-br<span class="w"> </span>link
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ethtool<span class="w"> </span>&lt;interface&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ip<span class="w"> </span>-s<span class="w"> </span>link<span class="w"> </span>show<span class="w"> </span>&lt;interface&gt;
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-NetAdapter</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-NetAdapterStatistics</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>show interface &lt;interface&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>show interface &lt;interface&gt; transceiver
+</code></pre></div>
+</div>
+</div>
+</div>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Protocol</th>
-<th>First command</th>
+<th>You see</th>
+<th>Likely cause</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Name resolution fails</td>
-<td>DNS</td>
-<td><code>dig @&lt;server&gt; A hostname</code></td>
+<td><code>Link detected: no</code></td>
+<td>Cable, module, or the switch port is off</td>
 </tr>
 <tr>
-<td>Kerberos auth fails</td>
-<td>DNS / Kerberos</td>
-<td><code>dcdiag /test:dns</code>, check NTP sync</td>
+<td><code>Duplex: Half</code>, or less speed than expected</td>
+<td>Both sides must use the same setting. Automatic on both is best</td>
 </tr>
 <tr>
-<td>TLS handshake fails</td>
-<td>TLS</td>
-<td><code>openssl s_client -connect host:443</code></td>
-</tr>
-<tr>
-<td>Certificate not trusted</td>
-<td>TLS/PKI</td>
-<td><code>openssl verify -CAfile ca.crt cert.crt</code></td>
-</tr>
-<tr>
-<td>LDAP bind fails</td>
-<td>LDAP</td>
-<td><code>ldapsearch -H ldap://dc -x -b "dc=corp,dc=local"</code></td>
-</tr>
-<tr>
-<td>FC port not online</td>
-<td>Fibre Channel</td>
-<td><code>fcinfo hba-port</code>, <code>show interface fc</code></td>
-</tr>
-<tr>
-<td>iSCSI target unreachable</td>
-<td>iSCSI</td>
-<td><code>iscsiadm -m discovery</code>, check port 3260</td>
-</tr>
-<tr>
-<td>NTP time drift</td>
-<td>NTP</td>
-<td><code>timedatectl status</code>, <code>ntpq -pn</code></td>
+<td>Error numbers that go up</td>
+<td>A bad cable or module</td>
 </tr>
 </tbody>
 </table>
+<h2 id="2-address-and-gateway">2. Address and Gateway<a class="headerlink" href="#2-address-and-gateway" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Linux</label><label for="__tabbed_2_2">Windows</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ip<span class="w"> </span>-br<span class="w"> </span>address
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ip<span class="w"> </span>route<span class="w"> </span>show<span class="w"> </span>default
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">4</span><span class="w"> </span>&lt;gateway&gt;
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>ip<span class="w"> </span>neigh<span class="w"> </span>show
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Get-NetIPConfiguration</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Test-NetConnection</span> <span class="p">&lt;</span><span class="n">gateway</span><span class="p">&gt;</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<ul>
+<li>An address that starts with <code>169.254</code> means that <strong>DHCP</strong> didn't answer</li>
+<li><code>FAILED</code> for the gateway in <code>ip neigh</code> often means the wrong VLAN</li>
+</ul>
+<h2 id="3-name">3. Name<a class="headerlink" href="#3-name" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Linux</label><label for="__tabbed_3_2">Windows</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>dig<span class="w"> </span>&lt;name&gt;
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>dig<span class="w"> </span>@&lt;dns_server&gt;<span class="w"> </span>&lt;name&gt;
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>dig<span class="w"> </span>-x<span class="w"> </span>&lt;address&gt;
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">Resolve-DnsName</span> <span class="p">&lt;</span><span class="n">name</span><span class="p">&gt;</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Resolve-DnsName</span> <span class="p">&lt;</span><span class="n">name</span><span class="p">&gt;</span> <span class="n">-Server</span> <span class="p">&lt;</span><span class="n">dns_server</span><span class="p">&gt;</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Does it work with one server, but not with the other? Then the servers hold different data. See <a href="dns-resolution/">DNS Resolution Failures</a>.</p>
+<p>After a change, delete the old answer: <code>resolvectl flush-caches</code>, or <code>Clear-DnsClientCache</code> on Windows.</p>
+<h2 id="4-route">4. Route<a class="headerlink" href="#4-route" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ip<span class="w"> </span>route<span class="w"> </span>get<span class="w"> </span>&lt;address&gt;
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>mtr<span class="w"> </span>--report<span class="w"> </span>--report-cycles<span class="w"> </span><span class="m">100</span><span class="w"> </span>&lt;address&gt;
+</code></pre></div>
+<p>On Windows: <code>tracert -d &lt;address&gt;</code>.</p>
+<p>Loss at <strong>one</strong> stop in the middle is normal, because many routers answer slowly on purpose. It only counts if all later stops show it too.</p>
+<h2 id="5-port">5. Port<a class="headerlink" href="#5-port" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Linux</label><label for="__tabbed_4_2">Windows</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;host&gt;<span class="w"> </span>&lt;port&gt;
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">Test-NetConnection</span> <span class="p">&lt;</span><span class="n">host</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="p">&lt;</span><span class="n">port</span><span class="p">&gt;</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<table>
+<thead>
+<tr>
+<th>Answer</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Works</td>
+<td>The network is fine. Look at the application</td>
+</tr>
+<tr>
+<td><em>Connection refused</em></td>
+<td>You reach the server, but nothing listens on this port</td>
+</tr>
+<tr>
+<td>No answer, then a timeout</td>
+<td>A firewall drops it, or there's no way back</td>
+</tr>
+</tbody>
+</table>
+<p>On the server, <code>ss -tlnp</code> shows what listens. If you see <code>127.0.0.1</code>, it only accepts connections from itself.</p>
+<h2 id="6-certificate">6. Certificate<a class="headerlink" href="#6-certificate" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;host&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;host&gt;<span class="w"> </span>&lt;/dev/null
+</code></pre></div>
+<p><code>Verify return code: 0 (ok)</code> is what you want. For the rest, see <a href="../protocols/tls/troubleshooting/">TLS — Troubleshooting</a>.</p>
+<h2 id="7-packet-size">7. Packet Size<a class="headerlink" href="#7-packet-size" title="Permanent link">&para;</a></h2>
+<p>Small things work, but big ones hang? Then the packet size (MTU) is wrong somewhere on the way.</p>
+<table>
+<thead>
+<tr>
+<th>Test for</th>
+<th>Linux</th>
+<th>Windows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal, 1500</td>
+<td><code>ping -M do -s 1472 &lt;host&gt;</code></td>
+<td><code>ping -f -l 1472 &lt;host&gt;</code></td>
+</tr>
+<tr>
+<td>Jumbo frames, 9000</td>
+<td><code>ping -M do -s 8972 &lt;host&gt;</code></td>
+<td><code>ping -f -l 8972 &lt;host&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="by-service">By Service<a class="headerlink" href="#by-service" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Start here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kerberos or domain login</td>
+<td>The clocks: 5 minutes apart is too much. <code>timedatectl</code> or <code>w32tm /query /status</code></td>
+</tr>
+<tr>
+<td>LDAP</td>
+<td><code>ldapsearch -H ldaps://&lt;dc&gt; -x -b "" -s base</code>. See <a href="../protocols/ldap/">LDAP</a></td>
+</tr>
+<tr>
+<td>iSCSI</td>
+<td>Port 3260, then <code>iscsiadm -m discovery -t sendtargets -p &lt;address&gt;</code>. See <a href="../protocols/iscsi/">iSCSI</a></td>
+</tr>
+<tr>
+<td>Fibre Channel</td>
+<td><code>show interface fc&lt;slot&gt;/&lt;port&gt;</code> on the switch. See <a href="../protocols/fibre-channel/">Fibre Channel</a></td>
+</tr>
+<tr>
+<td>Wrong time</td>
+<td><code>chronyc sources</code>. See <a href="../protocols/ntp/">NTP</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../">Networking</a></li>
+<li><a href="../external-connectivity/">External Connectivity</a></li>
+</ul>
 
 
 
@@ -6995,7 +7029,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:11:28 UTC"><span class="timeago" datetime="2027-01-01T05:11:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:11:28 UTC">2027-01-01</span>
   </span>
 
     

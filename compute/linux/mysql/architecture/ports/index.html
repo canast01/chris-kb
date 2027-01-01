@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for MySQL and MySQL InnoDB Cluster. Covers client connections, X Protocol, Group Replication, and MySQL Shell admin.">
+        <meta name="description" content="Which firewall ports MySQL needs for apps, administrators, clusters, MySQL Router and monitoring.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>MySQL — Ports and Network Requirements - Chris KB</title>
+        <title>MySQL — Ports - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/compute/linux/mysql/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for MySQL and MySQL InnoDB Cluster. Covers client connections, X Protocol, Group Replication, and MySQL Shell admin.", "dateModified": "2026-12-31", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL — Ports", "url": "https://chrisanastasiadis.com/compute/linux/mysql/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Which firewall ports MySQL needs for apps, administrators, clusters, MySQL Router and monitoring.", "dateModified": "2027-01-01", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="MySQL — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for MySQL and MySQL InnoDB Cluster. Covers client connections, X Protocol, Group Replication, and MySQL Shell admin." />
+<meta property="og:title" content="MySQL — Ports - Chris KB" />
+<meta property="og:description" content="Which firewall ports MySQL needs for apps, administrators, clusters, MySQL Router and monitoring." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/mysql/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="MySQL — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for MySQL and MySQL InnoDB Cluster. Covers client connections, X Protocol, Group Replication, and MySQL Shell admin." />
+<meta property="twitter:title" content="MySQL — Ports - Chris KB" />
+<meta property="twitter:description" content="Which firewall ports MySQL needs for apps, administrators, clusters, MySQL Router and monitoring." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/architecture/ports.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#mysql-ports-and-network-requirements" class="md-skip">
+        <a href="#mysql-ports" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              MySQL — Ports and Network Requirements
+              MySQL — Ports
             
           </span>
         </div>
@@ -2482,7 +2482,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL — Ports and Network Requirements
+    MySQL — Ports
   
 
     
@@ -2500,7 +2500,7 @@
   <span class="md-ellipsis">
     
   
-    MySQL — Ports and Network Requirements
+    MySQL — Ports
   
 
     
@@ -2526,10 +2526,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#inbound-client-connections" class="md-nav__link">
+  <a href="#the-ports" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Client Connections
+        The Ports
       
     </span>
   </a>
@@ -2537,10 +2537,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#mysql-innodb-cluster-group-replication-node-to-node" class="md-nav__link">
+  <a href="#innodb-cluster" class="md-nav__link">
     <span class="md-ellipsis">
       
-        MySQL InnoDB Cluster / Group Replication (Node-to-Node)
+        InnoDB Cluster
       
     </span>
   </a>
@@ -2548,21 +2548,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#monitoring" class="md-nav__link">
+  <a href="#mysql-router" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Monitoring
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        MySQL Router
       
     </span>
   </a>
@@ -8052,151 +8041,116 @@
   
 
 
-<h1 id="mysql-ports-and-network-requirements">MySQL — Ports and Network Requirements<a class="headerlink" href="#mysql-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
+<h1 id="mysql-ports">MySQL — Ports<a class="headerlink" href="#mysql-ports" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Firewall port reference for MySQL and MySQL InnoDB Cluster. Covers client connections, X Protocol, Group Replication, and MySQL Shell admin.</p>
-<p><em>Applies to: MySQL 8.x Community / Enterprise</em></p>
+<p>The ports MySQL uses, who needs them, and how to test them.</p>
+<p><em>Applies to: MySQL 8.4 and 9.7 LTS on RHEL and Ubuntu LTS</em></p>
 </div>
-<h2 id="inbound-client-connections">Inbound — Client Connections<a class="headerlink" href="#inbound-client-connections" title="Permanent link">&para;</a></h2>
+<p><img alt="MySQL — Ports diagram: App servers, MySQL Router, MySQL servers, Other members of the cluster" src="kroki-generated-db62d717-a668-356b-b1bb-4b4da20b456b.svg" /></p>
+<p>Without a cluster there's no router. The app then connects straight to port 3306.</p>
+<h2 id="the-ports">The Ports<a class="headerlink" href="#the-ports" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
+<th>Who connects</th>
+<th>What it's for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>3306</td>
-<td>TCP</td>
-<td>Application servers, DBA workstations</td>
-<td>MySQL classic protocol — standard SQL connections</td>
+<td><strong>3306</strong></td>
+<td>App servers, administrators, replicas</td>
+<td>Normal connections and replication</td>
 </tr>
 <tr>
 <td>33060</td>
-<td>TCP</td>
-<td>Application servers (X DevAPI clients)</td>
-<td>MySQL X Protocol — document store, async queries</td>
+<td>Apps with the X Protocol</td>
+<td>On by default. If nobody uses it, set <code>mysqlx=OFF</code></td>
 </tr>
 <tr>
 <td>33062</td>
-<td>TCP</td>
-<td>Admin workstations</td>
-<td>MySQL admin port — reserved for management connections even under max_connections limit</td>
+<td>Administrators</td>
+<td>A spare door when all connections are used up. <strong>Off</strong> until you set <code>admin_address</code></td>
+</tr>
+<tr>
+<td>9104</td>
+<td>Prometheus</td>
+<td><code>mysqld_exporter</code>, if you installed it</td>
 </tr>
 </tbody>
 </table>
-<h2 id="mysql-innodb-cluster-group-replication-node-to-node">MySQL InnoDB Cluster / Group Replication (Node-to-Node)<a class="headerlink" href="#mysql-innodb-cluster-group-replication-node-to-node" title="Permanent link">&para;</a></h2>
+<p>Don't open 3306 to everyone. Allow only the app servers and the administrators.</p>
+<h2 id="innodb-cluster">InnoDB Cluster<a class="headerlink" href="#innodb-cluster" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
 <th>Between</th>
-<th>Purpose</th>
+<th>What it's for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>3306</td>
-<td>TCP</td>
-<td>Cluster members</td>
-<td>Standard MySQL port used for group replication seed</td>
+<td>All members, both ways</td>
+<td>Group Replication. New clusters use this port since 8.0.27</td>
 </tr>
 <tr>
 <td>33061</td>
-<td>TCP</td>
-<td>Cluster members</td>
-<td>Group Replication internal communication</td>
-</tr>
-<tr>
-<td>6446</td>
-<td>TCP</td>
-<td>MySQL Router → primary</td>
-<td>MySQL Router write port</td>
-</tr>
-<tr>
-<td>6447</td>
-<td>TCP</td>
-<td>MySQL Router → replicas</td>
-<td>MySQL Router read port</td>
+<td>All members, both ways</td>
+<td>Only for older clusters, or if you chose <code>XCOM</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="monitoring">Monitoring<a class="headerlink" href="#monitoring" title="Permanent link">&para;</a></h2>
+<p>Which one does yours use?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="o">@@</span><span class="n">group_replication_communication_stack</span><span class="p">,</span><span class="w"> </span><span class="o">@@</span><span class="n">group_replication_local_address</span><span class="p">;</span>
+</code></pre></div>
+<h2 id="mysql-router">MySQL Router<a class="headerlink" href="#mysql-router" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
+<th>Goes to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>9104</td>
-<td>TCP</td>
-<td>Prometheus server</td>
-<td>mysqld_exporter — MySQL metrics</td>
+<td>6446</td>
+<td>The main server: read and write</td>
+</tr>
+<tr>
+<td>6447</td>
+<td>The other servers: only read</td>
+</tr>
+<tr>
+<td>6450</td>
+<td>The router decides for each request</td>
+</tr>
+<tr>
+<td>6448 and 6449</td>
+<td>The same as 6446 and 6447, for the X Protocol</td>
 </tr>
 </tbody>
 </table>
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
-<th>To</th>
-<th>Ports</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>App servers</td>
-<td>MySQL</td>
-<td>3306</td>
-<td>Restrict to app server IPs only</td>
-</tr>
-<tr>
-<td>Admin workstations</td>
-<td>MySQL</td>
-<td>3306, 33062</td>
-<td>DBA access</td>
-</tr>
-<tr>
-<td>Cluster nodes</td>
-<td>Cluster nodes</td>
-<td>3306, 33061</td>
-<td>Group replication — bidirectional</td>
-</tr>
-<tr>
-<td>Prometheus</td>
-<td>MySQL</td>
-<td>9104</td>
-<td>Metrics scrape</td>
-</tr>
-</tbody>
-</table>
+<p>Often the router runs on the app server. Then these ports don't have to go through a firewall. All ports are in <a href="https://dev.mysql.com/doc/mysql-port-reference/en/mysql-port-reference-tables.html">MySQL's port reference</a>.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From app server</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;mysql-host&gt;<span class="w"> </span><span class="m">3306</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># From DBA workstation</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>mysql<span class="w"> </span>-h<span class="w"> </span>&lt;mysql-host&gt;<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT @@version;"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Cluster health check</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>mysqlsh<span class="w"> </span>admin@&lt;cluster-host&gt;:3306<span class="w"> </span>--<span class="w"> </span>cluster<span class="w"> </span>status
+<p>On the MySQL server, see what listens, and on which address:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ss<span class="w"> </span>-tlnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>mysqld
+</code></pre></div>
+<p><code>127.0.0.1:3306</code> means that only the server itself can connect. Change <code>bind-address</code> if others need it.</p>
+<p>From an app server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;mysql_server&gt;<span class="w"> </span><span class="m">3306</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>mysql<span class="w"> </span>-h<span class="w"> </span>&lt;mysql_server&gt;<span class="w"> </span>-u<span class="w"> </span>&lt;app_user&gt;<span class="w"> </span>-p<span class="w"> </span>--ssl-mode<span class="o">=</span>REQUIRED<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT CURRENT_USER(), @@version;"</span>
+</code></pre></div>
+<p>For a cluster:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>mysqlsh<span class="w"> </span>&lt;admin&gt;@&lt;mysql_server&gt;:3306<span class="w"> </span>--<span class="w"> </span>cluster<span class="w"> </span>status
 </code></pre></div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">MySQL — Architecture</a></li>
-<li><a href="../../operations/">MySQL — Operations</a></li>
+<li><a href="../how-it-works/">MySQL — How It Works</a></li>
+<li><a href="../../security/hardening/">MySQL — Hardening</a></li>
 <li><a href="../../../architecture/ports/">Linux — Ports</a></li>
-<li><a href="../../../postgresql/architecture/ports/">PostgreSQL — Ports</a></li>
 </ul>
 
 
@@ -8220,7 +8174,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 05:11:28 UTC"><span class="timeago" datetime="2027-01-01T05:11:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 05:11:28 UTC">2027-01-01</span>
   </span>
 
     
