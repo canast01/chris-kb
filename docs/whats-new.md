@@ -18,6 +18,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — Firewall lists checked again, and Brocade made simple
+
+- [ESXi ports](virtualization/vmware/products/esxi/architecture/ports.md): sorted by purpose. **8182 for HA** was missing, and port 903 is long gone
+- [ONTAP ports](storage/products/netapp/ontap/architecture/ports.md): ping between clusters and 464 to Active Directory were missing
+- [How Brocade works](san/brocade/fabric-os/architecture/how-it-works.md): from the cable to the disk in six steps, with the right commands
+
 ### 2027-01-02 — Runbooks for a bad day, shorter and clearer
 
 - [Renew a certificate](security/operations/runbooks/certificate-renewal/index.md): a checklist that saves the old one **before** you install the new one

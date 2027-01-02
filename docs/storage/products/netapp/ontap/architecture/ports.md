@@ -5,168 +5,151 @@ tags:
   - networking
   - firewall
   - ports
-  - storage
-description: "Firewall port reference for NetApp ONTAP clusters. Covers cluster management, data protocol LIFs (NFS, SMB, iSCSI, NVMe-oF), SnapMirror/SnapVault replication, AutoSupport."
+search:
+  boost: 1.5
+description: "Firewall ports for NetApp ONTAP: management, NFS, SMB, iSCSI, NVMe, SnapMirror, backup, AutoSupport and Active Directory."
 ---
 # NetApp ONTAP — Ports and Network Requirements
 
 <div class="kb-summary">
-Firewall port reference for NetApp ONTAP clusters. Covers cluster management, data protocol LIFs (NFS, SMB, iSCSI, NVMe-oF), SnapMirror/SnapVault replication, AutoSupport, and Active Directory integration.
+The ports that an ONTAP cluster needs, sorted by what they are for.
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
 
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "Admins"
+c: "Servers and PCs"
+n: "ONTAP"
+p: "Other cluster"
+s: "AD, DNS, time"
+a -> n: "443, 22"
+c -> n: "NFS, SMB,\niSCSI, NVMe"
+n <-> p: "11104, 11105\nand ping"
+n -> s: "88, 389, 445, 464"
+```
 ## Before you begin
 
-- ONTAP uses Logical Interfaces (LIFs) — management, data, and intercluster LIFs have separate IPs, each on their own VLAN
-- Apply firewall rules to LIF IPs, not node IPs — a node can have multiple LIFs with different firewall profiles
-- The cluster interconnect (HA pair + switchless/switched cluster) uses dedicated cluster ports that never route to clients — no firewall needed
-- SnapMirror/SnapVault replication uses intercluster LIFs; ensure these are reachable from the remote cluster's intercluster LIFs
+- ONTAP has a separate address (**LIF**) for each job: management, data, and replication. Write rules for these addresses
+- The network between the nodes of one cluster is private. It must **never** be connected to your normal network
+- What an address may do is set with a [service policy](https://docs.netapp.com/us-en/ontap/networking/configure_firewall_policies_for_lifs.html). The old firewall policies ended with 9.10.1
 
----
+## Management
 
-## Inbound — Management Traffic
+| Port | Direction | What for |
+|---|---|---|
+| TCP 443 | admin → cluster | System Manager, REST API |
+| TCP 22 | jump server → cluster, nodes | SSH |
+| UDP 161 | monitoring → ONTAP | SNMP questions |
+| UDP 162 | ONTAP → monitoring | SNMP alarms |
+| 514, or the port that you set | ONTAP → log server | logs |
+| UDP 123 | ONTAP → time server | time |
+| TCP and UDP 53 | ONTAP → DNS | names |
 
-| Port | Protocol | Source | LIF Type | Purpose |
-|---|---|---|---|---|
-| 443 | TCP | Admin workstations, Ansible, automation | Cluster Mgmt LIF | HTTPS — System Manager UI, ONTAP REST API |
-| 22 | TCP | Jump hosts | Cluster Mgmt LIF / Node Mgmt LIF | SSH — ONTAP CLI |
-| 80 | TCP | Clients | Cluster Mgmt LIF | HTTP — redirects to 443 |
-| 161 | UDP | Monitoring server | Node Mgmt LIF | SNMP polling |
-| 162 | UDP | (outbound to monitoring) | Node Mgmt LIF | SNMP traps |
-| 514 | UDP/TCP | (outbound to syslog) | Node Mgmt LIF | Syslog forwarding |
+## NFS
 
----
+| Port | What for |
+|---|---|
+| TCP 2049 | the data. **NFS 4 needs only this one** |
+| TCP and UDP 111 | NFS 3: finds the other ports |
+| TCP and UDP 635 | NFS 3: mount |
+| TCP and UDP 4045 | NFS 3: locks |
+| TCP and UDP 4046 | NFS 3: status of the locks |
+| UDP 4049 | NFS 3: quotas |
 
-## Data Protocols — NFS
+Locks that hang with NFS 3? 4045 or 4046 is often closed.
 
-| Port | Protocol | Source | LIF Type | Purpose |
-|---|---|---|---|---|
-| 2049 | TCP/UDP | NFS client hosts | Data LIF (NAS) | NFS v3 and v4.1 data access |
-| 111 | TCP/UDP | NFS client hosts | Data LIF (NAS) | rpcbind (portmapper) — required for NFSv3 |
-| 635 | TCP/UDP | NFS client hosts | Data LIF (NAS) | NFS mountd (NFSv3 mount protocol) |
-| 4045 | TCP/UDP | NFS client hosts | Data LIF (NAS) | NFS nlockmanager (file locking, NFSv3) |
-| 4046 | TCP/UDP | NFS client hosts | Data LIF (NAS) | NFS statd (status monitor, NFSv3) |
+## SMB
 
-For NFSv4.1/pNFS only port 2049 is required (no portmapper dependency).
+| Port | What for |
+|---|---|
+| TCP 445 | everything today |
+| TCP 139, UDP 137, 138 | very old Windows. Leave them closed |
 
----
+## iSCSI and NVMe
 
-## Data Protocols — SMB (CIFS)
+| Port | What for |
+|---|---|
+| TCP 3260 | iSCSI |
+| TCP 4420 | NVMe over TCP |
+| TCP 8009 | NVMe over TCP, discovery |
 
-| Port | Protocol | Source | LIF Type | Purpose |
-|---|---|---|---|---|
-| 445 | TCP | Windows clients, Linux SMB clients | Data LIF (NAS) | SMB — direct TCP (all current Windows) |
-| 139 | TCP | Legacy Windows clients | Data LIF (NAS) | SMB over NetBIOS (legacy, avoid if possible) |
-| 137 | UDP | Legacy clients | Data LIF (NAS) | NetBIOS name service |
-| 138 | UDP | Legacy clients | Data LIF (NAS) | NetBIOS datagram service |
+An address for iSCSI or NVMe can't serve NFS or SMB too.
 
----
+## SnapMirror Between Clusters
 
-## Data Protocols — iSCSI (SAN)
+**Every** replication address must reach **every** one on the other side, in **both directions**:
 
-| Port | Protocol | Source | LIF Type | Purpose |
-|---|---|---|---|---|
-| 3260 | TCP | iSCSI initiator hosts | iSCSI Data LIF | iSCSI block storage |
+| What | What for |
+|---|---|
+| Ping (ICMP) | both clusters check each other |
+| TCP 11104 | control |
+| TCP 11105 | the data |
+| TCP 443 | if you set it up with System Manager |
 
-ONTAP iSCSI data LIFs are dedicated — do not serve NFS/SMB from the same LIF.
+Is ping blocked? Then the connection can fail, although the ports are open.
 
----
+## Backup with NDMP
 
-## Data Protocols — NVMe-oF / NVMe-TCP (ONTAP 9.10+)
+| Port | What for |
+|---|---|
+| TCP 10000 | control |
+| TCP 30000 | control with encryption |
 
-| Port | Protocol | Source | LIF Type | Purpose |
-|---|---|---|---|---|
-| 4420 | TCP | NVMe/TCP host | NVMe-TCP Data LIF | NVMe over TCP fabric |
-| 8009 | TCP | NVMe/TCP host | NVMe-TCP Data LIF | NVMe/TCP discovery |
+The data uses more ports. Ask the maker of your backup program.
 
----
+## AutoSupport
 
-## SnapMirror / SnapVault Replication (Intercluster LIFs)
+| Port | Direction |
+|---|---|
+| TCP 443 | nodes → `support.netapp.com`. Use this one |
+| TCP 25 | nodes → mail server, if 443 isn't allowed |
+| TCP 587 | the same with encryption, from 9.15.1 |
 
-| Port | Protocol | Source | Destination | Purpose |
-|---|---|---|---|---|
-| 11104 | TCP | Intercluster LIF | Remote intercluster LIF | SnapMirror intercluster communication (control) |
-| 11105 | TCP | Intercluster LIF | Remote intercluster LIF | SnapMirror data transfer |
-| 443 | TCP | Intercluster LIF | Remote cluster mgmt LIF | Cluster peering REST API (ONTAP 9.6+) |
+It goes out from the **nodes**, normally not from the cluster address. So allow the address of each node.
 
----
+## Active Directory
 
-## NDMP (Backup Integration)
+From the nodes and the data addresses, to **all** domain controllers of the site:
 
-| Port | Protocol | Source | LIF Type | Purpose |
-|---|---|---|---|---|
-| 10000 | TCP | Backup server (Veeam, Commvault, NBU) | Node Mgmt LIF or Data LIF | NDMP — backup agent protocol |
-
----
-
-## AutoSupport (Outbound)
-
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 443 | TCP | support.netapp.com | HTTPS AutoSupport (primary — preferred) |
-| 80 | TCP | support.netapp.com | HTTP AutoSupport (fallback) |
-| 25 | TCP | SMTP relay | Email AutoSupport |
-
----
-
-## Active Directory / LDAP Integration
-
-| Port | Protocol | Destination | Purpose |
-|---|---|---|---|
-| 389 | TCP | Active Directory DCs | LDAP — domain join, user lookup |
-| 636 | TCP | Active Directory DCs | LDAPS (recommended) |
-| 88 | TCP/UDP | Active Directory DCs | Kerberos (SMB and NFS Kerberos) |
-| 445 | TCP | Active Directory DCs | SMB (domain join, machine account operations) |
-| 3268 | TCP | Active Directory DCs | Global Catalog |
-| 123 | UDP | NTP (domain controllers or NTP server) | Time sync — required for Kerberos ±5 min skew |
-
----
-
-## Firewall Zone Summary
-
-| From | To | Ports | Notes |
-|---|---|---|---|
-| Admin clients | Cluster Mgmt LIF | 443, 22 | System Manager + CLI |
-| Monitoring | Node Mgmt LIF | 161 UDP | SNMP polling |
-| NFS clients | NAS Data LIF | 2049, 111, 635, 4045 | Use NFSv4.1 to reduce portmapper deps |
-| SMB clients | NAS Data LIF | 445 | Avoid 139 unless legacy required |
-| iSCSI initiators | iSCSI Data LIF | 3260 | Per iSCSI VLAN |
-| NVMe/TCP hosts | NVMe Data LIF | 4420, 8009 | ONTAP 9.10+ |
-| Intercluster LIF | Remote intercluster LIF | 11104, 11105 | SnapMirror; bidirectional |
-| Backup server | Node Mgmt or Data LIF | 10000 | NDMP |
-| Cluster Mgmt LIF | support.netapp.com | 443 | AutoSupport |
-
----
+| Port | What for |
+|---|---|
+| TCP and UDP 88 | Kerberos |
+| TCP and UDP 389 | LDAP |
+| TCP 636 | LDAP with TLS, if you use it |
+| TCP 445 | join the domain, sign-in |
+| **TCP and UDP 464** | change the password of the computer account. **Often forgotten** |
+| TCP 3268 | global catalog |
 
 ## Verify
 
 ```bash
-# These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert <ca-file>. Never skip the check with -k
-# From admin workstation — test management API
-curl -s -o /dev/null -w "%{http_code}" https://<cluster-mgmt-ip>/api/cluster
-
-# From admin workstation — test SSH
-ssh admin@<cluster-mgmt-ip> "version"
-
-# From NFS client — test NFS mount path
-showmount -e <data-lif-ip>
-
-# From iSCSI host — test target portal
-iscsiadm -m discovery -t sendtargets -p <iscsi-data-lif-ip>:3260
-
-# From ONTAP CLI — verify intercluster LIF reachability (SnapMirror)
-network interface show -service-policy default-intercluster
-cluster peer health show
-
-# From ONTAP CLI — test AutoSupport
-system node autosupport invoke -node * -type test
+# From another computer. 401 or 200 means that it answers
+curl -s -o /dev/null -w "%{http_code}\n" --cacert <ca-file> https://<cluster>/api/cluster
+nc -zv <data-address> 2049
+nc -zv <data-address> 445
 ```
 
----
+On ONTAP. These commands only look:
+
+```text
+network interface show -fields address,service-policy
+cluster peer show
+cluster peer health show
+system node autosupport check show -node *
+```
+
+## Sources
+
+- NetApp: [ports](https://docs.netapp.com/us-en/ontap/networking/ontap_port_usage_on_a_storage_system_overview.html), [cluster peering](https://docs.netapp.com/us-en/ontap/peering/prerequisites-cluster-peering-reference.html), [AutoSupport](https://docs.netapp.com/us-en/ontap/system-admin/requirements-autosupport-reference.html), [NFS 3 ports](https://docs.netapp.com/us-en/ontap/nfs-admin/modify-ports-used-nfsv3-services-task.html)
 
 ## See also
 
-- [NetApp ONTAP — Architecture](../how-it-works/)
-- [NetApp ONTAP — Operations](../../operations/)
-- [NetApp ONTAP — Troubleshooting](../../troubleshooting/)
+- [How ONTAP works](how-it-works.md)
+- [ONTAP operations](../operations/index.md)
+- [ONTAP troubleshooting](../troubleshooting/index.md)

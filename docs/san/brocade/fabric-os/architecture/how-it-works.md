@@ -2,192 +2,142 @@
 tags:
   - architecture
   - san
-description: "How a Brocade fabric works: sign-in of devices, the name server, zoning, trunks between switches, virtual fabrics, MAPS and FCIP."
+description: "How a Brocade fabric works, in simple words: how a server signs in and finds its storage, zones, trunks between switches, virtual fabrics, MAPS and long distance."
 ---
 # Brocade Fabric OS — How It Works
 
 <div class="kb-summary">
-How a Brocade fabric works: sign-in of devices, the name server, zoning, trunks between switches, virtual fabrics, MAPS and FCIP.
+What happens between plugging in a cable and seeing a disk, and the parts that make up a fabric.
 
 *Applies to: Brocade FOS 9.x*
 </div>
 
 ```d2
-direction: right
-
-hosts: Servers {
-  h1: Server 1 (dual HBA) {shape: rectangle}
-  h2: Server 2 (dual HBA) {shape: rectangle}
-  h3: Server 3 (dual HBA) {shape: rectangle}
-}
-
-fabric_a: Fabric A (primary) {
-  sw1: Switch A1\n(principal) {shape: rectangle}
-  sw2: Switch A2 {shape: rectangle}
-  sw1 -> sw2: ISL (E_Port)
-}
-
-fabric_b: Fabric B (redundant) {
-  sw3: Switch B1\n(principal) {shape: rectangle}
-  sw4: Switch B2 {shape: rectangle}
-  sw3 -> sw4: ISL (E_Port)
-}
-
-storage: Storage Arrays {
-  arr1: Array 1 (target ports) {shape: cylinder}
-  arr2: Array 2 (target ports) {shape: cylinder}
-}
-
-hosts.h1 -> fabric_a.sw1: F_Port
-hosts.h1 -> fabric_b.sw3: F_Port
-hosts.h2 -> fabric_a.sw2: F_Port
-hosts.h2 -> fabric_b.sw4: F_Port
-hosts.h3 -> fabric_a.sw1: F_Port
-hosts.h3 -> fabric_b.sw3: F_Port
-
-fabric_a.sw1 -> storage.arr1: F_Port
-fabric_a.sw2 -> storage.arr2: F_Port
-fabric_b.sw3 -> storage.arr1: F_Port
-fabric_b.sw4 -> storage.arr2: F_Port
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+h: "Server\nwith two ports"
+a: "Fabric A"
+b: "Fabric B"
+s: "Storage\nwith ports in both"
+h -> a
+h -> b
+a -> s
+b -> s
 ```
+## The Main Idea
 
-## Overview
+You build **two separate fabrics**, A and B. They are never connected to each other. If one fails, or somebody makes a mistake in it, the other still works.
 
-Fabric OS (FOS) runs on Brocade/Broadcom SAN switches. Fabrics are deployed in a core-edge topology with ISLs (trunked) connecting edge switches to core directors. One switch per fabric is elected as the **principal switch**, which owns the fabric name server and manages domain ID assignments.
+A **fabric** is one or more switches that work as one. One of them, the **principal switch**, gives each switch its number (the *domain ID*). Each number may exist only once.
 
-## SAN Fabric Topology
+## From the Cable to the Disk
 
-## FC Fabric Login Sequence
-
-The sequence below shows the complete login flow from a cold HBA to active SCSI I/O. WWN assignment happens at FLOGI; the fabric controller (principal switch) records the mapping in the distributed Name Server before the initiator can discover or contact any target.
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant HBA as Host HBA<br/>(Initiator)
-    participant FP as F_Port<br/>(Edge Switch)
-    participant PS as Principal Switch<br/>(Fabric Controller)
-    participant NS as Name Server<br/>(0xFFFFFC)
-    participant TGT as Storage Target<br/>(Storage Array Port)
-
-    Note over HBA,PS: Phase 1 — Fabric Login (FLOGI)
-    HBA->>FP: FLOGI (WWPN, WWNN, BB_Credit, Class-of-Service)
-    FP->>PS: Forward FLOGI — request Domain ID allocation
-    PS-->>FP: ACC — Domain ID confirmed, fabric parameters
-    FP-->>HBA: ACC (FCID assigned: Domain.Area.Port, fabric BB_Credit)
-    Note over HBA: HBA now has 24-bit FCID address
-
-    Note over HBA,NS: Phase 2 — Name Server Registration (PLOGI to NS)
-    HBA->>NS: PLOGI — Port Login to Name Server (well-known addr 0xFFFFFC)
-    NS-->>HBA: ACC (Name Server session open)
-    HBA->>NS: RFT_ID — Register FC-4 Types (e.g. FCP initiator)
-    NS-->>HBA: ACC
-    HBA->>NS: RPN_ID — Register Port Name (WWPN → FCID binding)
-    NS-->>HBA: ACC
-    HBA->>NS: GID_FT — Query: get all FCIDs with FC-4 type FCP target
-    NS-->>HBA: ACC (list of target FCIDs / WWPNs)
-    Note over NS: Name Server now holds WWN→FCID mapping<br/>Fabric-wide replication via FC-GS-7
-
-    Note over HBA,TGT: Phase 3 — Target Login (PLOGI → PRLI)
-    HBA->>TGT: PLOGI — Port Login (negotiate buffer credits, data field size)
-    TGT-->>HBA: ACC (session parameters agreed)
-    HBA->>TGT: PRLI — Process Login (FCP service parameters, task retry ID)
-    TGT-->>HBA: ACC (target ready, PRLI response with FCP_RSP flags)
-    Note over HBA,TGT: Phase 4 — SCSI I/O
-
-    HBA->>TGT: FCP_CMND (SCSI CDB — e.g. READ 16, LUN 0)
-    TGT-->>HBA: FCP_XFER_RDY (if write) or FCP_DATA (read data frames)
-    TGT-->>HBA: FCP_RSP (SCSI status byte, sense data if any)
-    Note over HBA,TGT: Subsequent I/O reuses PRLI session<br/>Zone enforcement applied at ingress ASIC per frame
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "1. Server signs in\nand gets an address"
+b: "2. Server registers\nwith the name server"
+c: "3. Server asks:\nwhich storage is there?"
+e: "4. Switch answers only\nwith its own zone"
+f: "5. Server signs in\nto the storage port"
+g: "6. Disks appear"
+a -> b -> c -> e -> f -> g
 ```
-
-| Login Phase | Frame Type | Key Data Exchanged | Result |
-|---|---|---|---|
-| FLOGI | ELS (Extended Link Service) | WWPN, WWNN, BB_Credit request | FCID assigned by fabric |
-| PLOGI to NS | ELS | Port login to 0xFFFFFC | Name Server session open |
-| RFT_ID / RPN_ID | FC-GS (Generic Services) | FC-4 type + WWPN binding | WWN registered in Name Server |
-| GID_FT | FC-GS query | Request target FCIDs | Initiator learns reachable targets |
-| PLOGI to target | ELS | Buffer credits, data field size | Per-port session established |
-| PRLI | ELS | FCP service parameters, task retry | Target ready for SCSI commands |
-| FCP_CMND / FCP_RSP | FCP (FC-4 layer) | SCSI CDB, data, status | I/O completed |
-
-## Name Server and Fabric Services
-
-When a device logs into the fabric, it registers its WWPN, WWNN, and FC4 type with the name server. Other devices query the name server to discover targets.
-
-```bash
-nsshow        # devices registered in local name server
-nsallshow     # name server across entire fabric (all domains)
-nodefind <wwpn>
-portloginshow # FLOGI database — all logged-in devices
-```
-
-## Zoning
-
-| Zone Type | Definition | Use Case |
+| Step | Name | What can go wrong |
 |---|---|---|
-| Soft zoning (WWN) | Zone membership by WWPN | Preferred for production — portable across port moves |
-| Hard zoning (port-based) | Zone membership by domain ID + port | Use only when WWN flexibility not required |
-| Peer zone | Multiple initiators share targets without seeing each other | Multi-host shared-target environments |
+| 1 | FLOGI | cable, SFP, speed, port switched off |
+| 2, 3, 4 | name server | **zone** is missing or not active |
+| 5 | PLOGI, PRLI | zone, or the storage port |
+| 6 | SCSI or NVMe | the storage doesn't know this server (LUN masking) |
 
-**Single-initiator zone model (required):**
-```yaml
-Zone: esxi01_hba0__pure_ct0_p0
-  Member: esxi01_hba0   (WWPN: 10:00:00:00:c9:12:34:56)   ← one initiator only
-  Member: pure_ct0_p0   (WWPN: 52:4a:93:7c:00:00:00:01)   ← one or more targets
+So a server that is signed in but sees no disk: look at the zone first, and then at the storage.
+
+Each port has a fixed name (**WWPN**), and gets an address when it signs in. If something changes, the switch tells the others in the same zone. That message is called *RSCN*.
+
+```text
+switchshow                  ports, and who is connected
+portloginshow <port>        who signed in on this port
+nsshow                      devices on this switch
+nsallshow                   addresses in the whole fabric
+nodefind <wwpn>             where is this device?
 ```
 
-Never place two initiator WWPNs in the same zone. This creates a blast radius risk.
+## Zones
 
-## ISL Trunking
+A zone says who may talk to whom. Without a common zone, two devices **don't see** each other.
 
-Multiple physical ISL ports between the same pair of switches are grouped into a trunk (single logical high-bandwidth link). All links in a trunk must be same speed and between the same switch pair.
+| Kind | Members | Use it |
+|---|---|---|
+| By name | WWPN | **Normal.** The cable can move to another port |
+| By port | switch number, port number | special cases |
+| Peer zone | one side sees all, the others don't see each other | many servers with one array |
 
-```bash
-islshow                    # show ISL status
-trunkshow                  # show trunk group membership and master port
-portperfshow               # show ISL throughput
-porttrunkarea --enable <slot/port>
+- **One server port per zone**, with the storage ports that it needs. Or use a peer zone
+- Don't mix names and ports. On Gen 6 switches, the hardware then only checks the sign-in, and no longer each frame ([Broadcom](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-2-x/Administering-Advanced-Zoning-AG/v26773425.html))
+- "By name" is **not** less safe. The hardware checks both kinds
+
+A change only counts when it's **active** (`cfgenable`). That replaces the active rules in the whole fabric. So look at the difference first: [Procedures](../operations/procedures.md).
+
+## Trunks Between Switches
+
+Several cables between two switches can work as **one** thick line. The traffic spreads over all of them, and if one cable fails, the rest go on.
+
+Needed: a license on many models, the same speed, and ports of the same port group. Trunking is switched on for each port with `portcfgtrunkport`. When you change it, the port can go down for a moment.
+
+```text
+islshow          lines between switches
+trunkshow        which cables form a trunk
+portperfshow     traffic on each port
 ```
+
+`porttrunkarea` is something else: it's for trunks to a device, such as an Access Gateway, and not between normal switches.
 
 ## Virtual Fabrics
 
-Virtual Fabrics (VF) partition a single physical chassis into multiple independent logical switches, each with its own Fabric ID (FID). Ports are assigned to exactly one logical switch at a time.
+One big switch can be split into several logical ones. Each has its own number (**FID**), its own zones and its own ports. A port belongs to only one of them.
 
-```bash
-lscfg --show               # list logical switches and their FIDs
-setContext <fid>           # switch CLI context to a specific FID
-lscfg --config <fid> -port <slot/port>   # assign port to logical switch
+```text
+lscfg --show          logical switches and their ports
+setcontext <fid>      work in another one
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error: port <slot/port> already assigned to FID <fid>` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
+Look at **which one you are in** before you change something. Moving a port to another logical switch interrupts it.
 
-## MAPS — Monitoring and Alerting Policy Suite
+## MAPS: The Switch Watches Itself
 
-MAPS provides threshold-based automated health monitoring. It monitors port error counters, ISL utilization, C3 discard rates, BB credit zero (slow drain), switch environment, fabric events, and security events.
+MAPS compares counters with limits, and sends an alarm: bad cables, full lines, hot parts, or a device that takes its data too slowly.
 
-```bash
-mapsdb --show           # overall health, and the rules that were triggered
-mapspolicy --show       # active MAPS policy
+```text
+mapsdb --show                 health, and which rules reacted
+mapspolicy --show -summary    which policy is active
 ```
 
-## FCIP — Fibre Channel over IP
+A device that is too slow can hold up **others** on the same line. So don't ignore these alarms.
 
-FCIP extends a Fibre Channel fabric over an IP WAN connection for long-distance replication (SRDF, RecoverPoint). Brocade 7810/7840 extension platforms provide FCIP gateway functionality. Target IP network latency: <5 ms one-way for synchronous replication.
+## Long Distance over IP
 
-```bash
-fciptunnel --show       # FCIP tunnel status
-fcipcircuit --show      # FCIP circuit status
-fcipcircuit --show -perf
+Extension switches, such as the 7810 and 7850, send Fibre Channel through an IP network to another site. This is often used for replication such as SRDF.
+
+- A **tunnel** contains one or more **circuits**. Use two circuits over two lines
+- Ask the maker of the **storage** how much delay is allowed. It depends on the kind of replication, not only on the switch
+
+```text
+portshow fciptunnel -c        tunnels and their circuits
+portshow fcipcircuit          circuits only
 ```
 
----
+## Sources
+
+- Broadcom: [Zoning enforcement](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-2-x/Administering-Advanced-Zoning-AG/v26773425.html), [Peer zoning](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-2-x/Administering-Advanced-Zoning-AG/v26773885.html), [portShow](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/portShow_922.html), [trunkShow](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/trunkShow.html)
 
 ## See also
 
-- [Fabric Os — Design Standards](design-standards.md)
-- [Fabric Os — Integrations](integrations.md)
-- [Fabric Os — Deploy](../deploy/index.md)
+- [Design Standards](design-standards.md)
+- [Integrations](integrations.md)
+- [Install](../deploy/index.md)
