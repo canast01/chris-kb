@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to escalate SQL Server issues to Microsoft support: what data to collect before calling, step-by-step case creation on support.microsoft.com, AG failover decision criteria.">
+        <meta name="description" content="How to get help from Microsoft for SQL Server: what not to touch, what to collect with SQL LogScout, when to force a failover, and how to open the case.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Escalation", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to escalate SQL Server issues to Microsoft support: what data to collect before calling, step-by-step case creation on support.microsoft.com, AG failover decision criteria.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SQL Server — Escalation", "url": "https://chrisanastasiadis.com/compute/windows-server/sql-server/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to get help from Microsoft for SQL Server: what not to touch, what to collect with SQL LogScout, when to force a failover, and how to open the case.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="SQL Server — Escalation - Chris KB" />
-<meta property="og:description" content="How to escalate SQL Server issues to Microsoft support: what data to collect before calling, step-by-step case creation on support.microsoft.com, AG failover decision criteria." />
+<meta property="og:description" content="How to get help from Microsoft for SQL Server: what not to touch, what to collect with SQL LogScout, when to force a failover, and how to open the case." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/troubleshooting/escalation.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/sql-server/troubleshooting/escalation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="SQL Server — Escalation - Chris KB" />
-<meta property="twitter:description" content="How to escalate SQL Server issues to Microsoft support: what data to collect before calling, step-by-step case creation on support.microsoft.com, AG failover decision criteria." />
+<meta property="twitter:description" content="How to get help from Microsoft for SQL Server: what not to touch, what to collect with SQL LogScout, when to force a failover, and how to open the case." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/sql-server/troubleshooting/escalation.png" />
 </head>
   
@@ -3185,99 +3185,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pre-escalation-self-check" class="md-nav__link">
+  <a href="#1-dont-make-it-worse" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pre-Escalation Self-Check
+        1. Don't Make It Worse
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-by-step-data-collection" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step-by-Step Data Collection
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Step-by-Step Data Collection">
+    <nav class="md-nav" aria-label="1. Don&#39;t Make It Worse">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#1-get-the-sql-server-version-and-database-states" class="md-nav__link">
+  <a href="#move-an-availability-group" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Get the SQL Server version and database states
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#2-capture-the-sql-server-error-log" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2. Capture the SQL Server error log
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3-capture-blocking-chains-and-active-requests" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3. Capture blocking chains and active requests
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-capture-ag-health-if-availability-groups-are-in-use" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4. Capture AG health (if Availability Groups are in use)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#5-capture-disk-and-log-space" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5. Capture disk and log space
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#6-collect-windows-event-logs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Collect Windows event logs
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#7-write-the-timeline" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        7. Write the timeline
+        Move an Availability Group
       
     </span>
   </a>
@@ -3290,10 +3213,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ag-manual-failover-procedure" class="md-nav__link">
+  <a href="#2-collect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        AG Manual Failover Procedure
+        2. Collect
       
     </span>
   </a>
@@ -3301,10 +3224,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#how-to-open-the-case-on-supportmicrosoftcom" class="md-nav__link">
+  <a href="#3-open-the-case" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How to Open the Case on support.microsoft.com
+        3. Open the Case
       
     </span>
   </a>
@@ -3312,54 +3235,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#escalation-path" class="md-nav__link">
+  <a href="#4-it-goes-too-slowly" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Escalation Path
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#what-not-to-do" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        What NOT to Do
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#useful-commands-for-case-updates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Useful Commands for Case Updates
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#support-sla-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Support SLA Reference
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        See also
+        4. It Goes Too Slowly
       
     </span>
   </a>
@@ -3371,6 +3250,17 @@
     <span class="md-ellipsis">
       
         Verify resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -8176,380 +8066,129 @@
 
 <h1 id="sql-server-escalation">SQL Server — Escalation<a class="headerlink" href="#sql-server-escalation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How to escalate SQL Server issues to Microsoft support: what data to collect before calling, step-by-step case creation on support.microsoft.com, AG failover decision criteria, and the escalation path when progress stalls.</p>
+<p>What to leave alone, what to collect, and how to open a case for SQL Server.</p>
 <p><em>Applies to: SQL Server 2019 / 2022 on Windows Server</em></p>
+<p><em>Last checked: 1 January 2027</em></p>
 </div>
-<hr />
-<div class="admonition danger">
-<p class="admonition-title">Check for secrets before you share anything with support</p>
-<p>Command output, logs, screenshots and support bundles can contain <strong>passwords, tokens, keys, customer data and details about your systems</strong>.</p>
-<ol>
-<li>Only collect what support asks for. Save it somewhere private, and check <strong>all</strong> of it before you share it.</li>
-<li>If you find a secret, <strong>don't send the file, or copy or share the secret. Contact the security team straight away.</strong> Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.</li>
-<li>Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain <strong>before</strong> you send one.</li>
-<li>Get approval to share it. Only use the vendor's <strong>official secure upload</strong>, and check that you have the right case. Don't use email, chat or public links.</li>
-<li><strong>Never put passwords or tokens in commands, cases or screenshots.</strong></li>
-</ol>
-<p><strong>If a secret has already been shared, contact the security team straight away.</strong> Ask them and the vendor to restrict or remove it. <strong>Deleting it doesn't make it safe again</strong>, so let the security team lead on replacing it. This is general safety guidance.</p>
-</div>
+<p><img alt="SQL Server — Escalation diagram: 1. Stop changing things, 2. Collect logs and write the story, 3. Open the case, Production down? Also call" src="kroki-generated-bdeae782-fcdc-3a2d-b9ec-d0238f95761a.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access required:</strong> <code>sysadmin</code> or <code>VIEW SERVER STATE</code> permission on the SQL Server instance; Local Administrator on the host; Microsoft support account at support.microsoft.com with a Microsoft Unified or Premier Support contract</li>
-<li><strong>Do NOT run <code>DBCC CHECKDB</code> with <code>REPAIR_ALLOW_DATA_LOSS</code></strong> without Microsoft CSS direction — this repair mode destroys data to remove corruption and cannot be undone</li>
-<li><strong>Do NOT restart SQL Server</strong> when a database is in SUSPECT state without CSS guidance — a restart may overwrite the crash dump and the redo/undo log information CSS needs to understand the corruption</li>
-<li><strong>Do NOT run <code>FORCE_FAILOVER_ALLOW_DATA_LOSS</code></strong> without explicit DBA and CSS approval — this failover permanently discards uncommitted transactions at the secondary</li>
+<li><strong>Rights:</strong> <code>sysadmin</code> in SQL Server, and administrator on Windows</li>
+<li><strong>A login</strong> for Microsoft support that is linked to your contract. Test it before you need it</li>
+<li><strong>Find your last good backup now.</strong> You may need it soon</li>
 </ul>
-<hr />
-<h2 id="pre-escalation-self-check">Pre-Escalation Self-Check<a class="headerlink" href="#pre-escalation-self-check" title="Permanent link">&para;</a></h2>
-<p>Run these before opening the case.</p>
+<div class="admonition danger">
+<p class="admonition-title">Logs can contain secrets</p>
+<p>Logs and query lists can hold passwords, keys and customer data. Ask your security team what you may send. Use only the upload of the case, never email or chat. Was a password sent by mistake? Tell the security team at once, and change it.</p>
+</div>
+<h2 id="1-dont-make-it-worse">1. Don't Make It Worse<a class="headerlink" href="#1-dont-make-it-worse" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Expected result</th>
+<th>Don't</th>
+<th>Do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>SQL service status</td>
-<td><code>Get-Service MSSQLSERVER</code> or <code>MSSQL$&lt;instance&gt;</code></td>
-<td>Running</td>
+<td>Repair with <code>REPAIR_ALLOW_DATA_LOSS</code></td>
+<td><strong>Restore the last good backup.</strong> The repair can lose more data than that. It's only for the case that there is no backup (<a href="https://learn.microsoft.com/en-us/sql/t-sql/database-console-commands/dbcc-checkdb-transact-sql">Microsoft</a>)</td>
 </tr>
 <tr>
-<td>SQL Server version</td>
-<td><code>SELECT @@VERSION</code></td>
-<td>Note full version + build</td>
+<td>Detach a database that is <code>SUSPECT</code></td>
+<td>Leave it. Read the error log, and repair the disk first</td>
 </tr>
 <tr>
-<td>Database states</td>
-<td><code>SELECT name, state_desc FROM sys.databases WHERE state &lt;&gt; 0</code></td>
-<td>Empty result (all online)</td>
+<td>Restart again and again</td>
+<td>Each start makes a new error log, and the oldest is deleted. Copy the logs first</td>
 </tr>
 <tr>
-<td>AG health</td>
-<td><code>SELECT * FROM sys.dm_hadr_availability_replica_states</code></td>
-<td>All replicas CONNECTED, SYNCHRONIZED</td>
+<td>Force a failover to be quick</td>
+<td>Read the next part</td>
 </tr>
 <tr>
-<td>Blocking chains</td>
-<td><code>SELECT blocking_session_id FROM sys.dm_exec_requests WHERE blocking_session_id &gt; 0</code></td>
-<td>Empty result (no blocking)</td>
-</tr>
-<tr>
-<td>Disk space</td>
-<td><code>EXEC xp_fixeddrives</code></td>
-<td>Sufficient free space on data + log drives</td>
-</tr>
-<tr>
-<td>Log space usage</td>
-<td><code>DBCC SQLPERF(LOGSPACE)</code></td>
-<td>Log used % &lt; 80% for all databases</td>
-</tr>
-<tr>
-<td>Error log recent</td>
-<td><code>EXEC sp_readerrorlog 0, 1, 'Error'</code></td>
-<td>No recent ERROR entries</td>
+<td>Shrink files</td>
+<td>Add space, or find out <a href="../common-issues/#the-log-is-full">why the log is full</a></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="step-by-step-data-collection">Step-by-Step Data Collection<a class="headerlink" href="#step-by-step-data-collection" title="Permanent link">&para;</a></h2>
-<h3 id="1-get-the-sql-server-version-and-database-states">1. Get the SQL Server version and database states<a class="headerlink" href="#1-get-the-sql-server-version-and-database-states" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">-- SQL Server version (include in case description)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="o">@@</span><span class="k">VERSION</span><span class="p">;</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">SELECT</span><span class="w"> </span><span class="o">@@</span><span class="n">SERVERNAME</span><span class="p">,</span><span class="w"> </span><span class="n">SERVERPROPERTY</span><span class="p">(</span><span class="s1">'ProductVersion'</span><span class="p">),</span><span class="w"> </span><span class="n">SERVERPROPERTY</span><span class="p">(</span><span class="s1">'Edition'</span><span class="p">);</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1">-- All non-ONLINE database states</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">state_desc</span><span class="p">,</span><span class="w"> </span><span class="n">log_reuse_wait_desc</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">databases</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">WHERE</span><span class="w"> </span><span class="k">state</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">log_reuse_wait_desc</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="s1">'NOTHING'</span><span class="p">;</span>
+<h3 id="move-an-availability-group">Move an Availability Group<a class="headerlink" href="#move-an-availability-group" title="Permanent link">&para;</a></h3>
+<p><strong>The main server still works?</strong> Then nothing is lost. On the other server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">-- Only when all databases are SYNCHRONIZED</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">ALTER</span><span class="w"> </span><span class="n">AVAILABILITY</span><span class="w"> </span><span class="k">GROUP</span><span class="w"> </span><span class="p">[</span><span class="n">AG1</span><span class="p">]</span><span class="w"> </span><span class="n">FAILOVER</span><span class="p">;</span>
 </code></pre></div>
-<h3 id="2-capture-the-sql-server-error-log">2. Capture the SQL Server error log<a class="headerlink" href="#2-capture-the-sql-server-error-log" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">-- Error log — last 500 entries</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_readerrorlog</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="k">NULL</span><span class="p">;</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1">-- Error log filtered to errors and warnings only</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_readerrorlog</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s1">'Error'</span><span class="p">;</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_readerrorlog</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s1">'Warning'</span><span class="p">;</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1">-- Save output: in SSMS, right-click the result → Save Results As → CSV</span>
+<p><strong>The main server is gone?</strong> A forced failover <strong>can lose data</strong>. Before you do it:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The main server is really <strong>off</strong>. If not, programs may still write to it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The cluster has quorum</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You take the server that was synchronized last</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The owner of the data agreed, in writing</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="n">AVAILABILITY</span><span class="w"> </span><span class="k">GROUP</span><span class="w"> </span><span class="p">[</span><span class="n">AG1</span><span class="p">]</span><span class="w"> </span><span class="n">FORCE_FAILOVER_ALLOW_DATA_LOSS</span><span class="p">;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># PowerShell: copy the SQL error log file directly</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$sqlErrorLogPath</span> <span class="p">=</span> <span class="p">(</span><span class="nb">Get-ItemProperty</span> <span class="s2">"HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQLServer\Parameters"</span><span class="p">).</span><span class="n">ErrorDumpDir</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">Copy-Item</span> <span class="s2">"$sqlErrorLogPath\ERRORLOG"</span> <span class="s2">"C:\temp\ERRORLOG-</span><span class="p">$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyyMMddHHmm'</span><span class="p">)</span><span class="s2">.txt"</span>
+<p>Afterwards, <strong>all other copies stand still</strong>. Before you resume them, check if they hold data that is missing now. Source: <a href="https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/perform-a-forced-manual-failover-of-an-availability-group-sql-server">Forced failover</a>.</p>
+<h2 id="2-collect">2. Collect<a class="headerlink" href="#2-collect" title="Permanent link">&para;</a></h2>
+<p><strong>The best way is Microsoft's own tool, SQL LogScout.</strong> It asks what the problem is, and collects everything for it. Get it from <a href="https://github.com/microsoft/SQL_LogScout/releases">GitHub</a>, and choose <em>AlwaysOn</em> or <em>GeneralPerf</em> (<a href="https://learn.microsoft.com/en-us/troubleshoot/sql/tools/sql-support-troubleshooting-diagnostic-tools">Microsoft</a>).</p>
+<p><strong>No time for that?</strong> These commands only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="o">@@</span><span class="k">VERSION</span><span class="p">;</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1">-- Databases that are not online</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">state_desc</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">databases</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="k">state</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1">-- Where is the error log? Copy this file, and ERRORLOG.1 to .6</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">SERVERPROPERTY</span><span class="p">(</span><span class="s1">'ErrorLogFileName'</span><span class="p">);</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1">-- Who blocks whom?</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">session_id</span><span class="p">,</span><span class="w"> </span><span class="n">blocking_session_id</span><span class="p">,</span><span class="w"> </span><span class="n">wait_type</span><span class="p">,</span><span class="w"> </span><span class="n">wait_time</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">wait_seconds</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_requests</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">blocking_session_id</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1">-- How full are the logs?</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">DBCC</span><span class="w"> </span><span class="n">SQLPERF</span><span class="p">(</span><span class="n">LOGSPACE</span><span class="p">);</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1">-- Availability groups</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">replica_server_name</span><span class="p">,</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">role_desc</span><span class="p">,</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">connected_state_desc</span><span class="p">,</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">synchronization_health_desc</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_hadr_availability_replica_states</span><span class="w"> </span><span class="n">rs</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">availability_replicas</span><span class="w"> </span><span class="n">ar</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">replica_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">replica_id</span><span class="p">;</span>
 </code></pre></div>
-<h3 id="3-capture-blocking-chains-and-active-requests">3. Capture blocking chains and active requests<a class="headerlink" href="#3-capture-blocking-chains-and-active-requests" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">-- Active requests with blocking</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">session_id</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">blocking_session_id</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">wait_type</span><span class="p">,</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">       </span><span class="n">r</span><span class="p">.</span><span class="n">wait_time</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">wait_seconds</span><span class="p">,</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">       </span><span class="n">r</span><span class="p">.</span><span class="n">cpu_time</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="k">reads</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">writes</span><span class="p">,</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">       </span><span class="n">DB_NAME</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">database_id</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">database_name</span><span class="p">,</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">       </span><span class="k">LEFT</span><span class="p">(</span><span class="n">st</span><span class="p">.</span><span class="nb">text</span><span class="p">,</span><span class="w"> </span><span class="mi">500</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">query_text</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_requests</span><span class="w"> </span><span class="n">r</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">CROSS</span><span class="w"> </span><span class="n">APPLY</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_sql_text</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">sql_handle</span><span class="p">)</span><span class="w"> </span><span class="n">st</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">session_id</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">50</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">blocking_session_id</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">session_id</span><span class="p">;</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1">-- Active transactions with lock details</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">session_id</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">login_name</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">host_name</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">program_name</span><span class="p">,</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">       </span><span class="n">tst</span><span class="p">.</span><span class="n">open_transaction_count</span><span class="p">,</span><span class="w"> </span><span class="n">tst</span><span class="p">.</span><span class="n">is_user_transaction</span><span class="p">,</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">       </span><span class="n">es</span><span class="p">.</span><span class="n">status</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">session_status</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_tran_session_transactions</span><span class="w"> </span><span class="n">tst</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_sessions</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">session_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tst</span><span class="p">.</span><span class="n">session_id</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_requests</span><span class="w"> </span><span class="n">es</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">es</span><span class="p">.</span><span class="n">session_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tst</span><span class="p">.</span><span class="n">session_id</span><span class="p">;</span>
+<p>And the logs of Windows:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="n">C</span><span class="p">:\</span><span class="n">temp</span> <span class="n">-Force</span> <span class="p">|</span> <span class="nb">Out-Null</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">wevtutil</span> <span class="n">epl</span> <span class="n">Application</span> <span class="n">C</span><span class="p">:\</span><span class="n">temp</span><span class="p">\</span><span class="n">Application</span><span class="p">.</span><span class="n">evtx</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">wevtutil</span> <span class="n">epl</span> <span class="n">System</span> <span class="n">C</span><span class="p">:\</span><span class="n">temp</span><span class="p">\</span><span class="n">System</span><span class="p">.</span><span class="n">evtx</span>
 </code></pre></div>
-<h3 id="4-capture-ag-health-if-availability-groups-are-in-use">4. Capture AG health (if Availability Groups are in use)<a class="headerlink" href="#4-capture-ag-health-if-availability-groups-are-in-use" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">-- Replica states and synchronization health</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">ag</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ag_name</span><span class="p">,</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">       </span><span class="n">ar</span><span class="p">.</span><span class="n">replica_server_name</span><span class="p">,</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">       </span><span class="n">rs</span><span class="p">.</span><span class="n">role_desc</span><span class="p">,</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">       </span><span class="n">rs</span><span class="p">.</span><span class="n">synchronization_health_desc</span><span class="p">,</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">       </span><span class="n">rs</span><span class="p">.</span><span class="n">connected_state_desc</span><span class="p">,</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">       </span><span class="n">drs</span><span class="p">.</span><span class="n">log_send_queue_size</span><span class="p">,</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">       </span><span class="n">drs</span><span class="p">.</span><span class="n">redo_queue_size</span><span class="p">,</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">       </span><span class="n">drs</span><span class="p">.</span><span class="n">synchronization_state_desc</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_hadr_availability_replica_states</span><span class="w"> </span><span class="n">rs</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">availability_replicas</span><span class="w"> </span><span class="n">ar</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">replica_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">replica_id</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">availability_groups</span><span class="w"> </span><span class="n">ag</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">group_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ag</span><span class="p">.</span><span class="n">group_id</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="k">LEFT</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_hadr_database_replica_states</span><span class="w"> </span><span class="n">drs</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">drs</span><span class="p">.</span><span class="n">replica_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">replica_id</span><span class="p">;</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1">-- Failover readiness</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">database_name</span><span class="p">,</span><span class="w"> </span><span class="n">synchronization_state_desc</span><span class="p">,</span><span class="w"> </span><span class="n">synchronization_health_desc</span><span class="p">,</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">       </span><span class="n">log_send_queue_size</span><span class="p">,</span><span class="w"> </span><span class="n">redo_queue_size</span><span class="p">,</span><span class="w"> </span><span class="n">last_hardened_time</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_hadr_database_replica_states</span><span class="p">;</span>
+<p><strong>Write down the story.</strong> This saves the most time:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Product and exact version:
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Problem, in one sentence:
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>Started at (with time zone):
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>Last time it worked:
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>What changed in the 24 hours before:
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>What we tried, and what happened:
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>Who and what is affected:
 </code></pre></div>
-<h3 id="5-capture-disk-and-log-space">5. Capture disk and log space<a class="headerlink" href="#5-capture-disk-and-log-space" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1">-- Disk space per drive</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">xp_fixeddrives</span><span class="p">;</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1">-- Log space usage (watch for databases at &gt; 80%)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">DBCC</span><span class="w"> </span><span class="n">SQLPERF</span><span class="p">(</span><span class="n">LOGSPACE</span><span class="p">);</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1">-- Database file sizes</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">DB_NAME</span><span class="p">(</span><span class="n">database_id</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">db_name</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">file_name</span><span class="p">,</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">       </span><span class="n">type_desc</span><span class="p">,</span><span class="w"> </span><span class="k">size</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">8</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">size_mb</span><span class="p">,</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">       </span><span class="n">growth</span><span class="p">,</span><span class="w"> </span><span class="n">is_percent_growth</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">master_files</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">database_id</span><span class="p">,</span><span class="w"> </span><span class="k">type</span><span class="p">;</span>
-</code></pre></div>
-<h3 id="6-collect-windows-event-logs">6. Collect Windows event logs<a class="headerlink" href="#6-collect-windows-event-logs" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Export Application event log (SQL Server errors appear here)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">wevtutil</span> <span class="n">epl</span> <span class="n">Application</span> <span class="n">C</span><span class="p">:\</span><span class="n">temp</span><span class="p">\</span><span class="n">Application</span><span class="p">-$(</span><span class="n">hostname</span><span class="p">)-$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyyMMdd'</span><span class="p">).</span><span class="n">evtx</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c"># Export System event log (disk errors, memory errors)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">wevtutil</span> <span class="n">epl</span> <span class="n">System</span> <span class="n">C</span><span class="p">:\</span><span class="n">temp</span><span class="p">\</span><span class="n">System</span><span class="p">-$(</span><span class="n">hostname</span><span class="p">)-$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyyMMdd'</span><span class="p">).</span><span class="n">evtx</span>
-</code></pre></div>
-<h3 id="7-write-the-timeline">7. Write the timeline<a class="headerlink" href="#7-write-the-timeline" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>SQL Server version: SQL Server 2022 (16.0.4125.3) Enterprise Edition
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Server: sql-prod-01.corp.local (Windows Server 2022)
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>AG: prod-ag (Primary: sql-prod-01; Secondary: sql-prod-02)
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Databases: 12 databases in AG; total data: 2.1 TB
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Issue first observed: 2026-06-14 11:00 UTC
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Last confirmed healthy: 2026-06-14 10:00 UTC
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>Changes in 24h before the issue:
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>  - 10:00: SQL Server cumulative update CU14 applied; instance restarted
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>  - 10:45: Application team reports INSERT errors on db "orders"
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>  - 11:00: sys.databases shows "orders" database in state RECOVERY_PENDING
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>  - 11:05: sp_readerrorlog: "Error: 3041 — BACKUP failed to complete" and "I/O error"
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>Steps already taken:
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>  - sys.databases: "orders" shows state RECOVERY_PENDING (not SUSPECT yet)
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>  - Disk check: data drive at 87% full; log drive at 94% full
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>  - No blocking chains active currently
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>  - Did NOT restart SQL Server or run DBCC CHECKDB repair
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>Blast radius: "orders" database unavailable; order processing halted; 50 app servers affected
-</code></pre></div>
-<hr />
-<h2 id="ag-manual-failover-procedure">AG Manual Failover Procedure<a class="headerlink" href="#ag-manual-failover-procedure" title="Permanent link">&para;</a></h2>
-<p><strong>Standard failover (no data loss — use when primary is reachable):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1">-- On the target secondary — promotes it to primary</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1">-- Only when primary is still reachable and synchronized</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="k">ALTER</span><span class="w"> </span><span class="n">AVAILABILITY</span><span class="w"> </span><span class="k">GROUP</span><span class="w"> </span><span class="p">[</span><span class="n">AG_Name</span><span class="p">]</span><span class="w"> </span><span class="n">FAILOVER</span><span class="p">;</span>
-</code></pre></div>
-<p><strong>Forced failover (potential data loss — last resort when primary is completely unreachable):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1">-- On the target secondary — use ONLY when:</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1">-- 1. Primary is completely lost and cannot be recovered</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1">-- 2. You have explicit business approval to accept data loss</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1">-- 3. CSS or DBA has reviewed and approved this step</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="k">ALTER</span><span class="w"> </span><span class="n">AVAILABILITY</span><span class="w"> </span><span class="k">GROUP</span><span class="w"> </span><span class="p">[</span><span class="n">AG_Name</span><span class="p">]</span><span class="w"> </span><span class="n">FORCE_FAILOVER_ALLOW_DATA_LOSS</span><span class="p">;</span>
-</code></pre></div>
-<hr />
-<h2 id="how-to-open-the-case-on-supportmicrosoftcom">How to Open the Case on support.microsoft.com<a class="headerlink" href="#how-to-open-the-case-on-supportmicrosoftcom" title="Permanent link">&para;</a></h2>
+<h2 id="3-open-the-case">3. Open the Case<a class="headerlink" href="#3-open-the-case" title="Permanent link">&para;</a></h2>
 <ol>
-<li>
-<p>Go to <strong>support.microsoft.com</strong> and sign in with your Microsoft account associated with your support contract.</p>
-</li>
-<li>
-<p>Click <strong>Create a support request</strong>.</p>
-</li>
-<li>
-<p>Under <strong>Product</strong>, select <strong>SQL Server</strong>.</p>
-</li>
-<li>
-<p>Under <strong>Severity</strong>, select:</p>
-</li>
-<li><strong>Severity A — Critical</strong>: SQL Server service is completely down; database in SUSPECT state; AG primary lost with no automatic failover; transaction log full with writes failing; no workaround; production halted</li>
-<li><strong>Severity B — High</strong>: AG synchronisation degraded; repeated deadlocks with application impact; performance regression after an upgrade; a workaround exists but is incomplete</li>
-<li><strong>Severity C — Moderate</strong>: Non-critical database or feature issue; workaround available; limited user impact</li>
-<li>
-<p><strong>Severity D — Low</strong>: How-to question, pre-upgrade review, query optimisation advice, non-urgent issue</p>
-</li>
-<li>
-<p>In the <strong>Summary</strong> field: symptom + scope. Example: <code>SQL Server 2022 — orders database in RECOVERY_PENDING after CU14 upgrade, I/O errors in error log, order processing halted</code>.</p>
-</li>
-<li>
-<p>In the <strong>Description</strong> field, paste:</p>
-</li>
-<li>SQL Server version from Step 1</li>
-<li>Database state from Step 1</li>
-<li>Key error messages from the error log (Step 2)</li>
-<li>AG health summary from Step 4 (if applicable)</li>
-<li>Disk and log space from Step 5</li>
-<li>
-<p>The timeline from Step 7</p>
-</li>
-<li>
-<p>Under <strong>Attachments</strong>, upload:</p>
-</li>
-<li>The SQL Server ERRORLOG file from Step 2</li>
-<li>The blocking/request query output from Step 3</li>
-<li>The AG state query output from Step 4</li>
-<li>
-<p>Windows Application and System event logs from Step 6</p>
-</li>
-<li>
-<p>Click <strong>Submit</strong>. You receive a case number immediately.</p>
-</li>
-<li>
-<p><strong>Severity A only:</strong> call Microsoft CSS after submission. The phone support number is in your Microsoft Unified Support or Premier Support portal. State "Severity A — SQL Server — database down, case number XXXXXXXX" when connected.</p>
-</li>
+<li>Sign in at <a href="https://engagecenter.microsoft.com/">engagecenter.microsoft.com</a>. It replaced Services Hub in 2026 (<a href="https://learn.microsoft.com/en-us/services-hub/support/faq">Microsoft</a>).</li>
+<li>Choose the product: <strong>SQL Server</strong>. Describe the problem, and choose <strong>Create support request</strong>.</li>
+<li>Title: what is broken, and for how many. Example: <em>SQL Server 2022: database orders is SUSPECT after a disk error, no orders possible</em></li>
+<li>Choose the severity, and write <strong>why</strong>. Paste your story.</li>
+<li>Upload the files in the case.</li>
 </ol>
-<hr />
-<h2 id="escalation-path">Escalation Path<a class="headerlink" href="#escalation-path" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Open the case with the vendor, and add the data you collected above.</li>
-<li>Say how bad it is: what's down, since when, how many people, and whether data is at risk.</li>
-<li>Agree on the time of the next answer, and write it down.</li>
-<li>No progress by then? Ask <strong>in the case</strong> for a higher level of support, or for the manager on duty.</li>
-<li>Tell your own team leader, and keep the timeline up to date.</li>
-</ol>
-<hr />
-<h2 id="what-not-to-do">What NOT to Do<a class="headerlink" href="#what-not-to-do" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Do NOT do this</th>
-<th>Why</th>
-<th>What to do instead</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Run <code>DBCC CHECKDB</code> with <code>REPAIR_ALLOW_DATA_LOSS</code> without CSS</td>
-<td>This repair mode permanently destroys data to remove corruption; once run, lost data cannot be recovered</td>
-<td>Run <code>DBCC CHECKDB</code> in read-only mode first; only run repair after CSS reviews the output and approves</td>
-</tr>
-<tr>
-<td>Restart SQL Server when a database is in SUSPECT state</td>
-<td>Restart may overwrite the crash dump and the redo/undo log data CSS needs to diagnose the corruption</td>
-<td>Preserve the current state; contact CSS before any restart; they may request the crash dump first</td>
-</tr>
-<tr>
-<td>Run <code>FORCE_FAILOVER_ALLOW_DATA_LOSS</code> without DBA and CSS approval</td>
-<td>Permanently discards uncommitted transactions at the point of failover; data loss cannot be reversed</td>
-<td>Only run forced failover when: primary is confirmed completely lost, CSS has approved, and you have business sign-off for data loss</td>
-</tr>
-<tr>
-<td>Clear the SQL Server error log (<code>sp_cycle_errorlog</code>) before capturing</td>
-<td>Truncates the log; the evidence from before the issue disappears</td>
-<td>Copy the ERRORLOG file first; CSS needs the pre-failure log entries</td>
-</tr>
-<tr>
-<td>Shrink data or log files during a space-critical incident</td>
-<td>Shrinking causes fragmentation and may lock pages needed for recovery</td>
-<td>Contact CSS; they will provide the correct space-freeing procedure that preserves data integrity</td>
-</tr>
-<tr>
-<td>Detach databases to resolve a SUSPECT state</td>
-<td>Detach may fail mid-way and leave the database in an inconsistent detached state</td>
-<td>Leave the database attached and contact CSS; they will direct the recovery procedure</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="useful-commands-for-case-updates">Useful Commands for Case Updates<a class="headerlink" href="#useful-commands-for-case-updates" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1">-- Before you share this output, check for secrets first, then use the secure upload</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1">-- Version confirmation</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="k">SELECT</span><span class="w"> </span><span class="o">@@</span><span class="k">VERSION</span><span class="p">;</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1">-- Database states (any non-ONLINE databases)</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">state_desc</span><span class="p">,</span><span class="w"> </span><span class="n">log_reuse_wait_desc</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">databases</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="k">state</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1">-- Active blocking</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">session_id</span><span class="p">,</span><span class="w"> </span><span class="n">blocking_session_id</span><span class="p">,</span><span class="w"> </span><span class="n">wait_type</span><span class="p">,</span><span class="w"> </span><span class="n">wait_time</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">wait_sec</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_exec_requests</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">blocking_session_id</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="c1">-- AG replica health</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">replica_server_name</span><span class="p">,</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">role_desc</span><span class="p">,</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">synchronization_health_desc</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">dm_hadr_availability_replica_states</span><span class="w"> </span><span class="n">rs</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">availability_replicas</span><span class="w"> </span><span class="n">ar</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">replica_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ar</span><span class="p">.</span><span class="n">replica_id</span><span class="p">;</span>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="c1">-- Log space (watch for databases &gt; 80%)</span>
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="n">DBCC</span><span class="w"> </span><span class="n">SQLPERF</span><span class="p">(</span><span class="n">LOGSPACE</span><span class="p">);</span>
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>
-<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="c1">-- Recent error log entries</span>
-<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a><span class="k">EXEC</span><span class="w"> </span><span class="n">sp_readerrorlog</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s1">'Error'</span><span class="p">;</span>
-</code></pre></div>
-<hr />
-<h2 id="support-sla-reference">Support SLA Reference<a class="headerlink" href="#support-sla-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Severity</th>
-<th>Definition</th>
-<th>Initial Response SLA</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Sev A — Critical</td>
-<td>Service down; SUSPECT database; AG primary lost; log full; writes failing</td>
-<td>&lt; 2 hours callback (Unified/Premier)</td>
-</tr>
-<tr>
-<td>Sev B — High</td>
-<td>AG sync degraded; repeated deadlocks; performance regression; workaround exists</td>
-<td>&lt; 4 hours (business hours)</td>
-</tr>
-<tr>
-<td>Sev C — Moderate</td>
-<td>Non-critical issue; specific feature failing; workaround available</td>
-<td>&lt; 8 hours (business hours)</td>
-</tr>
-<tr>
-<td>Sev D — Low</td>
-<td>How-to, planning, query optimisation, non-urgent review</td>
-<td>Next business day</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<p><strong>No contract?</strong> You can buy help for one case there. That works only with a personal Microsoft account (<a href="https://learn.microsoft.com/en-us/partner-center/benefits/mpn-benefits-technical-support">Microsoft</a>).</p>
+<p><strong>How fast do they answer?</strong> That depends on your contract. Look it up <strong>now</strong>, and write it in your emergency plan, with the phone number.</p>
+<p><strong>Production is down?</strong> Choose the highest severity, and also <a href="https://support.microsoft.com/help/4051701/global-customer-service-phone-numbers">call</a>. Somebody on your side must be reachable all the time.</p>
+<h2 id="4-it-goes-too-slowly">4. It Goes Too Slowly<a class="headerlink" href="#4-it-goes-too-slowly" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Write in the case what the delay costs: people, orders, money</li>
+<li>Did it get worse? Ask for a higher severity</li>
+<li>With a Unified contract, call your Customer Success Account Manager</li>
+</ul>
+<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All databases show <code>ONLINE</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All replicas are <code>CONNECTED</code> and <code>HEALTHY</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>DBCC CHECKDB</code> finds no errors, if data was damaged</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A <strong>new full backup</strong> exists</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The program works, tested by a person who uses it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The cause is written down, and who prevents it next time</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../diagnostics/">SQL Server — Diagnostics</a></li>
 <li><a href="../common-issues/">SQL Server — Common Issues</a></li>
-</ul>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Run <code>SELECT name, state_desc FROM sys.databases</code> and confirm all databases show <code>ONLINE</code></li>
-<li>Run <code>SELECT * FROM sys.dm_hadr_availability_replica_states</code> and confirm all AG replicas show <code>SYNCHRONIZED</code> and <code>CONNECTED</code></li>
-<li>Run <code>DBCC SQLPERF(LOGSPACE)</code> and confirm log used % is within safe range (&lt; 80%) for all databases</li>
-<li>Run <code>EXEC sp_readerrorlog 0, 1, 'Error'</code> and confirm no new errors in the last 10 minutes</li>
-<li>Run <code>SELECT blocking_session_id FROM sys.dm_exec_requests WHERE blocking_session_id &gt; 0</code> and confirm no blocking chains</li>
-<li>Test the previously failing application operation end-to-end and confirm it completes successfully</li>
-<li>Monitor <code>sys.dm_exec_requests</code> for 15 minutes to confirm no blocking chains re-form</li>
 </ul>
 
 
@@ -8573,7 +8212,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 00:12:21 UTC"><span class="timeago" datetime="2027-01-02T00:12:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 00:12:21 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 03:44:19 UTC"><span class="timeago" datetime="2027-01-02T03:44:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 03:44:19 UTC">2027-01-02</span>
   </span>
 
     

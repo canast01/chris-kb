@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to escalate Active Directory issues to Microsoft support: what data to collect, how to run dcdiag and repadmin, step-by-step case creation on support.microsoft.com.">
+        <meta name="description" content="How to get help from Microsoft for Active Directory: what not to touch, what to collect with TSS, dcdiag and repadmin, and how to open the case.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Escalation", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to escalate Active Directory issues to Microsoft support: what data to collect, how to run dcdiag and repadmin, step-by-step case creation on support.microsoft.com.", "dateModified": "2027-01-02", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Escalation", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to get help from Microsoft for Active Directory: what not to touch, what to collect with TSS, dcdiag and repadmin, and how to open the case.", "dateModified": "2027-01-02", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Active Directory — Escalation - Chris KB" />
-<meta property="og:description" content="How to escalate Active Directory issues to Microsoft support: what data to collect, how to run dcdiag and repadmin, step-by-step case creation on support.microsoft.com." />
+<meta property="og:description" content="How to get help from Microsoft for Active Directory: what not to touch, what to collect with TSS, dcdiag and repadmin, and how to open the case." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/troubleshooting/escalation.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/active-directory/troubleshooting/escalation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Active Directory — Escalation - Chris KB" />
-<meta property="twitter:description" content="How to escalate Active Directory issues to Microsoft support: what data to collect, how to run dcdiag and repadmin, step-by-step case creation on support.microsoft.com." />
+<meta property="twitter:description" content="How to get help from Microsoft for Active Directory: what not to touch, what to collect with TSS, dcdiag and repadmin, and how to open the case." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/troubleshooting/escalation.png" />
 </head>
   
@@ -2779,10 +2779,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pre-escalation-self-check" class="md-nav__link">
+  <a href="#1-dont-make-it-worse" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pre-Escalation Self-Check
+        1. Don't Make It Worse
       
     </span>
   </a>
@@ -2790,93 +2790,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-by-step-data-collection" class="md-nav__link">
+  <a href="#2-collect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step-by-Step Data Collection
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Step-by-Step Data Collection">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#1-run-dcdiag-on-all-affected-dcs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1. Run dcdiag on all affected DCs
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#2-capture-replication-status" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2. Capture replication status
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3-export-security-and-system-event-logs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3. Export Security and System Event logs
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-collect-the-netlogon-log" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4. Collect the Netlogon log
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#5-collect-ad-domain-and-forest-info" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5. Collect AD domain and forest info
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#6-write-the-timeline" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Write the timeline
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#how-to-open-the-case-on-supportmicrosoftcom" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        How to Open the Case on support.microsoft.com
+        2. Collect
       
     </span>
   </a>
@@ -2884,10 +2801,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#escalation-path" class="md-nav__link">
+  <a href="#3-open-the-case" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Escalation Path
+        3. Open the Case
       
     </span>
   </a>
@@ -2895,43 +2812,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-not-to-do" class="md-nav__link">
+  <a href="#4-it-goes-too-slowly" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What NOT to Do
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#useful-commands-for-case-updates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Useful Commands for Case Updates
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#support-sla-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Support SLA Reference
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        See also
+        4. It Goes Too Slowly
       
     </span>
   </a>
@@ -2943,6 +2827,17 @@
     <span class="md-ellipsis">
       
         Verify resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -8154,342 +8049,119 @@
 
 <h1 id="active-directory-escalation">Active Directory — Escalation<a class="headerlink" href="#active-directory-escalation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How to escalate Active Directory issues to Microsoft support: what data to collect, how to run dcdiag and repadmin, step-by-step case creation on support.microsoft.com, and the escalation path when progress stalls.</p>
-<p><em>Applies to: Windows Server 2019 / 2022 Active Directory Domain Services</em></p>
+<p>What to leave alone, what to collect, and how to open a case for Active Directory.</p>
+<p><em>Applies to: Windows Server 2019 / 2022 / 2025</em></p>
+<p><em>Last checked: 1 January 2027</em></p>
 </div>
-<hr />
-<div class="admonition danger">
-<p class="admonition-title">Check for secrets before you share anything with support</p>
-<p>Command output, logs, screenshots and support bundles can contain <strong>passwords, tokens, keys, customer data and details about your systems</strong>.</p>
-<ol>
-<li>Only collect what support asks for. Save it somewhere private, and check <strong>all</strong> of it before you share it.</li>
-<li>If you find a secret, <strong>don't send the file, or copy or share the secret. Contact the security team straight away.</strong> Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.</li>
-<li>Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain <strong>before</strong> you send one.</li>
-<li>Get approval to share it. Only use the vendor's <strong>official secure upload</strong>, and check that you have the right case. Don't use email, chat or public links.</li>
-<li><strong>Never put passwords or tokens in commands, cases or screenshots.</strong></li>
-</ol>
-<p><strong>If a secret has already been shared, contact the security team straight away.</strong> Ask them and the vendor to restrict or remove it. <strong>Deleting it doesn't make it safe again</strong>, so let the security team lead on replacing it. This is general safety guidance.</p>
-</div>
+<p><img alt="Active Directory — Escalation diagram: 1. Stop changing things, 2. Collect logs and write the story, 3. Open the case, Production down? Also call" src="kroki-generated-bdeae782-fcdc-3a2d-b9ec-d0238f95761a.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access required:</strong> Domain Admin or Enterprise Admin credentials; Local Administrator on each affected DC; Microsoft support account at support.microsoft.com with a Microsoft Unified or Premier Support contract</li>
-<li><strong>Do NOT seize FSMO roles</strong> without Microsoft CSS direction — seizing an FSMO role that is still reachable creates a USN conflict that can cascade into a forest-wide replication failure</li>
-<li><strong>Do NOT run metadata cleanup</strong> (<code>ntdsutil</code> metadata cleanup) without CSS guidance — removing a DC's metadata while the DC is still partially reachable creates orphaned objects that cause replication failures</li>
-<li><strong>Do NOT restart all DCs simultaneously</strong> — losing all DCs at once removes all authentication capability and may interrupt any in-progress replication that could be key diagnostic data</li>
+<li><strong>Rights:</strong> Domain Admin, and for the whole forest Enterprise Admin</li>
+<li><strong>A login</strong> for Microsoft support that is linked to your contract. Test it before you need it</li>
+<li><strong>Is a break-in possible?</strong> Call your security team <strong>first</strong>. Don't clean up anything</li>
 </ul>
-<hr />
-<h2 id="pre-escalation-self-check">Pre-Escalation Self-Check<a class="headerlink" href="#pre-escalation-self-check" title="Permanent link">&para;</a></h2>
-<p>Run these on every affected DC before opening the case.</p>
+<div class="admonition danger">
+<p class="admonition-title">Logs can contain secrets</p>
+<p>Logs and query lists can hold passwords, keys and customer data. Ask your security team what you may send. Use only the upload of the case, never email or chat. Was a password sent by mistake? Tell the security team at once, and change it.</p>
+</div>
+<h2 id="1-dont-make-it-worse">1. Don't Make It Worse<a class="headerlink" href="#1-dont-make-it-worse" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Expected result</th>
+<th>Don't</th>
+<th>Do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>DC services</td>
-<td><code>dcdiag /test:services</code></td>
-<td>All services PASS</td>
+<td><strong>Seize a role</strong> (FSMO) while its server can come back</td>
+<td>Repair the server, or <em>transfer</em> the role. Seize only if the old server <strong>never</strong> returns (<a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/transfer-or-seize-operation-master-roles-in-ad-ds">Microsoft</a>)</td>
 </tr>
 <tr>
-<td>Replication health</td>
-<td><code>repadmin /replsummary</code></td>
-<td>No failures listed</td>
+<td>Go back to a <strong>VM snapshot</strong> of a domain controller</td>
+<td>Restore a real backup, or install a new one</td>
 </tr>
 <tr>
-<td>FSMO holders</td>
-<td><code>netdom query fsmo</code></td>
-<td>All 5 roles assigned to live DCs</td>
+<td>Use a very old backup</td>
+<td>It must be younger than the <em>tombstone lifetime</em>: 180 days, or 60 in old forests</td>
 </tr>
 <tr>
-<td>Sysvol replication</td>
-<td><code>dcdiag /test:sysvolcheck</code></td>
-<td>PASS</td>
+<td>Restart all domain controllers together</td>
+<td>One at a time</td>
 </tr>
 <tr>
-<td>Kerberos / secure channel</td>
-<td><code>nltest /sc_verify:&lt;domain&gt;</code></td>
-<td>Successful secure channel</td>
+<td>Remove a server from the directory (<em>metadata cleanup</em>) that still runs</td>
+<td>First make sure it's gone for ever</td>
 </tr>
 <tr>
-<td>DNS resolution</td>
-<td><code>nslookup &lt;domain&gt; &lt;dc-ip&gt;</code></td>
-<td>Returns DC IPs</td>
-</tr>
-<tr>
-<td>Time sync</td>
-<td><code>w32tm /query /status</code></td>
-<td>Offset &lt; 5 minutes vs. PDC Emulator</td>
-</tr>
-<tr>
-<td>AD replication lag</td>
-<td><code>repadmin /showrepl * /errorsonly</code></td>
-<td>No errors listed</td>
+<td>Change Group Policy while replication fails</td>
+<td>Wait until it works again</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="step-by-step-data-collection">Step-by-Step Data Collection<a class="headerlink" href="#step-by-step-data-collection" title="Permanent link">&para;</a></h2>
-<h3 id="1-run-dcdiag-on-all-affected-dcs">1. Run dcdiag on all affected DCs<a class="headerlink" href="#1-run-dcdiag-on-all-affected-dcs" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Run on EACH affected DC — the /v flag gives full verbose output</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">dcdiag</span> <span class="p">/</span><span class="n">v</span> <span class="p">/</span><span class="n">f</span><span class="p">:</span><span class="n">C</span><span class="p">:\</span><span class="n">temp</span><span class="p">\</span><span class="n">dcdiag</span><span class="p">-$(</span><span class="n">hostname</span><span class="p">).</span><span class="n">txt</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># Additional specific tests</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">dcdiag</span> <span class="p">/</span><span class="n">test</span><span class="p">:</span><span class="n">Replications</span> <span class="p">/</span><span class="n">v</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">dcdiag</span> <span class="p">/</span><span class="n">test</span><span class="p">:</span><span class="n">DFSREvent</span> <span class="p">/</span><span class="n">v</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">dcdiag</span> <span class="p">/</span><span class="n">test</span><span class="p">:</span><span class="n">SysVolCheck</span> <span class="p">/</span><span class="n">v</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c"># From any DC: test all DCs in the domain</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">dcdiag</span> <span class="p">/</span><span class="n">a</span> <span class="p">/</span><span class="n">v</span> <span class="p">/</span><span class="n">f</span><span class="p">:</span><span class="n">C</span><span class="p">:\</span><span class="n">temp</span><span class="p">\</span><span class="n">dcdiag-allDCs</span><span class="p">.</span><span class="n">txt</span>
+<h2 id="2-collect">2. Collect<a class="headerlink" href="#2-collect" title="Permanent link">&para;</a></h2>
+<p><strong>The best way is Microsoft's own tool, TSS.</strong> Download it from <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-tss/introduction-to-troubleshootingscript-toolset-tss">Microsoft</a>. For replication, run it on <strong>both</strong> servers at the same time, and make the error happen:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">.\</span><span class="n">TSS</span><span class="p">.</span><span class="n">ps1</span> <span class="n">-Scenario</span> <span class="n">ADS_Auth</span>
 </code></pre></div>
-<h3 id="2-capture-replication-status">2. Capture replication status<a class="headerlink" href="#2-capture-replication-status" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Full replication status — all DCs, all NCs</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">showrepl</span> <span class="p">*</span> <span class="p">/</span><span class="n">csv</span> <span class="p">&gt;</span> <span class="n">C</span><span class="p">:\</span><span class="n">temp</span><span class="p">\</span><span class="n">replication</span><span class="p">-$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyyMMddHHmm'</span><span class="p">).</span><span class="n">csv</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Failed replications only</span>
+<p>Source: <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-tss/collect-data-analyze-troubleshoot-active-directory-scenarios">TSS for Active Directory</a>.</p>
+<p><strong>No time for that?</strong> These commands only read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="n">C</span><span class="p">:\</span><span class="n">temp</span> <span class="n">-Force</span> <span class="p">|</span> <span class="nb">Out-Null</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c"># All domain controllers of the domain</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">dcdiag</span> <span class="p">/</span><span class="n">a</span> <span class="p">/</span><span class="n">v</span> <span class="p">/</span><span class="n">f</span><span class="p">:</span><span class="n">C</span><span class="p">:\</span><span class="n">temp</span><span class="p">\</span><span class="n">dcdiag</span><span class="p">.</span><span class="n">txt</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Replication: who fails, and since when</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">replsummary</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Replication errors across the forest</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">showrepl</span> <span class="p">*</span> <span class="p">/</span><span class="n">errorsonly</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c"># Replication partners and last replication time</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">showrepl</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c"># FSMO role holders</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">netdom</span> <span class="n">query</span> <span class="n">fsmo</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">showrepl</span> <span class="p">*</span> <span class="p">/</span><span class="n">csv</span> <span class="p">&gt;</span> <span class="n">C</span><span class="p">:\</span><span class="n">temp</span><span class="p">\</span><span class="n">replication</span><span class="p">.</span><span class="n">csv</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Who has the five roles?</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">netdom</span> <span class="n">query</span> <span class="n">fsmo</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c"># Time. More than 5 minutes wrong, and Kerberos fails</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">status</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c"># Logs, on each server with problems</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">wevtutil</span> <span class="n">epl</span> <span class="n">System</span> <span class="n">C</span><span class="p">:\</span><span class="n">temp</span><span class="p">\</span><span class="n">System</span><span class="p">.</span><span class="n">evtx</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">wevtutil</span> <span class="n">epl</span> <span class="s2">"Directory Service"</span> <span class="n">C</span><span class="p">:\</span><span class="n">temp</span><span class="p">\</span><span class="n">DirectoryService</span><span class="p">.</span><span class="n">evtx</span>
 </code></pre></div>
-<h3 id="3-export-security-and-system-event-logs">3. Export Security and System Event logs<a class="headerlink" href="#3-export-security-and-system-event-logs" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Export Windows Security event log (last 72 hours)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">wevtutil</span> <span class="n">epl</span> <span class="n">Security</span> <span class="n">C</span><span class="p">:\</span><span class="n">temp</span><span class="p">\</span><span class="n">Security</span><span class="p">-$(</span><span class="n">hostname</span><span class="p">)-$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyyMMdd'</span><span class="p">).</span><span class="n">evtx</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c"># Export System event log</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">wevtutil</span> <span class="n">epl</span> <span class="n">System</span> <span class="n">C</span><span class="p">:\</span><span class="n">temp</span><span class="p">\</span><span class="n">System</span><span class="p">-$(</span><span class="n">hostname</span><span class="p">)-$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyyMMdd'</span><span class="p">).</span><span class="n">evtx</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c"># Export Directory Service event log (AD-specific events)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">wevtutil</span> <span class="n">epl</span> <span class="s2">"Directory Service"</span> <span class="n">C</span><span class="p">:\</span><span class="n">temp</span><span class="p">\</span><span class="n">DS</span><span class="p">-$(</span><span class="n">hostname</span><span class="p">)-$(</span><span class="nb">Get-Date</span> <span class="n">-Format</span> <span class="s1">'yyyyMMdd'</span><span class="p">).</span><span class="n">evtx</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c"># Repeat on EACH affected DC</span>
+<p><strong>Sign-in problems?</strong> Turn on the Netlogon log, make the error happen, and copy <code>C:\Windows\debug\netlogon.log</code>. <strong>Then turn it off again</strong> (<a href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-security/enable-debug-logging-netlogon-service">Microsoft</a>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">nltest</span> <span class="p">/</span><span class="n">dbflag</span><span class="p">:</span><span class="n">0x2080ffff</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">nltest</span> <span class="p">/</span><span class="n">dbflag</span><span class="p">:</span><span class="n">0x0</span>
 </code></pre></div>
-<h3 id="4-collect-the-netlogon-log">4. Collect the Netlogon log<a class="headerlink" href="#4-collect-the-netlogon-log" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Netlogon log is in %SystemRoot%\debug\netlogon.log</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c"># Enable if not already active</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">nltest</span> <span class="p">/</span><span class="n">dbflag</span><span class="p">:</span><span class="n">0x2080ffff</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c"># Copy the log</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">Copy-Item</span> <span class="s2">"$env:SystemRoot\debug\netlogon.log"</span> <span class="n">C</span><span class="p">:\</span><span class="n">temp</span><span class="p">\</span><span class="n">netlogon</span><span class="p">-$(</span><span class="n">hostname</span><span class="p">).</span><span class="n">log</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nb">Copy-Item</span> <span class="s2">"$env:SystemRoot\debug\netlogon.bak"</span> <span class="n">C</span><span class="p">:\</span><span class="n">temp</span><span class="p">\</span><span class="n">netlogon-backup</span><span class="p">-$(</span><span class="n">hostname</span><span class="p">).</span><span class="n">log</span>
+<p><strong>Write down the story.</strong> This saves the most time:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Product and exact version:
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Problem, in one sentence:
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Started at (with time zone):
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Last time it worked:
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>What changed in the 24 hours before:
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>What we tried, and what happened:
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Who and what is affected:
 </code></pre></div>
-<h3 id="5-collect-ad-domain-and-forest-info">5. Collect AD domain and forest info<a class="headerlink" href="#5-collect-ad-domain-and-forest-info" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Domain and forest functional levels</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-ADDomain</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">DNSRoot</span><span class="p">,</span> <span class="n">DomainMode</span><span class="p">,</span> <span class="n">PDCEmulator</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">Get-ADForest</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ForestMode</span><span class="p">,</span> <span class="n">SchemaMaster</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c"># All DCs in the domain</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nb">Get-ADDomainController</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">IPv4Address</span><span class="p">,</span> <span class="n">IsGlobalCatalog</span><span class="p">,</span> <span class="n">OperationMasterRoles</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c"># Sites and subnets</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nb">Get-ADReplicationSite</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Description</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nb">Get-ADReplicationSubnet</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">Site</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c"># Network config on this DC</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="n">ipconfig</span> <span class="p">/</span><span class="n">all</span>
-</code></pre></div>
-<h3 id="6-write-the-timeline">6. Write the timeline<a class="headerlink" href="#6-write-the-timeline" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Domain: corp.local
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Forest functional level: Windows Server 2016
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>DCs: dc01.corp.local, dc02.corp.local, dc03.corp.local (3 DCs, 2 sites)
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>FSMO holders: PDC Emulator and RID Master on dc01; Schema and Domain Naming on dc01
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Issue first observed: 2026-06-14 09:00 UTC
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Last confirmed authentication: 2026-06-14 08:30 UTC
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>Changes in 24h before the issue:
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  - 08:00: dc01 rebooted for Windows Update
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  - 08:30: Users in Site B (dc03) report Kerberos errors (KDC_ERR_C_PRINCIPAL_UNKNOWN)
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  - 09:00: dc03 replication to dc01 shows error 8453 (replication access denied)
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>Steps already taken:
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  - repadmin /replsummary: dc03 shows 2 failures, dc01 shows 0
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  - dcdiag on dc03: Replications test FAIL (error 8453)
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  - netlogon.log on dc03: "NO_CLIENT_SITE" messages + KDC errors
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>  - Did NOT seize FSMO roles or run metadata cleanup
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>Blast radius: Users in Site B cannot authenticate; dc03 out of sync with dc01
-</code></pre></div>
-<hr />
-<h2 id="how-to-open-the-case-on-supportmicrosoftcom">How to Open the Case on support.microsoft.com<a class="headerlink" href="#how-to-open-the-case-on-supportmicrosoftcom" title="Permanent link">&para;</a></h2>
+<h2 id="3-open-the-case">3. Open the Case<a class="headerlink" href="#3-open-the-case" title="Permanent link">&para;</a></h2>
 <ol>
-<li>
-<p>Go to <strong>support.microsoft.com</strong> and sign in with your Microsoft account associated with your support contract.</p>
-</li>
-<li>
-<p>Click <strong>Create a support request</strong> (or navigate via the Microsoft 365 Admin Center → Support → New service request).</p>
-</li>
-<li>
-<p>Under <strong>Product</strong>, select <strong>Windows Server</strong> → <strong>Active Directory Domain Services</strong>.</p>
-</li>
-<li>
-<p>Under <strong>Severity</strong>, select:</p>
-</li>
-<li><strong>Severity A — Critical</strong>: Authentication is completely down for a significant portion of users; DC replication has split-brain or USN rollback; FSMO roles are lost; no workaround; business operations halted</li>
-<li><strong>Severity B — High</strong>: Replication failing between specific DCs; some authentication failures; DC joined the domain but not fully functional; workaround exists but incomplete</li>
-<li><strong>Severity C — Moderate</strong>: Single DC health issue; specific AD operation failing; workaround available; no significant user impact</li>
-<li>
-<p><strong>Severity D — Low</strong>: How-to question, pre-migration planning, documentation request</p>
-</li>
-<li>
-<p>In the <strong>Summary</strong> field: symptom + scope. Example: <code>Active Directory — dc03 replication to dc01 failing error 8453, Site B users cannot authenticate via Kerberos</code>.</p>
-</li>
-<li>
-<p>In the <strong>Description</strong> field, paste:</p>
-</li>
-<li>Domain and forest functional levels from Step 5</li>
-<li>FSMO role holders from Step 5</li>
-<li>The repadmin error from Step 2</li>
-<li>
-<p>The timeline from Step 6</p>
-</li>
-<li>
-<p>Under <strong>Attachments</strong>, upload:</p>
-</li>
-<li>dcdiag output from all affected DCs (Step 1)</li>
-<li>The replication CSV from Step 2</li>
-<li>Event logs (Security, System, Directory Service) from affected DCs (Step 3)</li>
-<li>
-<p>Netlogon logs from affected DCs (Step 4)</p>
-</li>
-<li>
-<p>Click <strong>Submit</strong>. You receive a case number immediately.</p>
-</li>
-<li>
-<p><strong>Severity A only:</strong> call Microsoft CSS after submission. The call-back phone number and direct phone support line are listed in your Microsoft Unified Support or Premier Support contract portal. State "Severity A — Active Directory authentication down, replication split-brain, case number XXXXXXXX" when connected.</p>
-</li>
+<li>Sign in at <a href="https://engagecenter.microsoft.com/">engagecenter.microsoft.com</a>. It replaced Services Hub in 2026 (<a href="https://learn.microsoft.com/en-us/services-hub/support/faq">Microsoft</a>).</li>
+<li>Choose the product: <strong>Windows Server, Active Directory</strong>. Describe the problem, and choose <strong>Create support request</strong>.</li>
+<li>Title: what is broken, and for how many. Example: <em>DC03 does not replicate with DC01, error 8453. 200 people in Lyon cannot sign in</em></li>
+<li>Choose the severity, and write <strong>why</strong>. Paste your story.</li>
+<li>Upload the files in the case.</li>
 </ol>
-<hr />
-<h2 id="escalation-path">Escalation Path<a class="headerlink" href="#escalation-path" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Open the case with the vendor, and add the data you collected above.</li>
-<li>Say how bad it is: what's down, since when, how many people, and whether data is at risk.</li>
-<li>Agree on the time of the next answer, and write it down.</li>
-<li>No progress by then? Ask <strong>in the case</strong> for a higher level of support, or for the manager on duty.</li>
-<li>Tell your own team leader, and keep the timeline up to date.</li>
-</ol>
-<hr />
-<h2 id="what-not-to-do">What NOT to Do<a class="headerlink" href="#what-not-to-do" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Do NOT do this</th>
-<th>Why</th>
-<th>What to do instead</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Seize FSMO roles without CSS guidance</td>
-<td>Seizing a role that is still held by a live DC creates a USN conflict; two DCs with the same role cause forest-wide replication corruption</td>
-<td>Verify the FSMO holder is truly unreachable; only seize after CSS confirms the holder cannot be recovered</td>
-</tr>
-<tr>
-<td>Run <code>ntdsutil</code> metadata cleanup without CSS</td>
-<td>Removing DC metadata while the DC is partially reachable creates orphaned AD objects and disrupts replication</td>
-<td>Let CSS confirm the DC is permanently removed and cannot come back before any metadata cleanup</td>
-</tr>
-<tr>
-<td>Tombstone-reactivate a DC (restore from backup past tombstone lifetime)</td>
-<td>Reactivating a DC with objects that are beyond the tombstone lifetime causes a replication storm</td>
-<td>Restore from a backup taken within the tombstone lifetime (180 days); or decommission and rebuild</td>
-</tr>
-<tr>
-<td>Restart all DCs simultaneously</td>
-<td>Removes all authentication and replication; may interrupt an in-progress replication that is diagnostic data</td>
-<td>Restart one DC at a time; always leave at least one DC per site fully running</td>
-</tr>
-<tr>
-<td>Apply Group Policy changes during a replication failure</td>
-<td>GP changes replicate via AD and SYSVOL; applying changes to a broken replication may cause inconsistent policy across DCs</td>
-<td>Freeze all GP changes until replication is restored and CSS advises it is safe to proceed</td>
-</tr>
-<tr>
-<td>Run <code>dcpromo /forceremoval</code> on a live DC without CSS direction</td>
-<td>Force-removes the DC from the domain without proper cleanup; leaves orphaned metadata and broken replication links</td>
-<td>Only use force removal if CSS has confirmed the DC cannot be properly demoted</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="useful-commands-for-case-updates">Useful Commands for Case Updates<a class="headerlink" href="#useful-commands-for-case-updates" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Before you share this output, check for secrets first, then use the secure upload</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c"># Replication summary (errors)</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">replsummary</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c"># Replication failures only</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">repadmin</span> <span class="p">/</span><span class="n">showrepl</span> <span class="p">*</span> <span class="p">/</span><span class="n">errorsonly</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c"># FSMO role holders (confirm all 5 are reachable)</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="n">netdom</span> <span class="n">query</span> <span class="n">fsmo</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c"># DC services status</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="n">dcdiag</span> <span class="p">/</span><span class="n">test</span><span class="p">:</span><span class="n">services</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c"># Time sync status (Kerberos requires &lt; 5 min skew)</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="n">w32tm</span> <span class="p">/</span><span class="n">query</span> <span class="p">/</span><span class="n">status</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="c"># Secure channel to domain</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="n">nltest</span> <span class="p">/</span><span class="n">sc_verify</span><span class="p">:&lt;</span><span class="n">domain-fqdn</span><span class="p">&gt;</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="c"># Sysvol replication status</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="n">dfsrdiag</span> <span class="n">ReplicationState</span> <span class="p">/</span><span class="n">member</span><span class="p">:*</span> <span class="n">2</span><span class="p">&gt;&amp;</span><span class="n">1</span>
-</code></pre></div>
-<hr />
-<h2 id="support-sla-reference">Support SLA Reference<a class="headerlink" href="#support-sla-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Severity</th>
-<th>Definition</th>
-<th>Initial Response SLA</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Sev A — Critical</td>
-<td>Auth down; replication split-brain; FSMO lost; no workaround</td>
-<td>&lt; 2 hours callback (Unified/Premier)</td>
-</tr>
-<tr>
-<td>Sev B — High</td>
-<td>Replication failing; partial auth issues; DC not fully functional</td>
-<td>&lt; 4 hours (business hours)</td>
-</tr>
-<tr>
-<td>Sev C — Moderate</td>
-<td>Single DC issue; specific AD operation failing; workaround available</td>
-<td>&lt; 8 hours (business hours)</td>
-</tr>
-<tr>
-<td>Sev D — Low</td>
-<td>How-to, planning, documentation, non-urgent question</td>
-<td>Next business day</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<p><strong>No contract?</strong> You can buy help for one case there. That works only with a personal Microsoft account (<a href="https://learn.microsoft.com/en-us/partner-center/benefits/mpn-benefits-technical-support">Microsoft</a>).</p>
+<p><strong>How fast do they answer?</strong> That depends on your contract. Look it up <strong>now</strong>, and write it in your emergency plan, with the phone number.</p>
+<p><strong>Production is down?</strong> Choose the highest severity, and also <a href="https://support.microsoft.com/help/4051701/global-customer-service-phone-numbers">call</a>. Somebody on your side must be reachable all the time.</p>
+<h2 id="4-it-goes-too-slowly">4. It Goes Too Slowly<a class="headerlink" href="#4-it-goes-too-slowly" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Write in the case what the delay costs: people, orders, money</li>
+<li>Did it get worse? Ask for a higher severity</li>
+<li>With a Unified contract, call your Customer Success Account Manager</li>
+</ul>
+<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>repadmin /replsummary</code> shows 0 failures</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>dcdiag</code> shows no failed tests</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>netdom query fsmo</code> shows five servers that run</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> People at <strong>each</strong> site can sign in</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The Netlogon log is off</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The cause is written down, and who prevents it next time</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../diagnostics/">Active Directory — Diagnostics</a></li>
 <li><a href="../common-issues/">Active Directory — Common Issues</a></li>
-</ul>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Run <code>repadmin /replsummary</code> and confirm no failures listed for any DC</li>
-<li>Run <code>dcdiag /v</code> on each previously affected DC and confirm all tests PASS</li>
-<li>Run <code>netdom query fsmo</code> and confirm all 5 FSMO roles are assigned to live, reachable DCs</li>
-<li>Verify user authentication: have a user in the affected site log in and confirm Kerberos ticket is issued (run <code>klist</code> — confirm TGT present, no error)</li>
-<li>Check <code>netlogon.log</code> on previously affected DCs: no new KDC errors or auth failures in the last 10 minutes</li>
-<li>Run <code>w32tm /query /status</code> on all DCs and confirm time offset is within 5 minutes of the PDC Emulator</li>
-<li>Monitor for 30 minutes to confirm replication stays healthy across all DCs</li>
 </ul>
 
 
@@ -8513,7 +8185,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 00:12:21 UTC"><span class="timeago" datetime="2027-01-02T00:12:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 00:12:21 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 03:44:19 UTC"><span class="timeago" datetime="2027-01-02T03:44:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 03:44:19 UTC">2027-01-02</span>
   </span>
 
     

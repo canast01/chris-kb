@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to escalate MySQL and MariaDB issues to Oracle MySQL support or Percona support: what data to collect, how to capture InnoDB status and replication state.">
+        <meta name="description" content="How to get help for MySQL and MariaDB: what not to touch when InnoDB is damaged, what to collect, and how to open a case.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Escalation", "url": "https://chrisanastasiadis.com/compute/linux/mysql/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to escalate MySQL and MariaDB issues to Oracle MySQL support or Percona support: what data to collect, how to capture InnoDB status and replication state.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Escalation", "url": "https://chrisanastasiadis.com/compute/linux/mysql/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to get help for MySQL and MariaDB: what not to touch when InnoDB is damaged, what to collect, and how to open a case.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="MySQL / MariaDB — Escalation - Chris KB" />
-<meta property="og:description" content="How to escalate MySQL and MariaDB issues to Oracle MySQL support or Percona support: what data to collect, how to capture InnoDB status and replication state." />
+<meta property="og:description" content="How to get help for MySQL and MariaDB: what not to touch when InnoDB is damaged, what to collect, and how to open a case." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/troubleshooting/escalation.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/mysql/troubleshooting/escalation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="MySQL / MariaDB — Escalation - Chris KB" />
-<meta property="twitter:description" content="How to escalate MySQL and MariaDB issues to Oracle MySQL support or Percona support: what data to collect, how to capture InnoDB status and replication state." />
+<meta property="twitter:description" content="How to get help for MySQL and MariaDB: what not to touch when InnoDB is damaged, what to collect, and how to open a case." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/troubleshooting/escalation.png" />
 </head>
   
@@ -2885,99 +2885,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#when-to-escalate-immediately" class="md-nav__link">
+  <a href="#1-dont-make-it-worse" class="md-nav__link">
     <span class="md-ellipsis">
       
-        When to Escalate Immediately
+        1. Don't Make It Worse
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#pre-escalation-self-check" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Pre-Escalation Self-Check
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-by-step-data-collection" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step-by-Step Data Collection
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Step-by-Step Data Collection">
+    <nav class="md-nav" aria-label="1. Don&#39;t Make It Worse">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#1-get-the-mysql-version-and-configuration" class="md-nav__link">
+  <a href="#innodb-doesnt-start" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Get the MySQL version and configuration
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#2-save-the-error-log" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2. Save the error log
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3-capture-innodb-status-critical-for-crash-and-lock-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3. Capture InnoDB status (critical for crash and lock issues)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-capture-replication-status-if-replica" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4. Capture replication status (if replica)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#5-capture-active-process-list-and-blocking" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5. Capture active process list and blocking
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#6-write-the-timeline" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        6. Write the timeline
+        InnoDB Doesn't Start
       
     </span>
   </a>
@@ -2990,49 +2913,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#how-to-open-the-case" class="md-nav__link">
+  <a href="#2-collect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How to Open the Case
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="How to Open the Case">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#oracle-mysql-enterprise-support-my-oracle-support" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Oracle MySQL Enterprise Support (My Oracle Support)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#percona-support-mysql-mariadb-percona-server" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Percona Support (MySQL / MariaDB / Percona Server)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#escalation-path" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Escalation Path
+        2. Collect
       
     </span>
   </a>
@@ -3040,43 +2924,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-not-to-do" class="md-nav__link">
+  <a href="#3-open-the-case" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What NOT to Do
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#useful-commands-for-case-updates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Useful Commands for Case Updates
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#support-sla-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Support SLA Reference
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        See also
+        3. Open the Case
       
     </span>
   </a>
@@ -3088,6 +2939,17 @@
     <span class="md-ellipsis">
       
         Verify resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -8257,352 +8119,167 @@
 
 <h1 id="mysql-mariadb-escalation">MySQL / MariaDB — Escalation<a class="headerlink" href="#mysql-mariadb-escalation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How to escalate MySQL and MariaDB issues to Oracle MySQL support or Percona support: what data to collect, how to capture InnoDB status and replication state, step-by-step case creation, and the escalation path when progress stalls.</p>
-<p><em>Applies to: MySQL 8.x / MariaDB 10.x on RHEL / Ubuntu LTS</em></p>
+<p>What to leave alone, what to collect, and where to get help for MySQL and MariaDB.</p>
+<p><em>Applies to: MySQL 8.x · MariaDB 10.6 / 10.11 / 11.x on RHEL / Ubuntu LTS</em></p>
+<p><em>Last checked: 1 January 2027</em></p>
 </div>
-<hr />
-<div class="admonition danger">
-<p class="admonition-title">Check for secrets before you share anything with support</p>
-<p>Command output, logs, screenshots and support bundles can contain <strong>passwords, tokens, keys, customer data and details about your systems</strong>.</p>
-<ol>
-<li>Only collect what support asks for. Save it somewhere private, and check <strong>all</strong> of it before you share it.</li>
-<li>If you find a secret, <strong>don't send the file, or copy or share the secret. Contact the security team straight away.</strong> Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.</li>
-<li>Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain <strong>before</strong> you send one.</li>
-<li>Get approval to share it. Only use the vendor's <strong>official secure upload</strong>, and check that you have the right case. Don't use email, chat or public links.</li>
-<li><strong>Never put passwords or tokens in commands, cases or screenshots.</strong></li>
-</ol>
-<p><strong>If a secret has already been shared, contact the security team straight away.</strong> Ask them and the vendor to restrict or remove it. <strong>Deleting it doesn't make it safe again</strong>, so let the security team lead on replacing it. This is general safety guidance.</p>
-</div>
+<p><img alt="MySQL / MariaDB — Escalation diagram: 1. Stop changing things, 2. Collect logs and write the story, 3. Open the case, Production down? Also call" src="kroki-generated-bdeae782-fcdc-3a2d-b9ec-d0238f95761a.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access required:</strong> MySQL <code>root</code> user or an account with <code>SUPER</code>, <code>REPLICATION CLIENT</code>, and <code>PROCESS</code> privileges; root or <code>sudo</code> on the Linux host; Oracle My Oracle Support (MOS) account (for Oracle MySQL Enterprise) or Percona account (for Percona support)</li>
-<li><strong>Do NOT restart mysqld repeatedly</strong> when InnoDB crash recovery is looping — each failed restart attempt may make corruption worse; take a filesystem snapshot or <code>rsync</code> of the data directory first</li>
-<li><strong>Do NOT set <code>innodb_force_recovery</code> above 3</strong> without explicit DBA or vendor guidance — levels 4–6 permanently disable redo log processing and can destroy data</li>
-<li><strong>Do NOT delete <code>.ibd</code> files</strong> during a crash recovery — InnoDB tablespace files contain the actual table data; deleting them causes permanent data loss</li>
+<li><strong>Rights:</strong> <code>root</code> in the database, and <code>sudo</code> on Linux</li>
+<li><strong>A support contract</strong> with Oracle, MariaDB or Percona, and a login that works</li>
+<li><strong>Find your last good backup now</strong></li>
 </ul>
-<hr />
-<h2 id="when-to-escalate-immediately">When to Escalate Immediately<a class="headerlink" href="#when-to-escalate-immediately" title="Permanent link">&para;</a></h2>
-<p>Escalate to the DBA or vendor support without delay for any of these:</p>
-<ul>
-<li><strong>MySQL unreachable</strong> — <code>systemctl status mysqld</code> shows failed; all connections refused</li>
-<li><strong>InnoDB crash recovery loop</strong> — mysqld restarts repeatedly with InnoDB recovery errors</li>
-<li><strong>Replication stopped with <code>Errno != 0</code></strong> and the error cannot be skipped safely (data mismatch)</li>
-<li><strong>Disk full on data or log directory</strong> — writes failing; data directory at 100%</li>
-<li><strong>OOM kill</strong> — <code>dmesg | grep -i "Out of memory"</code> shows mysqld killed</li>
-<li><strong>Data corruption suspected</strong> — <code>SHOW ENGINE INNODB STATUS</code> shows corruption errors; tables return incomplete data</li>
-<li><strong><code>Seconds_Behind_Source</code> &gt; 1 hour sustained</strong> with no long-running transactions to explain it</li>
+<div class="admonition danger">
+<p class="admonition-title">Logs can contain secrets</p>
+<p>Logs and query lists can hold passwords, keys and customer data. Ask your security team what you may send. Use only the upload of the case, never email or chat. Was a password sent by mistake? Tell the security team at once, and change it.</p>
+</div>
+<h2 id="1-dont-make-it-worse">1. Don't Make It Worse<a class="headerlink" href="#1-dont-make-it-worse" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Don't</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start it again and again, when it always crashes</td>
+<td>Stop it, and <strong>copy the whole data folder</strong>. Then look for the cause</td>
+</tr>
+<tr>
+<td>Delete <code>.ibd</code>, <code>ibdata1</code> or redo log files</td>
+<td>This is your data</td>
+</tr>
+<tr>
+<td>Delete binary logs (<code>PURGE</code>)</td>
+<td>You need them to go back to a point in time</td>
+</tr>
+<tr>
+<td><strong>Skip</strong> a replication error, such as 1062 or 1032</td>
+<td>The replica is different from the source. Skipping hides it. Find out why, or build the replica again</td>
+</tr>
+<tr>
+<td>Use <code>innodb_force_recovery</code> with <strong>4 or more</strong></td>
+<td>Read the next part</td>
+</tr>
+</tbody>
+</table>
+<h3 id="innodb-doesnt-start">InnoDB Doesn't Start<a class="headerlink" href="#innodb-doesnt-start" title="Permanent link">&para;</a></h3>
+<p><code>innodb_force_recovery</code> starts a damaged server, so that you can <strong>save the data</strong>. It's not a repair.</p>
+<ol>
+<li>Copy the data folder, while the server is off.</li>
+<li>Set it to <strong>1</strong> in the configuration, and start. If that fails, try 2, then 3.</li>
+<li>Save everything with <code>mysqldump</code>.</li>
+<li>Build a new, empty server, and load the data there. Remove the setting.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 to 3</td>
+<td>Quite safe. Only data on damaged pages is lost</td>
+</tr>
+<tr>
+<td><strong>4 to 6</strong></td>
+<td><strong>Can damage the data for ever.</strong> Only on a copy, and with an expert</td>
+</tr>
+</tbody>
+</table>
+<p>Sources: <a href="https://dev.mysql.com/doc/refman/8.4/en/forcing-innodb-recovery.html">MySQL</a>, <a href="https://mariadb.com/docs/server/server-usage/storage-engines/innodb/innodb-troubleshooting/innodb-recovery-modes">MariaDB</a>.</p>
+<h2 id="2-collect">2. Collect<a class="headerlink" href="#2-collect" title="Permanent link">&para;</a></h2>
+<p>These commands only read. They ask for the password each time:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/case<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>chmod<span class="w"> </span><span class="m">700</span><span class="w"> </span>/tmp/case<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/tmp/case
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT VERSION(); SHOW GLOBAL VARIABLES;"</span><span class="w"> </span>&gt;<span class="w"> </span>settings.txt
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW ENGINE INNODB STATUS\G"</span><span class="w"> </span>&gt;<span class="w"> </span>innodb.txt
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW FULL PROCESSLIST;"</span><span class="w"> </span>&gt;<span class="w"> </span>sessions.txt
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># On a replica. MariaDB before 10.5: SHOW SLAVE STATUS</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW REPLICA STATUS\G"</span><span class="w"> </span>&gt;<span class="w"> </span>replica.txt
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Where is the error log?</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW VARIABLES LIKE 'log_error';"</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Did Linux stop it, because the memory was full?</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>sudo<span class="w"> </span>dmesg<span class="w"> </span>-T<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"out of memory"</span><span class="w"> </span>&gt;<span class="w"> </span>memory.txt
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>df<span class="w"> </span>-h<span class="w"> </span>&gt;<span class="w"> </span>disk.txt
+</code></pre></div>
+<p><strong>Who blocks whom?</strong></p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">MySQL 8</label><label for="__tabbed_1_2">MariaDB</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">wait_age</span><span class="p">,</span><span class="w"> </span><span class="n">waiting_pid</span><span class="p">,</span><span class="w"> </span><span class="n">waiting_query</span><span class="p">,</span><span class="w"> </span><span class="n">blocking_pid</span><span class="p">,</span><span class="w"> </span><span class="n">blocking_query</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">innodb_lock_waits</span><span class="p">;</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">trx_mysql_thread_id</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">waiting_pid</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">trx_query</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">waiting_query</span><span class="p">,</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">       </span><span class="n">b</span><span class="p">.</span><span class="n">trx_mysql_thread_id</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">blocking_pid</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">trx_started</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">blocker_started</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">INNODB_LOCK_WAITS</span><span class="w"> </span><span class="n">w</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">INNODB_TRX</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">trx_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">requesting_trx_id</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">INNODB_TRX</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">trx_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">blocking_trx_id</span><span class="p">;</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Add the error log from the time of the problem.</p>
+<p><strong>Write down the story.</strong> This saves the most time:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Product and exact version:
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Problem, in one sentence:
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Started at (with time zone):
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Last time it worked:
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>What changed in the 24 hours before:
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>What we tried, and what happened:
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Who and what is affected:
+</code></pre></div>
+<h2 id="3-open-the-case">3. Open the Case<a class="headerlink" href="#3-open-the-case" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Company</th>
+<th>Where</th>
+<th>First answer, when production is down</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oracle (MySQL)</td>
+<td><a href="https://support.oracle.com/">support.oracle.com</a></td>
+<td>About 1 hour</td>
+</tr>
+<tr>
+<td>MariaDB</td>
+<td><a href="https://support.mariadb.com/">support.mariadb.com</a></td>
+<td>15 or 30 minutes</td>
+</tr>
+<tr>
+<td>Percona</td>
+<td><a href="https://my.percona.com/">my.percona.com</a></td>
+<td>In your contract</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Title: what is broken, and for how many. Example: <em>MySQL 8.4: server does not start after a disk error, shop is down</em></li>
+<li>Choose the severity, and paste your story. Upload the files.</li>
+<li><strong>Production is down?</strong> Choose severity 1, and also call. Somebody on your side must be reachable all the time.</li>
+</ol>
+<p>Sources: <a href="https://www.oracle.com/a/ocom/docs/support-process-guide-hardware-software-120319.pdf">Oracle</a>, <a href="https://mariadb.com/wp-content/uploads/2026/10/MariaDB_Support_Policy_2026-11-03.pdf">MariaDB</a>. The times are for the first answer, not for the repair.</p>
+<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The server runs for an hour without a restart</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>innodb_force_recovery</code> is <strong>gone</strong> from the configuration</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> On each replica, both threads say <code>Yes</code>, and the delay is near 0</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The disk has more than 20% free</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A <strong>new backup</strong> exists, and the program works</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The cause is written down, and who prevents it next time</li>
 </ul>
-<hr />
-<h2 id="pre-escalation-self-check">Pre-Escalation Self-Check<a class="headerlink" href="#pre-escalation-self-check" title="Permanent link">&para;</a></h2>
-<p>Run these before opening the case.</p>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Expected result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>MySQL service status</td>
-<td><code>systemctl status mysqld</code> or <code>mysqld_safe</code></td>
-<td>Active (running)</td>
-</tr>
-<tr>
-<td>MySQL version</td>
-<td><code>mysqld --version</code> or <code>SELECT version()</code></td>
-<td>Note full version</td>
-</tr>
-<tr>
-<td>Replication status</td>
-<td><code>SHOW REPLICA STATUS\G</code></td>
-<td><code>Replica_SQL_Running: Yes</code>; <code>Last_Errno: 0</code></td>
-</tr>
-<tr>
-<td>Replication lag</td>
-<td><code>SHOW REPLICA STATUS\G</code> → <code>Seconds_Behind_Source</code></td>
-<td>Close to 0</td>
-</tr>
-<tr>
-<td>InnoDB status</td>
-<td><code>SHOW ENGINE INNODB STATUS\G</code></td>
-<td>No deadlock section; no corruption messages</td>
-</tr>
-<tr>
-<td>Disk space</td>
-<td><code>df -h /var/lib/mysql</code></td>
-<td>Below 80% used</td>
-</tr>
-<tr>
-<td>Active connections</td>
-<td><code>SHOW PROCESSLIST</code></td>
-<td>No sessions stuck in <code>Waiting for lock</code> &gt; 60 sec</td>
-</tr>
-<tr>
-<td>Error log recent</td>
-<td><code>tail -50 /var/log/mysqld.log</code></td>
-<td>No <code>[ERROR]</code> entries in the last hour</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="step-by-step-data-collection">Step-by-Step Data Collection<a class="headerlink" href="#step-by-step-data-collection" title="Permanent link">&para;</a></h2>
-<h3 id="1-get-the-mysql-version-and-configuration">1. Get the MySQL version and configuration<a class="headerlink" href="#1-get-the-mysql-version-and-configuration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># MySQL/MariaDB version</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>mysqld<span class="w"> </span>--version
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT VERSION(), @@datadir, @@innodb_buffer_pool_size, @@max_connections;"</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Key variables</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW GLOBAL VARIABLES LIKE 'innodb%';"</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/innodb-vars.txt
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW GLOBAL STATUS;"</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/global-status.txt
-</code></pre></div>
-<h3 id="2-save-the-error-log">2. Save the error log<a class="headerlink" href="#2-save-the-error-log" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Error log path varies by distribution</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># RHEL/CentOS: /var/log/mysqld.log</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Ubuntu/Debian: /var/log/mysql/error.log</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># or check: mysql -u root -p -e "SHOW VARIABLES LIKE 'log_error';"</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-500<span class="w"> </span>/var/log/mysqld.log<span class="w"> </span>&gt;<span class="w"> </span>/tmp/mysql-error-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d%H%M<span class="k">)</span>.log
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># Check for OOM kill in system log</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>sudo<span class="w"> </span>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"out of memory\|kill process\|mysqld"</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/dmesg-mysql.txt
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>sudo<span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"mysqld\|mysql\|oom"</span><span class="w"> </span>/var/log/messages<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-100<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/dmesg-mysql.txt
-</code></pre></div>
-<h3 id="3-capture-innodb-status-critical-for-crash-and-lock-issues">3. Capture InnoDB status (critical for crash and lock issues)<a class="headerlink" href="#3-capture-innodb-status-critical-for-crash-and-lock-issues" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW ENGINE INNODB STATUS\G"</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/innodb-status-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d%H%M<span class="k">)</span>.txt
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Look for:</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># - LATEST DETECTED DEADLOCK section</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># - FILE I/O section for errors</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># - BUFFER POOL AND MEMORY section</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># - TRANSACTIONS section for long-running transactions</span>
-</code></pre></div>
-<h3 id="4-capture-replication-status-if-replica">4. Capture replication status (if replica)<a class="headerlink" href="#4-capture-replication-status-if-replica" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># On the replica server</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW REPLICA STATUS\G"</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/replica-status-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d%H%M<span class="k">)</span>.txt
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># On the primary: check binary log position (MySQL 8.0: SHOW MASTER STATUS)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW BINARY LOG STATUS\G"</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/binlog-status.txt
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Binary log list</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW BINARY LOGS;"</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/binlog-list.txt
-</code></pre></div>
-<h3 id="5-capture-active-process-list-and-blocking">5. Capture active process list and blocking<a class="headerlink" href="#5-capture-active-process-list-and-blocking" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Full process list</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW FULL PROCESSLIST;"</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/processlist.txt
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Sessions waiting for locks</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span><span class="s">&lt;&lt; 'SQL' &gt; /tmp/lock-waits.txt</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="s">SELECT r.trx_id AS waiting_trx,</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="s">       r.trx_query AS waiting_query,</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="s">       b.trx_id AS blocking_trx,</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="s">       b.trx_query AS blocking_query,</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="s">       b.trx_started</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="s">FROM information_schema.INNODB_TRX b</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="s">JOIN information_schema.INNODB_TRX r</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="s">  ON r.trx_wait_started IS NOT NULL;</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="s">SQL</span>
-</code></pre></div>
-<h3 id="6-write-the-timeline">6. Write the timeline<a class="headerlink" href="#6-write-the-timeline" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>MySQL version: 8.0.36 (Community) / MariaDB 10.11.7 (Enterprise)
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Host: db-prod-01.corp.local (RHEL 8.9, 32 GB RAM)
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Role: Primary (db-prod-01) with 2 replicas (db-prod-02, db-prod-03)
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Issue first observed: 2026-06-14 07:00 UTC
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Last confirmed replication sync: 2026-06-14 06:30 UTC
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Changes in 24h before the issue:
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  - 06:00: MySQL 8.0.35 to 8.0.36 upgrade applied; service restarted
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  - 06:30: db-prod-02 replica: Seconds_Behind_Source starts increasing
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  - 07:00: db-prod-02: SHOW REPLICA STATUS shows Last_Errno 1062 (duplicate key)
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  - 07:05: db-prod-02 SQL thread stopped; Seconds_Behind_Source: NULL
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>Steps already taken:
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  - SHOW REPLICA STATUS: Last_Error = "Duplicate entry '12345' for key 'orders.PRIMARY'"
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  - Did NOT run SET GLOBAL SQL_SLAVE_SKIP_COUNTER or SKIP (data integrity risk)
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  - Did NOT restart mysqld on primary
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>Blast radius: db-prod-02 out of sync since 06:30 UTC; RPO window: 30 minutes if primary fails
-</code></pre></div>
-<hr />
-<h2 id="how-to-open-the-case">How to Open the Case<a class="headerlink" href="#how-to-open-the-case" title="Permanent link">&para;</a></h2>
-<h3 id="oracle-mysql-enterprise-support-my-oracle-support">Oracle MySQL Enterprise Support (My Oracle Support)<a class="headerlink" href="#oracle-mysql-enterprise-support-my-oracle-support" title="Permanent link">&para;</a></h3>
-<ol>
-<li>
-<p>Go to <strong>support.oracle.com</strong> and sign in with your Oracle account linked to your MySQL Enterprise support contract.</p>
-</li>
-<li>
-<p>Click <strong>Create Service Request</strong>.</p>
-</li>
-<li>
-<p>Under <strong>Product</strong>, select <strong>MySQL Server</strong> and your version.</p>
-</li>
-<li>
-<p>Under <strong>Severity</strong>, select:</p>
-</li>
-<li><strong>Severity 1</strong>: MySQL completely down; data loss occurring; crash recovery looping; no workaround</li>
-<li><strong>Severity 2</strong>: Replication stopped; significant performance degradation; partial availability</li>
-<li><strong>Severity 3</strong>: Non-critical issue; workaround exists</li>
-<li>
-<p><strong>Severity 4</strong>: How-to, pre-upgrade planning, non-urgent question</p>
-</li>
-<li>
-<p>In the <strong>Summary</strong> field: symptom + scope. Example: <code>MySQL 8.0.36 — replica stopped with errno 1062 after upgrade 8.0.35→8.0.36, 30-minute RPO gap, primary still running</code>.</p>
-</li>
-<li>
-<p>Under <strong>Attachments</strong>, upload: error log, InnoDB status output, replication status output.</p>
-</li>
-<li>
-<p>Click <strong>Submit</strong>. <strong>Sev 1</strong>: also call Oracle Support — phone number listed in your MOS account.</p>
-</li>
-</ol>
-<h3 id="percona-support-mysql-mariadb-percona-server">Percona Support (MySQL / MariaDB / Percona Server)<a class="headerlink" href="#percona-support-mysql-mariadb-percona-server" title="Permanent link">&para;</a></h3>
-<ol>
-<li>
-<p>Go to <strong>customers.percona.com</strong> and sign in with your Percona customer account.</p>
-</li>
-<li>
-<p>Click <strong>Open a Ticket</strong>.</p>
-</li>
-<li>
-<p>Select the product (MySQL / MariaDB / Percona Server) and version.</p>
-</li>
-<li>
-<p>Set severity (P1/P2/P3) based on production impact.</p>
-</li>
-<li>
-<p>Attach: error log, InnoDB status, replication status, slow query log.</p>
-</li>
-<li>
-<p>Submit. For P1, Percona provides 24×7 response.</p>
-</li>
-</ol>
-<hr />
-<h2 id="escalation-path">Escalation Path<a class="headerlink" href="#escalation-path" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Open the case with the vendor, and add the data you collected above.</li>
-<li>Say how bad it is: what's down, since when, how many people, and whether data is at risk.</li>
-<li>Agree on the time of the next answer, and write it down.</li>
-<li>No progress by then? Ask <strong>in the case</strong> for a higher level of support, or for the manager on duty.</li>
-<li>Tell your own team leader, and keep the timeline up to date.</li>
-</ol>
-<hr />
-<h2 id="what-not-to-do">What NOT to Do<a class="headerlink" href="#what-not-to-do" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Do NOT do this</th>
-<th>Why</th>
-<th>What to do instead</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Restart mysqld repeatedly during InnoDB crash recovery loop</td>
-<td>Each failed restart attempt may extend the corruption into additional pages</td>
-<td>Take a snapshot or <code>rsync</code> of the data directory first; contact the DBA; let them guide the recovery</td>
-</tr>
-<tr>
-<td>Set <code>innodb_force_recovery</code> above 3 without DBA/vendor guidance</td>
-<td>Levels 4–6 permanently disable redo log processing; redo-based recovery is no longer possible after this</td>
-<td>Use levels 1–3 incrementally (1, then 2, then 3) only under DBA supervision; document each attempt</td>
-</tr>
-<tr>
-<td>Delete <code>.ibd</code> files or tablespace files during recovery</td>
-<td><code>.ibd</code> files contain the actual table data; deletion = permanent data loss</td>
-<td>Never delete <code>.ibd</code> files; only rename them as a last resort under vendor guidance</td>
-</tr>
-<tr>
-<td>Skip replication errors with <code>SQL_SLAVE_SKIP_COUNTER</code> for data integrity errors (errno 1062, 1032)</td>
-<td>Skipping these errors causes the replica to diverge from the primary; data will differ between servers</td>
-<td>Investigate why the duplicate key or missing row error occurred; contact the DBA before skipping any replication error</td>
-</tr>
-<tr>
-<td>Flush or purge binary logs before capture</td>
-<td>Binary logs are needed for point-in-time recovery and to diagnose the replication issue</td>
-<td>Copy binary log files to a safe location before any purge operations</td>
-</tr>
-<tr>
-<td>Run <code>myisamchk</code> or <code>mysqlcheck</code> on live InnoDB tables</td>
-<td><code>myisamchk</code> is for MyISAM only; running it on InnoDB tables can corrupt them</td>
-<td>Use <code>mysqlcheck --innodb-optimize-only</code> or <code>OPTIMIZE TABLE</code> for InnoDB; check with DBA first</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="useful-commands-for-case-updates">Useful Commands for Case Updates<a class="headerlink" href="#useful-commands-for-case-updates" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Before you share this output, check for secrets first, then use the secure upload (as root on the MySQL host)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># MySQL version</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT VERSION(), @@hostname;"</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Service status</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>systemctl<span class="w"> </span>status<span class="w"> </span>mysqld
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Error log recent entries</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/mysqld.log
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># InnoDB status (deadlocks, locks, crash info)</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW ENGINE INNODB STATUS\G"</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c1"># Replication status</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW REPLICA STATUS\G"</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="c1"># Active sessions (lock waits)</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW FULL PROCESSLIST;"</span>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="c1"># Disk space on data directory</span>
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>df<span class="w"> </span>-h<span class="w"> </span>/var/lib/mysql
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>
-<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="c1"># OOM kill check</span>
-<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"kill process\|out of memory"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>mysql<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-</code></pre></div>
-<hr />
-<h2 id="support-sla-reference">Support SLA Reference<a class="headerlink" href="#support-sla-reference" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Severity</th>
-<th>Definition</th>
-<th>Initial Response SLA</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Sev 1 / P1</td>
-<td>MySQL down; crash recovery looping; data loss; no workaround</td>
-<td>Oracle: &lt; 1 hr (24×7); Percona: &lt; 1 hr (24×7)</td>
-</tr>
-<tr>
-<td>Sev 2 / P2</td>
-<td>Replication down; performance degraded; partial availability</td>
-<td>Oracle: &lt; 4 hr (24×7); Percona: &lt; 4 hr (24×7)</td>
-</tr>
-<tr>
-<td>Sev 3 / P3</td>
-<td>Non-critical issue; workaround exists</td>
-<td>Oracle/Percona: &lt; 24 hr (business hours)</td>
-</tr>
-<tr>
-<td>Sev 4 / P4</td>
-<td>How-to, planning, non-urgent question</td>
-<td>Next business day</td>
-</tr>
-</tbody>
-</table>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../diagnostics/">MySQL — Diagnostics</a></li>
 <li><a href="../common-issues/">MySQL — Common Issues</a></li>
-</ul>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Run <code>systemctl status mysqld</code> and confirm the service is <code>active (running)</code></li>
-<li>Run <code>SHOW ENGINE INNODB STATUS\G</code> and confirm no deadlock or corruption section in the output</li>
-<li>Run <code>SHOW REPLICA STATUS\G</code> on each replica and confirm <code>Replica_SQL_Running: Yes</code>, <code>Last_Errno: 0</code>, and <code>Seconds_Behind_Source</code> close to 0</li>
-<li>Run <code>df -h /var/lib/mysql</code> and confirm disk usage is below 80%</li>
-<li>Run <code>SHOW FULL PROCESSLIST</code> and confirm no sessions stuck in <code>Waiting for lock</code> for more than 10 seconds</li>
-<li>Test the previously failing application operation and confirm it succeeds</li>
-<li>Monitor <code>Seconds_Behind_Source</code> for 15 minutes on each replica to confirm lag is not growing</li>
 </ul>
 
 
@@ -8626,7 +8303,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 00:12:21 UTC"><span class="timeago" datetime="2027-01-02T00:12:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 00:12:21 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 03:44:19 UTC"><span class="timeago" datetime="2027-01-02T03:44:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 03:44:19 UTC">2027-01-02</span>
   </span>
 
     
