@@ -4,256 +4,118 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-description: "Rules for vSAN: cluster, stretched cluster, storage policies, names, free space and how to plan the size."
+description: "Rules for vSAN: number of hosts, network, storage policies, free space and stretched clusters, with a worked example for the size."
 ---
 # vSAN — Design Standards
 
 <div class="kb-summary">
-Rules for vSAN: cluster, stretched cluster, storage policies, names, free space and how to plan the size.
+How many hosts, which policy, and how much space? The rules, with one example to calculate along.
 
-*Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
+*Applies to: vSAN 9.x and vSAN 8.0 U3*
 </div>
 
-## Cluster Configuration
-
-Apply the following configuration baseline to every vSAN cluster before placing it in production.
-
-**Host requirements:**
-
-| Item | Requirement |
-|---|---|
-| Minimum nodes | 3 for RAID-1; 4 for RAID-5 (3 with ESA); 6 for RAID-6. Plan one more, so that vSAN can repair itself |
-| vSAN vmkernel adapter | Dedicated vmk on each host (vmk2 by convention) |
-| Network speed | OSA all-flash: 10 GbE. ESA: 25 GbE or more recommended, 10 GbE minimum |
-| MTU | The same on every host and switch port. 1500 works. 9000 helps a little, if the whole path has it |
-| NIC allocation | Dedicated NIC or NIC pair for vSAN traffic (separate from management and vMotion) |
-| RDMA | Optional (RDMA over RoCE v2) for ESA ultra-low latency |
-| All hosts identical | Identical CPU, RAM, and disk group configuration per cluster for balanced capacity |
-
-**Network validation before cluster creation:**
-
-```bash
-# Verify MTU 9000 end-to-end
-vmkping -I vmk2 -d -s 8972 <remote-vsan-vmk-ip>
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+v: "What the VMs need"
+p: "Add protection\n(policy)"
+f: "Keep 30 %\nfree"
+h: "Divide by the hosts,\nwith one missing"
+v -> p -> f -> h
 ```
+## The Rules
 
-### Stretched Cluster Requirements
-
-| Item | Requirement |
+| Topic | Rule |
 |---|---|
-| Hosts | 2 or more per site + 1 witness |
-| Witness | vSAN Witness Appliance (OVA) — not a full ESXi host |
-| Inter-site latency | ≤ 5 ms RTT for standard workloads; ≤ 1 ms for latency-sensitive |
-| Inter-site bandwidth | 10 GbE minimum; size for full resync of one site's data |
-| Witness network | Low-bandwidth sufficient (metadata only — no data I/O) |
-| vCenter | Must be accessible from both sites (deploy on shared management cluster or separate) |
+| Hosts | one more than the policy needs. Otherwise vSAN can't repair itself after a failure |
+| All the same | same CPU, memory and disks in every host |
+| Hardware | only what's on [Broadcom's list](https://compatibilityguide.broadcom.com/) |
+| Network | **ESA:** 25 GbE, at least 10. **OSA** with flash: 10 GbE. Two cards for each host |
+| MTU | the same everywhere. 1500 works. 9000 helps a little |
+| Memory | **ESA:** at least 128 GB in each host |
+| Free space | plan with 30 % |
 
-**Failure domain behaviour:**
+ESA is the newer type of vSAN, with NVMe disks only. OSA is the older one, with disk groups.
 
-- **Site A failure:** VMs restart on Site B; witness maintains quorum. RTO depends on HA admission control settings.
-- **Site B failure:** Same as above, reversed.
-- **Witness failure:** Cluster continues operating but loses quorum arbitration capability — fix immediately.
-- **Split-brain (both sites lose connectivity to each other):** vSAN pauses I/O on the site that cannot reach the witness. Preferred site takes precedence if configured.
+## Storage Policies
 
-**VM affinity:** Use VM-to-Host affinity groups to pin VMs to a preferred site. Without affinity, DRS may migrate VMs across sites, increasing cross-site I/O.
+FTT means how many failures the data survives.
 
----
-
-## Storage Policy Baseline
-
-Define storage policies in vCenter before provisioning VMs. Assign policies by workload tier.
-
-| Workload Tier | Policy Name | FTT | RAID | Checksum | Notes |
-|---|---|---|---|---|---|
-| Tier-1 Databases | `VSAN-T1-FTT2-RAID6` | 2 | RAID-6 | Enabled | 6+ node cluster required |
-| Tier-2 General | `VSAN-T2-FTT1-RAID5` | 1 | RAID-5 | Enabled | 4 hosts with OSA, 3 with ESA |
-| Dev/Test | `VSAN-DEV-FTT1-RAID1` | 1 | RAID-1 | Enabled | 3+ node cluster |
-| Stretched Cluster | `VSAN-STRETCH-FTT1-SITE` | 1 | RAID-1 per site | Enabled | Affinity rule per site |
-
-**Object space reservation:** Set to 0% unless workloads require thick provisioning. Thin provisioning is the default for vSAN.
-
-**Flash read cache reservation:** Set to 0% for all-flash clusters (not applicable). OSA hybrid clusters may benefit from a non-zero value for latency-sensitive workloads.
-
-**Checksum:** Enable object checksum on all production storage policies. Checksum detects silent data corruption at the component level and triggers resync automatically.
-
-**Capacity overhead by FTT and RAID method:**
-
-| FTT | RAID Method | Minimum Hosts | Space Overhead |
+| Policy | Hosts needed | Better | 1 TB needs |
 |---|---|---|---|
-| 1 | RAID-1 (Mirroring) | 3 | 2× |
-| 1 | RAID-5, OSA (3 data + 1 parity) | 4 | 1.33× |
-| 1 | RAID-5, ESA with 6 or more hosts (4 + 1) | 6 | 1.25× |
-| 1 | RAID-5, ESA with 3 to 5 hosts (2 + 1) | 3 | 1.5× |
-| 2 | RAID-6 (Erasure Coding) | 6 | 1.5× |
-| 2 | RAID-1 (Mirroring) | 5 | 3× |
-| 3 | RAID-1 (Mirroring) | 7 | 4× |
+| FTT 1, mirror (RAID-1) | 3 | 4 | 2 TB |
+| FTT 1, RAID-5 with OSA | 4 | 5 | 1.33 TB |
+| FTT 1, RAID-5 with ESA | 3 | 4 | 1.5 TB. From 6 hosts: 1.25 TB |
+| FTT 2, RAID-6 | 6 | 7 | 1.5 TB |
+| FTT 2, mirror (RAID-1) | 5 | 6 | 3 TB |
 
----
+- **With ESA,** RAID-5 and RAID-6 are as fast as a mirror. Use RAID-6 from **7 hosts** on, and RAID-5 below that
+- **vSAN 9.1** with ESA can choose the best protection itself (*Auto-RAID*)
+- **With OSA,** a mirror is faster when much is written
+- Give policies names that say what they do: `VSAN-T1-FTT2-RAID6`
+- Leave the checksum **on**. It finds damaged data
 
-## Naming Conventions
+## Free Space
 
-Consistent naming makes multi-cluster environments manageable and aligns with vCenter inventory organisation.
+Under cluster → **Configure → vSAN → Services → Reservations and Alerts**, switch on *Operations reserve* and *Host rebuild reserve*. vCenter then works out how much must stay free.
 
-| Object | Pattern | Example |
-|---|---|---|
-| vSAN Cluster | `VSAN-<SITE>-<NN>` | `VSAN-LON-01` |
-| Storage Policy (Tier-1) | `VSAN-T1-FTT<n>-RAID<n>` | `VSAN-T1-FTT2-RAID6` |
-| Storage Policy (Tier-2) | `VSAN-T2-FTT<n>-RAID<n>` | `VSAN-T2-FTT1-RAID5` |
-| Storage Policy (Dev) | `VSAN-DEV-FTT<n>-RAID<n>` | `VSAN-DEV-FTT1-RAID1` |
-| Stretched Cluster Policy | `VSAN-STRETCH-<tag>` | `VSAN-STRETCH-FTT1-SITE` |
-| Witness Appliance | `vsanwitness-<site>` | `vsanwitness-lon` |
-
-Disk group components are not individually named in vSAN (managed at the host level). Document the physical disk-to-disk-group mapping in the host build record.
-
----
-
-## Capacity Management
-
-vSAN capacity management requires proactive monitoring. Resync operations during host failures or upgrades consume capacity above and beyond normal usage.
-
-**Alert thresholds:**
-
-| Threshold | Action |
+| Alarm | Comes at |
 |---|---|
-| 70% used capacity | Alert — plan cluster expansion or data migration |
-| 80% used capacity | Escalation alert — immediate action required; vSAN operations reserve is at risk |
-| > 80% used capacity | vSAN may refuse new write operations or object provisioning |
+| Yellow | **70 %** full, or earlier |
+| Red | **90 %** full, or earlier |
 
-**Capacity reserve (slack):**
+"Earlier" depends on the two reserves ([KB 326889](https://knowledge.broadcom.com/external/article/326889)). At yellow, order disks or hosts. Don't wait for red.
 
-vSAN needs free space to repair itself after a failure, and to move data. Turn on *Operations reserve* and *Host rebuild reserve* under *cluster → Configure → vSAN → Services*. vCenter then works out the right amount. They need at least four hosts, and don't work with stretched clusters, two-node clusters or fault domains.
+## Calculate the Size
 
-For a first plan, keep about 30% free.
+**Example:** 200 VMs, each with 4 vCPUs, 16 GB of memory and 200 GB of data. 6 hosts, OSA, RAID-5. **One host may fail**, so 5 must be enough.
 
-**Monitoring commands:**
-
-```bash
-# Check cluster capacity from any ESXi host
-esxcli vsan storage list
-esxcli vsan cluster get
-
-# PowerCLI capacity overview
-Get-VsanSpaceUsage -Cluster <clustername>
-```
-
-Capacity monitoring should also be configured in VCF Operations (formerly Aria Operations) with an alert policy targeting the 70% threshold.
-
----
-
-## Sizing Guidance
-
-Use this section to size a new vSAN cluster or validate whether an existing cluster can absorb additional workload.
-
-### Input Variables
-
-Before sizing, collect the following from the workload team:
-
-| Variable | Description | Example |
+| What | Calculation | For each host |
 |---|---|---|
-| VM count | Total VMs to run on the cluster | 200 VMs |
-| vCPU per VM (average) | Average virtual CPU count | 4 vCPUs |
-| RAM per VM (average) | Average VM memory | 16 GB |
-| Storage per VM (average) | Usable disk space needed per VM | 200 GB |
-| I/O profile | Mostly read, mostly write, mixed | 70/30 read/write |
-| Peak IOPS per VM | Maximum sustained IOPS for busy VMs | 500 IOPS |
-| FTT policy | Failures to tolerate | FTT=1 RAID-5 |
+| CPU | 800 vCPUs, 4 for each core = 200 cores, on 5 hosts | **40 cores** |
+| Memory | 3,200 GB on 5 hosts = 640 GB, and some for ESXi and vSAN | **768 GB** |
+| Disks | 40 TB × 1.33 = 53 TB. With 30 % free: 76 TB, on 5 hosts | **15.2 TB**, so 2 × 7.68 TB |
 
-### CPU Sizing
+!!! warning "The old example was too small"
+    It calculated 542 GB of memory and then recommended 512 GB. It also forgot that one host can fail. Did you order hosts with it? Calculate again.
 
-vSAN has minimal CPU overhead on each host (typically < 5%). CPU sizing is driven by VM workload, not vSAN itself.
+**What fits, with 30 % free:**
 
-```text
-Total vCPUs needed = VM count × average vCPUs per VM
-Target vCPU:pCPU ratio = 4:1 to 8:1 (compute-light) or 2:1 to 4:1 (compute-heavy)
-Physical cores per host = Total vCPUs / ratio / number of hosts
-```
+| Hosts | Disks in each | Policy | Room for data |
+|---|---|---|---|
+| 2 and a witness | 2 × 3.84 TB | RAID-1 | about 5 TB |
+| 4, OSA | 2 × 7.68 TB | RAID-5 | about 32 TB |
+| 6, OSA | 2 × 7.68 TB | RAID-5 | about 48 TB |
+| 8 | 4 × 7.68 TB | RAID-6 | about 115 TB |
 
-**Example:** 200 VMs × 4 vCPUs = 800 vCPUs. At 4:1 ratio across 6 hosts = 34 physical cores per host. A dual-socket host with 18 cores per socket (36 pCPU) satisfies this.
+Before you buy, use [Broadcom's vSAN sizer](https://vcf.broadcom.com/tools/vsansizer/home). It also knows your disks, and how busy the VMs are.
 
-### RAM Sizing
+## Stretched Cluster
 
-vSAN reserves memory for its own processes (~5–8 GB per host for OSA; ~8–12 GB for ESA). Account for this in host RAM sizing.
-
-```text
-Total VM RAM = VM count × average RAM per VM
-vSAN overhead per host = 8 GB (add to host RAM requirement)
-Target RAM per host = (Total VM RAM / hosts) + 8 GB vSAN overhead
-```
-
-**Example:** 200 VMs × 16 GB = 3,200 GB total. Across 6 hosts = 534 GB per host + 8 GB overhead = 542 GB. Size to 512 GB or 768 GB DIMMs depending on available configurations.
-
-### Storage Capacity Sizing
-
-vSAN capacity is calculated after accounting for FTT overhead and the required 30% slack:
-
-```text
-Raw storage per VM = usable storage × FTT overhead multiplier
-FTT overhead:
-  RAID-1 (FTT=1): 2× (each object stored twice)
-  RAID-5 (FTT=1): OSA 1.33× (3 data + 1 parity); ESA 1.25× (4 + 1) or 1.5× (2 + 1)
-  RAID-6 (FTT=2): 1.5×  (4 data + 2 parity; 50% overhead)
-
-Total raw storage = VM count × storage per VM × FTT multiplier
-Add 30% slack: total_with_slack = total_raw / 0.70
-Capacity per host = total_with_slack / host count
-```
-
-**Example (RAID-5, FTT=1):**
-- 200 VMs × 200 GB = 40 TB usable
-- × 1.33 RAID-5 overhead = 53.2 TB raw
-- ÷ 0.70 (30% slack) = 76 TB total raw needed
-- ÷ 6 hosts = 12.7 TB raw capacity per host
-- Round up to 14 TB per host (e.g. 2× 7.68 TB NVMe SSDs per disk group)
-
-### IOPS and Throughput Sizing
-
-| Disk type | Typical sustained IOPS per disk | Notes |
-|---|---|---|
-| NVMe SSD (capacity, ESA) | 200,000–500,000 | Depends on queue depth and I/O size |
-| SATA/SAS SSD (OSA capacity) | 50,000–100,000 | Lower throughput than NVMe |
-| NVMe SSD (OSA cache) | 300,000+ | Cache layer absorbs writes; capacity IOPS matter for reads |
-
-```text
-Total IOPS needed = VM count × peak IOPS per VM × write amplification
-Write amplification (RAID-1 FTT=1) = 2× (write goes to 2 hosts)
-Write amplification (RAID-5 FTT=1, OSA) = 4× for small writes (read data and parity, write both)
-
-IOPS per host = total IOPS / host count
-Disk groups per host = IOPS per host / per-disk IOPS
-```
-
-For most all-flash vSAN deployments, IOPS is not the bottleneck — latency and capacity are. Only size for IOPS if running extremely latency-sensitive workloads (OLTP databases, NVMe-backed VDI).
-
-### Reference Cluster Sizes
-
-| Use case | Hosts | Config per host | Estimated usable capacity | Notes |
-|---|---|---|---|---|
-| Small production (FTT=1 RAID-5) | 4 | 2× 7.68 TB NVMe, 256 GB RAM | ~46 TB usable | Minimum for RAID-5 |
-| Medium production (FTT=1 RAID-5) | 6 | 2× 7.68 TB NVMe, 512 GB RAM | ~70 TB usable | Recommended starting point |
-| Large production (FTT=2 RAID-6) | 8 | 4× 7.68 TB NVMe, 768 GB RAM | ~164 TB usable | Tier-1 databases |
-| ROBO 2-node | 2 + witness | 2× 3.84 TB NVMe, 128 GB RAM | ~7.7 TB usable | Branch office |
-| ESA cluster | 4–8 | 4× 7.68 TB NVMe (no cache tier), 512 GB RAM | Varies | All-NVMe; simpler disk management |
-
-### Scaling Rules
-
-- **Scale out (add hosts):** preferred method. More hosts = more IOPS, more capacity, and better FTT coverage. Minimum increment: 1 host.
-- **Scale up (add disks to existing hosts):** adds capacity only, not IOPS headroom. Useful for capacity-bound clusters.
-- **Never scale below minimum FTT host count:** removing a host from a 4-node RAID-5 cluster breaks FTT=1 compliance for all objects.
-- **Homogeneous hosts:** all hosts in a cluster should have identical disk configurations. Heterogeneous disk groups cause uneven utilisation and complicate capacity planning.
-
-### vSAN Cluster Maximums (vSAN 8.x)
-
-| Parameter | Maximum |
+| Between | Needs |
 |---|---|
-| Hosts per cluster | 64 |
-| Disk groups per host (OSA) | 5 |
-| Capacity disks per disk group (OSA) | 7 |
+| The two sites | 10 Gbit/s or more, and **less than 5 ms** there and back |
+| A site and the witness | 2 Mbit/s for every 1,000 components. 200 ms is fine with up to 10 hosts on each site |
 
-For all other limits, choose your version in [Broadcom's configuration maximums](https://configmax.broadcom.com/).
+The witness needs a **third** place. It must not be in one of the two sites.
 
-Do not size clusters close to these maximums — leave at least 20% headroom for growth and operational overhead.
+| What fails | What happens |
+|---|---|
+| One site | HA starts its VMs on the other site |
+| The link between the sites | The **preferred** site goes on. VMs of the other site start there again |
+| Only the witness | The VMs go on running. Repair it soon |
+| A site, and then the witness | since 7.0 U3 the data stays available, if there was some time in between |
+
+- **Each site needs room for all VMs** of both sites
+- Use DRS rules with *should*, not *must*. Otherwise HA can't start the VMs on the other site
+
+Sources: [Stretched cluster guide](https://www.vmware.com/docs/vsan-stretched-cluster-guide), [Bandwidth](https://www.vmware.com/docs/vmw-vsan-stretched-cluster-bandwidth-sizing), [Sizing hosts](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/vsan-deployment-administration-and-monitoring/vsan-planning-and-deployment/designing-and-sizing-a-virtual-san-cluster/designing-and-sizing-virtual-san-hosts.html).
 
 ## See also
 
-- [vSAN — How It Works](../how-it-works/)
-- [vSAN — Deploy](../../deploy/)
+- [vSAN — How It Works](how-it-works.md)
+- [vSAN — Deploy](../deploy/index.md)
+- [Broadcom's limits for each version](https://configmax.broadcom.com/)

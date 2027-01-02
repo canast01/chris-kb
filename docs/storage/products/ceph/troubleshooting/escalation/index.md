@@ -2,16 +2,14 @@
 tags:
   - ceph
   - troubleshooting
-search:
-  boost: 1.5
-description: "Ceph support escalation: Red Hat Ceph Storage support case process, community resources, severity levels, required diagnostic data, must-gather for ODF/OpenShift, and sanitisation before sharing logs."
+description: "How to get help for Ceph: what not to touch, what to collect, and where to ask, with a contract from Red Hat or IBM and without one."
 ---
 # Ceph — Escalation
 
 <div class="kb-summary">
-Ceph support escalation: Red Hat Ceph Storage support case process, community resources, severity levels, required diagnostic data, must-gather for ODF/OpenShift, and sanitisation before sharing logs.
+What to leave alone, what to collect, and where to ask for help with Ceph.
 
-*Applies to: Ceph Reef / Squid*
+*Applies to: Ceph Tentacle and Umbrella, Red Hat Ceph Storage, IBM Storage Ceph*
 </div>
 
 ```d2
@@ -19,231 +17,89 @@ vars: {d2-config: {pad: 12}}
 direction: down
 *.style.font-size: 26
 (* -> *)[*].style.font-size: 24
-a: "Collect: sos report,\nceph -s, crash list"
-b: "Search the Red Hat\nknowledge base"
-c: "Apply the fix,\ncheck the health"
-d: "Open a case"
-e: "Is it a bug\nin Ceph?"
-f: "Report it at\ntracker.ceph.com"
-g: "Apply the answer,\nclose the case"
-a -> b
-b -> c: "found"
-b -> d: "not found"
-d -> e
-e -> f: "yes"
-e -> g: "no"
+(* <-> *)[*].style.font-size: 24
+a: "1. Stop changing\nthings"
+b: "2. Collect"
+c: "3. Ask for help"
+a -> b -> c
 ```
-
-!!! danger "Check for secrets before you share anything with support"
-    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
-
-    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
-    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
-    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
-    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
-    5. **Never put passwords or tokens in commands, cases or screenshots.**
-
-    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
-
 ## Before you begin
 
-- **Access:** Storage admin credentials (cluster admin or equivalent)
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** a host with the admin key, and root
+- **Which Ceph is it?** From Red Hat, from IBM, a part of OpenShift, or free from ceph.io? That decides who can help
+- **Which version?** `ceph versions`. From ceph.io, **Squid (19) got its last update on 28 December 2026**. Plan the change to Tentacle (20) or Umbrella (21) ([source](https://docs.ceph.com/en/latest/releases/))
 
----
+!!! danger "Logs can contain secrets"
+    Logs and reports can hold passwords, keys and customer data. Ask your security team what you may send. Use only the upload of the case, never email, chat or a public tracker. Was a key sent by mistake? Tell the security team at once, and replace the key.
 
-## Escalation Severity Table
+## 1. Don't Make It Worse
 
-| Severity | Definition | SLA | Action |
-|---|---|---|---|
-| Sev 1 | Cluster not writable or data loss imminent | 1 hour (24×7) | Phone + case immediately |
-| Sev 2 | Degraded performance, OSD failures, no data loss | 4 business hours | Open case + attach bundle |
-| Sev 3 | HEALTH_WARN, minor issues, workaround available | 1 business day | Online case |
-| Sev 4 | General question or planning guidance | 2 business days | Online case |
-
-## Red Hat Ceph Storage (RHCS) Support
-
-**Support portal**: access.redhat.com → Create Case
-
-Set severity based on the impact table above. For Sev 1, call the Red Hat support phone number displayed on access.redhat.com immediately after opening the case.
-
-### Required information
-
-```bash
-# Gather all of the following before opening the case:
-
-# 1. RHCS version
-ceph version
-ceph versions       # all daemon versions (useful if mixed during upgrade)
-
-# 2. Cluster health snapshot
-ceph -s > /tmp/ceph-status.txt
-ceph health detail >> /tmp/ceph-status.txt
-ceph osd tree >> /tmp/ceph-status.txt
-ceph pg dump_stuck >> /tmp/ceph-status.txt
-ceph config dump >> /tmp/ceph-status.txt
-ceph crash ls >> /tmp/ceph-status.txt
-
-# 3. Crash dumps
-ceph crash info $(ceph crash ls | awk '{print $1}') > /tmp/crash-dumps.txt
-
-# 4. Affected daemon logs (last 2000 lines per daemon)
-# Run these on the server where the daemon runs
-cephadm logs --name osd.5 -- -n 2000 > /tmp/osd5.log
-cephadm logs --name mon.<name> -- -n 2000 > /tmp/mon.log
-
-# 5. sos reports from ALL MON hosts and affected OSD hosts
-sos report -e ceph -k ceph.all=true --batch --label ceph
-
-# Compress everything for upload
-tar czf ceph-case-data-$(date +%F).tar.gz /tmp/ceph-*.txt /tmp/osd*.log /tmp/mon.log
-```
-
-## Must-Gather for ODF / OpenShift
-
-If running Ceph via OpenShift Data Foundation (ODF), use must-gather instead of (or in addition to) sos report:
-
-```bash
-oc adm must-gather \
-  --image=registry.redhat.io/odf4/odf-must-gather-rhel9
-# Output: must-gather.local.<timestamp>/ directory
-# Includes: ODF operator logs, Rook-Ceph logs, Ceph health, PVC/PV state, storage class info
-```
-
-## Escalation Path (Step-by-Step)
-
-```text
-1. Open case at access.redhat.com (RHCS subscription required)
-   - Set severity based on impact table above
-   - Attach ceph-case-data bundle + sos reports
-   - Provide: Ceph version, cluster size (#nodes, #OSDs), symptoms, timeline
-
-2. For Sev 1: call Red Hat support immediately after opening case
-   - Phone number displayed on access.redhat.com
-
-3. If no progress in 2–4 hours on Sev 1: request case escalation
-   - Ask CEE (Customer Engagement Engineer) to escalate to the Ceph engineering team
-
-4. If TAM assigned: contact TAM directly for critical situations
-
-Community Ceph (upstream, no support contract):
-  - ceph-users mailing list:  ceph-users@ceph.io
-  - IRC:                      #ceph on OFTC
-  - Slack:                    ceph.io/slack
-  - GitHub (bugs):            https://github.com/ceph/ceph/issues
-  - Forum:                    https://forum.ceph.io
-  - Upstream tracker:         tracker.ceph.com
-```
-
-## Upstream Bug Filing
-
-When filing a bug at tracker.ceph.com:
-
-- Include `ceph versions` output
-- State cluster size: number of nodes, total OSDs, total capacity
-- Include exact reproduction steps
-- Attach sanitised logs (see below)
-- Reference the Red Hat case number if one exists
-
-## Sanitise Before Sharing
-
-Remove auth keys and secrets from all log output before uploading to support portals or public trackers.
-
-```bash
-# Check sos report for secrets before sharing
-grep -ri "password\|secret\|key\|token" /var/tmp/sosreport*/
-
-# Remove or redact keyring content from log files
-sed -i 's/key = .*/key = [REDACTED]/g' /tmp/ceph-status.txt
-
-# Use --mask option in newer sos versions to auto-redact
-sos report -e ceph -k ceph.all=true --mask
-
-# Check exported ceph config for sensitive values
-ceph config dump | grep -E "pass|secret|key|token"
-
-# Never share client.admin keyring content in support cases
-# Strip key lines from any keyring file before attaching
-grep -v "^[[:space:]]*key" /etc/ceph/ceph.client.admin.keyring
-```
-
-## Emergency Recovery Commands
-
-!!! danger "Keep every monitor's data"
-    If most monitors are down, normal `ceph` commands won't work. **Don't delete or rebuild
-    a monitor.** Back up each monitor's data first, and get expert help if you can.
-
-1. Check the power, network, disk space and clocks on **every** monitor host.
-2. Check each monitor's status and logs on its own host. With cephadm, run `cephadm ls` to find its service name, then `cephadm logs --name mon.<id>`.
-3. Try to bring the existing monitors back first. **Most of them must be running** for the cluster to work.
-4. If you can't, follow [Removing Monitors from an Unhealthy Cluster](https://docs.ceph.com/en/latest/rados/operations/add-or-rm-mons/). You must stop **all** monitors, then edit a copy of the monitor map taken from a surviving one. Those commands are for package installs, so ask for help if you use cephadm.
-5. If every monitor's data is lost, see [Troubleshooting Monitors](https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/). **Stop and get expert help.**
-
-Don't use `ceph osd set pause` just to investigate. It **stops all client reads and writes**.
-
-## Pre-Case Self-Service Checklist
-
-Before opening a support case, check the Red Hat Knowledge Base for known solutions:
-
-```text
-1. Go to access.redhat.com/search
-2. Search for the exact HEALTH code: e.g. "OSD_FULL" or "PG_INACTIVE"
-3. Filter by product: Red Hat Ceph Storage
-4. Check top solutions — most common issues have a KCS article
-
-Common KCS articles:
-  - "How to recover from a full Ceph cluster"
-  - "Ceph MON quorum lost recovery steps"
-  - "AUTH_INSECURE_GLOBAL_ID_RECLAIM explained and remediation"
-  - "Clock skew between Ceph Monitor nodes"
-```
-
-## Ceph Version and Support Lifecycle
-
-Check the RHCS support lifecycle before opening a case — running an end-of-life version may limit support options.
-
-```bash
-# Check running version
-ceph version
-
-# List all daemon versions (important during rolling upgrades)
-ceph versions
-
-# RHCS support lifecycle:
-# Red Hat Ceph Storage: check the dates for your exact version at access.redhat.com
-```
-
-Official help: [Ceph, monitoring](https://docs.ceph.com/en/latest/rados/operations/monitoring/).
-
-## Information to Include in Every Case
-
-When filing any Ceph support case, always include the following regardless of severity. Missing information adds round-trip delay.
-
-| Required item | How to collect |
+| Don't | Do |
 |---|---|
-| RHCS version | `ceph version` |
-| All daemon versions | `ceph versions` |
-| Cluster health output | `ceph -s && ceph health detail` |
-| OSD tree | `ceph osd tree` |
-| PG dump (stuck PGs) | `ceph pg dump_stuck` |
-| Cluster config | `ceph config dump` |
-| Timeline of events | Manual: when did the issue start, what changed |
-| sos reports | `sos report -e ceph -k ceph.all=true` from all MON hosts |
-| Crash dumps | `ceph crash ls && ceph crash info <id>` |
-| Affected daemon logs | `cephadm logs --name osd.<id>` on the server where it runs |
+| Delete or rebuild a **monitor** | Save its data first. Most of the monitors must run, or nothing works |
+| Remove an OSD while data is missing | Try to start it again. It may have the only copy |
+| `ceph osd lost`, or `mark_unfound_lost` | Only with support. **The data is then gone** |
+| Restart many hosts at once | One at a time. Wait until the data is healthy again |
+| `ceph osd set pause` just to look | It stops **all** reading and writing |
 
----
+**Most monitors are down?** Then `ceph -s` doesn't answer any more. On each monitor host, look at network, disk space and time. Then run `cephadm ls` and `cephadm logs --name mon.<host>`. If they don't come back, get help, and read [Ceph's steps](https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/).
 
-## See also
+## 2. Collect
 
-- [Ceph — Diagnostics](../diagnostics/)
-- [Ceph — Common Issues](../common-issues/)
+```bash
+umask 077; mkdir -p ~/case && cd ~/case
+ceph versions > versions.txt
+ceph -s > status.txt
+ceph health detail > health.txt
+ceph osd tree > osd-tree.txt
+ceph pg dump_stuck > stuck.txt
+ceph crash ls > crashes.txt
+# For each important crash in this list
+ceph crash info <id> > crash-1.txt
+# On the host where the service runs
+cephadm logs --name osd.<number> -- -n 2000 > osd.txt
+```
+
+**Red Hat and IBM also want an sos report** from the hosts with problems:
+
+```bash
+sos report --all-logs --mask
+```
+
+`--mask` hides names and addresses. It **doesn't** find every secret, so look yourself.
+
+**Ceph in OpenShift (ODF):** use `oc adm must-gather` with the image for your version. Red Hat names it in [its guide](https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/).
+
+**Write down the story:** since when, what was changed in the 24 hours before, what you tried, and who is affected.
+
+## 3. Ask for Help
+
+**With a contract:** [Red Hat](https://access.redhat.com/support/cases/) or [IBM](https://www.ibm.com/mysupport/). Is production down? Open the case with severity 1, **and also call**.
+
+Red Hat's times for the first answer ([source](https://access.redhat.com/support/offerings/production/sla)):
+
+| Severity | Standard | Premium |
+|---|---|---|
+| 1: production is down | 1 hour, in office hours | 1 hour, **day and night** |
+| 2: works badly | 4 office hours | 2 hours, day and night |
+| 3: small problem | 1 office day | 4 office hours |
+| 4: question | 2 office days | 8 office hours |
+
+**Without a contract:**
+
+- The mailing list and chat: [ceph.io, community](https://ceph.io/en/community/connect/)
+- Bugs: [tracker.ceph.com](https://tracker.ceph.com/). Not GitHub
+- Nobody has to answer. **Everyone can read it**, so no names, addresses or keys
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- [ ] `ceph -s` shows `HEALTH_OK`, and all PGs are `active+clean`
+- [ ] All monitors and OSDs are back
+- [ ] `ceph crash ls-new` shows nothing new
+- [ ] The programs that use the storage work
+- [ ] The cause is written down
+
+## See also
+
+- [Ceph — Diagnostics](../diagnostics/index.md)
+- [Ceph — Common Issues](../common-issues/index.md)

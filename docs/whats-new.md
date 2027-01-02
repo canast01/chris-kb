@@ -18,6 +18,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — ESXi checks, the size of vSAN, and help for Ceph
+
+- ESXi: [find the problem](virtualization/vmware/products/esxi/troubleshooting/diagnostics.md) in five checks, and [check all hosts](virtualization/vmware/products/esxi/operations/health-checks.md) in a few minutes
+- [vSAN rules](virtualization/vmware/products/vsan/architecture/design-standards.md): hosts, policies, free space, and one example to calculate along
+- [Help for Ceph](storage/products/ceph/troubleshooting/escalation/index.md): with a contract from Red Hat or IBM, and without one
+- **Corrected, important:** the old vSAN example was too small. It recommended less memory than it calculated, and forgot that one host can fail. The table of sizes also forgot the free space
+- **Corrected:** restarting the services of an ESXi host isn't always safe. It can stop backups and other tasks
+
 ### 2027-01-02 — A script fails, or Windows needs help
 
 - [Active Directory](compute/windows-server/active-directory/troubleshooting/diagnostics.md): five checks that only read, and what the events mean
