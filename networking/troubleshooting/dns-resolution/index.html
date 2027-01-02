@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Names do not resolve? Find out if the client, the DNS server, the zone or a forwarder is the reason, on Windows and Linux.">
+        <meta name="description" content="A name isn't found, or gives the wrong address? Find out if it is the computer, the DNS server, the record or the forwarder, on Windows and Linux.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DNS Resolution Failures", "url": "https://chrisanastasiadis.com/networking/troubleshooting/dns-resolution/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Names do not resolve? Find out if the client, the DNS server, the zone or a forwarder is the reason, on Windows and Linux.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DNS Resolution Failures", "url": "https://chrisanastasiadis.com/networking/troubleshooting/dns-resolution/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A name isn't found, or gives the wrong address? Find out if it is the computer, the DNS server, the record or the forwarder, on Windows and Linux.", "dateModified": "2027-01-02", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="DNS Resolution Failures - Chris KB" />
-<meta property="og:description" content="Names do not resolve? Find out if the client, the DNS server, the zone or a forwarder is the reason, on Windows and Linux." />
+<meta property="og:description" content="A name isn't found, or gives the wrong address? Find out if it is the computer, the DNS server, the record or the forwarder, on Windows and Linux." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/troubleshooting/dns-resolution/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/troubleshooting/dns-resolution/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="DNS Resolution Failures - Chris KB" />
-<meta property="twitter:description" content="Names do not resolve? Find out if the client, the DNS server, the zone or a forwarder is the reason, on Windows and Linux." />
+<meta property="twitter:description" content="A name isn't found, or gives the wrong address? Find out if it is the computer, the DNS server, the record or the forwarder, on Windows and Linux." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/troubleshooting/dns-resolution/index.png" />
 </head>
   
@@ -6917,323 +6917,199 @@
 
 <h1 id="dns-resolution-failures">DNS Resolution Failures<a class="headerlink" href="#dns-resolution-failures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Names do not resolve? Find out if the client, the DNS server, the zone or a forwarder is the reason, on Windows and Linux.</p>
+<p>A name isn't found, or gives the wrong address? Find out who is wrong.</p>
+<p><em>Applies to: Windows Server DNS, BIND, and Linux and Windows clients</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
+<p><img alt="DNS Resolution Failures diagram: Ask from your computer, Ask the DNS server directly, Your computer: cache, settings, The server: record, zone, forwarder, wrong" src="kroki-generated-9979edd5-1823-3dfe-8878-df7eca9e886f.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Network admin credentials; console or SSH to devices</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Write down:</strong> the exact error, the time, from <strong>where</strong> to <strong>where</strong>, and which port</li>
+<li><strong>Ask:</strong> since when, and what was changed just before?</li>
+<li><strong>Safe steps:</strong> everything here only reads, unless it says something else</li>
 </ul>
-<hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>DNS failures cascade rapidly across infrastructure: Kerberos authentication breaks without PTR records, NFS mounts fail, application service discovery stops, and vMotion can fail. This guide provides structured diagnosis from failure type through to resolution across Windows DNS and BIND/named environments.</p>
-<hr />
-<h2 id="failure-classification">Failure Classification<a class="headerlink" href="#failure-classification" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Failure Type</th>
-<th>DNS Response</th>
-<th>Symptom</th>
-<th>Likely Cause</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>NXDOMAIN</td>
-<td>Name does not exist</td>
-<td>App cannot connect; "unknown host"</td>
-<td>Missing A/AAAA record; wrong zone</td>
-</tr>
-<tr>
-<td>SERVFAIL</td>
-<td>Server failed</td>
-<td>Intermittent failures; slow resolution</td>
-<td>Forwarding loop; zone load failure</td>
-</tr>
-<tr>
-<td>Timeout (no response)</td>
-<td>No DNS answer</td>
-<td>Complete resolution failure</td>
-<td>DNS server down; firewall on UDP 53</td>
-</tr>
-<tr>
-<td>Wrong record returned</td>
-<td>Resolves but wrong IP</td>
-<td>App connects to wrong host; auth fails</td>
-<td>Stale record; split-brain misconfiguration</td>
-</tr>
-<tr>
-<td>PTR missing</td>
-<td>Reverse lookup fails</td>
-<td>Kerberos fails; NFS mount denied; SMTP rejected</td>
-<td>PTR not created; reverse zone missing</td>
-</tr>
-<tr>
-<td>Conditional forwarder broken</td>
-<td>NXDOMAIN for external domain</td>
-<td>Cross-domain trust auth fails</td>
-<td>Forwarder IP wrong; firewall blocks</td>
-</tr>
-<tr>
-<td>Cache poisoning</td>
-<td>Incorrect cached answer</td>
-<td>Security incident; intermittent wrong routing</td>
-<td>DNSSEC failure; rogue response injected</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="diagnostic-flowchart">Diagnostic Flowchart<a class="headerlink" href="#diagnostic-flowchart" title="Permanent link">&para;</a></h2>
-<p><img alt="Diagnostic Flowchart diagram: What does dig answer?, Is the zone loaded? Then add the record, Another error?, Is the service up? Then ask the forwarder" src="kroki-generated-14a1456e-987d-36be-bc28-5affd52c67f8.svg" /></p>
-<h3 id="srv-records-critical-for-adkerberos">SRV Records (critical for AD/Kerberos)<a class="headerlink" href="#srv-records-critical-for-adkerberos" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Locate Kerberos KDC for a domain</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>dig<span class="w"> </span>_kerberos._tcp.corp.example.com<span class="w"> </span>SRV
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Expected output:</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># _kerberos._tcp.corp.example.com. 600 IN SRV 0 100 88 dc01.corp.example.com.</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># _kerberos._tcp.corp.example.com. 600 IN SRV 0 100 88 dc02.corp.example.com.</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Locate LDAP servers</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>dig<span class="w"> </span>_ldap._tcp.corp.example.com<span class="w"> </span>SRV
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Locate PDC emulator</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>dig<span class="w"> </span>_kerberos._tcp.dc._msdcs.corp.example.com<span class="w"> </span>SRV
+<h2 id="1-ask-twice">1. Ask Twice<a class="headerlink" href="#1-ask-twice" title="Permanent link">&para;</a></h2>
+<p>Once the normal way, and once <strong>directly to your DNS server</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Linux</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>getent<span class="w"> </span>hosts<span class="w"> </span>&lt;name&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>dig<span class="w"> </span>&lt;name&gt;<span class="w"> </span>@&lt;dns-server&gt;
 </code></pre></div>
-<hr />
-<h2 id="dns-server-health-checks">DNS Server Health Checks<a class="headerlink" href="#dns-server-health-checks" title="Permanent link">&para;</a></h2>
-<h3 id="windows-dns-powershell">Windows DNS (PowerShell)<a class="headerlink" href="#windows-dns-powershell" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Get DNS server configuration</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-DnsServer</span> <span class="n">-ComputerName</span> <span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="p">*</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># List all zones</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Get-DnsServerZone</span> <span class="n">-ComputerName</span> <span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="p">|</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="nb">Select-Object</span> <span class="n">ZoneName</span><span class="p">,</span> <span class="n">ZoneType</span><span class="p">,</span> <span class="n">IsAutoCreated</span><span class="p">,</span> <span class="n">DynamicUpdate</span><span class="p">,</span> <span class="n">ReplicationScope</span> <span class="p">|</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c"># Check zone for specific record</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nb">Resolve-DnsName</span> <span class="n">-Name</span> <span class="n">app01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Server</span> <span class="n">dc01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Type</span> <span class="n">A</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c"># Check conditional forwarders</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="nb">Get-DnsServerZone</span> <span class="n">-ComputerName</span> <span class="n">dc01</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span><span class="nv">$_</span><span class="p">.</span><span class="n">ZoneType</span> <span class="o">-eq</span> <span class="s1">'Forwarder'</span><span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="nb">Select-Object</span> <span class="n">ZoneName</span><span class="p">,</span> <span class="n">MasterServers</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c"># Test DNS resolution and measure response time</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="nb">Measure-Command</span> <span class="p">{</span> <span class="nb">Resolve-DnsName</span> <span class="n">-Name</span> <span class="n">app01</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Server</span> <span class="n">dc01</span> <span class="p">}</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="c"># Clear DNS server cache</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="nb">Clear-DnsServerCache</span> <span class="n">-ComputerName</span> <span class="n">dc01</span> <span class="n">-Force</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="c"># Check DNS debug logging (enable for detailed diagnostics)</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="nb">Set-DnsServerDiagnostics</span> <span class="n">-ComputerName</span> <span class="n">dc01</span> <span class="n">-All</span> <span class="nv">$true</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="c"># Logs to: C:\Windows\System32\dns\dns.log</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Windows</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Resolve-DnsName</span> <span class="p">&lt;</span><span class="n">name</span><span class="p">&gt;</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Resolve-DnsName</span> <span class="p">&lt;</span><span class="n">name</span><span class="p">&gt;</span> <span class="n">-Server</span> <span class="p">&lt;</span><span class="n">dns-server</span><span class="p">&gt;</span> <span class="n">-DnsOnly</span>
 </code></pre></div>
-<h3 id="linux-bind-named">Linux (BIND / named)<a class="headerlink" href="#linux-bind-named" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check service status</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>named
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># or</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>systemctl<span class="w"> </span>status<span class="w"> </span>bind9
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Validate configuration syntax before restart</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>named-checkconf<span class="w"> </span>/etc/named.conf
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Validate zone file</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>named-checkzone<span class="w"> </span>corp.example.com<span class="w"> </span>/var/named/corp.example.com.zone
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Reload zones without restarting</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>rndc<span class="w"> </span>reload
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># Flush DNS cache</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>rndc<span class="w"> </span>flush
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="c1"># Check named statistics</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>rndc<span class="w"> </span>stats
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>cat<span class="w"> </span>/var/named/data/named_stats.txt<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"queries|errors"</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="c1"># Live query logging (enable temporarily)</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>rndc<span class="w"> </span>querylog<span class="w"> </span>on
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>tail<span class="w"> </span>-f<span class="w"> </span>/var/log/named/queries.log
-</code></pre></div>
-<hr />
-<h2 id="zone-transfer-verification">Zone Transfer Verification<a class="headerlink" href="#zone-transfer-verification" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Test if zone transfer is permitted (AXFR)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>dig<span class="w"> </span>AXFR<span class="w"> </span>corp.example.com<span class="w"> </span>@dc01.corp.example.com
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># If permitted, output shows all zone records</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># If blocked:</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># ; Transfer failed.</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># corp.example.com.  0  IN  SOA  dc01... (and no records)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Check SOA serial number matches between primary and secondary</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>dig<span class="w"> </span>SOA<span class="w"> </span>corp.example.com<span class="w"> </span>@dc01.corp.example.com
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>dig<span class="w"> </span>SOA<span class="w"> </span>corp.example.com<span class="w"> </span>@dc02.corp.example.com
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># Serial numbers must match after replication; mismatch = replication issue</span>
-</code></pre></div>
-<hr />
-<h2 id="conditional-forwarder-testing">Conditional Forwarder Testing<a class="headerlink" href="#conditional-forwarder-testing" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Test resolution through a conditional forwarder</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Example: corp.example.com forwarder should reach 10.10.1.10</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>dig<span class="w"> </span>@10.10.1.10<span class="w"> </span>host.corp.example.com
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Test forwarder for external partner domain</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>dig<span class="w"> </span>@10.10.1.10<span class="w"> </span>server.partner.com
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Trace the full path (shows if forwarder is being used)</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>dig<span class="w"> </span>+trace<span class="w"> </span>@dc01<span class="w"> </span>server.partner.com
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>dig: couldn't get address for 'dc01': not found</code></td>
-<td>Use the full FQDN or IP address of the DNS server (e.g., <code>dig @dc01.corp.example.com &lt;name&gt;</code> or <code>dig @10.0.0.10 &lt;name&gt;</code>).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="split-brain-dns-verification">Split-Brain DNS Verification<a class="headerlink" href="#split-brain-dns-verification" title="Permanent link">&para;</a></h2>
-<p>Split-brain DNS serves different answers internally vs externally (common for public services with private back-ends).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Compare internal resolution</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>dig<span class="w"> </span>@dc01.corp.example.com<span class="w"> </span>app.example.com
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Compare external resolution</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>dig<span class="w"> </span>@8.8.8.8<span class="w"> </span>app.example.com
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># If answers differ — this is intentional split-brain</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Document expected internal vs external IPs</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># If they should match and don't — investigate zone records</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1"># Check which view is being served (BIND views)</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>dig<span class="w"> </span>@nameserver<span class="w"> </span>app.example.com<span class="w"> </span>+short<span class="w">  </span><span class="c1"># from internal IP</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>dig<span class="w"> </span>@nameserver<span class="w"> </span>app.example.com<span class="w"> </span>+short<span class="w">  </span><span class="c1"># from external IP (via VPN off)</span>
-</code></pre></div>
-<hr />
-<h2 id="ptr-record-validation">PTR Record Validation<a class="headerlink" href="#ptr-record-validation" title="Permanent link">&para;</a></h2>
-<p>PTR records are mandatory for Kerberos mutual authentication and NFS access control.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Verify PTR exists for all servers in a subnet</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">for</span><span class="w"> </span>ip<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">10</span>.10.1.<span class="o">{</span><span class="m">50</span>..60<span class="o">}</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="nv">result</span><span class="o">=</span><span class="k">$(</span>dig<span class="w"> </span>-x<span class="w"> </span><span class="nv">$ip</span><span class="w"> </span>+short<span class="k">)</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$ip</span><span class="s2"> -&gt; </span><span class="si">${</span><span class="nv">result</span><span class="k">:-</span><span class="nv">MISSING</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">done</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Example output:</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># 10.10.1.50 -&gt; app01.corp.example.com.</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># 10.10.1.51 -&gt; MISSING          ← will cause Kerberos/NFS failures</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># 10.10.1.52 -&gt; db01.corp.example.com.</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Add missing PTR (Windows DNS)</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>Add-DnsServerResourceRecordPtr<span class="w"> </span>-ZoneName<span class="w"> </span><span class="s2">"1.10.10.in-addr.arpa"</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">    </span>-Name<span class="w"> </span><span class="s2">"51"</span><span class="w"> </span>-PtrDomainName<span class="w"> </span><span class="s2">"app02.corp.example.com"</span><span class="w"> </span><span class="sb">`</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">    </span>-ComputerName<span class="w"> </span>dc01.corp.example.com
-</code></pre></div>
-<hr />
-<h2 id="common-failure-scenarios">Common Failure Scenarios<a class="headerlink" href="#common-failure-scenarios" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Scenario</th>
-<th>Root Cause</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Kerberos KRB5KDC_ERR_C_PRINCIPAL_UNKNOWN</td>
-<td>Missing PTR for client IP</td>
-<td>Add PTR record in reverse zone</td>
-</tr>
-<tr>
-<td>NFS mount fails with "access denied"</td>
-<td>NFS server cannot reverse-resolve client</td>
-<td>Add PTR for NFS client</td>
-</tr>
-<tr>
-<td>vMotion fails "destination host not reachable"</td>
-<td>Hostname of destination host not resolvable</td>
-<td>Verify A and PTR for ESXi management IP</td>
-</tr>
-<tr>
-<td>App can ping IP but not hostname</td>
-<td>Missing or wrong A record</td>
-<td>Check zone; correct A record</td>
-</tr>
-<tr>
-<td>Cross-forest auth fails</td>
-<td>Conditional forwarder for partner domain broken</td>
-<td>Re-create conditional forwarder</td>
-</tr>
-<tr>
-<td>Intermittent failures same hostname</td>
-<td>DNS round-robin; one server down</td>
-<td>Check all A records; remove unhealthy IP</td>
-</tr>
-<tr>
-<td>New server not resolving</td>
-<td>Dynamic DNS registration failed</td>
-<td>Run <code>ipconfig /registerdns</code>; check DHCP scope DNS</td>
-</tr>
-<tr>
-<td>External name resolves internally to public IP</td>
-<td>Missing internal split-brain zone entry</td>
-<td>Add internal zone record</td>
-</tr>
-<tr>
-<td>SMTP email rejected</td>
-<td>PTR for mail server IP missing</td>
-<td>Add PTR matching MX hostname</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="dns-cache-poisoning-checks">DNS Cache Poisoning Checks<a class="headerlink" href="#dns-cache-poisoning-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Check DNSSEC validation status (Linux resolver)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>dig<span class="w"> </span>+dnssec<span class="w"> </span>corp.example.com
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Look for AD (Authenticated Data) flag in response</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># ;; flags: qr rd ra ad;   ← 'ad' flag = DNSSEC validated</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Check DNSSEC on Windows DNS</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>Get-DnsServerDnsSecZone<span class="w"> </span>-ComputerName<span class="w"> </span>dc01
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># Verify response source matches expected nameserver</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>dig<span class="w"> </span>corp.example.com<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"SERVER:"</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c1"># ;; SERVER: 10.10.1.10#53(10.10.1.10)</span>
-</code></pre></div>
-<hr />
-<h2 id="escalation-criteria">Escalation Criteria<a class="headerlink" href="#escalation-criteria" title="Permanent link">&para;</a></h2>
-<p>Escalate to DNS / AD team or network team when:</p>
 <ul>
-<li>All DNS servers for a zone are unreachable simultaneously</li>
-<li>Zone serial number divergence persists after 30 minutes (replication broken)</li>
-<li>DNSSEC validation failures indicate potential cache poisoning or key rollover issue</li>
-<li>AD-integrated DNS zone is not replicating (check AD replication health: <code>repadmin /replsummary</code>)</li>
-<li>DNS resolution fails only for specific VLANs (ACL or scoped response misconfiguration)</li>
-<li>Wildcard records or unexpected record changes discovered (security incident)</li>
-<li>PTR record inconsistencies affect more than 20 hosts (systematic reverse zone issue)</li>
+<li><strong>Only the first is wrong:</strong> it's <a href="#your-computer">your computer</a></li>
+<li><strong>Both are wrong:</strong> it's <a href="#the-server">the server</a></li>
 </ul>
-<hr />
+<p>Use the <strong>full name</strong>, such as <code>app01.corp.example.com</code>. <code>dig</code> doesn't add the end of the name by itself.</p>
+<h2 id="2-what-does-it-say">2. What Does It Say?<a class="headerlink" href="#2-what-does-it-say" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Answer</th>
+<th>Meaning</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NXDOMAIN</code></td>
+<td>this name doesn't exist</td>
+<td>typing, the record, the wrong DNS server</td>
+</tr>
+<tr>
+<td><code>NOERROR</code>, but empty</td>
+<td>the name exists, but not this type</td>
+<td>you asked for A, and there's only AAAA or CNAME</td>
+</tr>
+<tr>
+<td><code>SERVFAIL</code></td>
+<td>the server couldn't find out</td>
+<td>its forwarder, DNSSEC, a zone that didn't load</td>
+</tr>
+<tr>
+<td><code>REFUSED</code></td>
+<td>the server doesn't want to answer you</td>
+<td>who may ask</td>
+</tr>
+<tr>
+<td>No answer</td>
+<td>you don't reach it</td>
+<td>network, firewall. Port 53, <strong>UDP and TCP</strong></td>
+</tr>
+<tr>
+<td>Wrong address</td>
+<td>an old record, or an old copy</td>
+<td>both DNS servers, and the caches</td>
+</tr>
+</tbody>
+</table>
+<h2 id="your-computer">Your Computer<a class="headerlink" href="#your-computer" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Linux: which DNS server does it use? Is there a fixed entry?</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>resolvectl<span class="w"> </span>status
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>cat<span class="w"> </span>/etc/resolv.conf
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s1">'&lt;name&gt;'</span><span class="w"> </span>/etc/hosts
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Windows</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-DnsClientServerAddress</span> <span class="n">-AddressFamily</span> <span class="n">IPv4</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">Select-String</span> <span class="n">-Path</span> <span class="n">C</span><span class="p">:\</span><span class="n">Windows</span><span class="p">\</span><span class="n">System32</span><span class="p">\</span><span class="n">drivers</span><span class="p">\</span><span class="n">etc</span><span class="p">\</span><span class="n">hosts</span> <span class="n">-Pattern</span> <span class="s1">'&lt;name&gt;'</span>
+</code></pre></div>
+<ul>
+<li>Computers in a domain use <strong>only</strong> company DNS servers. A public one as second server causes errors that come and go</li>
+<li><strong>Empty the cache</strong> of your computer. This is harmless: <code>Clear-DnsClientCache</code> or <code>sudo resolvectl flush-caches</code></li>
+</ul>
+<h2 id="the-server">The Server<a class="headerlink" href="#the-server" title="Permanent link">&para;</a></h2>
+<h3 id="windows">Windows<a class="headerlink" href="#windows" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Only reading</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Invoke-Command</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">dc</span><span class="p">&gt;</span> <span class="p">{</span> <span class="nb">Get-Service</span> <span class="n">DNS</span> <span class="p">}</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">Get-DnsServerResourceRecord</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">dc</span><span class="p">&gt;</span> <span class="n">-ZoneName</span> <span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Name</span> <span class="n">app01</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nb">Get-DnsServerForwarder</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">dc</span><span class="p">&gt;</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">Get-DnsServerZone</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">dc</span><span class="p">&gt;</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">ZoneName</span><span class="p">,</span> <span class="n">ZoneType</span><span class="p">,</span> <span class="n">IsDsIntegrated</span><span class="p">,</span> <span class="n">IsPaused</span>
+</code></pre></div>
+<h3 id="linux-with-bind">Linux with BIND<a class="headerlink" href="#linux-with-bind" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Only reading</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>named
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>sudo<span class="w"> </span>named-checkconf<span class="w"> </span>-z
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>named<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+</code></pre></div>
+<h3 id="are-all-servers-the-same">Are all servers the same?<a class="headerlink" href="#are-all-servers-the-same" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>dig<span class="w"> </span>+short<span class="w"> </span>SOA<span class="w"> </span>corp.example.com<span class="w"> </span>@&lt;dns-server-1&gt;
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>dig<span class="w"> </span>+short<span class="w"> </span>SOA<span class="w"> </span>corp.example.com<span class="w"> </span>@&lt;dns-server-2&gt;
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>dig<span class="w"> </span>+short<span class="w"> </span>&lt;name&gt;<span class="w"> </span>@&lt;dns-server-1&gt;
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>dig<span class="w"> </span>+short<span class="w"> </span>&lt;name&gt;<span class="w"> </span>@&lt;dns-server-2&gt;
+</code></pre></div>
+<ul>
+<li><strong>BIND:</strong> the serial number must be the same on both</li>
+<li><strong>Windows:</strong> serial numbers <strong>may differ</strong>, because each domain controller counts for itself. Compare the <strong>records</strong>. If they differ, check the replication: <code>repadmin /replsummary</code></li>
+</ul>
+<h3 id="other-companies-and-the-internet">Other companies and the internet<a class="headerlink" href="#other-companies-and-the-internet" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Does the forwarder answer? This tells it the name, so ask only what it may know</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>dig<span class="w"> </span>&lt;name&gt;<span class="w"> </span>@&lt;forwarder&gt;
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Is DNSSEC the reason? If this works and the normal question doesn't: yes</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>dig<span class="w"> </span>&lt;name&gt;<span class="w"> </span>@&lt;dns-server&gt;<span class="w"> </span>+cd
+</code></pre></div>
+<p><code>dig +trace</code> goes around your forwarders and asks the internet itself. So it <strong>can't</strong> show if a forwarder works.</p>
+<h2 id="active-directory">Active Directory<a class="headerlink" href="#active-directory" title="Permanent link">&para;</a></h2>
+<p>Computers find their domain controllers with these records:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c"># All domain controllers, and the one with the PDC role</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Resolve-DnsName</span> <span class="n">_ldap</span><span class="p">.</span><span class="n">_tcp</span><span class="p">.</span><span class="n">dc</span><span class="p">.</span><span class="n">_msdcs</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Type</span> <span class="n">SRV</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nb">Resolve-DnsName</span> <span class="n">_ldap</span><span class="p">.</span><span class="n">_tcp</span><span class="p">.</span><span class="n">pdc</span><span class="p">.</span><span class="n">_msdcs</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">example</span><span class="p">.</span><span class="n">com</span> <span class="n">-Type</span> <span class="n">SRV</span>
+</code></pre></div>
+<p>Some are missing? On that domain controller, <code>nltest /dsregdns</code> writes them again. This is a change, but a safe one.</p>
+<h2 id="reverse-records-ptr">Reverse Records (PTR)<a class="headerlink" href="#reverse-records-ptr" title="Permanent link">&para;</a></h2>
+<p>They turn an address back into a name.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>dig<span class="w"> </span>-x<span class="w"> </span>&lt;address&gt;<span class="w"> </span>+short
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Who needs them</th>
+<th>Without them</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mail servers</td>
+<td>others refuse your mail</td>
+</tr>
+<tr>
+<td>NFS with names in its rules</td>
+<td>access denied</td>
+</tr>
+<tr>
+<td>Linux with Kerberos</td>
+<td>a <strong>wrong</strong> record can break the sign-in. <code>rdns = false</code> in <code>krb5.conf</code> turns the question off</td>
+</tr>
+<tr>
+<td>Windows with Kerberos</td>
+<td>works without</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Corrected</p>
+<p>An older version of this page said that <code>C_PRINCIPAL_UNKNOWN</code> comes from a missing PTR record. <strong>It means that the user name isn't known.</strong> See <a href="../../../security/troubleshooting/authentication-failures/#kerberos-error-codes">Kerberos error codes</a>.</p>
+</div>
+<h2 id="repair">Repair<a class="headerlink" href="#repair" title="Permanent link">&para;</a></h2>
+<p><strong>These steps change something.</strong> Get approval first.</p>
+<ul>
+<li><strong>Record missing or old:</strong> change it on one server, and wait until the others have it. Write down the old value</li>
+<li><strong>Record gone again and again:</strong> look at scavenging, which deletes old records: <code>Get-DnsServerScavenging</code></li>
+<li><strong>New Windows server isn't found:</strong> run <code>ipconfig /registerdns</code> on it</li>
+<li><strong>Old answer stays:</strong> it goes when its time (TTL) is over. Emptying the whole server cache also works, but then the server has to ask everything again</li>
+</ul>
+<details class="info">
+<summary>Two answers on purpose</summary>
+<p>Many companies give one address inside, and another one outside. That's normal (<em>split DNS</em>). Write down which one is right where.</p>
+<p>If a name is missing inside, but works outside: the inside zone needs its own record. It hides the one outside.</p>
+</details>
+<details class="info">
+<summary>Look at every question for a short time</summary>
+<p>Only if nothing else helps. It writes a lot, and shows who looks for what.</p>
+<ul>
+<li><strong>Windows:</strong> DNS Manager → server → Properties → <em>Debug Logging</em>. Filter by one address, and set a size limit</li>
+<li><strong>BIND:</strong> <code>sudo rndc querylog on</code>, and afterwards <code>sudo rndc querylog off</code></li>
+</ul>
+<p>Don't switch on everything at once. The old page did, and that can slow down a busy server.</p>
+</details>
+<h2 id="when-to-call-someone">When to Call Someone<a class="headerlink" href="#when-to-call-someone" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Security team, at once:</strong> records changed and nobody knows why, or names lead to unknown addresses</li>
+<li><strong>Active Directory team:</strong> domain controllers give different answers</li>
+<li><strong>Firewall team:</strong> port 53 works with UDP, but not with TCP</li>
+</ul>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>Ask <strong>each</strong> DNS server. All give the same answer</li>
+<li>The user tries the application again, not only the name</li>
+<li>Logging is off again</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../network-connectivity/">Network Connectivity Troubleshooting</a></li>
+<li><a href="../network-connectivity/">Network Connectivity</a></li>
+<li><a href="../../protocols/dns/records/">DNS Records</a></li>
 <li><a href="../known-issues/">Networking — Known Issues</a></li>
-<li><a href="../">Networking — Troubleshooting Overview</a></li>
 </ul>
 
 
@@ -7257,7 +7133,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 06:21:50 UTC"><span class="timeago" datetime="2027-01-02T06:21:50+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 06:21:50 UTC">2027-01-02</span>
   </span>
 
     

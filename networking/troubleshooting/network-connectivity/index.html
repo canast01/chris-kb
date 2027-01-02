@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="No connection? Check it layer by layer, from cable and VLAN to routing and firewall, with commands for Cisco and Linux.">
+        <meta name="description" content="No connection? Find out in five steps where it stops: cable, VLAN, route, firewall or application, with commands for Linux, Windows, Cisco and ESXi.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Network Connectivity Troubleshooting", "url": "https://chrisanastasiadis.com/networking/troubleshooting/network-connectivity/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "No connection? Check it layer by layer, from cable and VLAN to routing and firewall, with commands for Cisco and Linux.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Network Connectivity Troubleshooting", "url": "https://chrisanastasiadis.com/networking/troubleshooting/network-connectivity/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "No connection? Find out in five steps where it stops: cable, VLAN, route, firewall or application, with commands for Linux, Windows, Cisco and ESXi.", "dateModified": "2027-01-02", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Network Connectivity Troubleshooting - Chris KB" />
-<meta property="og:description" content="No connection? Check it layer by layer, from cable and VLAN to routing and firewall, with commands for Cisco and Linux." />
+<meta property="og:description" content="No connection? Find out in five steps where it stops: cable, VLAN, route, firewall or application, with commands for Linux, Windows, Cisco and ESXi." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/troubleshooting/network-connectivity/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/troubleshooting/network-connectivity/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Network Connectivity Troubleshooting - Chris KB" />
-<meta property="twitter:description" content="No connection? Check it layer by layer, from cable and VLAN to routing and firewall, with commands for Cisco and Linux." />
+<meta property="twitter:description" content="No connection? Find out in five steps where it stops: cable, VLAN, route, firewall or application, with commands for Linux, Windows, Cisco and ESXi." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/troubleshooting/network-connectivity/index.png" />
 </head>
   
@@ -6917,331 +6917,221 @@
 
 <h1 id="network-connectivity-troubleshooting">Network Connectivity Troubleshooting<a class="headerlink" href="#network-connectivity-troubleshooting" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>No connection? Check it layer by layer, from cable and VLAN to routing and firewall, with commands for Cisco and Linux.</p>
+<p>No connection? Five steps show you where it stops.</p>
+<p><em>Applies to: Linux, Windows, Cisco IOS and ESXi</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
+<p><img alt="Network Connectivity Troubleshooting diagram: 1. Own address and gateway, 2. Name, 3. Port, 4. Where does it stop?, 5. Only large data fails? MTU, no answer" src="kroki-generated-08dd5692-bc4b-3d48-a281-7d14edd22dcf.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Network admin credentials; console or SSH to devices</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Write down:</strong> the exact error, the time, from <strong>where</strong> to <strong>where</strong>, and which port</li>
+<li><strong>Ask:</strong> since when, and what was changed just before?</li>
+<li><strong>Safe steps:</strong> everything here only reads, unless it says something else</li>
 </ul>
-<hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Network failures must be diagnosed by layer — jumping straight to firewall rules wastes time when the issue is a downed physical link or a misconfigured VLAN. This guide follows the OSI model from physical through application, with enterprise tools for Linux, Windows, Cisco, and VMware ESXi environments.</p>
-<hr />
-<h2 id="failure-classification-by-osi-layer">Failure Classification by OSI Layer<a class="headerlink" href="#failure-classification-by-osi-layer" title="Permanent link">&para;</a></h2>
+<h2 id="who-is-affected">Who Is Affected?<a class="headerlink" href="#who-is-affected" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Layer</th>
-<th>Common Failure</th>
-<th>First Symptom</th>
-<th>Diagnostic Tool</th>
+<th>Who</th>
+<th>Look at</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>L1 — Physical</td>
-<td>Cable/SFP down</td>
-<td>Link down LED; interface counters 0</td>
-<td><code>ethtool eth0</code>; switch port light</td>
+<td>One machine</td>
+<td>its address, its VLAN, its cable</td>
 </tr>
 <tr>
-<td>L2 — Data Link</td>
-<td>VLAN misconfiguration</td>
-<td>Ping fails on same subnet</td>
-<td><code>ip link</code>; <code>show interfaces trunk</code></td>
+<td>All in one VLAN</td>
+<td>the gateway, the trunk</td>
 </tr>
 <tr>
-<td>L2 — Data Link</td>
-<td>Spanning tree loop</td>
-<td>Broadcast storm; high CPU on switch</td>
-<td><code>show spanning-tree</code></td>
+<td>One application</td>
+<td>its port, its service, the firewall</td>
 </tr>
 <tr>
-<td>L3 — Network</td>
-<td>Routing missing</td>
-<td>Can ping gateway, not remote host</td>
-<td><code>ip route</code>; <code>traceroute</code></td>
+<td>One site</td>
+<td>the line between the sites</td>
 </tr>
 <tr>
-<td>L3 — Network</td>
-<td>ACL blocking</td>
-<td>Traceroute shows *; ping fails</td>
-<td><code>show ip access-lists</code></td>
-</tr>
-<tr>
-<td>L4 — Transport</td>
-<td>Firewall blocking port</td>
-<td>TCP connect timeout</td>
-<td><code>nc -zv host port</code>; <code>telnet</code></td>
-</tr>
-<tr>
-<td>L4 — Transport</td>
-<td>MTU mismatch</td>
-<td>Large transfers fail; small ping ok</td>
-<td><code>ping -M do -s 8972</code></td>
-</tr>
-<tr>
-<td>L7 — Application</td>
-<td>TLS certificate failure</td>
-<td>HTTPS connection refused</td>
-<td><code>openssl s_client</code></td>
-</tr>
-<tr>
-<td>L7 — Application</td>
-<td>DNS failure</td>
-<td>Name not resolved</td>
-<td><code>dig</code>; <code>nslookup</code></td>
+<td>Everyone</td>
+<td>core switches, DNS, the last change</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="diagnostic-flowchart">Diagnostic Flowchart<a class="headerlink" href="#diagnostic-flowchart" title="Permanent link">&para;</a></h2>
-<p><img alt="Diagnostic Flowchart diagram: Ping the gateway, Check cable, address and VLAN, Ping the target address, traceroute: where does it stop?, Look up the name" src="kroki-generated-61b07d4f-098d-3158-9b2e-6622d8fa4b21.svg" /></p>
-<hr />
-<h2 id="vlan-and-trunk-verification">VLAN and Trunk Verification<a class="headerlink" href="#vlan-and-trunk-verification" title="Permanent link">&para;</a></h2>
-<h3 id="cisco">Cisco<a class="headerlink" href="#cisco" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>! Show all trunk ports and allowed VLANs
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>show interfaces trunk
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>! Example output:
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>! Port        Mode         Encapsulation  Status        Native vlan
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>! Gi0/1       on           802.1q         trunking      1
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>! Port        Vlans allowed on trunk
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>! Gi0/1       1-4094
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>! Port        Vlans allowed and active in management domain
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>! Gi0/1       1,10,20,100,200,300
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>! Check specific port VLAN assignment (access port)
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>show interfaces GigabitEthernet0/2 switchport
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>! Expected for access port:
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>! Administrative Mode: static access
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>! Access Mode VLAN: 100
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>! Verify VLAN exists in database
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>show vlan id 100
+<h2 id="1-own-address-and-gateway">1. Own Address and Gateway<a class="headerlink" href="#1-own-address-and-gateway" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Linux: address, route, and does the gateway answer?</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ip<span class="w"> </span>-br<span class="w"> </span>address
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ip<span class="w"> </span>route
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">3</span><span class="w"> </span>&lt;gateway&gt;
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ip<span class="w"> </span>neigh<span class="w"> </span>show<span class="w"> </span>&lt;gateway&gt;
 </code></pre></div>
-<h3 id="linux-8021q-vlan-interface">Linux (802.1Q VLAN interface)<a class="headerlink" href="#linux-8021q-vlan-interface" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check VLAN interfaces defined on host</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cat<span class="w"> </span>/proc/net/vlan/config
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># VLAN Dev name    | VLAN ID</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># eth0.100         | 100  | eth0</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># eth0.200         | 200  | eth0</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Check VLAN interface stats</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>ip<span class="w"> </span>-d<span class="w"> </span>link<span class="w"> </span>show<span class="w"> </span>eth0.100
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Windows: the same</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-NetIPConfiguration</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Test-NetConnection</span> <span class="p">&lt;</span><span class="n">gateway</span><span class="p">&gt;</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">arp</span> <span class="n">-a</span> <span class="p">&lt;</span><span class="n">gateway</span><span class="p">&gt;</span>
 </code></pre></div>
-<hr />
-<h2 id="routing-table-verification">Routing Table Verification<a class="headerlink" href="#routing-table-verification" title="Permanent link">&para;</a></h2>
-<h3 id="linux">Linux<a class="headerlink" href="#linux" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Show full routing table</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ip<span class="w"> </span>route<span class="w"> </span>show
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Example:</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># default via 10.10.1.1 dev eth0 proto static metric 100</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># 10.10.1.0/24 dev eth0 proto kernel scope link src 10.10.1.55</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># 10.20.0.0/16 via 10.10.1.254 dev eth0 proto static   ← storage network route</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Find route for a specific destination</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>ip<span class="w"> </span>route<span class="w"> </span>get<span class="w"> </span><span class="m">10</span>.20.5.100
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Expected:</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># 10.20.5.100 via 10.10.1.254 dev eth0 src 10.10.1.55</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1">#    cache</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Missing route → add static route (temporary)</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>ip<span class="w"> </span>route<span class="w"> </span>add<span class="w"> </span><span class="m">10</span>.20.0.0/16<span class="w"> </span>via<span class="w"> </span><span class="m">10</span>.10.1.254<span class="w"> </span>dev<span class="w"> </span>eth0
-</code></pre></div>
-<h3 id="cisco_1">Cisco<a class="headerlink" href="#cisco_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>! Show full routing table
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>show ip route
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>! Show route for specific destination
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>show ip route 10.20.5.100
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>! Check OSPF neighbours (dynamic routing)
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>show ip ospf neighbor
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>! Check BGP peers (if in use)
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>show bgp summary
-</code></pre></div>
-<hr />
-<h2 id="firewall-rule-testing">Firewall Rule Testing<a class="headerlink" href="#firewall-rule-testing" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Test TCP port reachability (nc = netcat)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span><span class="m">10</span>.10.5.20<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Connection to 10.10.5.20 443 port [tcp/https] succeeded!</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Test UDP port</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>nc<span class="w"> </span>-zuv<span class="w"> </span><span class="m">10</span>.10.1.10<span class="w"> </span><span class="m">53</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Test multiple ports in range</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="k">for</span><span class="w"> </span>port<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">2500</span><span class="w"> </span><span class="m">2501</span><span class="w"> </span><span class="m">2502</span><span class="w"> </span><span class="m">3300</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">    </span>nc<span class="w"> </span>-zv<span class="w"> </span><span class="m">10</span>.20.1.50<span class="w"> </span><span class="nv">$port</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"succeeded|refused|timed out"</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="k">done</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Test with timeout (avoid long hangs)</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>nc<span class="w"> </span>-zv<span class="w"> </span>-w<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">10</span>.10.5.20<span class="w"> </span><span class="m">8080</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># Windows equivalent</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>Test-NetConnection<span class="w"> </span>-ComputerName<span class="w"> </span><span class="m">10</span>.10.5.20<span class="w"> </span>-Port<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1"># Curl for HTTP/HTTPS with full header details</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>curl<span class="w"> </span>-v<span class="w"> </span>--connect-timeout<span class="w"> </span><span class="m">10</span><span class="w"> </span>https://app01.corp.example.com/health
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="c1"># OpenSSL TLS test</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>app01.corp.example.com:443<span class="w"> </span>-servername<span class="w"> </span>app01.corp.example.com
-</code></pre></div>
-<hr />
-<h2 id="mtu-and-jumbo-frame-issues">MTU and Jumbo Frame Issues<a class="headerlink" href="#mtu-and-jumbo-frame-issues" title="Permanent link">&para;</a></h2>
-<p>MTU mismatches cause large packet failures while small pings succeed — common in storage networks (iSCSI, NFS over 10GbE with jumbo frames).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Test if path supports jumbo frames (9000 byte MTU — payload 8972 = 9000 - 28)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ping<span class="w"> </span>-M<span class="w"> </span><span class="k">do</span><span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span><span class="m">10</span>.20.1.50
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># If MTU mismatch: "From 10.10.1.1 icmp_seq=1 Frag needed and DF set (mtu = 1500)"</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># If path OK: normal ping reply</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># Progressive MTU test (binary search)</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="k">for</span><span class="w"> </span>size<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">8972</span><span class="w"> </span><span class="m">4096</span><span class="w"> </span><span class="m">2048</span><span class="w"> </span><span class="m">1472</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="nv">result</span><span class="o">=</span><span class="k">$(</span>ping<span class="w"> </span>-M<span class="w"> </span><span class="k">do</span><span class="w"> </span>-s<span class="w"> </span><span class="nv">$size</span><span class="w"> </span>-c<span class="w"> </span><span class="m">1</span><span class="w"> </span>-W<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">10</span>.20.1.50<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="k">)</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Size </span><span class="nv">$size</span><span class="s2">: </span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="nv">$result</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-o<span class="w"> </span><span class="s1">'Frag needed\|1 received\|timeout'</span><span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="k">done</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1"># Check MTU on interface</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>ip<span class="w"> </span>link<span class="w"> </span>show<span class="w"> </span>eth0<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>mtu
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="c1"># 2: eth0: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 9000 ...</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="c1"># Set MTU (temporary)</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>ip<span class="w"> </span>link<span class="w"> </span><span class="nb">set</span><span class="w"> </span>eth0<span class="w"> </span>mtu<span class="w"> </span><span class="m">9000</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="c1"># VMware ESXi: check vSwitch MTU</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vswitch<span class="w"> </span>standard<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>mtu
-</code></pre></div>
-<hr />
-<h2 id="arp-table-and-mac-address-checks">ARP Table and MAC Address Checks<a class="headerlink" href="#arp-table-and-mac-address-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Show ARP table — verify gateway MAC is present</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ip<span class="w"> </span>neigh<span class="w"> </span>show
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Example:</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># 10.10.1.1 dev eth0 lladdr 00:50:56:ab:cd:ef REACHABLE  ← good</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># 10.10.1.100 dev eth0  FAILED                            ← host unreachable / no ARP reply</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Send ARP request manually</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>arping<span class="w"> </span>-I<span class="w"> </span>eth0<span class="w"> </span><span class="m">10</span>.10.1.100
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Flush ARP cache for a specific entry (force re-ARP)</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>ip<span class="w"> </span>neigh<span class="w"> </span>del<span class="w"> </span><span class="m">10</span>.10.1.100<span class="w"> </span>dev<span class="w"> </span>eth0
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1"># Show MAC address table on Cisco switch (find which port a MAC is on)</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c1"># show mac address-table address 00:50:56:ab:cd:ef</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>!<span class="w"> </span>Vlan<span class="w">    </span>Mac<span class="w"> </span>Address<span class="w">       </span>Type<span class="w">        </span>Ports
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>!<span class="w"> </span><span class="m">100</span><span class="w">    </span><span class="m">0050</span>.56ab.cdef<span class="w">    </span>DYNAMIC<span class="w">     </span>Gi0/5
-</code></pre></div>
-<hr />
-<h2 id="common-failure-patterns">Common Failure Patterns<a class="headerlink" href="#common-failure-patterns" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Scenario</th>
-<th>Symptom</th>
-<th>Root Cause</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Storage network unreachable</td>
-<td>iSCSI/NFS timeouts; VM disk I/O errors</td>
-<td>Missing static route to storage VLAN</td>
-<td>Add route to storage network on hosts</td>
-</tr>
-<tr>
-<td>vMotion fails</td>
-<td>"A general system error occurred" in vCenter</td>
-<td>vMotion VMkernel NIC not in correct VLAN</td>
-<td>Verify vmk1 VLAN and MTU (9000)</td>
-</tr>
-<tr>
-<td>Backup timeouts</td>
-<td>Veeam job fails after 30 min; network error</td>
-<td>Jumbo frames misconfigured on backup NIC</td>
-<td>Match MTU between proxy and repo</td>
-</tr>
-<tr>
-<td>Cross-site connectivity fails</td>
-<td>Traceroute stops at WAN router</td>
-<td>BGP/OSPF peering down</td>
-<td>Check routing protocol peering</td>
-</tr>
-<tr>
-<td>New VM cannot reach gateway</td>
-<td>Ping to GW fails</td>
-<td>Wrong port group / VLAN assigned in vCenter</td>
-<td>Fix VM network adapter port group</td>
-</tr>
-<tr>
-<td>Intermittent packet loss</td>
-<td>1–5% loss detected by mtr</td>
-<td>Duplex mismatch or bad SFP</td>
-<td>Check ethtool duplex; replace SFP</td>
-</tr>
-<tr>
-<td>SMTP relay fails</td>
-<td>Mail not delivered; NDR with connection error</td>
-<td>Port 25 blocked at perimeter firewall</td>
-<td>Request firewall rule for relay IP</td>
-</tr>
-<tr>
-<td>Application cluster split-brain</td>
-<td>Both nodes think the other is down</td>
-<td>NIC bonding failover bug or heartbeat VLAN down</td>
-<td>Check bond status; restore heartbeat VLAN</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="mtr-analysis-and-output-interpretation">mtr Analysis and Output Interpretation<a class="headerlink" href="#mtr-analysis-and-output-interpretation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Run mtr in report mode (12 cycles)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>mtr<span class="w"> </span>--report<span class="w"> </span>--report-cycles<span class="w"> </span><span class="m">12</span><span class="w"> </span><span class="m">10</span>.10.5.20
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Example output:</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># HOST: app01.corp.example.com     Loss%   Snt   Last   Avg  Best  Wrst StDev</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1">#   1.|-- 10.10.1.1                 0.0%    12    0.3   0.4   0.3   0.6   0.1</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1">#   2.|-- 10.10.0.1                 0.0%    12    0.8   0.9   0.7   1.2   0.1</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1">#   3.|-- 10.10.5.20                0.0%    12    1.1   1.2   1.0   1.5   0.1</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># Interpretation:</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="c1"># Loss% at hop N but not hop N+1 = router ICMP rate-limiting (not real loss)</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c1"># Loss% at final hop = real packet loss to destination</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="c1"># Wrst &gt;&gt; Avg at a hop = intermittent congestion or flapping link</span>
-</code></pre></div>
-<hr />
-<h2 id="escalation-criteria">Escalation Criteria<a class="headerlink" href="#escalation-criteria" title="Permanent link">&para;</a></h2>
-<p>Escalate to network or data centre team when:</p>
 <ul>
-<li>Physical link is down and requires hands-on cabling or SFP replacement</li>
-<li>Spanning tree topology change is causing broadcast storms</li>
-<li>Routing protocol (OSPF/BGP) peering is down between core routers</li>
-<li>ACL changes are required on perimeter or core firewall</li>
-<li>VLAN misconfiguration requires switch configuration change (change management)</li>
-<li>Packet loss &gt;1% is sustained across a core link (SLA breach)</li>
-<li>Storage network is unreachable — iSCSI or NFS failures causing active VM I/O errors</li>
-<li>WAN circuit outage — engage carrier via NOC</li>
+<li><strong>An address with 169.254:</strong> the machine got nothing from DHCP</li>
+<li><strong><code>FAILED</code> or no MAC address for the gateway:</strong> wrong VLAN, or the cable. Go to <a href="#switch-and-vlan">Switch</a></li>
+<li><strong>MAC address is there, but no ping:</strong> some gateways don't answer pings. Go on</li>
 </ul>
-<hr />
+<h2 id="2-name">2. Name<a class="headerlink" href="#2-name" title="Permanent link">&para;</a></h2>
+<p>Try the <strong>address</strong> instead of the name. If that works, it's DNS: <a href="../dns-resolution/">DNS Resolution</a>.</p>
+<h2 id="3-port">3. Port<a class="headerlink" href="#3-port" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Linux</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>-w<span class="w"> </span><span class="m">3</span><span class="w"> </span>&lt;server&gt;<span class="w"> </span><span class="m">443</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Windows</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Test-NetConnection</span> <span class="p">&lt;</span><span class="n">server</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">443</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Answer</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open</td>
+<td>the network is fine. Look at the application</td>
+</tr>
+<tr>
+<td><strong>Refused</strong></td>
+<td>you reached the server, but nothing listens there. Usually <strong>not</strong> the network. Is the service running?</td>
+</tr>
+<tr>
+<td><strong>No answer, timeout</strong></td>
+<td>a firewall throws it away, or there's no way there or <strong>back</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>UDP</strong> can't be tested like this. <code>nc -u</code> often says that it works, even when it doesn't. Use the program itself, such as <code>dig</code> for DNS.</p>
+<p>For a website, this shows the certificate and the answer:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>curl<span class="w"> </span>-v<span class="w"> </span>--connect-timeout<span class="w"> </span><span class="m">5</span><span class="w"> </span>https://&lt;server&gt;/
+</code></pre></div>
+<h2 id="4-where-does-it-stop">4. Where Does It Stop?<a class="headerlink" href="#4-where-does-it-stop" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Linux: with the port that you need, because pings are often blocked</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sudo<span class="w"> </span>traceroute<span class="w"> </span>-T<span class="w"> </span>-p<span class="w"> </span><span class="m">443</span><span class="w"> </span>&lt;server&gt;
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Which way would this machine take?</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>ip<span class="w"> </span>route<span class="w"> </span>get<span class="w"> </span>&lt;server-address&gt;
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Windows</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Test-NetConnection</span> <span class="p">&lt;</span><span class="n">server</span><span class="p">&gt;</span> <span class="n">-TraceRoute</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">route</span> <span class="n">print</span> <span class="p">-</span><span class="n">4</span>
+</code></pre></div>
+<ul>
+<li><strong>Stars (<code>* * *</code>) in the middle</strong> are normal. Many routers don't answer</li>
+<li><strong>Stars until the end:</strong> it stops after the last one that answered</li>
+<li><strong>Check the way back too.</strong> The server needs a route to you</li>
+</ul>
+<p><strong>Some packets get lost?</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>mtr<span class="w"> </span>--report<span class="w"> </span>--report-cycles<span class="w"> </span><span class="m">100</span><span class="w"> </span>&lt;server&gt;
+</code></pre></div>
+<p>Only loss that goes on <strong>until the last line</strong> is real. Loss on one line in the middle is a router that is too busy to answer.</p>
+<h2 id="5-only-large-data-fails-mtu">5. Only Large Data Fails: MTU<a class="headerlink" href="#5-only-large-data-fails-mtu" title="Permanent link">&para;</a></h2>
+<p>Ping works, but copying or signing in hangs? Then a device on the way can't take large packets.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Normal (1500)</th>
+<th>Large (9000)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux</td>
+<td><code>ping -M do -s 1472 &lt;server&gt;</code></td>
+<td><code>ping -M do -s 8972 &lt;server&gt;</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>ping -f -l 1472 &lt;server&gt;</code></td>
+<td><code>ping -f -l 8972 &lt;server&gt;</code></td>
+</tr>
+<tr>
+<td>ESXi</td>
+<td><code>vmkping -I &lt;vmk&gt; -d -s 1472 &lt;server&gt;</code></td>
+<td><code>vmkping -I &lt;vmk&gt; -d -s 8972 &lt;server&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Every</strong> device on the way needs the larger size: host, virtual switch, switches and storage. One that is smaller is enough to break it. Don't try out sizes on a live storage network.</p>
+<h2 id="switch-and-vlan">Switch and VLAN<a class="headerlink" href="#switch-and-vlan" title="Permanent link">&para;</a></h2>
+<p>On a Cisco switch, only reading:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>show interfaces status
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>show interfaces &lt;port&gt; switchport
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>show interfaces trunk
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>show mac address-table address &lt;mac&gt;
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>show interfaces &lt;port&gt; counters errors
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>show ip route &lt;server-address&gt;
+</code></pre></div>
+<ul>
+<li><strong><code>err-disabled</code>:</strong> the switch shut the port for a reason. Find the reason first</li>
+<li><strong>VLAN missing on the trunk:</strong> it must be allowed on <strong>both</strong> ends</li>
+<li><strong>Errors that grow:</strong> change the cable or the SFP</li>
+</ul>
+<details class="info">
+<summary>Often seen</summary>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Often the reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New virtual machine has no network</td>
+<td>wrong port group</td>
+</tr>
+<tr>
+<td>vMotion fails at about 20%</td>
+<td>wrong VLAN or MTU of the vMotion port</td>
+</tr>
+<tr>
+<td>Storage drops out under load</td>
+<td>MTU, or one bad path</td>
+</tr>
+<tr>
+<td>Works in one direction only</td>
+<td>no route back, or a firewall saw only half</td>
+</tr>
+<tr>
+<td>Works for minutes, then stops</td>
+<td>a firewall ends quiet connections</td>
+</tr>
+<tr>
+<td>Sometimes right, sometimes wrong</td>
+<td>two machines with the same address</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Same address twice?</strong> In Linux: <code>sudo arping -D -I &lt;interface&gt; &lt;address&gt;</code>. An answer means that someone else has it.</p>
+</details>
+<h2 id="when-to-call-someone">When to Call Someone<a class="headerlink" href="#when-to-call-someone" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>At once:</strong> a whole site or the storage is gone, or a switch is overloaded by a loop</li>
+<li><strong>Firewall team:</strong> no answer on one port, but others work. Give them from, to, port and the exact time</li>
+<li><strong>Provider:</strong> it stops after your last own router</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Don't switch the firewall off to test</p>
+<p>Ask the firewall team to look in the log while you try it. That's faster, and it's safe.</p>
+</div>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
+<li>The same user does the same thing again, and it works</li>
+<li>Everything that you changed for the test is back</li>
+<li>The ticket says what the reason was</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../dns-resolution/">DNS Resolution Troubleshooting</a></li>
+<li><a href="../dns-resolution/">DNS Resolution</a></li>
 <li><a href="../known-issues/">Networking — Known Issues</a></li>
-<li><a href="../">Networking — Troubleshooting Overview</a></li>
+<li><a href="../../../virtualization/vmware/operations/troubleshooting/network-connectivity-issue/#a-vm-has-no-network">A VM has no network</a></li>
 </ul>
 
 
@@ -7265,7 +7155,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 06:21:50 UTC"><span class="timeago" datetime="2027-01-02T06:21:50+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 06:21:50 UTC">2027-01-02</span>
   </span>
 
     
