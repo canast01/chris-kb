@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Choose storage for vSphere: protocols, datastore types, storage policies, paths, RDM, NVMe, and what is going away.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>vSphere Storage Architecture — Datastores, Policies, and Advanced Features - Chris KB</title>
+        <title>vSphere Storage - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Storage Architecture — Datastores, Policies, and Advanced Features", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-storage/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Storage", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-storage/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Choose storage for vSphere: protocols, datastore types, storage policies, paths, RDM, NVMe, and what is going away.", "dateModified": "2027-01-02", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="vSphere Storage Architecture — Datastores, Policies, and Advanced Features - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="vSphere Storage - Chris KB" />
+<meta property="og:description" content="Choose storage for vSphere: protocols, datastore types, storage policies, paths, RDM, NVMe, and what is going away." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/internals/vsphere-storage/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-storage/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="vSphere Storage Architecture — Datastores, Policies, and Advanced Features - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="vSphere Storage - Chris KB" />
+<meta property="twitter:description" content="Choose storage for vSphere: protocols, datastore types, storage policies, paths, RDM, NVMe, and what is going away." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/internals/vsphere-storage/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vsphere-storage-architecture-datastores-policies-and-advanced-features" class="md-skip">
+        <a href="#vsphere-storage" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              vSphere Storage Architecture — Datastores, Policies, and Advanced Features
+              vSphere Storage
             
           </span>
         </div>
@@ -8218,473 +8218,263 @@
   
 
 
-<h1 id="vsphere-storage-architecture-datastores-policies-and-advanced-features">vSphere Storage Architecture — Datastores, Policies, and Advanced Features<a class="headerlink" href="#vsphere-storage-architecture-datastores-policies-and-advanced-features" title="Permanent link">&para;</a></h1>
-<p>vSphere supports a broad set of storage protocols and datastore types. Choosing the right combination depends on performance requirements, existing hardware, budget, and operational complexity. This page covers the full vSphere storage stack from protocols through SPBM policies, multipathing, and advanced features such as NVMe-oF and PMem — all areas covered on the VCP-DCV 8 exam.</p>
-<hr />
-<h2 id="storage-protocol-overview">Storage Protocol Overview<a class="headerlink" href="#storage-protocol-overview" title="Permanent link">&para;</a></h2>
-<p>Your choice of protocol decides the cabling, the adapters and the datastore types you can use. <strong>Real speed depends mostly on the array and the network</strong>, so test with your own workload instead of relying on typical latency figures.</p>
-<h3 id="protocol-comparison-table">Protocol Comparison Table<a class="headerlink" href="#protocol-comparison-table" title="Permanent link">&para;</a></h3>
+<h1 id="vsphere-storage">vSphere Storage<a class="headerlink" href="#vsphere-storage" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>Which storage to choose, how the paths work, and what Broadcom is removing.</p>
+<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p><em>Last checked: 1 January 2027</em></p>
+</div>
+<p><img alt="vSphere Storage diagram: What do you have?, Fibre Channel: VMFS, Only IP network: iSCSI with VMFS, or NFS, Disks in the hosts: vSAN" src="kroki-generated-6e6b2adc-fb02-3b64-91dd-de31d3d200b8.svg" /></p>
+<h2 id="going-away">Going Away<a class="headerlink" href="#going-away" title="Permanent link">&para;</a></h2>
+<p>Don't start anything new with these:</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>vVols</strong></td>
+<td>Deprecated in 9.0, and will be removed (<a href="https://knowledge.broadcom.com/external/article/401070">KB 401070</a>)</td>
+</tr>
+<tr>
+<td><strong>Storage I/O Control</strong> (SIOC) with shares</td>
+<td>Works in 7 and 8. <strong>Removed in 9.0.</strong> IOPS <strong>limits</strong> in policies stay</td>
+</tr>
+<tr>
+<td><strong>Storage DRS</strong> balancing by speed</td>
+<td>Works in 7 and 8. <strong>Removed in 9.0.</strong> Balancing by <strong>free space</strong> stays</td>
+</tr>
+</tbody>
+</table>
+<p>Sources: <a href="https://blogs.vmware.com/cloud-foundation/2024/06/25/storage-drs-storage-io-control-deprecations/">VMware</a> and the <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/release-notes/vmware-cloud-foundation-90-release-notes/platform-product-support-notes/product-support-notes-vsphere.html">notes for version 9.0</a>.</p>
+<h2 id="protocols">Protocols<a class="headerlink" href="#protocols" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Protocol</th>
-<th>Runs over</th>
-<th>Datastore type</th>
+<th>Network</th>
+<th>Datastore</th>
 <th>Good for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Fibre Channel (FC)</td>
-<td>Its own FC network (adapters and switches)</td>
+<td>Fibre Channel</td>
+<td>Its own</td>
 <td>VMFS</td>
-<td>Large sites that already have FC</td>
+<td>Large sites that have it</td>
 </tr>
 <tr>
 <td>iSCSI</td>
-<td>Normal IP network</td>
+<td>IP</td>
 <td>VMFS</td>
-<td>Shared block storage without FC equipment</td>
+<td>Block storage without FC</td>
 </tr>
 <tr>
 <td>iSER</td>
-<td>iSCSI over an RDMA network</td>
+<td>IP with RDMA</td>
 <td>VMFS</td>
-<td>iSCSI with less CPU use. Needs RDMA adapters</td>
+<td>iSCSI with less CPU</td>
 </tr>
 <tr>
-<td>NFS 3 or 4.1</td>
-<td>Normal IP network</td>
+<td>NFS 3, 4.1</td>
+<td>IP</td>
 <td>NFS</td>
-<td>File-based storage arrays</td>
+<td>File storage</td>
 </tr>
 <tr>
 <td>NVMe over Fabrics</td>
-<td>FC, RDMA (RoCE v2) or TCP</td>
+<td>FC, RDMA or TCP</td>
 <td>VMFS</td>
-<td>All-flash arrays that support NVMe</td>
+<td>Fast all-flash arrays</td>
 </tr>
 </tbody>
 </table>
-<p>vSAN isn't in this table because it uses the hosts' own drives.</p>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> iSCSI can use either a software initiator (built into ESXi VMkernel, no HBA required) or a hardware initiator (dedicated iSCSI HBA). Software iSCSI uses more CPU but is cheaper. Hardware iSCSI offloads processing to the HBA. Both support multipathing.</p>
-</blockquote>
-<h3 id="fc-vs-iscsi-vs-nfs-decision-guide">FC vs iSCSI vs NFS Decision Guide<a class="headerlink" href="#fc-vs-iscsi-vs-nfs-decision-guide" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Need shared block storage?
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    ├── Already have FC fabric? → Use FC (VMFS)
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    ├── IP-only network? → Use iSCSI (VMFS)
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    └── Need file-level sharing or templates? → Use NFS
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>Need HCI / converged storage?
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    └── Use vSAN (local drives pooled via software)
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>Already using vVols?
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    └── Plan your move away (deprecated from version 9.0)
-</code></pre></div>
-<hr />
-<h2 id="datastore-types">Datastore Types<a class="headerlink" href="#datastore-types" title="Permanent link">&para;</a></h2>
-<h3 id="vmfs-6">VMFS 6<a class="headerlink" href="#vmfs-6" title="Permanent link">&para;</a></h3>
-<p>VMware's native clustered filesystem. Multiple ESXi hosts can mount the same VMFS6 volume simultaneously and access different files at the same time. Locks stop two hosts from changing the same file.</p>
-<ul>
-<li>Largest datastore: <strong>64 TB</strong>. The block size is always 1 MB</li>
-<li>Supports thin provisioning, snapshots, linked clones</li>
-<li>Requires block storage (FC, iSCSI, local SAS/NVMe)</li>
-<li>On-disk locking uses <strong>ATS (Atomic Test and Set)</strong> on hardware that supports it</li>
-</ul>
-<p><strong>To create a datastore</strong>, use the vSphere Client: right-click the host or cluster and choose <strong>Storage → New Datastore → VMFS</strong>. It shows you which disks are free, so it's safer than the command line.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Read-only checks on an ESXi host</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Mounted datastores and their size</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>filesystem<span class="w"> </span>list
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Which disk each VMFS datastore is on</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>vmfs<span class="w"> </span>extent<span class="w"> </span>list
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Partitions already on each disk</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>partition<span class="w"> </span>list
-</code></pre></div>
-<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>The disk's naa ID in the second and third lists.
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>If it's there, something is already on that disk.
-</code></pre></div>
+<p>The speed depends mostly on the array and the network. Test with your own machines.</p>
+<h2 id="datastores">Datastores<a class="headerlink" href="#datastores" title="Permanent link">&para;</a></h2>
+<p><strong>VMFS 6:</strong> up to 64 TB. All hosts can use it at the same time. Create it in the vSphere Client, because it shows which disks are free.</p>
 <div class="admonition danger">
-<p class="admonition-title">Never erase a disk because a tool says it's already in use</p>
-<p>An existing VMFS partition usually means <strong>the disk holds live data, maybe from another cluster</strong>. Find the owner first. If the client shows it as a snapshot or copy of a datastore, read <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-storage/working-with-datastores-in-vsphere-storage-environment/managing-vsphere-vmfs-datastores.html">VMFS datastore copies</a> before you choose anything.</p>
+<p class="admonition-title">A disk that's \"in use\" is not free</p>
+<p>An old VMFS partition usually means live data, maybe from another cluster. Find the owner first. Never erase it just because a tool complains.</p>
 </div>
-<h3 id="nfs-3-and-nfs-41">NFS 3 and NFS 4.1<a class="headerlink" href="#nfs-3-and-nfs-41" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Only reading: datastores, their disks, and partitions</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>filesystem<span class="w"> </span>list
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>vmfs<span class="w"> </span>extent<span class="w"> </span>list
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>partition<span class="w"> </span>list
+</code></pre></div>
+<p><strong>NFS:</strong></p>
 <table>
 <thead>
 <tr>
-<th>Feature</th>
+<th></th>
 <th>NFS 3</th>
 <th>NFS 4.1</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Sign-in</td>
-<td>AUTH_SYS only</td>
-<td>AUTH_SYS or Kerberos (krb5, krb5i)</td>
-</tr>
-<tr>
-<td>Several paths to the server</td>
+<td>Kerberos</td>
 <td>No</td>
-<td>Yes, with session trunking</td>
-</tr>
-<tr>
-<td>Several connections (nConnect)</td>
-<td>Yes. 4 per datastore by default, up to 8</td>
 <td>Yes</td>
 </tr>
 <tr>
-<td>File locking</td>
-<td>VMware's own locks</td>
-<td>Locks on the server</td>
+<td>Several paths</td>
+<td>No</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>Storage I/O Control</td>
+<td>Several connections</td>
+<td>4 by default, up to 8</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Storage I/O Control (only version 7 and 8)</td>
 <td>Yes</td>
 <td>No</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Never mount the same share as NFS 3 on one host and NFS 4.1 on another.</strong> They lock files differently, so VMs can be corrupted.</p>
-<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-storage/working-with-datastores-in-vsphere-storage-environment/nfs-datastore-concepts-and-operations-in-vsphere-environment.html">NFS concepts</a> and <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-storage/working-with-datastores-in-vsphere-storage-environment/nfs-datastore-concepts-and-operations-in-vsphere-environment/guidelines-and-requirements-for-nfs-storage-with-esxi/nfs-networking.html">NFS networking</a>.</p>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> Kerberos and multipathing need <strong>NFS 4.1</strong>.</p>
-</blockquote>
-<h3 id="vsan">vSAN<a class="headerlink" href="#vsan" title="Permanent link">&para;</a></h3>
-<p>Hyperconverged storage — local drives from each ESXi host are pooled into a distributed datastore. No external storage array needed. Covered extensively in the vSAN section of this KB; key points for storage comparison:</p>
-<ul>
-<li>Needs at least <strong>3 hosts</strong>, or 2 hosts plus a witness. This is the same for OSA and ESA. One more host than the minimum gives vSAN room to repair itself</li>
-<li>Storage policies (SPBM) define resilience per VM</li>
-<li>ESA <strong>requires</strong> NVMe drives</li>
-</ul>
-<h3 id="vvols-virtual-volumes">vVols (Virtual Volumes)<a class="headerlink" href="#vvols-virtual-volumes" title="Permanent link">&para;</a></h3>
-<div class="admonition warning">
-<p class="admonition-title">vVols is being removed</p>
-<p>Broadcom deprecated vVols in version 9.0 and will remove it later. In 8.x it only gets critical fixes. <strong>Don't start new vVols projects</strong>, and plan how to move existing ones. See <a href="https://knowledge.broadcom.com/external/article/401070/deprecation-of-vmware-vsphere-virtual-vo.html">Broadcom KB 401070</a>.</p>
-</div>
-<p>vVols moves storage management from the LUN/volume level to the per-VM level. The array creates a storage container; each VM's files (vmdk, config, swap) become individual objects on the array managed via VASA.</p>
-<ul>
-<li>Requires a VASA-capable storage array</li>
-<li>No datastore formatting on the host side — the array manages objects</li>
-<li>Storage policies (SPBM) drive provisioning directly on the array</li>
-<li>Enables per-VM snapshots and replication on the array itself</li>
-</ul>
-<h3 id="datastore-clusters-and-storage-drs-sdrs">Datastore Clusters and Storage DRS (SDRS)<a class="headerlink" href="#datastore-clusters-and-storage-drs-sdrs" title="Permanent link">&para;</a></h3>
-<p>A datastore cluster groups multiple datastores so that SDRS can balance space and I/O load across them, similar to how compute DRS balances hosts.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Datastore Cluster: GOLD-STORAGE
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  ├── Datastore: SAN-LUN-01  (10 TB, 80% full)
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  ├── Datastore: SAN-LUN-02  (10 TB, 40% full)
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  └── Datastore: SAN-LUN-03  (10 TB, 55% full)
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>        │
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>        SDRS migrates VMDKs via Storage vMotion
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>        to rebalance space and I/O
-</code></pre></div>
-<p>SDRS can suggest moves or make them itself.</p>
-<p><strong>Balancing by I/O is deprecated from 8.0 Update 3.</strong> It still works in versions 7 and 8. Balancing by <strong>free space</strong> isn't affected (<a href="https://blogs.vmware.com/cloud-foundation/2024/06/25/storage-drs-storage-io-control-deprecations/">VMware announcement</a>).</p>
-<hr />
-<h2 id="storage-policies-spbm">Storage Policies — SPBM<a class="headerlink" href="#storage-policies-spbm" title="Permanent link">&para;</a></h2>
-<p>Storage Policy-Based Management (SPBM) is a framework that decouples storage capability requirements from specific arrays or datastores. You define a policy describing what you need; vCenter finds compliant storage and enforces the policy at provisioning time.</p>
-<h3 id="how-spbm-works">How SPBM Works<a class="headerlink" href="#how-spbm-works" title="Permanent link">&para;</a></h3>
-<ol>
-<li>You create a policy that describes what the VM needs.</li>
-<li>You choose the policy when you create the VM or a disk.</li>
-<li>vCenter shows which datastores match it.</li>
-<li>You check compliance later to see whether it still matches.</li>
-</ol>
-<h3 id="policy-components">Policy Components<a class="headerlink" href="#policy-components" title="Permanent link">&para;</a></h3>
-<p>A storage policy consists of one or more rule sets. Each rule set specifies capabilities that the datastore must support:</p>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Capability namespace</td>
-<td><code>VSAN</code>, <code>DataServicePolicy</code>, array-specific</td>
-</tr>
-<tr>
-<td>Rule: failures to tolerate</td>
-<td>FTT=1 (vSAN: tolerate 1 failure)</td>
-</tr>
-<tr>
-<td>Rule: RAID level</td>
-<td>RAID-1 (mirroring) or RAID-5/6 (erasure coding)</td>
-</tr>
-<tr>
-<td>Rule: IOPS limit</td>
-<td>Maximum 5000 IOPS per VMDK</td>
-</tr>
-<tr>
-<td>Rule: storage tier</td>
-<td>All-flash required</td>
-</tr>
-</tbody>
-</table>
-<h3 id="compliance-states">Compliance States<a class="headerlink" href="#compliance-states" title="Permanent link">&para;</a></h3>
+<p><strong>Use the same version on all hosts.</strong> The locks are different, and mixing them can destroy machines.</p>
+<p><strong>vSAN:</strong> at least 3 hosts, or 2 and a witness. Better one more, for repairs. ESA needs NVMe disks. See <a href="../../products/vsan/">vSAN</a>.</p>
+<p><strong>Datastore cluster:</strong> several datastores as one. Storage DRS moves disks when one gets full.</p>
+<h2 id="storage-policies">Storage Policies<a class="headerlink" href="#storage-policies" title="Permanent link">&para;</a></h2>
+<p>A policy says what a machine needs, such as <em>survive one failure</em>. vCenter shows which datastores fit.</p>
 <table>
 <thead>
 <tr>
 <th>State</th>
 <th>Meaning</th>
-<th>What to do</th>
+<th>Do this</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Compliant</td>
-<td>The datastore meets the policy</td>
+<td>All good</td>
 <td>Nothing</td>
 </tr>
 <tr>
-<td>Noncompliant</td>
-<td>The datastore doesn't meet the policy right now</td>
-<td>Fix the storage, or move the VM</td>
+<td><strong>Noncompliant</strong></td>
+<td>The storage doesn't fit right now. The machine may still run, but less protected</td>
+<td>Repair the storage, or move it</td>
 </tr>
 <tr>
-<td>Out of Date</td>
-<td>The policy was changed but not applied again</td>
-<td>Reapply the policy</td>
+<td><strong>Out of Date</strong></td>
+<td>Someone changed the policy</td>
+<td>Apply it again</td>
 </tr>
 <tr>
 <td>Not Applicable</td>
-<td>The policy asks for features this type of datastore doesn't have</td>
-<td>Choose the right policy or datastore</td>
+<td>The datastore doesn't know this feature</td>
+<td>Choose another policy</td>
 </tr>
 <tr>
 <td>Unknown</td>
-<td>vCenter couldn't find out</td>
+<td>No answer</td>
 <td>Check the storage provider</td>
 </tr>
 </tbody>
 </table>
-<p>To check now, select the VM, open <strong>Configure → Policies</strong>, and choose <strong>Check VM Storage Policy Compliance</strong>.</p>
-<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-storage/storage-policy-based-management-in-vsphere/vsphere-storage-policies-and-virtual-machines.html">Storage policies and VMs</a>.</p>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> After a vSAN host fails, a VM can become <strong>Noncompliant</strong> and still run. It's working, but with less protection than the policy asks for. <strong>Out of Date</strong> means someone edited the policy and didn't reapply it.</p>
-</blockquote>
-<h3 id="applying-policies">Applying Policies<a class="headerlink" href="#applying-policies" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>vSphere Client:
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  VM → Edit Settings → VM Storage Policy → [select policy]
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>PowerCLI:
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  $policy = Get-SpbmStoragePolicy -Name "vSAN-RAID5-FTT1"
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  $vm = Get-VM "PROD-DB01"
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>  Get-SpbmEntityConfiguration -VM $vm, (Get-HardDisk -VM $vm)     # check first
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  Set-SpbmEntityConfiguration -StoragePolicy $policy -Configuration `
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    (Get-SpbmEntityConfiguration -VM $vm, (Get-HardDisk -VM $vm))
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>On vSAN, a new policy can copy a lot of data. Check free space, and don't
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>change many VMs at once.
+<p>Check: machine → <strong>Configure → Policies → Check VM Storage Policy Compliance</strong>.</p>
+<details class="info">
+<summary>PowerCLI: change the policy of a machine</summary>
+<p>On vSAN, this can copy a lot of data. Check the free space, and don't change many machines at once.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$vm</span> <span class="p">=</span> <span class="nb">Get-VM</span> <span class="s2">"PROD-DB01"</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$c</span>  <span class="p">=</span> <span class="nb">Get-SpbmEntityConfiguration</span> <span class="n">-VM</span> <span class="nv">$vm</span><span class="p">,</span> <span class="p">(</span><span class="nb">Get-HardDisk</span> <span class="n">-VM</span> <span class="nv">$vm</span><span class="p">)</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">$c</span>   <span class="c"># look first</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">Set-SpbmEntityConfiguration</span> <span class="n">-StoragePolicy</span> <span class="p">(</span><span class="nb">Get-SpbmStoragePolicy</span> <span class="n">-Name</span> <span class="s2">"vSAN-RAID5-FTT1"</span><span class="p">)</span> <span class="n">-Configuration</span> <span class="nv">$c</span>
 </code></pre></div>
-<hr />
-<h2 id="vaai-and-vasa">VAAI and VASA<a class="headerlink" href="#vaai-and-vasa" title="Permanent link">&para;</a></h2>
-<h3 id="vaai-vstorage-apis-for-array-integration">VAAI — vStorage APIs for Array Integration<a class="headerlink" href="#vaai-vstorage-apis-for-array-integration" title="Permanent link">&para;</a></h3>
-<p>VAAI offloads specific storage operations from the ESXi host CPU to the storage array. This reduces host CPU overhead and significantly improves performance for bulk operations.</p>
-<p><strong>VAAI Block (FC/iSCSI) primitives:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Primitive</th>
-<th>What it does</th>
-<th>Benefit</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Full Copy (also called XCOPY or Clone Blocks)</td>
-<td>Copies data inside the array instead of through the host</td>
-<td>Faster cloning and Storage vMotion</td>
-</tr>
-<tr>
-<td>Write Same (Zero Out)</td>
-<td>Fills a range of blocks with zeros on the array</td>
-<td>Fast VMFS creation and eager-zeroed thick provisioning</td>
-</tr>
-<tr>
-<td>ATS (Atomic Test and Set)</td>
-<td>Hardware-accelerated VMFS locking</td>
-<td>Replaces SCSI reservations; much lower latency</td>
-</tr>
-<tr>
-<td>UNMAP (space reclaim)</td>
-<td>Tells the array which blocks are no longer used</td>
-<td>Gives free space back on thin-provisioned LUNs</td>
-</tr>
-</tbody>
-</table>
-<p><strong>VAAI NAS primitives:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Primitive</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Full File Clone</td>
-<td>Array-side clone of VM files (no data over network)</td>
-</tr>
-<tr>
-<td>Reserve Space</td>
-<td>Reserve space for thick-provisioned files on NAS</td>
-</tr>
-<tr>
-<td>Extended Statistics</td>
-<td>Report space usage accurately to ESXi</td>
-</tr>
-</tbody>
-</table>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> VAAI requires both ESXi support AND array firmware support. If the array does not support a primitive, ESXi falls back to the software path automatically. Know these names: <strong>ATS, Full Copy (XCOPY), Write Same and UNMAP</strong>. Full Copy and XCOPY are the same thing. Source: <a href="https://knowledge.broadcom.com/external/article/318941/frequently-asked-questions-for-vstorage.html">Broadcom KB 318941</a>.</p>
-</blockquote>
-<h3 id="vasa-vstorage-apis-for-storage-awareness">VASA — vStorage APIs for Storage Awareness<a class="headerlink" href="#vasa-vstorage-apis-for-storage-awareness" title="Permanent link">&para;</a></h3>
-<p>VASA is the mechanism by which storage arrays advertise their capabilities to vCenter. Without VASA, vCenter cannot know what features (replication, dedup, tiers) a datastore supports, and SPBM cannot match policies to arrays.</p>
-<p>For vVols, VASA is mandatory — the VASA provider on the array handles all object creation and management for vVol-based VMs.</p>
-<hr />
-<h2 id="multipathing">Multipathing<a class="headerlink" href="#multipathing" title="Permanent link">&para;</a></h2>
-<p>ESXi uses one of two built-in plug-ins to manage the paths to a storage device:</p>
-<ul>
-<li><strong>NMP (Native Multipathing Plug-in)</strong> for most SCSI devices, including FC and iSCSI.</li>
-<li><strong>HPP (High-Performance Plug-in)</strong> for NVMe over Fabrics and other fast devices. It has its own path choices, and round robin is the default (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-storage/understanding-multipathing-and-failover-in-the-esxi-environment/vmware-hpp.html">details</a>).</li>
-</ul>
-<h3 id="nmp-architecture">NMP Architecture<a class="headerlink" href="#nmp-architecture" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>VM I/O Request
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>      │
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>      ▼
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  NMP (Native Multipathing Plugin)
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>      │
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>      ├── SATP (Storage Array Type Plugin)
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>      │     Identifies array vendor, manages path health
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>      │     Examples: VMW_SATP_ALUA, VMW_SATP_SVC, VMW_SATP_LOCAL
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>      │
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>      └── PSP (Path Selection Plugin)
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>            Selects which physical path to use for each I/O
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>            Examples: VMW_PSP_RR, VMW_PSP_MRU, VMW_PSP_FIXED
-</code></pre></div>
-<h3 id="path-selection-plugins-psp">Path Selection Plugins (PSP)<a class="headerlink" href="#path-selection-plugins-psp" title="Permanent link">&para;</a></h3>
+</details>
+<h2 id="paths-to-the-storage">Paths to the Storage<a class="headerlink" href="#paths-to-the-storage" title="Permanent link">&para;</a></h2>
+<p>More than one path to each disk keeps machines running when a cable or switch fails.</p>
 <table>
 <thead>
 <tr>
 <th>Policy</th>
 <th>What it does</th>
-<th>Default for</th>
+<th>Typical for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Round Robin (<code>VMW_PSP_RR</code>)</td>
-<td>Rotates I/O through the active paths</td>
-<td>Many modern arrays</td>
+<td><strong>Round Robin</strong></td>
+<td>Uses all active paths in turn</td>
+<td>Most modern arrays</td>
 </tr>
 <tr>
-<td>Most Recently Used (<code>VMW_PSP_MRU</code>)</td>
-<td>Stays on one path until it fails, and doesn't move back by itself</td>
-<td>Most active-passive arrays</td>
+<td><strong>Most Recently Used</strong></td>
+<td>Stays on a path until it fails. Doesn't go back</td>
+<td>Active-passive arrays</td>
 </tr>
 <tr>
-<td>Fixed (<code>VMW_PSP_FIXED</code>)</td>
-<td>Uses the preferred path, and goes back to it when it recovers</td>
-<td>Most active-active arrays without their own rule</td>
+<td><strong>Fixed</strong></td>
+<td>Goes back to the preferred path</td>
+<td>Older active-active arrays</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Follow your array maker's guide.</strong> It says which policy to use and whether other settings must change.</p>
-<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-storage-8-0/understanding-multipathing-and-failover-in-the-esxi-environment/vmware-psps.html">VMware path selection plug-ins</a>.</p>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> Round Robin works with active-active <strong>and</strong> active-passive arrays, because it only uses active paths. <strong>Don't use Fixed on an active-passive array.</strong> It can make the array keep switching controllers.</p>
-</blockquote>
-<h3 id="iscsi-multipath-setup">iSCSI Multipath Setup<a class="headerlink" href="#iscsi-multipath-setup" title="Permanent link">&para;</a></h3>
-<p><strong>Use port binding only when all the iSCSI VMkernel ports and the array are in the same subnet.</strong> If your array uses a separate subnet for each path, don't bind the ports.</p>
-<p>Before you bind:</p>
-<ul>
-<li>Each VMkernel port must have <strong>one active</strong> physical adapter. Set the others to <strong>Unused</strong>, not Standby.</li>
-<li>Don't use LACP or any other link grouping for these adapters.</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Find the software iSCSI adapter's name, such as vmhba65</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>adapter<span class="w"> </span>list
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Bind two VMkernel ports to it</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>networkportal<span class="w"> </span>add<span class="w"> </span>--adapter<span class="w"> </span>vmhba65<span class="w"> </span>--nic<span class="w"> </span>vmk1
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>networkportal<span class="w"> </span>add<span class="w"> </span>--adapter<span class="w"> </span>vmhba65<span class="w"> </span>--nic<span class="w"> </span>vmk2
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Check the binding, then look for new paths</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>networkportal<span class="w"> </span>list<span class="w"> </span>--adapter<span class="w"> </span>vmhba65
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--adapter<span class="w"> </span>vmhba65
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Runtime Name|State:"</span>
+<p><strong>Follow the guide of your array maker.</strong> Never use <em>Fixed</em> with an active-passive array, because it can switch controllers all the time. NVMe uses its own plug-in (HPP), with Round Robin.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># More than one path for each disk, and all "active"?</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Runtime Name|State:"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Both VMkernel ports in the binding list.
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>More than one path to each LUN, and each path's state is "active".
+<h3 id="iscsi-with-two-ports">iSCSI with Two Ports<a class="headerlink" href="#iscsi-with-two-ports" title="Permanent link">&para;</a></h3>
+<p><strong>Bind ports only when all of them and the array are in the same subnet.</strong> One subnet for each path? Then don't bind (<a href="https://knowledge.broadcom.com/external/article/317719">KB 317719</a>).</p>
+<details class="info">
+<summary>Bind two ports to the iSCSI adapter</summary>
+<p>Each port needs <strong>one</strong> active network card. Set the others to <em>Unused</em>, and not <em>Standby</em>. No LACP.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># The names are examples</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>adapter<span class="w"> </span>list
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>networkportal<span class="w"> </span>add<span class="w"> </span>--adapter<span class="w"> </span>vmhba65<span class="w"> </span>--nic<span class="w"> </span>vmk1
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>networkportal<span class="w"> </span>add<span class="w"> </span>--adapter<span class="w"> </span>vmhba65<span class="w"> </span>--nic<span class="w"> </span>vmk2
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>networkportal<span class="w"> </span>list<span class="w"> </span>--adapter<span class="w"> </span>vmhba65
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--adapter<span class="w"> </span>vmhba65
 </code></pre></div>
-<p>Sources: <a href="https://knowledge.broadcom.com/external/article/317719/considerations-for-using-software-iscsi.html">Broadcom KB 317719</a> and <a href="https://knowledge.broadcom.com/external/article/323116/configuring-iscsi-port-binding-with-mult.html">KB 323116</a>.</p>
-<p>ALUA (Asymmetric Logical Unit Access) arrays expose preferred/non-preferred path states. ESXi selects paths accordingly via the SATP.</p>
-<hr />
-<h2 id="sioc-storage-io-control">SIOC — Storage I/O Control<a class="headerlink" href="#sioc-storage-io-control" title="Permanent link">&para;</a></h2>
-<p>SIOC stops one busy VM from slowing down the others on a shared datastore. When the datastore gets too slow, each VM disk gets a share of the I/O based on its <strong>shares</strong>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Deprecated from vSphere 8.0 Update 3</p>
-<p>Turning SIOC on for a datastore, and using shares and reservations in SIOC storage policies, are deprecated. They still work in versions 7 and 8 but will be removed later. <strong>IOPS limits in storage policies stay.</strong> See the <a href="https://blogs.vmware.com/cloud-foundation/2024/06/25/storage-drs-storage-io-control-deprecations/">VMware announcement</a>.</p>
-</div>
+</details>
+<h2 id="the-array-helps-vaai">The Array Helps: VAAI<a class="headerlink" href="#the-array-helps-vaai" title="Permanent link">&para;</a></h2>
+<p>The array does heavy work itself, and not the host. ESXi uses it automatically if the array can do it.</p>
 <table>
 <thead>
 <tr>
-<th>Shares</th>
-<th>Value</th>
+<th>Name</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Low</td>
-<td>500</td>
+<td><strong>ATS</strong></td>
+<td>Locks small parts of a datastore, and not the whole disk</td>
 </tr>
 <tr>
-<td>Normal (default)</td>
-<td>1,000</td>
+<td><strong>Full Copy</strong> (XCOPY)</td>
+<td>Copies inside the array. Fast clones</td>
 </tr>
 <tr>
-<td>High</td>
-<td>2,000</td>
+<td><strong>Write Same</strong></td>
+<td>Writes zeros</td>
+</tr>
+<tr>
+<td><strong>UNMAP</strong></td>
+<td>Gives free space back to the array</td>
 </tr>
 </tbody>
 </table>
-<ul>
-<li><strong>Shares only matter while the datastore is congested.</strong> The rest of the time, VMs use what they need.</li>
-<li><strong>An IOPS limit always applies</strong>, even when the datastore is idle.</li>
-<li><strong>When it starts:</strong> by default, SIOC works out the latency the datastore has at 90% of its peak throughput. You can set a fixed value from 5 to 100 ms instead. The reset value is 30 ms.</li>
-<li><strong>Where it works:</strong> FC, iSCSI and NFS 3 datastores. It doesn't work with NFS 4.1 or RDMs.</li>
-<li>All hosts using the datastore must be in the same vCenter.</li>
-</ul>
-<p><strong>To check or change it:</strong> select the datastore, open <strong>Configure → General</strong>, and choose <strong>Edit</strong> next to <strong>Datastore Capabilities</strong>.</p>
-<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-resource-management/managing-storage-i-o-resources.html">Manage storage I/O resources</a>.</p>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> Shares work <strong>only during congestion</strong>. Limits work <strong>all the time</strong>. Remember 30 ms, but also know that the automatic setting is based on <strong>90% of peak throughput</strong>.</p>
-</blockquote>
-<hr />
-<h2 id="raw-device-mapping-rdm">Raw Device Mapping (RDM)<a class="headerlink" href="#raw-device-mapping-rdm" title="Permanent link">&para;</a></h2>
-<p>An RDM is a special VMFS file that acts as a proxy, pointing to a raw LUN on the storage array. The VM accesses the LUN directly rather than through a VMDK file.</p>
-<h3 id="rdm-compatibility-modes">RDM Compatibility Modes<a class="headerlink" href="#rdm-compatibility-modes" title="Permanent link">&para;</a></h3>
+<p>On NFS: Full File Clone, Reserve Space and Extended Statistics. <strong>VASA</strong> is different: with it, the array tells vCenter what it can do, for storage policies.</p>
+<h2 id="a-whole-lun-for-one-machine-rdm">A Whole LUN for One Machine: RDM<a class="headerlink" href="#a-whole-lun-for-one-machine-rdm" title="Permanent link">&para;</a></h2>
+<p>Often you don't need it any more. Windows clusters can also use shared disks on vSAN or clustered VMDKs (<a href="https://knowledge.broadcom.com/external/article/313472">KB 313472</a>).</p>
 <table>
 <thead>
 <tr>
 <th></th>
-<th>Virtual mode (vRDM)</th>
-<th>Physical mode (pRDM)</th>
+<th>Virtual mode</th>
+<th>Physical mode</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>What the VM sees</td>
-<td>A normal virtual disk</td>
-<td>The real LUN. Almost all SCSI commands go straight to it</td>
-</tr>
-<tr>
-<td>VM snapshots</td>
+<td>Snapshots</td>
 <td>Yes</td>
 <td><strong>No</strong></td>
 </tr>
@@ -8694,149 +8484,111 @@
 <td>Yes</td>
 </tr>
 <tr>
-<td>Clone or make a template</td>
-<td>Yes. The data is copied into a virtual disk</td>
+<td>Clone, template</td>
+<td>Yes, as a normal disk</td>
 <td><strong>No</strong></td>
 </tr>
 <tr>
-<td>Storage vMotion</td>
-<td>Moves the pointer file, or converts it to a virtual disk</td>
-<td>Moves the pointer file only</td>
-</tr>
-<tr>
-<td>Main use</td>
-<td>Rarely needed now</td>
-<td>Windows failover clusters across hosts, and SAN management tools</td>
+<td>For</td>
+<td>Rarely</td>
+<td>Windows clusters, SAN tools</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Do you still need an RDM?</strong> Often not. Windows Server Failover Clustering can also use shared VMDKs on vSAN, or clustered VMDKs on FC or NVMe storage. Check <a href="https://knowledge.broadcom.com/external/article/313472">Broadcom KB 313472</a> for the supported choices.</p>
-<h3 id="rdm-requirements">RDM Requirements<a class="headerlink" href="#rdm-requirements" title="Permanent link">&para;</a></h3>
 <ul>
-<li>You must map a <strong>whole LUN</strong>, not a partition.</li>
-<li>The LUN can already hold data. That's how you attach an existing disk to a VM.</li>
-<li><strong>Every host that may run the VM must see the LUN</strong>, with the same LUN ID.</li>
-<li>Don't create a VMFS datastore on a LUN that's used as an RDM. <strong>It would destroy the VM's data.</strong></li>
+<li>Every host that may run the machine must see the LUN, with the same number</li>
+<li><strong>Never make a datastore on this LUN.</strong> It destroys the data</li>
+<li>With physical mode, backup needs an agent in the guest</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c"># List every RDM in vCenter</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-HardDisk</span> <span class="n">-DiskType</span> <span class="n">RawPhysical</span><span class="p">,</span> <span class="n">RawVirtual</span> <span class="p">|</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>  <span class="nb">Select-Object</span> <span class="n">Parent</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">DiskType</span><span class="p">,</span> <span class="n">ScsiCanonicalName</span><span class="p">,</span> <span class="n">CapacityGB</span>
+<details class="info">
+<summary>PowerCLI: find all RDMs</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-HardDisk</span> <span class="n">-DiskType</span> <span class="n">RawPhysical</span><span class="p">,</span> <span class="n">RawVirtual</span> <span class="p">|</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  <span class="nb">Select-Object</span> <span class="n">Parent</span><span class="p">,</span> <span class="n">Name</span><span class="p">,</span> <span class="n">DiskType</span><span class="p">,</span> <span class="n">ScsiCanonicalName</span><span class="p">,</span> <span class="n">CapacityGB</span>
 </code></pre></div>
-<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-storage/raw-device-mapping-in-vsphere/introduction-to-raw-device-mapping-in-vsphere/limitations-of-raw-device-mapping.html">RDM limitations</a> and <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-storage/raw-device-mapping-in-vsphere/create-vsphere-virtual-machines-with-rdms.html">creating VMs with RDMs</a>.</p>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> <strong>Physical RDMs don't support VM snapshots or cloning, but they do support vMotion.</strong> Backup tools that use VM snapshots can't back them up, so use a backup agent inside the guest.</p>
-</blockquote>
-<hr />
-<h2 id="advanced-storage-pmem-nvme-and-nvme-of">Advanced Storage: PMem, NVMe, and NVMe-oF<a class="headerlink" href="#advanced-storage-pmem-nvme-and-nvme-of" title="Permanent link">&para;</a></h2>
-<h3 id="persistent-memory-pmem-as-datastore">Persistent Memory (PMem) as Datastore<a class="headerlink" href="#persistent-memory-pmem-as-datastore" title="Permanent link">&para;</a></h3>
-<p>NVDIMMs (Persistent Memory DIMMs) installed in ESXi hosts can be used as an ultra-low-latency storage tier:</p>
-<ul>
-<li><strong>vPMem</strong> — the VM sees a virtual memory module (NVDIMM). The guest operating system must support it, and the VM needs hardware version 14 or later</li>
-<li><strong>vPMemDisk</strong> — the VM sees a normal SCSI disk that is stored in persistent memory, so older guests can use it</li>
-<li>PMem datastore appears as a local datastore per host; not shared across hosts</li>
-</ul>
-<p>Use cases: in-memory databases (Redis, SAP HANA), latency-critical transaction logs.</p>
-<h3 id="nvme-local-storage">NVMe Local Storage<a class="headerlink" href="#nvme-local-storage" title="Permanent link">&para;</a></h3>
-<p>ESXi supports NVMe drives directly (no SCSI emulation layer):
-- NVMe namespaces appear as storage devices in ESXi
-- VMFS6 can be created on NVMe devices
-- Lower I/O overhead vs SCSI-attached SSDs
-- vSAN ESA is designed around NVMe-only storage (no HDD or SATA SSD)</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># NVMe adapters, controllers and namespaces on this host</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>esxcli<span class="w"> </span>nvme<span class="w"> </span>adapter<span class="w"> </span>list
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>esxcli<span class="w"> </span>nvme<span class="w"> </span>controller<span class="w"> </span>list
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>esxcli<span class="w"> </span>nvme<span class="w"> </span>namespace<span class="w"> </span>list
-</code></pre></div>
-<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Every drive or array connection you expect. A namespace is the NVMe name for a disk.
-</code></pre></div>
-<h3 id="nvme-of-nvme-over-fabrics">NVMe-oF — NVMe over Fabrics<a class="headerlink" href="#nvme-of-nvme-over-fabrics" title="Permanent link">&para;</a></h3>
-<p>NVMe-oF extends NVMe semantics over a network fabric, enabling shared NVMe storage with near-local latency:</p>
+</details>
+<h2 id="nvme">NVMe<a class="headerlink" href="#nvme" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Transport</th>
-<th>Notes</th>
+<th>Over</th>
+<th>Needs</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>NVMe/FC</td>
-<td>NVMe over Fibre Channel. Needs adapters, switches and an array that support it</td>
+<td>Fibre Channel</td>
+<td>Cards, switches and array that can do it</td>
 </tr>
 <tr>
-<td>NVMe/RDMA</td>
-<td>ESXi uses RoCE v2. Needs RDMA adapters and a <strong>lossless</strong> Ethernet network</td>
+<td>RDMA (RoCE v2)</td>
+<td>RDMA cards, and a network <strong>without loss</strong></td>
 </tr>
 <tr>
-<td>NVMe/TCP</td>
-<td>Uses a normal IP network, but the adapter must still be on the compatibility list</td>
+<td>TCP</td>
+<td>A normal IP network, and a card on the compatibility list. Since 7.0 U3</td>
 </tr>
 </tbody>
 </table>
-<p>NVMe/FC and NVMe/RDMA arrived in ESXi 7.0, and NVMe/TCP in 7.0 Update 3. See the <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-storage/about-vmware-nvme-storage/requirements-for-vmware-nvme-storage.html">requirements</a>, and check your adapter and array in the <a href="https://compatibilityguide.broadcom.com/">Broadcom Compatibility Guide</a>.</p>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> NVMe/TCP is the simplest to set up because it uses a normal IP network. NVMe also handles many more requests at once than SCSI, because it has many queues.</p>
-</blockquote>
-<hr />
-<h2 id="quick-reference-key-facts-for-vcp-dcv">Quick Reference — Key Facts for VCP-DCV<a class="headerlink" href="#quick-reference-key-facts-for-vcp-dcv" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>esxcli<span class="w"> </span>nvme<span class="w"> </span>adapter<span class="w"> </span>list
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>nvme<span class="w"> </span>controller<span class="w"> </span>list
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>esxcli<span class="w"> </span>nvme<span class="w"> </span>namespace<span class="w"> </span>list
+</code></pre></div>
+<p><strong>Persistent memory</strong> in a host is very fast storage, but only for this one host. <strong>vPMem</strong> shows it to the guest as memory (hardware version 14 or later), <strong>vPMemDisk</strong> as a normal disk.</p>
+<details class="info">
+<summary>Storage I/O Control (SIOC), for version 7 and 8</summary>
+<p>It shares a slow datastore fairly between machines. Low is 500 shares, normal 1,000, high 2,000.</p>
+<ul>
+<li>Shares only count while the datastore is <strong>too slow</strong>. An IOPS <strong>limit</strong> counts always</li>
+<li>It starts at the delay that the datastore has at 90% of its best speed. Or set 5 to 100 ms yourself</li>
+<li>It works with FC, iSCSI and NFS 3, but not with NFS 4.1 or RDM</li>
+<li>Datastore → <strong>Configure → General → Datastore Capabilities → Edit</strong></li>
+</ul>
+</details>
+<h2 id="for-the-exam">For the Exam<a class="headerlink" href="#for-the-exam" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Topic</th>
-<th>Key fact</th>
+<th>Question</th>
+<th>Answer</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>VMFS maximum datastore size</td>
+<td>Largest VMFS datastore</td>
 <td>64 TB</td>
 </tr>
 <tr>
-<td>VAAI block primitives</td>
-<td>ATS, Full Copy (XCOPY), Write Same, UNMAP</td>
+<td>Kerberos and several paths with NFS</td>
+<td>Only 4.1</td>
 </tr>
 <tr>
-<td>SIOC threshold</td>
-<td>Set automatically at 90% of peak throughput. The reset value is 30 ms</td>
-</tr>
-<tr>
-<td>Policy was edited but not reapplied</td>
+<td>Policy changed, but not applied</td>
 <td>Out of Date</td>
 </tr>
 <tr>
-<td>NFS version supporting Kerberos</td>
-<td>NFS 4.1 only</td>
-</tr>
-<tr>
 <td>Physical RDM</td>
-<td>vMotion yes, snapshots and cloning no</td>
+<td>vMotion yes. Snapshots and clones no</td>
 </tr>
 <tr>
-<td>Virtual RDM</td>
-<td>vMotion, snapshots and cloning yes</td>
+<td>Software iSCSI or a card?</td>
+<td>Software costs more CPU, a card costs more money</td>
 </tr>
 <tr>
-<td>vVols</td>
-<td>Needs a VASA provider. Deprecated from 9.0</td>
+<td>When do shares count?</td>
+<td>Only when the datastore is too slow. Default: 90% of the best speed, reset value 30 ms</td>
 </tr>
 <tr>
-<td>Path policy</td>
-<td>Follow the array maker. Round Robin suits most modern arrays</td>
-</tr>
-<tr>
-<td>Path policy to avoid on active-passive arrays</td>
-<td>Fixed</td>
-</tr>
-<tr>
-<td>NVMe/TCP transport</td>
-<td>Standard TCP/IP — no special fabric needed</td>
-</tr>
-<tr>
-<td>PMem datastore scope</td>
-<td>Per-host local only (not shared)</td>
+<td>Easiest NVMe over a network</td>
+<td>TCP</td>
 </tr>
 </tbody>
 </table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../vsphere-resource-management/">vSphere Resource Management</a></li>
+<li><a href="../vsphere-monitoring/">vSphere Monitoring</a></li>
+<li><a href="../../products/vsan/">vSAN</a></li>
+</ul>
 
 
 
@@ -8859,7 +8611,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 10:28:03 UTC"><span class="timeago" datetime="2026-12-22T10:28:03+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 10:28:03 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 02:59:52 UTC"><span class="timeago" datetime="2027-01-02T02:59:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 02:59:52 UTC">2027-01-02</span>
   </span>
 
     

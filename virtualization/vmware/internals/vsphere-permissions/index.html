@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="vSphere access control is built on a layered permission model: SSO handles authentication, roles define what actions are allowed.">
+        <meta name="description" content="How rights work in vCenter: sign-in, roles, which permission wins, global permissions, service accounts and a quarterly check.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>vSphere Permissions Model — SSO, Roles, Inheritance, and Least Privilege - Chris KB</title>
+        <title>vSphere Permissions - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Permissions Model — SSO, Roles, Inheritance, and Least Privilege", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-permissions/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSphere access control is built on a layered permission model: SSO handles authentication, roles define what actions are allowed.", "dateModified": "2027-01-01", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Permissions", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-permissions/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How rights work in vCenter: sign-in, roles, which permission wins, global permissions, service accounts and a quarterly check.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="vSphere Permissions Model — SSO, Roles, Inheritance, and Least Privilege - Chris KB" />
-<meta property="og:description" content="vSphere access control is built on a layered permission model: SSO handles authentication, roles define what actions are allowed." />
+<meta property="og:title" content="vSphere Permissions - Chris KB" />
+<meta property="og:description" content="How rights work in vCenter: sign-in, roles, which permission wins, global permissions, service accounts and a quarterly check." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/internals/vsphere-permissions/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-permissions/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="vSphere Permissions Model — SSO, Roles, Inheritance, and Least Privilege - Chris KB" />
-<meta property="twitter:description" content="vSphere access control is built on a layered permission model: SSO handles authentication, roles define what actions are allowed." />
+<meta property="twitter:title" content="vSphere Permissions - Chris KB" />
+<meta property="twitter:description" content="How rights work in vCenter: sign-in, roles, which permission wins, global permissions, service accounts and a quarterly check." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/internals/vsphere-permissions/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vsphere-permissions-model-sso-roles-inheritance-and-least-privilege" class="md-skip">
+        <a href="#vsphere-permissions" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              vSphere Permissions Model — SSO, Roles, Inheritance, and Least Privilege
+              vSphere Permissions
             
           </span>
         </div>
@@ -8218,530 +8218,290 @@
   
 
 
-<h1 id="vsphere-permissions-model-sso-roles-inheritance-and-least-privilege">vSphere Permissions Model — SSO, Roles, Inheritance, and Least Privilege<a class="headerlink" href="#vsphere-permissions-model-sso-roles-inheritance-and-least-privilege" title="Permanent link">&para;</a></h1>
+<h1 id="vsphere-permissions">vSphere Permissions<a class="headerlink" href="#vsphere-permissions" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>vSphere access control is built on a layered permission model: SSO handles authentication, roles define what actions are allowed, and permissions bind a role to a user or group on a specific inventory object. This page covers the full stack — SSO domains and identity sources, built-in and custom roles, permission inheritance and propagation rules, global permissions, solution user certificates, service account patterns, and practical least-privilege designs for production environments.</p>
+<p>Who may do what, and where. And which permission wins when there are several.</p>
 <p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p><em>Last checked: 1 January 2027</em></p>
 </div>
-<hr />
-<h2 id="authentication-layer-sso-and-identity-sources">Authentication Layer — SSO and Identity Sources<a class="headerlink" href="#authentication-layer-sso-and-identity-sources" title="Permanent link">&para;</a></h2>
-<h3 id="vcenter-single-sign-on-sso">vCenter Single Sign-On (SSO)<a class="headerlink" href="#vcenter-single-sign-on-sso" title="Permanent link">&para;</a></h3>
-<p>SSO is the authentication broker for all vSphere components. Every login to vCenter, ESXi (via vCenter), and other VMware products goes through SSO. It issues SAML tokens that components exchange after initial authentication.</p>
-<p><strong>SSO domain:</strong> <code>vsphere.local</code> is the default. It contains:</p>
+<p><img alt="vSphere Permissions diagram: Who? A group from AD, What? A role, Where? A folder, Permission, Also for everything below it, Propagate" src="kroki-generated-10db943a-a5ed-3796-bcac-39ac63fee75e.svg" /></p>
+<h2 id="in-short">In Short<a class="headerlink" href="#in-short" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Built-in administrator account: <code>administrator@vsphere.local</code></li>
-<li>Built-in groups: <code>Administrators</code>, <code>CAAdmins</code>, <code>ActAsUsers</code>, <code>LicenseService.Administrators</code></li>
-<li>Solution users (machine accounts for vCenter services)</li>
+<li>Give rights to <strong>groups</strong>, never to single people</li>
+<li>Set them on <strong>folders</strong>, never on single machines</li>
+<li>Give as little as possible. <strong>Clone</strong> a sample role before you change it</li>
+<li>Keep <code>administrator@vsphere.local</code> for emergencies</li>
 </ul>
-<blockquote>
-<p>Never use <code>administrator@vsphere.local</code> for day-to-day operations. It bypasses AD group policies, its activity does not appear in AD audit logs, and everyone who knows the password looks the same in the logs. Use it only for break-glass recovery.</p>
-</blockquote>
-<h3 id="identity-sources">Identity Sources<a class="headerlink" href="#identity-sources" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Type</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>AD over LDAP</strong></td>
-<td>Works in vSphere 7 and 8. Use LDAPS so passwords are encrypted</td>
-</tr>
-<tr>
-<td><strong>Identity provider federation</strong> (AD FS, Okta, Entra ID, PingFederate)</td>
-<td>Best choice for multi-factor sign-in. See <a href="../vsphere-security/#identity-federation">Identity Federation</a></td>
-</tr>
-<tr>
-<td><strong>OpenLDAP</strong></td>
-<td>For directories other than AD</td>
-</tr>
-<tr>
-<td><strong>Integrated Windows Authentication</strong></td>
-<td><strong>Deprecated in vSphere 8.0.</strong> Don't use it for new setups, and plan to move away from it</td>
-</tr>
-<tr>
-<td><strong>vsphere.local</strong></td>
-<td>Built-in accounts, for emergencies and vCenter's own services</td>
-</tr>
-</tbody>
-</table>
-<p>List the identity sources on vCenter, as root. This command only reads:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/opt/vmware/bin/sso-config.sh<span class="w"> </span>-get_identity_sources
-</code></pre></div>
-<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Each identity source with its type, domain name and server addresses.
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Addresses that start with ldap:// aren't encrypted. Use ldaps:// instead.
-</code></pre></div>
-<p><strong>For the account that connects to AD:</strong></p>
-<ul>
-<li>Create a separate, read-only account, such as <code>svc-vcenter-bind</code>.</li>
-<li>Use LDAPS (port 636).</li>
-<li><strong>Plan its password changes.</strong> If the password expires, AD users can't sign in to vCenter.</li>
-<li>Watch the expiry date of the LDAPS certificate too.</li>
-</ul>
-<p>Sources: <a href="https://knowledge.broadcom.com/external/article/319662/using-the-cli-to-add-or-configure-sso-id.html">Broadcom KB 319662</a> and <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/release-notes/vmware-vsphere-80-release-notes.html">vSphere 8.0 release notes</a>.</p>
-<h3 id="sso-lockout-and-password-policies">SSO Lockout and Password Policies<a class="headerlink" href="#sso-lockout-and-password-policies" title="Permanent link">&para;</a></h3>
-<p>SSO has its own lockout policy independent of AD:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Default SSO policies (vsphere.local accounts):
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  Password: 8+ chars, 1 upper, 1 lower, 1 digit, 1 special
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  Max failures before lockout: 5
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  Lockout duration: 300 seconds
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  Failed attempt window: 180 seconds
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  Password expiry: 90 days
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>Location in vCenter UI:
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  Administration → Single Sign On → Configuration → Local Accounts → Policy
-</code></pre></div>
-<hr />
-<h2 id="the-permission-model">The Permission Model<a class="headerlink" href="#the-permission-model" title="Permanent link">&para;</a></h2>
-<p>A <strong>permission</strong> in vSphere is a triple: <code>(user_or_group, role, inventory_object)</code>. It answers: "Who can do What on Which object."</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Permission = Principal + Role + Object
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Example:
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  Principal:  CORP\vsphere-admins (AD group)
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  Role:       VM Power User
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  Object:     Folder: Production VMs
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  Propagate:  Yes (applies to all child objects)
-</code></pre></div>
-<h3 id="object-hierarchy-inheritance-chain">Object Hierarchy (Inheritance Chain)<a class="headerlink" href="#object-hierarchy-inheritance-chain" title="Permanent link">&para;</a></h3>
-<p>Permissions propagate down the inventory tree when <strong>Propagate to children</strong> is checked:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Global (root)
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  └── vCenter Server
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>        └── Datacenter
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>              ├── Cluster
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>              │     └── ESXi Host
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>              │           └── VM
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>              ├── Datastore
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>              ├── Network
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>              └── Folder
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>                    └── VM
-</code></pre></div>
-<p>A permission set on the Datacenter with propagation enabled applies to all objects within it — clusters, hosts, VMs, datastores, and networks. A permission set at the VM level only applies to that VM.</p>
-<p><strong>The permission closest to the object wins.</strong> If a group has <code>Read Only</code> on the datacenter and <code>VM Power User</code> on one VM, its members get <code>VM Power User</code> on that VM and <code>Read Only</code> on everything else.</p>
-<p><strong>A VM has two parents:</strong> its folder, and its host, cluster or resource pool. It inherits permissions from both.</p>
-<hr />
-<h2 id="built-in-roles">Built-In Roles<a class="headerlink" href="#built-in-roles" title="Permanent link">&para;</a></h2>
-<p>vCenter has two kinds of built-in role:</p>
-<ul>
-<li><strong>System roles</strong> (Administrator, Read Only and No Access) can't be changed or deleted.</li>
-<li><strong>Sample roles</strong> can be. <strong>Clone a sample role before you change it</strong>, because you can't reset it.</li>
-</ul>
+<h2 id="which-permission-wins">Which Permission Wins?<a class="headerlink" href="#which-permission-wins" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>The closest one.</strong> A permission on the machine replaces everything from the folder above.</li>
+<li><strong>Same object: the user beats the group.</strong></li>
+<li><strong>Same object, several groups:</strong> the rights are added together.</li>
+<li><strong>Nothing found:</strong> no access.</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">A new permission can take rights away</p>
+<p>The group <em>PowerOn</em> has rights on a folder. The group <em>Snapshots</em> has rights on one machine in it. Someone in both groups can now take snapshots of this machine, but <strong>can't power it on any more</strong>.</p>
+</div>
+<p><strong>A machine has two parents:</strong> its folder, and its host, cluster or resource pool. It gets rights from both.</p>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/vsphere-permissions-and-user-management-tasks/multiple-permission-settings.html">Multiple permissions</a>.</p>
+<h2 id="hide-a-machine">Hide a Machine<a class="headerlink" href="#hide-a-machine" title="Permanent link">&para;</a></h2>
+<p><strong>Best:</strong> don't give rights so high up. <strong>Otherwise:</strong> set the role <strong>No Access</strong> for this group directly on the machine.</p>
+<p>It isn't a sure block. Someone still gets in through another group on the same object, a permission of their own, or the second parent. So test it with a real account.</p>
+<h2 id="roles">Roles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Role</th>
-<th>Typical use</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>No Access</strong> (system)</td>
-<td>Hides an object from a user or group that would otherwise inherit access. See the limits below</td>
+<td><strong>Administrator</strong></td>
+<td>Everything. Can't be changed</td>
 </tr>
 <tr>
-<td><strong>Read Only</strong> (system)</td>
-<td>View objects and their properties — no actions</td>
+<td><strong>Read Only</strong></td>
+<td>Look, don't touch. Good for monitoring</td>
 </tr>
 <tr>
-<td><strong>Administrator</strong> (system)</td>
-<td>Full access to all operations</td>
+<td><strong>No Access</strong></td>
+<td>Hide something</td>
 </tr>
 <tr>
-<td><strong>Virtual Machine Power User</strong></td>
-<td>Use and change VMs, including snapshots. Check its privileges before you assign it</td>
+<td>Virtual Machine User</td>
+<td>Console and power. Good for a helpdesk</td>
 </tr>
 <tr>
-<td><strong>Virtual Machine User</strong></td>
-<td>Interact with VM console and devices; cannot change VM config</td>
+<td>Virtual Machine Power User</td>
+<td>Also change machines and take snapshots</td>
 </tr>
 <tr>
-<td><strong>Resource Pool Administrator</strong></td>
-<td>Manage resource pools and VMs within them</td>
+<td>Resource Pool Administrator</td>
+<td>Look after one pool</td>
 </tr>
 <tr>
-<td><strong>VMware Consolidated Backup User</strong></td>
-<td>Permissions required for backup solutions (snapshot operations, datastore browse)</td>
-</tr>
-<tr>
-<td><strong>Datastore Consumer</strong></td>
-<td>Allocate space on datastores; used for storage operations</td>
-</tr>
-<tr>
-<td><strong>Network Administrator</strong></td>
-<td>Manage virtual networking objects</td>
+<td>Datastore Consumer, Network Administrator</td>
+<td>Use storage, or networks</td>
 </tr>
 </tbody>
 </table>
-<h3 id="sample-roles-for-common-scenarios">Sample Roles for Common Scenarios<a class="headerlink" href="#sample-roles-for-common-scenarios" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Helpdesk operator — needs VM console access only:
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  Role: Virtual Machine User
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  Object: Folder containing all user VMs
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  Propagate: Yes
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Storage admin — manages datastores, no VM access:
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  Role: Custom (Datastore: all privileges, VM: none)
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  Object: Datacenter (datastores visible at this level)
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>L1 infrastructure team — power ops, no provisioning:
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>  Role: Virtual Machine Power User
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  Object: Cluster or Datacenter
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  Propagate: Yes
-</code></pre></div>
-<hr />
-<h2 id="custom-roles">Custom Roles<a class="headerlink" href="#custom-roles" title="Permanent link">&para;</a></h2>
-<p>Custom roles let you build precisely scoped permission sets from vSphere's ~350 individual privileges.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># PowerCLI — create a custom role</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">New-VIRole</span> <span class="n">-Name</span> <span class="s2">"AppTeam-VM-Operator"</span> <span class="p">`</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  <span class="n">-Privilege</span> <span class="p">(</span><span class="nb">Get-VIPrivilege</span> <span class="p">`</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="n">-Id</span> <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">Interact</span><span class="p">.</span><span class="n">PowerOn</span><span class="p">,</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>         <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">Interact</span><span class="p">.</span><span class="n">PowerOff</span><span class="p">,</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>         <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">Interact</span><span class="p">.</span><span class="n">Reset</span><span class="p">,</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>         <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">Interact</span><span class="p">.</span><span class="n">ConsoleInteract</span><span class="p">,</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>         <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">State</span><span class="p">.</span><span class="n">CreateSnapshot</span><span class="p">,</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>         <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">State</span><span class="p">.</span><span class="n">RemoveSnapshot</span><span class="p">,</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>         <span class="n">Global</span><span class="p">.</span><span class="n">CancelTask</span><span class="p">)</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c"># Assign the role to a group on a folder</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="nv">$folder</span>   <span class="p">=</span> <span class="nb">Get-Folder</span> <span class="s2">"Production-Apps"</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="nv">$role</span>     <span class="p">=</span> <span class="nb">Get-VIRole</span> <span class="s2">"AppTeam-VM-Operator"</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="nv">$principal</span> <span class="p">=</span> <span class="s2">"CORP\appteam-ops"</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="nb">New-VIPermission</span> <span class="n">-Entity</span> <span class="nv">$folder</span> <span class="n">-Principal</span> <span class="nv">$principal</span> <span class="p">`</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>  <span class="n">-Role</span> <span class="nv">$role</span> <span class="n">-Propagate</span> <span class="nv">$true</span>
-</code></pre></div>
-<h3 id="privilege-categories-to-know">Privilege Categories to Know<a class="headerlink" href="#privilege-categories-to-know" title="Permanent link">&para;</a></h3>
+<p>The first three are fixed. The others are examples: <strong>clone</strong> them, because you can't reset them.</p>
+<h2 id="an-example">An Example<a class="headerlink" href="#an-example" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Category</th>
-<th>Key privileges</th>
+<th>Who</th>
+<th>Role</th>
+<th>Where</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>VirtualMachine.Config</strong></td>
-<td>Add disk, change CPU/memory, rename, annotate</td>
+<td>vSphere team</td>
+<td>Administrator</td>
+<td>Datacenter</td>
 </tr>
 <tr>
-<td><strong>VirtualMachine.Interact</strong></td>
-<td>Power on/off, console, guest OS operations, inject USB</td>
+<td>Operators</td>
+<td>Virtual Machine Power User</td>
+<td>Folder <em>Production</em></td>
 </tr>
 <tr>
-<td><strong>VirtualMachine.Inventory</strong></td>
-<td>Create, register, delete, move VMs</td>
+<td>Helpdesk</td>
+<td>Virtual Machine User</td>
+<td>Folder <em>Production</em></td>
 </tr>
 <tr>
-<td><strong>VirtualMachine.Provisioning</strong></td>
-<td>Clone, deploy from template, export</td>
+<td>App team</td>
+<td>Own role: power, console</td>
+<td>Folder of the app</td>
 </tr>
 <tr>
-<td><strong>VirtualMachine.State</strong></td>
-<td>Create/remove snapshots, revert</td>
-</tr>
-<tr>
-<td><strong>Host.Config</strong></td>
-<td>Network, storage, firmware, advanced settings</td>
-</tr>
-<tr>
-<td><strong>Datastore</strong></td>
-<td>Browse, manage files, allocate space</td>
-</tr>
-<tr>
-<td><strong>Resource</strong></td>
-<td>Assign VMs to pools, migrate (vMotion)</td>
-</tr>
-<tr>
-<td><strong>Sessions</strong></td>
-<td>Validate session, impersonate — rarely granted</td>
-</tr>
-</tbody>
-</table>
-<blockquote>
-<p><strong>Audit shortcut:</strong> Export current role definitions to CSV regularly. Unexpected privilege additions to custom roles are a common audit finding.</p>
-</blockquote>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c"># Export all roles and privileges to CSV</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">Get-VIRole</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  <span class="nv">$role</span> <span class="p">=</span> <span class="nv">$_</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>  <span class="nv">$role</span><span class="p">.</span><span class="n">PrivilegeList</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="no">[PSCustomObject]</span><span class="p">@{</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>      <span class="n">Role</span>      <span class="p">=</span> <span class="nv">$role</span><span class="p">.</span><span class="n">Name</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>      <span class="n">Privilege</span> <span class="p">=</span> <span class="nv">$_</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="p">}</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>  <span class="p">}</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="p">}</span> <span class="p">|</span> <span class="nb">Export-Csv</span> <span class="n">-Path</span> <span class="s2">"/tmp/vsphere-roles-audit.csv"</span> <span class="n">-NoTypeInformation</span>
-</code></pre></div>
-<hr />
-<h2 id="permission-propagation-and-inheritance-rules">Permission Propagation and Inheritance Rules<a class="headerlink" href="#permission-propagation-and-inheritance-rules" title="Permanent link">&para;</a></h2>
-<h3 id="which-permission-applies">Which Permission Applies<a class="headerlink" href="#which-permission-applies" title="Permanent link">&para;</a></h3>
-<ol>
-<li><strong>Closest object first.</strong> A permission set on the object itself replaces what it would inherit.</li>
-<li><strong>User before group.</strong> On the same object, a permission for the user replaces all permissions from that user's groups.</li>
-<li><strong>Several groups are added together.</strong> On the same object, a user in two groups gets the rights of both.</li>
-<li><strong>Nothing found:</strong> no access.</li>
-</ol>
-<div class="admonition warning">
-<p class="admonition-title">A lower permission can take rights away</p>
-<p>Example: the group <em>PowerOn</em> has rights on a folder, and the group <em>Snapshots</em> has rights on one VM in it. Someone in both groups can take snapshots of that VM, but <strong>can no longer power it on</strong>, because the permission on the VM replaces the one from the folder.</p>
-</div>
-<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/vsphere-permissions-and-user-management-tasks/multiple-permission-settings/multiple-permission-settings.html">How Multiple Permission Settings Work</a>.</p>
-<h3 id="hiding-part-of-the-inventory">Hiding Part of the Inventory<a class="headerlink" href="#hiding-part-of-the-inventory" title="Permanent link">&para;</a></h3>
-<p>Example: <em>AllEngineers</em> has Read Only on the datacenter, but must not see the VM <code>PAYROLL-01</code>.</p>
-<ul>
-<li><strong>Best:</strong> don't grant access so high up. Give the group rights only on the folders it needs.</li>
-<li><strong>Otherwise:</strong> assign <strong>No Access</strong> to the group directly on <code>PAYROLL-01</code>.</li>
-</ul>
-<p><strong>No Access isn't an absolute block.</strong> Someone can still get in if:</p>
-<ul>
-<li>they're in another group with rights on the same object, because group rights are added together</li>
-<li>they have their own permission on that object</li>
-<li>you set No Access on only one of the VM's two parents, and the other parent still gives access</li>
-</ul>
-<p>Always test with a real user's account.</p>
-<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/vsphere-permissions-and-user-management-tasks/best-practices-for-roles-and-permissions.html">Best Practices for Roles and Permissions</a>.</p>
-<h3 id="common-mistakes">Common Mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Mistake</th>
-<th>Effect</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Granting permission at vCenter root without checking propagation</td>
-<td>Unintentionally grants access to all datacenters and objects</td>
-</tr>
-<tr>
-<td>Removing a <code>No Access</code> permission without checking</td>
-<td>Inherited access comes back</td>
-</tr>
-<tr>
-<td>Setting permissions on single VMs instead of folders</td>
-<td>They're hard to keep track of. New VMs in the folder don't get them</td>
-</tr>
-<tr>
-<td>Moving a VM to another folder</td>
-<td>It gets the new folder's permissions, so people can gain or lose access</td>
-</tr>
-<tr>
-<td>Using individual user accounts instead of AD groups</td>
-<td>Creates unmanageable permission sprawl; use AD groups</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="global-permissions">Global Permissions<a class="headerlink" href="#global-permissions" title="Permanent link">&para;</a></h2>
-<p>A global permission applies to <strong>every</strong> vCenter in the same sign-in domain, for example with Enhanced Linked Mode. It also covers shared items such as tags and content libraries.</p>
-<table>
-<thead>
-<tr>
-<th>Type</th>
-<th>Applies to</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Normal permission</td>
-<td>One object in one vCenter, and what's below it</td>
-</tr>
-<tr>
-<td>Global permission</td>
-<td>All objects in every linked vCenter</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li>Set them under <strong>Administration → Access Control → Global Permissions</strong>.</li>
-<li><strong>A permission on a vCenter object overrides a global one</strong>, because it's closer to the object.</li>
-<li>Without <strong>Propagate to children</strong>, a global permission gives no access to the inventory itself.</li>
-<li>Global permissions don't let someone manage sign-in settings. That depends on groups in <code>vsphere.local</code>, such as <code>Administrators</code>.</li>
-</ul>
-<p><strong>Use very few of them</strong>, mostly for a small admin team and for tags or content libraries. One mistake affects every vCenter.</p>
-<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/vsphere-permissions-and-user-management-tasks/global-permissions.html">Using Global Permissions</a> and <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/vsphere-security/vsphere-permissions-and-user-management-tasks/understanding-authorization-in-vsphere.html">Understanding Authorization</a>.</p>
-<hr />
-<h2 id="solution-users-and-service-accounts">Solution Users and Service Accounts<a class="headerlink" href="#solution-users-and-service-accounts" title="Permanent link">&para;</a></h2>
-<h3 id="solution-users">Solution Users<a class="headerlink" href="#solution-users" title="Permanent link">&para;</a></h3>
-<p>Solution users are accounts for vCenter's own services. They sign in with certificates instead of passwords. <strong>Don't delete or change them.</strong></p>
-<p>These commands only read:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># List the solution users</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>/usr/lib/vmware-vmafd/bin/dir-cli<span class="w"> </span>service<span class="w"> </span>list
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Show the certificate dates for one of them</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>entry<span class="w"> </span>getcert<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span>--store<span class="w"> </span>vpxd<span class="w"> </span>--alias<span class="w"> </span>vpxd<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-</code></pre></div>
-<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>dir-cli:   names such as machine-&lt;id&gt;, vsphere-webclient-&lt;id&gt;, vpxd-&lt;id&gt; and vpxd-extension-&lt;id&gt;
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>openssl:   a notAfter date well in the future
-</code></pre></div>
-<p>Repeat the second command for <code>machine</code>, <code>vpxd-extension</code>, <code>vsphere-webclient</code> and <code>wcp</code>.</p>
-<p><strong>If these certificates expire, vCenter services stop working together.</strong> See <a href="../certificate-chain/">Certificate Chain</a> for how to replace them safely.</p>
-<h3 id="service-accounts-for-automation-and-backup">Service Accounts for Automation and Backup<a class="headerlink" href="#service-accounts-for-automation-and-backup" title="Permanent link">&para;</a></h3>
-<p>Create dedicated service accounts for each tool that integrates with vCenter:</p>
-<table>
-<thead>
-<tr>
-<th>Tool type</th>
-<th>Recommended role</th>
-<th>Scope</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Backup (Veeam, Commvault)</td>
-<td>VMware Consolidated Backup User + custom snapshot/datastore privileges</td>
-<td>Datacenter or specific folders</td>
-</tr>
-<tr>
-<td>Monitoring (vROps, Zabbix)</td>
+<td>Monitoring</td>
 <td>Read Only</td>
-<td>vCenter root with propagation</td>
+<td>vCenter, with Propagate</td>
 </tr>
 <tr>
-<td>Automation (Terraform, Ansible)</td>
-<td>Custom role (minimum required privileges)</td>
-<td>Per-folder or per-cluster</td>
-</tr>
-<tr>
-<td>Replication (SRM, vSphere Replication)</td>
-<td>Custom SRM role (documented per product)</td>
+<td>Backup</td>
+<td>The role from the guide of the product</td>
 <td>Datacenter</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c"># PowerCLI — create a read-only monitoring service account permission</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nv">$vcUser</span>   <span class="p">=</span> <span class="s2">"CORP\svc-vsphere-monitor"</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nv">$role</span>     <span class="p">=</span> <span class="nb">Get-VIRole</span> <span class="s2">"ReadOnly"</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nv">$vcRoot</span>   <span class="p">=</span> <span class="nb">Get-Folder</span> <span class="n">-NoRecursion</span>   <span class="c"># the top folder of this vCenter</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="nb">New-VIPermission</span> <span class="n">-Entity</span> <span class="nv">$vcRoot</span> <span class="p">`</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>  <span class="n">-Principal</span> <span class="nv">$vcUser</span> <span class="n">-Role</span> <span class="nv">$role</span> <span class="n">-Propagate</span> <span class="nv">$true</span>
+<p>One folder for each environment, such as <em>Production</em>, <em>Test</em> and <em>DR</em>, keeps mistakes small.</p>
+<details class="info">
+<summary>PowerCLI: make a role and give it to a group</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">New-VIRole</span> <span class="n">-Name</span> <span class="s2">"AppTeam-VM-Operator"</span> <span class="n">-Privilege</span> <span class="p">(</span><span class="nb">Get-VIPrivilege</span> <span class="n">-Id</span> <span class="p">`</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">Interact</span><span class="p">.</span><span class="n">PowerOn</span><span class="p">,</span> <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">Interact</span><span class="p">.</span><span class="n">PowerOff</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">Interact</span><span class="p">.</span><span class="n">Reset</span><span class="p">,</span> <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">Interact</span><span class="p">.</span><span class="n">ConsoleInteract</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">State</span><span class="p">.</span><span class="n">CreateSnapshot</span><span class="p">,</span> <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">State</span><span class="p">.</span><span class="n">RemoveSnapshot</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  <span class="n">Global</span><span class="p">.</span><span class="n">CancelTask</span><span class="p">)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">New-VIPermission</span> <span class="n">-Entity</span> <span class="p">(</span><span class="nb">Get-Folder</span> <span class="s2">"Production-Apps"</span><span class="p">)</span> <span class="n">-Principal</span> <span class="s2">"CORP\appteam-ops"</span> <span class="p">`</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  <span class="n">-Role</span> <span class="p">(</span><span class="nb">Get-VIRole</span> <span class="s2">"AppTeam-VM-Operator"</span><span class="p">)</span> <span class="n">-Propagate</span> <span class="nv">$true</span>
 </code></pre></div>
-<p><strong>Service account hygiene:</strong></p>
-<ul>
-<li>Never use <code>administrator@vsphere.local</code> for automation — rotation is painful and disruption is total</li>
-<li>Document each service account's purpose, owning team, and rotation schedule in CMDB</li>
-<li>Set AD service accounts to not require interactive logon</li>
-<li>Review service account permissions quarterly</li>
-</ul>
-<hr />
-<h2 id="least-privilege-design-patterns">Least-Privilege Design Patterns<a class="headerlink" href="#least-privilege-design-patterns" title="Permanent link">&para;</a></h2>
-<h3 id="pattern-1-tiered-team-access">Pattern 1 — Tiered Team Access<a class="headerlink" href="#pattern-1-tiered-team-access" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Tier       | Principal              | Role                    | Object
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>-----------|------------------------|-------------------------|------------------
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>L3 vSphere | CORP\vsphere-l3        | Administrator           | Datacenter
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>L2 infra   | CORP\vsphere-l2        | Virtual Machine Power User | Cluster
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>L1 ops     | CORP\vsphere-l1        | Virtual Machine User    | Production Folder
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>App teams  | CORP\&lt;app-team&gt;        | Custom (power + console) | App Folder
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>Monitoring | CORP\svc-monitor       | Read Only               | vCenter root
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>Backup     | CORP\svc-backup        | Custom backup role      | Datacenter
-</code></pre></div>
-<h3 id="pattern-2-folder-per-environment-isolation">Pattern 2 — Folder-Per-Environment Isolation<a class="headerlink" href="#pattern-2-folder-per-environment-isolation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Datacenter: CORP-DC
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>  ├── Folder: PRODUCTION           → CORP\vsphere-prod-admins: Administrator
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>  │     ├── Folder: PROD-DATABASES → CORP\dba-team: Custom (power, console)
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>  │     └── Folder: PROD-APP       → CORP\app-team: Virtual Machine User
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>  ├── Folder: DR                   → CORP\vsphere-l3: Administrator
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>  └── Folder: DEV-TEST             → CORP\devops: Administrator
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>                                     (limited blast radius — no prod access)
-</code></pre></div>
-<h3 id="pattern-3-restricting-vm-configuration-changes">Pattern 3 — Restricting VM Configuration Changes<a class="headerlink" href="#pattern-3-restricting-vm-configuration-changes" title="Permanent link">&para;</a></h3>
-<p>Grant power operations without allowing configuration changes:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c"># Custom role: allow power ops + console, deny all config changes</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nv">$powerOnly</span> <span class="p">=</span> <span class="nb">New-VIRole</span> <span class="n">-Name</span> <span class="s2">"Power-Only"</span> <span class="p">`</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>  <span class="n">-Privilege</span> <span class="p">(</span><span class="nb">Get-VIPrivilege</span> <span class="n">-Id</span> <span class="p">`</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>    <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">Interact</span><span class="p">.</span><span class="n">PowerOn</span><span class="p">,</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>    <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">Interact</span><span class="p">.</span><span class="n">PowerOff</span><span class="p">,</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>    <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">Interact</span><span class="p">.</span><span class="n">Reset</span><span class="p">,</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>    <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">Interact</span><span class="p">.</span><span class="n">Suspend</span><span class="p">,</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>    <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">Interact</span><span class="p">.</span><span class="n">ConsoleInteract</span><span class="p">,</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>    <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">State</span><span class="p">.</span><span class="n">CreateSnapshot</span><span class="p">,</span>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>    <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">State</span><span class="p">.</span><span class="n">RemoveSnapshot</span><span class="p">,</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>    <span class="n">VirtualMachine</span><span class="p">.</span><span class="n">State</span><span class="p">.</span><span class="n">RevertToSnapshot</span><span class="p">,</span>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>    <span class="n">Global</span><span class="p">.</span><span class="n">CancelTask</span><span class="p">,</span>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>    <span class="n">System</span><span class="p">.</span><span class="n">Anonymous</span><span class="p">,</span>
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>    <span class="n">System</span><span class="p">.</span><span class="n">Read</span><span class="p">,</span>
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>    <span class="n">System</span><span class="p">.</span><span class="n">View</span><span class="p">)</span>
-</code></pre></div>
-<hr />
-<h2 id="auditing-and-compliance">Auditing and Compliance<a class="headerlink" href="#auditing-and-compliance" title="Permanent link">&para;</a></h2>
-<h3 id="event-log-permission-changes">Event Log — Permission Changes<a class="headerlink" href="#event-log-permission-changes" title="Permanent link">&para;</a></h3>
-<p>All permission changes are logged in the vCenter events database:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c"># Permission and role changes in the last 7 days</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nb">Get-VIEvent</span> <span class="n">-Start</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">7</span><span class="p">)</span> <span class="n">-MaxSamples</span> <span class="n">100000</span> <span class="p">|</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">GetType</span><span class="p">().</span><span class="n">Name</span> <span class="o">-match</span> <span class="s1">'^(Permission|Role)'</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>  <span class="nb">Sort-Object</span> <span class="n">CreatedTime</span> <span class="n">-Descending</span> <span class="p">|</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>  <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="n">UserName</span><span class="p">,</span> <span class="n">FullFormattedMessage</span>
-</code></pre></div>
-<p>This can take a while on a busy vCenter. If you get exactly 100,000 events back before filtering, look at a shorter period. <strong>vCenter deletes old events</strong>, so send them to a log server if you need to keep them.</p>
-<h3 id="quarterly-permission-audit-checklist">Quarterly Permission Audit Checklist<a class="headerlink" href="#quarterly-permission-audit-checklist" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>[ ] No individual user accounts with Administrator role (must be AD groups)
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>[ ] administrator@vsphere.local has no non-emergency active sessions
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>[ ] All service accounts have minimum required privileges documented
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>[ ] Solution user certificates expire &gt; 60 days out
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>[ ] No permissions set directly on VMs (must be on folders)
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>[ ] Global permissions list reviewed — no unexpected principals
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>[ ] Identity sources use LDAPS (not plain LDAP)
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>[ ] SSO lockout policy is enabled (max failures ≤ 5)
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>[ ] vCenter SSL certificate expires &gt; 90 days out
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>[ ] Inactive user accounts (no login &gt; 90 days) removed from vsphere.local
-</code></pre></div>
-<hr />
-<h2 id="quick-reference-key-facts">Quick Reference — Key Facts<a class="headerlink" href="#quick-reference-key-facts" title="Permanent link">&para;</a></h2>
+</details>
+<details class="info">
+<summary>What the groups of privileges mean</summary>
 <table>
 <thead>
 <tr>
-<th>Topic</th>
-<th>Key fact</th>
+<th>Starts with</th>
+<th>Allows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>SSO default domain</td>
-<td><code>vsphere.local</code></td>
+<td><code>VirtualMachine.Interact</code></td>
+<td>Power, console, USB</td>
 </tr>
 <tr>
-<td>Break-glass account</td>
-<td><code>administrator@vsphere.local</code> — never for daily use</td>
+<td><code>VirtualMachine.Config</code></td>
+<td>Disks, CPU, memory, name</td>
 </tr>
 <tr>
-<td>Which permission applies</td>
-<td>The closest object wins. On the same object, user beats group, and groups are added together</td>
+<td><code>VirtualMachine.Inventory</code></td>
+<td>Create, register, delete, move</td>
 </tr>
 <tr>
-<td>Hiding an object</td>
-<td>Assign <code>No Access</code> directly on it, then test it. It isn't an absolute block</td>
+<td><code>VirtualMachine.Provisioning</code></td>
+<td>Clone, templates, export</td>
 </tr>
 <tr>
-<td>Global permission storage</td>
-<td>SSO directory (not vCenter DB)</td>
+<td><code>VirtualMachine.State</code></td>
+<td>Snapshots</td>
 </tr>
 <tr>
-<td>Solution user auth method</td>
-<td>X.509 certificates</td>
+<td><code>Host.Config</code></td>
+<td>Network, storage and settings of a host</td>
 </tr>
 <tr>
-<td>Certificate lifetime</td>
-<td>It varies, so check the real dates</td>
+<td><code>Datastore</code></td>
+<td>Browse files, use space</td>
 </tr>
 <tr>
-<td>Propagate to children</td>
-<td>You choose it for each permission, so check it every time</td>
+<td><code>Resource</code></td>
+<td>Pools, vMotion</td>
 </tr>
 <tr>
-<td>Best scope for permissions</td>
-<td>Folder or higher — never individual VM</td>
-</tr>
-<tr>
-<td>AD group vs user account</td>
-<td>Always AD groups for operational accounts</td>
+<td><code>Sessions</code></td>
+<td>Act as someone else. Almost never give this</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="related-pages">Related Pages<a class="headerlink" href="#related-pages" title="Permanent link">&para;</a></h2>
+</details>
+<h2 id="global-permissions">Global Permissions<a class="headerlink" href="#global-permissions" title="Permanent link">&para;</a></h2>
+<p>They work in <strong>every</strong> linked vCenter, and also for tags and content libraries: <strong>Administration → Access Control → Global Permissions</strong>.</p>
 <ul>
-<li><a href="../vsphere-security/">vSphere Security — Encryption, Identity, and VM Hardening</a></li>
-<li><a href="../cluster-services/">Cluster Services — DRS, HA, and vSAN</a></li>
-<li><a href="../vsphere-lifecycle/">vSphere Lifecycle Management</a></li>
+<li>Use very few. One mistake counts everywhere</li>
+<li>Without <strong>Propagate</strong>, they give no access to the inventory</li>
+<li>A permission on an object beats the global one</li>
+</ul>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/vsphere-permissions-and-user-management-tasks/global-permissions.html">Global permissions</a>.</p>
+<h2 id="where-do-users-come-from">Where Do Users Come From?<a class="headerlink" href="#where-do-users-come-from" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Use it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Federation</strong> (Entra ID, Okta, AD FS, PingFederate)</td>
+<td><strong>Yes.</strong> Best for a second factor: <a href="../vsphere-security/#identity-federation">how</a></td>
+</tr>
+<tr>
+<td><strong>Active Directory over LDAPS</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>OpenLDAP</td>
+<td>For other directories</td>
+</tr>
+<tr>
+<td>Integrated Windows Authentication</td>
+<td><strong>No.</strong> Deprecated since 8.0. Plan to leave it</td>
+</tr>
+<tr>
+<td><code>vsphere.local</code></td>
+<td>Only emergencies, and vCenter itself</td>
+</tr>
+</tbody>
+</table>
+<p>For the account that connects to AD: read-only, LDAPS on port 636, and a <strong>reminder before its password ends</strong>. After that day, nobody from AD can sign in. Watch the certificate of the domain controllers too.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># On vCenter, as root. ldap:// is not encrypted, ldaps:// is</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>/opt/vmware/bin/sso-config.sh<span class="w"> </span>-get_identity_sources
+</code></pre></div>
+<p><strong>Accounts in <code>vsphere.local</code>:</strong> the password ends after 90 days. After 5 wrong tries in 3 minutes, the account is locked for 5 minutes. These are the defaults: <strong>Administration → Single Sign On → Configuration → Local Accounts</strong>.</p>
+<h2 id="accounts-for-programs">Accounts for Programs<a class="headerlink" href="#accounts-for-programs" title="Permanent link">&para;</a></h2>
+<ul>
+<li>One account for each program, and <strong>never</strong> <code>administrator@vsphere.local</code></li>
+<li>Write down what it's for, who owns it, and when the password changes</li>
+<li>No normal sign-in to Windows with it</li>
+</ul>
+<p><strong>Solution users</strong> are different: vCenter's own services use them, with certificates. Don't change or delete them. If their certificates end, vCenter stops working.</p>
+<details class="info">
+<summary>See the solution users and the end of a certificate</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>/usr/lib/vmware-vmafd/bin/dir-cli<span class="w"> </span>service<span class="w"> </span>list
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>entry<span class="w"> </span>getcert<span class="w"> </span>--store<span class="w"> </span>vpxd<span class="w"> </span>--alias<span class="w"> </span>vpxd<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
+</code></pre></div>
+<p>Repeat the second one with <code>machine</code>, <code>vpxd-extension</code>, <code>vsphere-webclient</code> and <code>wcp</code>. To replace them: <a href="../certificate-chain/">Certificate Chain</a>.</p>
+</details>
+<h2 id="check-every-three-months">Check Every Three Months<a class="headerlink" href="#check-every-three-months" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Only groups have rights, and no single people</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No rights directly on machines</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You know every entry in <em>Global Permissions</em></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Nobody uses <code>administrator@vsphere.local</code> every day</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All sources use <code>ldaps://</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Old accounts in <code>vsphere.local</code> are gone</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Certificates are good for 90 more days</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Who changed rights or roles in the last 7 days?</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-VIEvent</span> <span class="n">-Start</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">7</span><span class="p">)</span> <span class="n">-MaxSamples</span> <span class="n">100000</span> <span class="p">|</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">GetType</span><span class="p">().</span><span class="n">Name</span> <span class="o">-match</span> <span class="s1">'^(Permission|Role)'</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="n">UserName</span><span class="p">,</span> <span class="n">FullFormattedMessage</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c"># All roles with their privileges, to compare with last time</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">Get-VIRole</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nv">$r</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">;</span> <span class="nv">$r</span><span class="p">.</span><span class="n">PrivilegeList</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  <span class="no">[PSCustomObject]</span><span class="p">@{</span> <span class="n">Role</span> <span class="p">=</span> <span class="nv">$r</span><span class="p">.</span><span class="n">Name</span><span class="p">;</span> <span class="n">Privilege</span> <span class="p">=</span> <span class="nv">$_</span> <span class="p">}</span> <span class="p">}</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  <span class="nb">Export-Csv</span> <span class="n">-Path</span> <span class="s2">"vsphere-roles.csv"</span> <span class="n">-NoTypeInformation</span>
+</code></pre></div>
+<p>vCenter deletes old events, so send them to a log server.</p>
+<h2 id="common-mistakes">Common Mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rights on vCenter itself, with <em>Propagate</em></td>
+<td>The group gets everything</td>
+</tr>
+<tr>
+<td>Removing <em>No Access</em></td>
+<td>The rights from above come back</td>
+</tr>
+<tr>
+<td>Moving a machine to another folder</td>
+<td>It gets the rights of the new folder</td>
+</tr>
+<tr>
+<td>Rights on single machines</td>
+<td>New machines don't have them, and nobody finds them again</td>
+</tr>
+</tbody>
+</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../vsphere-security/">vSphere Security</a></li>
+<li><a href="../../products/vcenter/security/access-control/">vCenter — Access Control</a></li>
+<li><a href="../certificate-chain/">Certificate Chain</a></li>
 </ul>
 
 
@@ -8765,7 +8525,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 02:59:52 UTC"><span class="timeago" datetime="2027-01-02T02:59:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 02:59:52 UTC">2027-01-02</span>
   </span>
 
     
