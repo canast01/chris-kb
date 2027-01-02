@@ -1,209 +1,141 @@
 ---
 tags:
   - security
-description: "This policy defines mandatory retention periods, storage tier assignments, and deletion procedures for all data types across the enterprise."
+description: "A simple template for a data retention policy: how long to keep what, when to stop deleting, how logs disappear too early, and how to erase media."
 ---
 # Data Retention Policy
 
 <div class="kb-summary">
-This policy defines mandatory retention periods, storage tier assignments, and deletion procedures for all data types across the enterprise. Retention decisions are driven by business need, legal obligation, and regulatory requirement — not storage cost alone.
+How long do we keep which data, and who may delete it? A template to fill in.
+
+*Applies to: any company. This is not legal advice: your legal team decides the times*
 </div>
 
----
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "Time is over"
+b: "Legal hold?"
+c: "Owner says yes,\nin writing?"
+e: "Delete, and\nkeep proof"
+k: "Keep it"
+a -> b
+b -> c: "no"
+c -> e: "yes"
+b -> k: "yes, or not sure"
+c -> k: "no"
+```
+!!! danger "Not sure? Don't delete"
+    Deleted data doesn't come back. Backups, copies and archives count too.
 
 ## Before you begin
 
-- **Access:** an administrator account for the system that you change
-- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
-- **Test:** try it on one test system first, and get approval for the real one
+- **Who decides:** legal and compliance decide the times. IT only carries them out
+- **Access:** an account that may change the settings
+- **Way back:** save the old settings. **A shorter time deletes data, often at once**
 
----
+## Fill In This Table
 
-## Data Lifecycle Overview
+| Data | Keep for | Who decides | Where |
+|---|---|---|---|
+| Security logs | ___ | security, legal | SIEM |
+| Contracts, invoices | ___ | finance, legal | |
+| Personnel files | ___ | HR, legal | |
+| E-mail | ___ | legal | |
+| Backups | ___ | IT, legal | backup system |
 
-```d2
-direction: down
+The right times depend on your country and your business. We don't suggest any here.
 
-review: "Data is due for a retention review" {shape: rectangle}
-hold: "Could a legal hold or investigation apply?" {shape: diamond}
-keep: "Don't delete it\nAsk the legal team and record their answer" {shape: rectangle}
-period: "Has every required retention period ended?" {shape: diamond}
-retain: "Keep it and set the next review date" {shape: rectangle}
-approve: "Have the data owner and records team\napproved deletion in writing?" {shape: diamond}
-plan: "Follow your organization's approved deletion process" {shape: rectangle}
+**Two rules that always help:**
 
-review -> hold
-hold -> keep: "Yes or not sure"
-hold -> period: "No"
-period -> retain: "No or not sure"
-period -> approve: "Yes"
-approve -> retain: "No"
-approve -> plan: "Yes"
-```
+- **Not longer than needed.** For personal data, laws such as GDPR can demand that you delete it
+- **A backup isn't an archive.** It's for getting systems back, not for searching after ten years
 
-*This is a general safety rule. Follow your legal and records teams' requirements. **If you aren't sure, don't delete the data.** Remember that backups, copies and archives can be covered by a legal hold too.*
+## Legal Hold
 
+A lawsuit or an investigation can mean that **nothing** may be deleted, even if its time is over.
 
----
+1. Legal tells you in writing: who, which data, from when to when
+2. Stop **every** automatic deletion for it: e-mail, files, logs, backups, snapshots
+3. Write down what you stopped, where and when
+4. Only legal ends it. Then the normal times count again
 
-## Log Retention Implementation
+**Microsoft 365:** use a hold in *Microsoft Purview eDiscovery*. Legal and the Microsoft 365 team do this together.
 
-### SIEM — Splunk Index Retention
+!!! warning "Immutable backups aren't a legal hold"
+    *Immutable* only means: can't be deleted **until a certain day**. After that, the normal deletion goes on. An older version of this page mixed this up. Ask your backup team how to keep these backups longer, for example as an export to another place.
+
+## Logs Can Disappear Too Early
+
+**Splunk** deletes old data when **one of two** limits is reached: the time **or the size**. The size limit is 500,000 MB per index if you don't set it. So "keep for 2 years" can end after a few weeks.
 
 ```ini
-# /opt/splunk/etc/system/local/indexes.conf
-
 [security_logs]
 homePath   = $SPLUNK_DB/security_logs/db
 coldPath   = $SPLUNK_DB/security_logs/colddb
 thawedPath = $SPLUNK_DB/security_logs/thaweddb
-frozenTimePeriodInSecs = 63072000   # 2 years = 730 days online
-coldToFrozenDir = /mnt/archive/splunk/security_logs  # cold storage path
-maxDataSize = auto_high_volume
-
-[audit_logs]
-homePath   = $SPLUNK_DB/audit_logs/db
-coldPath   = $SPLUNK_DB/audit_logs/colddb
-thawedPath = $SPLUNK_DB/audit_logs/thaweddb
-frozenTimePeriodInSecs = 157680000  # 5 years archive
-coldToFrozenDir = /mnt/archive/splunk/audit_logs
+# 2 years, in seconds
+frozenTimePeriodInSecs = 63072000
+# Work this out: MB per day x 730 days, and some extra
+maxTotalDataSizeMB = <size-in-MB>
+# Without this line, old data is deleted. With it, it's moved here
+coldToFrozenDir = <archive-folder>
 ```
 
-### Windows Event Log Forwarding and Retention
+Nobody cleans up the archive folder for you. Its data needs an end date too. Source: [Splunk](https://help.splunk.com/en/splunk-enterprise/administer/manage-indexers-and-indexer-clusters/10.4/back-up-and-archive-your-indexes/set-a-retirement-and-archiving-policy).
 
-```powershell
-# Set Windows Event Log max size and retention policy on source systems via GPO
-# GPO Path: Computer Configuration > Policies > Windows Settings > Security Settings > Event Log
+**Windows and Linux** only keep logs for a short time on the computer itself. Send them to a central place: [Log Retention](../../operations/log-retention/index.md).
 
-# Or via PowerShell on individual hosts:
-Limit-EventLog -LogName Security -MaximumSize 1GB -OverflowAction OverwriteOlder
-Limit-EventLog -LogName System   -MaximumSize 512MB -OverflowAction OverwriteOlder
-Limit-EventLog -LogName Application -MaximumSize 512MB -OverflowAction OverwriteOlder
+**Test it:** once a quarter, search for the **oldest** entry. Is it as old as your policy says?
 
-# Enable Windows Event Forwarding subscription (run on collector)
-wecutil cs "C:\WEF\SecurityEventsSubscription.xml"
-wecutil rs SecurityEvents
-```
+## Delete Safely
 
-Windows Event Logs forwarded to SIEM are retained per SIEM policy (1 year online, archive thereafter). Local logs are a buffer only — do not rely on local retention for compliance.
+1. No legal hold. Look it up, don't guess
+2. The data owner says yes, in writing
+3. Look for copies: snapshots, replicas, backups, archives, test systems
+4. A second person checks the name or serial number
+5. Delete, and keep the proof
 
-### Linux Syslog Retention (rsyslog + logrotate)
+## Erase Disks and Tapes
 
-```bash
-# /etc/logrotate.d/syslog
-/var/log/syslog {
-    daily
-    rotate 365
-    compress
-    delaycompress
-    missingok
-    notifempty
-    postrotate
-        /usr/lib/rsyslog/rsyslog-rotate
-    endscript
-}
-```
+The guide for this is **NIST SP 800-88 Revision 2**, from September 2025. Revision 1 is withdrawn.
 
-Remote forwarding to SIEM is required; local rotation is a buffer for connectivity loss.
-
----
-
-## Legal Hold Process
-
-Legal hold suspends normal retention and deletion for data relevant to litigation, investigation, or regulatory inquiry.
-
-### Legal Hold Procedure
-
-1. **Initiation** — Legal or Compliance team issues a Legal Hold Notice identifying custodians, date range, and data types in scope.
-2. **CMDB tag applied** — All affected data assets tagged `legal-hold: true` in the CMDB.
-3. **Technical hold applied**:
-   - Microsoft Purview: eDiscovery hold placed on mailboxes and SharePoint sites.
-   - Veeam: retention lock enabled on relevant restore points via Immutable Backup Repository flag.
-   - Commvault: hold flag applied to affected subclients — deletion jobs blocked.
-4. **DBA / Sysadmin confirmation** — Custodians confirm hold applied and sign acknowledgement.
-5. **Hold register updated** — Entry created in GRC system: matter reference, custodians, data scope, hold date.
-6. **Hold release** — Legal team issues release notice. Holds released within 5 business days. Normal retention resumes; data that has passed its retention date is queued for deletion.
-
-```powershell
-# Microsoft Purview — place eDiscovery hold on mailbox and SharePoint
-Connect-IPPSSession -UserPrincipalName admin@corp.onmicrosoft.com
-
-New-CaseHoldPolicy -Name "Hold-LitigationMatter-2026-001" `
-    -Case "Litigation-2026-001" `
-    -ExchangeLocation "john.doe@corp.com" `
-    -SharePointLocation "https://corp.sharepoint.com/sites/Finance"
-
-New-CaseHoldRule -Name "Hold-Rule-2026-001" `
-    -Policy "Hold-LitigationMatter-2026-001" `
-    -ContentMatchQuery "subject:ProjectAlpha AND date>=2025-01-01"
-```
-
----
-
-## Secure Data Deletion Procedure
-
-Deletion must follow NIST SP 800-88 Rev. 1 guidelines.
-
-| Media Type | Method | Standard | Notes |
-|---|---|---|---|
-| Magnetic HDD (spinning) | Overwrite (1-pass) then degauss | NIST 800-88 Clear + Purge | Use DBAN or blancco for overwrite |
-| SSD / NVMe (ATA Secure Erase) | ATA Secure Erase command | NIST 800-88 Purge | `hdparm --security-erase` or vendor tool |
-| SAN LUN | The method the vendor confirms for your exact array | Your security team's rules | **Writing zeros to a LUN doesn't prove that every copy is gone.** Check snapshots and replicas too |
-| Tape (LTO) | Degauss + physical destruction | NIST 800-88 Destroy | Third-party destruction with certificate |
-| Cloud object storage (S3, Azure Blob) | API delete + bucket crypto-key deletion (if BYOK) | CSP policy + key destruction | Confirm with CSP data destruction certificate |
-| Paper / printed records | Cross-cut shredding (DIN 66399 P-4 minimum) | GDPR Art. 5 | Witnessed shredding for Restricted data |
-
-### PowerMax — Wipe Data Safely
-
-**Don't use the old `secure_erase` example.** It isn't in Dell's 10.5 array guide, and wiping the
-wrong volume **can't be undone**. Erasing one volume may also not be the same as destroying a
-drive's key.
-
-1. Check for legal holds, and get approval from the data owner and your security team.
-2. Match the **array, device ID and WWN**. Check hosts, snapshots, replication and backups,
-   and have a second person check them too.
-3. Ask Dell which method meets your rules for your exact array. Keep proof of the result.
-
-!!! danger "PowerMax command removed"
-    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
-    the [PowerMax safety steps](../../../storage/products/dell/powermax/operations/procedures.md#before-any-powermax-change)
-    and Dell's guide for your version** instead.
-
----
-
-## Retention Compliance Monitoring
-
-```powershell
-# Weekly check: Veeam jobs with restore points older than policy allows
-$backups = Get-VBRBackup
-foreach ($backup in $backups) {
-    $oldPoints = @(Get-VBRRestorePoint -Backup $backup | Where-Object {
-        $_.CreationTime -lt (Get-Date).AddDays(-365)
-    })
-    if ($oldPoints.Count) {
-        Write-Warning "Backup '$($backup.Name)' has $($oldPoints.Count) restore points older than 1 year — review retention policy"
-    }
-}
-```
-
-```bash
-# Check for files on archive NFS share older than retention limit
-# Example: flag files in audit archive older than 6 years
-find /mnt/archive/audit_logs -type f -mtime +2190 -exec ls -lh {} \; > /tmp/expired_audit_files.txt
-wc -l /tmp/expired_audit_files.txt
-```
-
----
-
-## Exceptions and Escalation
-
-Retention exceptions require formal approval before they are implemented.
-
-| Scenario | Approver | Documentation Required |
+| Level | Means | Afterwards |
 |---|---|---|
-| Extended retention beyond policy (business request) | Data Owner + CISO | Written business justification, risk acknowledgement |
-| Early deletion before retention period (e.g., data minimisation exercise) | Legal + Data Owner | Legal sign-off confirming no litigation risk, no hold in place |
-| Legal hold extension | Legal team | Updated hold notice with revised release date |
-| Deletion of data subject to active legal hold | Not permitted | Must escalate to Legal — do not proceed |
+| **Clear** | written over once, with normal commands | can be used again |
+| **Purge** | the special erase of the drive, or its key destroyed | normally can be used again |
+| **Destroy** | shredded, melted or burned | gone |
 
-All exceptions are logged in the GRC system with approver name, date, and justification. Exceptions are reviewed at the quarterly governance meeting.
+- **Once is enough.** Writing over it 3 or 7 times is an old rule
+- **SSD and NVMe:** writing zeros doesn't reach every cell. Use the erase function of the maker
+- **A strong magnet (degaussing)** doesn't work on SSDs, and for NIST it isn't *Destroy*
+- **One LUN on a storage system:** ask the maker. Zeros don't prove that every copy is gone. PowerMax: [read this first](../../../storage/products/dell/powermax/operations/procedures.md#before-any-powermax-change)
+- **Cloud:** you can't touch the disk. Delete the data **and** the key, if the key is yours
+- **Another company does it:** ask for a certificate with the **serial numbers**
+
+Source: [NIST SP 800-88 Rev. 2](https://csrc.nist.gov/pubs/sp/800/88/r2/final).
+
+## Exceptions
+
+| What | Who must agree |
+|---|---|
+| Keep longer | data owner and security |
+| Delete earlier | data owner **and** legal |
+| Delete during a legal hold | **nobody can allow this.** Ask legal |
+
+Write down who, when, why, and until when.
+
+## Verify
+
+- Every line in the table has a time and a name
+- The oldest log entry is as old as the policy says
+- A list shows all legal holds, and somebody checks it every quarter
+
+## See also
+
+- [Data Classification](../data-classification/index.md)
+- [Data Governance](../data-governance/index.md)
+- [Log Retention](../../operations/log-retention/index.md)

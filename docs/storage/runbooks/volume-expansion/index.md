@@ -2,175 +2,177 @@
 tags:
   - storage
   - operations
-description: "How to expand a storage volume, with the approval, capacity check and impact to consider first."
+description: "Make a disk bigger without downtime: grow it on the storage, let the host see it, then grow the partition and file system on Linux, Windows or VMware."
 ---
 # Storage Volume Expansion Runbook
 
 <div class="kb-summary">
-How to expand a storage volume, with the approval, capacity check and impact to consider first.
+Make a disk bigger, from the storage up to the file system. In the right order it works without downtime.
+
+*Applies to: Linux, Windows Server and VMware vSphere, with any block storage*
 </div>
 
-| Field | Value |
-|---|---|
-| Risk | Medium |
-| Approval | Change ticket required; confirm array pool capacity before expanding |
-| Estimated time | 20–40 minutes |
-| Impact | No downtime for online expansion; brief I/O pause during partition resize on some platforms |
-
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-plan: "Check the exact volume, host and free space\nGet approval" {shape: rectangle}
-safe: "Is there a tested backup, and have you checked\nreplication, snapshots and clusters?" {shape: diamond}
-help: "Don't expand it\nGet help from the storage team" {shape: rectangle}
-grow: "Expand the storage with the vendor's guide" {shape: rectangle}
-host: "Rescan on the host\nCheck that it's the right disk and size" {shape: rectangle}
-right: "Is everything correct?" {shape: diamond}
-fs: "Expand the partition and file system\nChoose the steps for your system" {shape: rectangle}
-check: "Have the data owner check the data" {shape: rectangle}
-stop: "Stop. Don't shrink anything\nProtect the data and get help" {shape: rectangle}
-
-plan -> safe
-safe -> help: "No or not sure"
-safe -> grow: "Yes"
-grow -> host -> right
-right -> stop: "No or not sure"
-right -> fs: "Yes"
-fs -> check
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "1. Storage:\nmake the LUN bigger"
+b: "2. Host:\nsee the new size"
+c: "3. Partition or LVM,\nif there is one"
+e: "4. File system\nor datastore"
+a -> b -> c -> e
 ```
+!!! danger "There is no way back"
+    You can make a LUN bigger, but **not smaller again** without losing data. So check the disk and the size twice.
 
-*This is a general safety rule, not a vendor procedure.*
+## Before you begin
 
-## Process Flow
+- [ ] Change is approved
+- [ ] A backup exists, and somebody has **tested** a restore
+- [ ] The storage pool has enough free space, also for snapshots
+- [ ] **The right disk:** serial number or WWN is the same on the host and on the storage
+- [ ] All paths are healthy
+- [ ] **Replicated or in a cluster?** Read the storage guide first. Often both sides must grow, in a fixed order
+- [ ] VMware: the virtual machine has **no snapshot**
 
-**Dell PowerMax (Solutions Enabler):**
-!!! danger "PowerMax command removed"
-    It could delete, overwrite or wipe data, or stop a host from reaching its storage. **Use
-    the [PowerMax safety steps](../../products/dell/powermax/operations/procedures.md#before-any-powermax-change)
-    and Dell's guide for your version** instead.
+Write down the sizes now:
 
-**Dell Unity:**
-
-!!! danger "Unity expansion command removed"
-    Its path isn't in Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19, September 2026). Other versions weren't checked. **Don't unmap the LUN from hosts to clear an error**, because that can cut them off. Check the exact LUN, free space, and any replication or snapshots. Make sure there's a tested backup, then use Unisphere or Dell's guide for your version. The safety advice is general guidance, not a Dell procedure.
-
-## Step 2 — Rescan Storage on the Host
-
-**Linux:**
 ```bash
-# Rescan all SCSI hosts
-for host in /sys/class/scsi_host/host*/; do
-    echo "- - -" > "${host}scan"
-done
-
-# Or target specific HBA
-echo 1 > /sys/class/scsi_device/<H:B:T:L>/device/rescan
-
-# Refresh multipath and confirm new size
-multipathd reconfigure
-multipath -ll
+# Linux
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT,WWN
+df -hT
+sudo multipath -ll
 ```
 
-**Windows:**
 ```powershell
-Update-HostStorageCache
-Get-Disk | Where-Object { $_.OperationalStatus -eq 'Online' } | Select Number, Size
+# Windows
+Get-Disk | Select-Object Number, FriendlyName, SerialNumber, UniqueId, Size
+Get-Partition | Select-Object DiskNumber, PartitionNumber, DriveLetter, Size
 ```
 
-## Step 3a — Resize Partition
+## 1. Make the LUN Bigger
 
-**Linux (if using a raw partition, not LVM):**
+Use the guide of your storage:
+
+- [NetApp ONTAP](../../products/netapp/ontap/operations/procedures.md)
+- [Dell Unity](../../products/dell/unity/operations/procedures.md)
+- [Dell PowerMax: read this first](../../products/dell/powermax/operations/procedures.md#before-any-powermax-change)
+- [Pure FlashArray](../../products/pure/flasharray/operations/procedures.md)
+
+**Never unmap the LUN** from the host to get rid of an error. The host loses its disk.
+
+## 2. Let the Host See It
+
+=== "Linux"
+
+    Every disk has several **paths**, such as `sdb` and `sdc`. **Each one** must be read again:
+
+    ```bash
+    # Which paths belong to the disk?
+    sudo multipath -ll <mpath-name>
+    # Repeat for every path in the list
+    echo 1 | sudo tee /sys/block/<sdX>/device/rescan
+    # Do all paths show the new size?
+    lsblk /dev/<sdX>
+    # Only then
+    sudo multipathd resize map <mpath-name>
+    sudo multipath -ll <mpath-name>
+    ```
+
+    One path still shows the old size? **Stop**, and find out why. Source: [Red Hat](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/storage-resizing_an_online_multipath_device)
+
+    !!! note "The old version of this page used another command"
+        Writing `- - -` into `scan` looks for **new** disks. It doesn't make a known disk bigger.
+
+=== "Windows"
+
+    ```powershell
+    Update-HostStorageCache
+    Get-Disk -Number <n> | Select-Object Number, SerialNumber, Size, LargestFreeExtent
+    ```
+
+=== "VMware"
+
+    Right-click the **cluster** → *Storage* → *Rescan Storage*. All hosts that use the datastore must see the new size **before** you go on.
+
+## 3. and 4. Linux
+
+First look what is on the disk: `lsblk /dev/mapper/<mpath-name>`
+
+**LVM directly on the disk** (most common):
+
 ```bash
-# Identify device
-lsblk
-
-# Resize partition (parted)
-parted /dev/<device> resizepart <part_number> 100%
-
-# Inform kernel of change
-partprobe /dev/<device>
+sudo pvresize /dev/mapper/<mpath-name>
+sudo vgs
+# Example: 50 GB more. -r also grows the file system
+sudo lvextend -r -L +50G /dev/<vg>/<lv>
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Partition /dev/<device><part_number> is mounted.` | **Stop.** Check its size, WWN or serial number, mounts, LVM and multipath, and ask its owner. Make sure you have a tested backup. Check that the file system and tools support resizing **while it's mounted**. If not, get approved downtime before you unmount anything. Don't use `resize2fs` on XFS. |
+**LVM or a file system on a partition:** the partition comes first. On a normal disk, such as in a virtual machine:
 
-**Windows:**
+```bash
+# Shows only what it would do
+sudo growpart --dry-run /dev/<sdX> <number>
+sudo growpart /dev/<sdX> <number>
+```
+
+After that `pvresize` with LVM, or the file system without LVM.
+
+**No LVM:** grow the file system while it's mounted:
+
+| File system | Command |
+|---|---|
+| XFS | `sudo xfs_growfs <mount-point>` |
+| ext4 | `sudo resize2fs <device>` |
+
+## 3. and 4. Windows
+
 ```powershell
-$disk = Get-Disk -Number <n>
-$part = Get-Partition -DiskNumber $disk.Number -PartitionNumber <pn>
-$maxSize = ($part | Get-PartitionSupportedSize).SizeMax
-Resize-Partition -DiskNumber $disk.Number -PartitionNumber $part.PartitionNumber -Size $maxSize
+$p = Get-Partition -DriveLetter <letter>
+$max = ($p | Get-PartitionSupportedSize).SizeMax
+# Is this what you expect, in GB?
+$max / 1GB
+$p | Resize-Partition -Size $max
 ```
 
-## Step 3b — Resize Filesystem / LV
+*No free space*, but the disk is bigger? The free space must be **directly behind** the partition. Often a recovery partition is in between. **Don't just delete it.** Ask the Windows team.
 
-**Linux — LVM (most common):**
-```bash
-# Resize physical volume
-pvresize /dev/mapper/<mpathX>
+## 3. and 4. VMware Datastore
 
-# Extend logical volume to use all free space
-lvextend -l +100%FREE /dev/<vg>/<lv>
+1. Right-click the datastore → **Increase Datastore Capacity**
+2. Choose the device where **Expandable** says **Yes**
+3. Choose **Use free space to expand the datastore**
 
-# Resize filesystem (online, no unmount needed)
-resize2fs /dev/<vg>/<lv>       # ext4
-xfs_growfs /mount/point         # xfs (use mountpoint, not device)
-```
+!!! danger "Never choose *Use all available partitions*"
+    It formats the disk again, and **everything on it is gone**. Source: [Broadcom](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-storage/working-with-datastores-in-vsphere-storage-environment/managing-vsphere-vmfs-datastores/increase-capacity-of-vsphere-vmfs-datastore.html)
 
-**Linux — no LVM:**
-```bash
-resize2fs /dev/<device><part>   # ext4
-xfs_growfs /mount/point          # xfs
-```
+*Expandable: No* means that the host doesn't see the new size yet. Go back to step 2.
 
-## Step 4 — Validate
+**Only one virtual machine needs more?** Then you don't need a bigger LUN. *Edit Settings* → make its disk bigger, and do *3. and 4.* inside the machine.
 
-```bash
-df -h                    # confirm new filesystem size
-lsblk                    # confirm partition layout
-multipath -ll            # confirm all paths still healthy
-```
+## It Doesn't Work
 
-Write a test file to confirm the new space is accessible:
-```bash
-dd if=/dev/zero of=/mount/point/test.tmp bs=1M count=1024 oflag=direct && rm /mount/point/test.tmp
-```
+| You see | Do |
+|---|---|
+| Old size on the host | read **every** path again, then `multipathd resize` |
+| `pvresize` changes nothing | LVM is on a partition. Grow that first |
+| `lvextend`: not enough free space | `pvresize` was forgotten |
+| `xfs_growfs`: not a mounted file system | use the mount point, not the device |
+| Errors in the log, or read-only | **Stop. Change nothing.** Call the storage team |
 
-## Rollback
+!!! warning "Repair tools only on an unmounted disk"
+    `fsck` is for ext4. XFS needs `xfs_repair`. Both can make things worse, so make a copy first, and get help.
 
-Online expansion of a LUN/partition/filesystem is **not reversible** without a rebuild. If something goes wrong:
+## Verify
 
-1. Do not attempt to shrink — this risks data corruption
-2. If partition resize failed mid-way, run `fsck` before mounting
-3. If the filesystem is corrupt after resize, restore from backup
-
-## Common Issues
-
-| Issue | Check | Action |
-|---|---|---|
-| Rescan shows old size | Multipath not refreshed | Run `multipathd reconfigure` then re-check |
-| `pvresize` shows no change | Device path wrong | Verify `/dev/mapper/` path with `multipath -ll` |
-| `lvextend` fails — no free space | PV size not updated | Run `pvresize` first |
-| XFS won't grow | Mounted read-only | Remount read-write; XFS requires online mount to grow |
-| Windows disk shows unallocated space | Partition not extended | Use `Resize-Partition` |
-
-## Checklist
-
-- [ ] Array pool capacity confirmed sufficient
-- [ ] Host multipath healthy (all paths)
-- [ ] LUN expanded on array
-- [ ] Host rescan completed
-- [ ] Host sees new raw size
-- [ ] Partition resized (if applicable)
-- [ ] LV extended (if LVM)
-- [ ] Filesystem grown
-- [ ] `df -h` shows new capacity
-- [ ] Test write successful
-- [ ] CMDB / capacity tracking updated
-- [ ] Change ticket closed
+- [ ] Right size on the storage, the host and in the file system (`df -h`)
+- [ ] All paths are healthy
+- [ ] The application owner says that everything works
+- [ ] The next backup and the replication are fine
 
 ## See also
 
 - [Storage Runbooks](../index.md)
+- [iSCSI sessions](../../../networking/protocols/iscsi/sessions/index.md)

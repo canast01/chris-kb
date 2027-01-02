@@ -2,208 +2,158 @@
 tags:
   - architecture
   - security
-description: "CyberArk integrates with AD, MFA, ticketing, VMware, Linux, and automation tooling to enforce privileged access controls across all platforms."
+description: "Connect CyberArk (Idira) PAM with Active Directory, MFA, a SIEM, VMware, Linux, Ansible and Terraform: which part does it, and where to set it up."
 ---
 # CyberArk — Integrations
 
 <div class="kb-summary">
-CyberArk integrates with AD, MFA, ticketing, VMware, Linux, and automation tooling to enforce privileged access controls across all platforms. AD group membership drives safe entitlements without requiring manual PVWA user management.
+What can CyberArk connect to, and which of its parts does the work?
 
-*Applies to: CyberArk PAM*
+*Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x*
 </div>
 
----
-
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+ad: "Active Directory,\nMFA"
+v: "Vault"
+s: "SIEM"
+c: "CPM and PSM"
+t: "Servers, VMware,\nnetwork devices"
+a: "Ansible, scripts"
+p: "Central Credential\nProvider"
+ad -> v: "sign-in"
+v -> s: "events"
+v -> c -> t
+a -> p: "ask for a password"
+p -> v
+```
 ## Before you begin
 
-- **Access:** an administrator account for the system that you change
-- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
-- **Test:** try it on one test system first, and get approval for the real one
+- **Access:** a Vault administrator, and the team of the other system
+- **Way back:** save the old settings. Keep the built-in `Administrator` password in a real safe: if Active Directory or MFA fails, it's the only way in
+- **Test:** one test account in one test safe first
 
----
+## Which Part Does What?
 
-## Integration Overview
-
-| Integration | Method | Notes |
+| You want to connect | Done by | Steps |
 |---|---|---|
-| Active Directory (LDAP) | LDAP bind from PVWA | User authentication and group-based safe membership |
-| MFA (RSA / Duo) | RADIUS from PVWA | Enforced at logon; configured in PVWA Authentication settings |
-| Syslog / SIEM (Splunk) | Syslog from Vault and PVWA | Vault audit events forwarded to Splunk |
-| ServiceNow | REST API ticket validation | Dual-control requests validated against open change/ticket |
-| vCenter | CyberArk vCenter plugin / CPM platform | vCenter accounts managed; rotation via CPM |
-| Linux SSH | PSMP or CPM SSH key rotation | Root and privileged Linux accounts managed |
-| Ansible | `cyberark.pas` Ansible collection | Retrieve credentials at playbook runtime |
-| Terraform | CyberArk Terraform provider | Manage safes, accounts, platforms as code |
-| CyberArk EPM | Agent on endpoints | Least-privilege for workstations; integrated with PAM |
+| Active Directory | **Vault**, with LDAPS | [Authentication](../../security/authentication/index.md#connect-active-directory) |
+| MFA with RADIUS | **Vault** and DR Vault | [RADIUS](../../security/authentication/index.md#radius) |
+| MFA with SAML | the website (PVWA) | [SAML](../../security/authentication/index.md#saml) |
+| SIEM, such as Splunk | **Vault** | [below](#siem) |
+| Linux, Windows, VMware accounts | CPM changes passwords, PSM records sessions | [below](#servers-and-vmware) |
+| Ansible and scripts | Central Credential Provider | [below](#ansible) |
+| Terraform | Secrets Manager (Conjur) | [below](#terraform) |
+| Tickets, such as ServiceNow | the website (PVWA) checks the ticket number | vendor guide |
 
-## Integration Topology
+Firewall openings: [Ports](../ports.md).
 
-```d2
-direction: down
+## SIEM
 
-au: "Ansible, Terraform" {shape: rectangle}
-p: "PVWA\nweb and REST API" {shape: rectangle}
-c: "CPM changes passwords\nPSM proxies sessions" {shape: rectangle}
-v: "Vault\nport 1858" {shape: cylinder}
-ad: "Active Directory" {shape: rectangle}
-f: "MFA" {shape: rectangle}
-s: "SIEM" {shape: rectangle}
-t: "Target systems" {shape: rectangle}
-
-au -> p: "REST API"
-c -> t: "SSH, RDP or API"
-c -> v
-p -> v
-v -> s: "syslog"
-p -> ad: "LDAPS 636"
-p -> f: "RADIUS or SAML"
-```
-
----
-
-## Active Directory / LDAP Integration
-
-The Vault asks AD if a user may sign in, and uses AD groups to decide who can open which Safe.
-
-Configuration in PVWA (Administration > LDAP Integration):
-
-```text
-LDAP Host:   ldaps://dc01.corp.example.com:636
-Base DN:     DC=corp,DC=example,DC=com
-Bind DN:     CN=svc-cyberark-ldap,OU=Service Accounts,OU=Managed,DC=corp,DC=example,DC=com
-Bind Pwd:    <managed by CyberArk itself in the Vault>
-```
-
-AD groups mapped to Vault access:
-- `GG_CyberArk_Auditors` → Auditors role (read-only access to all safes)
-- `GG_CyberArk_SafeOwners` → Safe Owner role (manage assigned safes)
-- `GG_CyberArk_VaultAdmins` → Vault Admins (full administrative rights)
-
-The Vault makes this connection, and not the PVWA. If it fails, look in `italog.log` on the Vault. See [Authentication](../../security/authentication/index.md#connect-active-directory).
-
----
-
-## MFA Integration (Duo / RSA)
-
-PVWA supports RADIUS-based MFA enforcement at logon. All privileged user logons require MFA.
-
-RADIUS is set up **on the Vault**, and not on the PVWA. The Vault and the DR Vault are the clients of the RADIUS server, on UDP 1812. See the [steps](../../security/authentication/index.md#radius).
-
-For Duo, install the *Duo Authentication Proxy* in your network, and add the Vault and the DR Vault as its clients.
-
----
-
-## VMware vCenter Integration
-
-CyberArk manages vCenter service accounts and administrator credentials via the VMware vSphere plugin for CPM.
-
-1. Install the vSphere CPM plugin on the CPM server (from CyberArk Marketplace).
-2. Create a Platform in PVWA for `VMware-vCenter` using the plugin.
-3. Onboard vCenter accounts to the appropriate safe.
-4. CPM will rotate the password and update vCenter via the vSphere API.
-
-```powershell
-# Onboard a vCenter account
-Add-PASAccount `
-    -userName "svc-cyberark-vcenter" `
-    -address  "vcenter01.corp.example.com" `
-    -name "vcenter01-svc-cyberark" `
-    -platformID "VMware-vCenter" `
-    -SafeName "VMware-vCenter-Accounts" `
-    -secret (Read-Host "Account password" -AsSecureString) `
-    -automaticManagementEnabled $true
-```
-
-Session recording for vCenter: PSM for Web is used to proxy browser-based vSphere Client sessions. No credential is exposed to the user.
-
----
-
-## Linux SSH Key Rotation
-
-CyberArk manages SSH private keys for privileged Linux accounts. CPM rotates keys by generating a new key pair, placing the public key on the target host, and storing the private key in the Vault.
-
-1. Deploy the SSH Key Manager CPM plugin.
-2. Create a platform for `Unix-SSH-Key` in PVWA.
-3. Onboard the account with `sshKey` secret type.
-4. CPM connects via SSH (as the account itself or via sudo) to rotate the `authorized_keys` entry.
-
-```bash
-# Verify CyberArk public key is in place after rotation
-grep "CyberArk" /home/root/.ssh/authorized_keys
-
-# Ensure sshd allows key-based auth and CyberArk's CPM source IP
-cat /etc/ssh/sshd_config | grep -E "AuthorizedKeysFile|PubkeyAuthentication"
-```
-
----
-
-## Ansible Integration
-
-The `cyberark.pas` Ansible collection retrieves credentials from the Vault at playbook runtime. No secrets are stored in Ansible inventory, vars files, or Ansible Tower/AWX credentials for managed accounts.
-
-```yaml
-# playbook example: retrieve a password at runtime
-- name: Retrieve DB password from CyberArk
-  cyberark.pas.cyberark_credential:
-    api_base_url: "https://pvwa.corp.example.com"
-    app_id: "Ansible-Automation"
-    query: "Safe=APP-DB01-Accounts;Folder=Root;Object=db01-svc-app01"
-    connection_timeout: 30
-  register: cyberark_result
-  no_log: true
-
-- name: Use the retrieved credential
-  community.mysql.mysql_db:
-    login_user: "svc-app01"
-    login_password: "{{ cyberark_result.result.Content }}"
-    name: appdb
-    state: present
-```
-
-The Ansible `app_id` must be defined in CyberArk Application Access Manager (AAM) with the Ansible Tower/AWX host IP as an allowed machine.
-
----
-
-## Terraform Integration
-
-```hcl
-# Retrieve a CyberArk secret in Terraform
-provider "cyberark" {
-  tenant    = "corp"
-  client_id = var.cyberark_client_id
-  client_secret = var.cyberark_client_secret
-}
-
-data "cyberark_secret" "db_password" {
-  name     = "db01-svc-app01"
-  safe_name = "APP-DB01-Accounts"
-}
-
-resource "aws_db_instance" "app_db" {
-  password = data.cyberark_secret.db_password.value
-  # other config...
-}
-```
-
----
-
-## SIEM (Splunk) Integration
-
-The Vault and PVWA forward audit events to Splunk via syslog.
-
-Vault syslog configuration (`DBPARM.ini` on Vault server):
+The Vault sends its events itself. The settings are in `DBParm.ini` on the Vault, in the part `[SYSLOG]`:
 
 ```ini
 [SYSLOG]
-SyslogServerIP     = 10.10.10.200
-SyslogServerPort   = 514
-SyslogServerProtocol = UDP
-SyslogTranslatorFile = Syslog.xsl
+SyslogServerIP=siem.corp.example.com
+SyslogServerPort=6514
+SyslogServerProtocol=TLS
+SyslogTrustedCAPath=<full-path-of-the-CA-certificate>
+SyslogTranslatorFile=Syslog\<file-for-your-siem>.xsl
+SyslogMessageCodeFilter=<codes-that-you-need>
+UseLegacySyslogFormat=No
 ```
 
-Key audit event types to monitor in Splunk:
-- `CPM Password Change` — credential rotation events
-- `Get Password` — credential retrievals (who accessed what)
-- `PSM Session Start/End` — privileged session tracking
-- `Safe Member Added/Removed` — entitlement changes
-- `Logon/Logoff` — PVWA authentication events
+- **Use TLS.** Without it, the Vault uses UDP, and everybody on the way can read along
+- The name must be the same as in the certificate of the SIEM
+- **Only the codes that you need.** Everything (`0-999`) puts load on the Vault
+- It counts only after a **restart of the Vault**. Plan a time: nobody gets a password during it. Make sure that the **DR Vault doesn't take over by itself**
+- Do the same on the **DR Vault**
+- No events? Look in `italog.log`
+
+More about safe settings: [Hardening](../../security/hardening/index.md).
+
+## Servers and VMware
+
+The CPM signs in to the system and sets a new password. Each kind of system needs a **platform**, a set of rules.
+
+1. Look if the platform is already there. If not, get it from the CyberArk Marketplace
+2. Add **one test account**: [Add an Account](../../operations/procedures/index.md#add-an-account)
+3. Run *Verify*, then *Change*. Does the password still work afterwards?
+4. Only then add the others
+
+!!! danger "First find out who uses the account"
+    Backup, monitoring or a script may use the same password. After the first change, **they all stop**. So don't start with service accounts.
+
+**Linux with SSH keys:** the platform is called *Unix via SSH Keys*. The CPM makes a new key pair, and writes the public key into `authorized_keys`. It needs SFTP on the server. Look at the result:
+
+```bash
+# For root the folder is /root, not /home/root
+sudo ls -l /root/.ssh/authorized_keys
+sudo sshd -T | grep -iE 'pubkeyauthentication|authorizedkeysfile|permitrootlogin'
+```
+
+Keep a second way into the server until the new key works.
+
+## Ansible
+
+The module asks the **Central Credential Provider**, a web service that you install separately:
+
+```yaml
+- name: Get the password
+  cyberark.pas.cyberark_credential:
+    api_base_url: "https://ccp.corp.example.com"
+    app_id: "Ansible-Automation"
+    query: "Safe=<safe>;Object=<account-name>"
+    client_cert: /etc/ansible/certs/ccp-client.pem
+    client_key: /etc/ansible/certs/ccp-client.key
+    reason: "Ansible job"
+  register: cred
+  no_log: true
+  delegate_to: localhost
+```
+
+- **`no_log: true`** also on every task that **uses** the password. Otherwise it's in the log
+- The application needs more than an address as proof: use a **client certificate**
+- It should see only the safes that it needs
+
+Source: [CyberArk on GitHub](https://github.com/cyberark/ansible-security-automation-collection/blob/master/docs/cyberark_credential.md).
+
+## Terraform
+
+The CyberArk provider `cyberark/conjur` reads from **Secrets Manager (Conjur)**, not from the Vault. So you need that product too.
+
+```hcl
+terraform {
+  required_providers {
+    conjur = { source = "cyberark/conjur" }
+  }
+}
+
+# Terraform 1.10 or later. The value is not stored in the state
+ephemeral "conjur_secret" "db" {
+  name = "data/<path>/<secret>"
+}
+```
+
+!!! warning "With `data` instead of `ephemeral`, the password is in the state file"
+    Everybody who can read the state can read it, **in plain text**. Did you do this before? Protect the state, and change the password. Source: [provider guide](https://registry.terraform.io/providers/cyberark/conjur/latest/docs/ephemeral-resources/secret).
+
+!!! note "The old example on this page didn't work"
+    It used `provider "cyberark"` and `cyberark_secret`. We found neither in the provider's guide.
+
+## Verify
+
+- A test user from Active Directory can sign in, with MFA
+- The SIEM shows this sign-in
+- *Verify* and *Change* work for the test account
+- No password is in an Ansible log or in the Terraform state
+
+## See also
+
+- [CyberArk — How It Works](../how-it-works/index.md)
+- [CyberArk — Ports](../ports.md)
+- [CyberArk — Procedures](../../operations/procedures/index.md)

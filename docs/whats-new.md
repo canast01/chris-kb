@@ -18,6 +18,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — Make a disk bigger, and keep data long enough
+
+- [Make a disk bigger](storage/runbooks/volume-expansion/index.md): four steps for Linux, Windows and VMware
+- [Data retention](security/data-protection/data-retention-policy/index.md): a template to fill in, in plain words
+- **Corrected:** the old Linux step only looked for new disks. Now every path is read again
+- **Check this:** Splunk deletes logs at 500,000 MB per index if you don't set a size, even before the time is over
+- [CyberArk connections](security/products/cyberark/architecture/integrations/index.md): which part does what. The old Terraform example didn't work, and is replaced
+
 ### 2027-01-02 — Active Directory: simpler standards, safer connections
 
 - [Standards](compute/windows-server/active-directory/architecture/design-standards.md): OUs, names, passwords and the three admin tiers, each in a few lines
