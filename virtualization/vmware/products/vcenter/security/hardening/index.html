@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Make vCenter safer: TLS, password and lockout rules, host lockdown, firewall, logs and alarms.">
+        <meta name="description" content="Make vCenter safer: the settings Broadcom recommends for sign-in, TLS, the firewall, logs and lockdown mode, and what each one can break.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter Security — Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Make vCenter safer: TLS, password and lockout rules, host lockdown, firewall, logs and alarms.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter Security — Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Make vCenter safer: the settings Broadcom recommends for sign-in, TLS, the firewall, logs and lockdown mode, and what each one can break.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vCenter Security — Hardening - Chris KB" />
-<meta property="og:description" content="Make vCenter safer: TLS, password and lockout rules, host lockdown, firewall, logs and alarms." />
+<meta property="og:description" content="Make vCenter safer: the settings Broadcom recommends for sign-in, TLS, the firewall, logs and lockdown mode, and what each one can break." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vcenter/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vCenter Security — Hardening - Chris KB" />
-<meta property="twitter:description" content="Make vCenter safer: TLS, password and lockout rules, host lockdown, firewall, logs and alarms." />
+<meta property="twitter:description" content="Make vCenter safer: the settings Broadcom recommends for sign-in, TLS, the firewall, logs and lockdown mode, and what each one can break." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vcenter/security/hardening.png" />
 </head>
   
@@ -2606,10 +2606,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tls-configuration" class="md-nav__link">
+  <a href="#the-short-list" class="md-nav__link">
     <span class="md-ellipsis">
       
-        TLS Configuration
+        The Short List
       
     </span>
   </a>
@@ -2617,10 +2617,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sso-password-and-lockout-policy" class="md-nav__link">
+  <a href="#sign-in-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SSO Password and Lockout Policy
+        Sign-In Rules
       
     </span>
   </a>
@@ -2628,10 +2628,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#esxi-host-lockdown-mode" class="md-nav__link">
+  <a href="#who-can-reach-vcenter" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ESXi Host Lockdown Mode
+        Who Can Reach vCenter
       
     </span>
   </a>
@@ -2639,10 +2639,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#firewall-hardening" class="md-nav__link">
+  <a href="#logs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Firewall Hardening
+        Logs
       
     </span>
   </a>
@@ -2650,132 +2650,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#audit-logging-configuration" class="md-nav__link">
+  <a href="#tls" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Audit Logging Configuration
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Audit Logging Configuration">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#vcenter-events-retention" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        vCenter Events Retention
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#syslog-forwarding-to-siem" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Syslog Forwarding to SIEM
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#vcenter-alarm-for-security-events" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        vCenter Alarm for Security Events
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#vcenter-configuration-hardening-checklist" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        vCenter Configuration Hardening Checklist
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="vCenter Configuration Hardening Checklist">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#network-and-access" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Network and Access
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#authentication-and-accounts" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Authentication and Accounts
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#certificates-and-encryption" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Certificates and Encryption
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#monitoring-and-logging" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Monitoring and Logging
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#esxi-host-controls-managed-via-vcenter" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ESXi Host Controls (Managed via vCenter)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#host-profiles-for-security-baseline-enforcement" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Host Profiles for Security Baseline Enforcement
+        TLS
       
     </span>
   </a>
@@ -2783,10 +2661,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#reference-vmware-security-advisories-vmsa" class="md-nav__link">
+  <a href="#lockdown-mode-on-hosts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reference: VMware Security Advisories (VMSA)
+        Lockdown Mode on Hosts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-advisories" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security Advisories
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -9325,342 +9225,284 @@
 
 <h1 id="vcenter-security-hardening">vCenter Security — Hardening<a class="headerlink" href="#vcenter-security-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Make vCenter safer: TLS, password and lockout rules, host lockdown, firewall, logs and alarms.</p>
+<p>The settings that matter most, with the value Broadcom recommends and what can go wrong.</p>
 <p><em>Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<hr />
+<p><img alt="vCenter Security — Hardening diagram: 1. Updates and a backup, 2. Who can reach it?, 3. Who can sign in?, 4. Logs to another server, 5. TLS and lockdown mode" src="kroki-generated-28c51ed9-1b10-322d-9440-9b8ca25dbf0e.svg" /></p>
+<p><strong>Start at the top.</strong> Steps 1 to 4 rarely break anything. Step 5 can lock people or systems out.</p>
+<p>The values come from Broadcom's <a href="https://github.com/vmware/vcf-security-and-compliance-guidelines/tree/main/security-configuration-hardening-guide">Security Configuration Guide</a> for version 8. Version 9 has its own guide in the same place.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> the <em>Administrator</em> role, at the level that you change</li>
+<li><strong>Access:</strong> a member of the <em>Administrators</em> group in vCenter Single Sign-On</li>
 <li><strong>Way back:</strong> save the current settings first, and keep a second way to sign in. Security settings can lock you out</li>
 <li><strong>Test:</strong> try it on one test system first, and get approval for the real one</li>
 </ul>
-<hr />
-<h2 id="tls-configuration">TLS Configuration<a class="headerlink" href="#tls-configuration" title="Permanent link">&para;</a></h2>
-<p>vCenter 7.0+ enforces TLS 1.2 minimum. Verify after upgrading from older vSphere versions:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># TLS Reconfiguration Utility (KB 313841) — not bundled with vCenter; download and install it first.</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># vCenter 7.0 / 8.0 install path:</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">cd</span><span class="w"> </span>/usr/lib/vmware-TlsReconfigurator/VcTlsReconfigurator
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Back up the current configuration, then allow TLS 1.2 only</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>./reconfigureVc<span class="w"> </span>backup
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>./reconfigureVc<span class="w"> </span>update<span class="w"> </span>-p<span class="w"> </span>TLSv1.2
-</code></pre></div>
-<p>Official help: <a href="https://knowledge.broadcom.com/external/article/313841/managing-tls-protocol-configuration-for.html">Broadcom KB 313841</a>. Order of operations: vSphere Update Manager, vCenter Server, ESXi hosts; destroy/disable vCenter HA before running the utility.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="the-short-list">The Short List<a class="headerlink" href="#the-short-list" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Setting</th>
+<th>New system</th>
+<th>Recommended</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>cd: /usr/lib/vmware-TlsReconfigurator/VcTlsReconfigurator: No such file or directory</code></td>
-<td>The utility is not shipped with vCenter — download and install it as described in KB 313841.</td>
+<td>Updates</td>
+<td>old</td>
+<td>current</td>
 </tr>
 <tr>
-<td><code>ERROR: Failed to update TLS version: Service dependency error</code></td>
-<td>Stop and start all services with <code>service-control --stop --all &amp;&amp; service-control --start --all</code> (KB 344633) before retrying.</td>
+<td>Backup</td>
+<td>none</td>
+<td>every day</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>off</td>
+<td>off</td>
+</tr>
+<tr>
+<td>Firewall (port 5480)</td>
+<td>open to all</td>
+<td>only your admin network</td>
+</tr>
+<tr>
+<td>Logs to another server</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Time servers</td>
+<td>none</td>
+<td>4, or 1. <strong>Never 2</strong></td>
+</tr>
+<tr>
+<td>TLS profile</td>
+<td><code>COMPATIBLE</code></td>
+<td><code>NIST_2024</code></td>
+</tr>
+<tr>
+<td>Client signs out after</td>
+<td>120 minutes</td>
+<td>15 minutes</td>
 </tr>
 </tbody>
 </table>
-</div>
-<p>Test TLS from outside the appliance:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Verify only TLS 1.2+ is accepted</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>vcenter.example.local:443<span class="w"> </span>-tls1<span class="w">   </span><span class="c1"># should fail</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>vcenter.example.local:443<span class="w"> </span>-tls1_1<span class="w"> </span><span class="c1"># should fail</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>vcenter.example.local:443<span class="w"> </span>-tls1_2<span class="w"> </span><span class="c1"># should succeed</span>
-</code></pre></div></p>
-<hr />
-<h2 id="sso-password-and-lockout-policy">SSO Password and Lockout Policy<a class="headerlink" href="#sso-password-and-lockout-policy" title="Permanent link">&para;</a></h2>
-<p>Configure at <strong>Administration → Single Sign On → Configuration → Policies → Password Policy</strong>:</p>
+<p><strong>Why never two time servers?</strong> When they disagree, nobody knows which one is right.</p>
+<h2 id="sign-in-rules">Sign-In Rules<a class="headerlink" href="#sign-in-rules" title="Permanent link">&para;</a></h2>
+<p><em>Administration → Single Sign On → Configuration → Local Accounts</em>. They only apply to accounts in vCenter itself (<code>vsphere.local</code>). Accounts from Active Directory follow the rules there.</p>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Recommended Value</th>
-<th>Notes</th>
+<th>Setting</th>
+<th>New system</th>
+<th>Recommended</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Maximum lifetime</td>
+<td>Shortest password</td>
+<td>8</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Longest password</td>
+<td>20</td>
+<td>64</td>
+</tr>
+<tr>
+<td>Password ends after</td>
 <td>90 days</td>
-<td>Apply to vsphere.local accounts; AD accounts follow AD policy</td>
+<td>9999 days</td>
 </tr>
 <tr>
-<td>Minimum length</td>
-<td>16 characters</td>
-<td>Longer is better; 20 characters for break-glass accounts</td>
+<td>Wrong tries before a lock</td>
+<td>5</td>
+<td>5</td>
 </tr>
 <tr>
-<td>Complexity</td>
-<td>Uppercase + lowercase + digits + special</td>
-<td>All four categories required</td>
+<td>Counted within</td>
+<td>180 seconds</td>
+<td>900 seconds</td>
 </tr>
 <tr>
-<td>Lockout (failed attempts)</td>
-<td>5 attempts</td>
-<td>Prevents brute-force</td>
-</tr>
-<tr>
-<td>Lockout duration</td>
-<td>5 minutes</td>
-<td>Auto-unlock; increase to 30 minutes for admin accounts</td>
-</tr>
-<tr>
-<td>Failed attempt interval</td>
-<td>3 minutes</td>
-<td>Window in which failures are counted</td>
+<td>Unlocks after</td>
+<td>300 seconds</td>
+<td>0 = only by hand</td>
 </tr>
 </tbody>
 </table>
-<p>Lockout policy (separate from password policy): <strong>Administration → SSO → Configuration → Lockout Policy</strong>:
-- Maximum number of failed login attempts: 5
-- Time interval between failures: 3 minutes
-- Unlock time: 5 minutes (0 = never auto-unlock; requires manual unlock)</p>
-<hr />
-<h2 id="esxi-host-lockdown-mode">ESXi Host Lockdown Mode<a class="headerlink" href="#esxi-host-lockdown-mode" title="Permanent link">&para;</a></h2>
-<p>Lockdown mode limits direct access to ESXi hosts. <strong>Read the limits and safety steps below before changing it.</strong> In vCenter, find it at <strong>vCenter → Host → Configure → System → Security Profile → Edit → Lockdown Mode</strong>.</p>
-<p><img alt="ESXi Host Lockdown Mode diagram: Do you need to change lockdown mode on this host?, Leave it as it is, Stop and get help Keep every working session open" src="kroki-generated-3bdd9b58-6791-36b0-ba98-d3a4a8d082ea.svg" /></p>
-<p><em>The mode details come from Broadcom's guides. The checks are general safety guidance.</em></p>
+<ul>
+<li><strong>Long beats often.</strong> Changing a good password every 90 days doesn't make it safer. Does your company or an auditor ask for 90 days? Then keep 90</li>
+<li><strong>Unlock by hand</strong> has a risk: someone can lock accounts on purpose. Know first who can unlock them</li>
+<li><strong>Longer passwords:</strong> other VMware products may not expect them, and an installation can fail. Test first</li>
+<li><strong>Separate the rights:</strong> use Active Directory to check <strong>who</strong> someone is, and groups in vCenter to decide <strong>what</strong> they may do. Then a stolen domain admin isn't also a vCenter admin</li>
+</ul>
+<p>Each person uses their own account. Keep <code>administrator@vsphere.local</code> in a safe place for emergencies.</p>
+<h2 id="who-can-reach-vcenter">Who Can Reach vCenter<a class="headerlink" href="#who-can-reach-vcenter" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>For</th>
+<th>Allow only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>443</td>
+<td>vSphere Client and API</td>
+<td>admins, backup, monitoring, automation, hosts</td>
+</tr>
+<tr>
+<td>5480</td>
+<td>management page</td>
+<td>admins</td>
+</tr>
+<tr>
+<td>22</td>
+<td>SSH</td>
+<td>admins, and normally off</td>
+</tr>
+</tbody>
+</table>
+<p>vCenter has its own firewall: port 5480, then <em>Firewall</em>.</p>
+<div class="admonition danger">
+<p class="admonition-title">Allow yourself first</p>
+<p>Add the rule that lets <strong>you</strong> in before the rule that blocks the rest. Otherwise you lock yourself out.</p>
+</div>
+<p>These rules only filter what comes <strong>in</strong>. Use your network firewall for what goes out. All ports: <a href="../../architecture/ports/">Ports</a>.</p>
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Port 5480 → <em>Syslog</em> → <em>Configure</em></li>
+<li>Enter the server. Up to three are possible. Choose <strong>TLS</strong> if the server can do it</li>
+<li><em>Send Test Message</em>, and check on the log server that it came in</li>
+</ol>
+<p>vCenter keeps its own events for <strong>30 days</strong>. That's also what Broadcom recommends, because the long history belongs on the log server. Keeping more in vCenter makes the database grow.</p>
+<p><strong>Worth a warning from your log server:</strong> many failed sign-ins, a changed permission, any use of <code>administrator@vsphere.local</code>, and lockdown mode or SSH switched on or off.</p>
+<h2 id="tls">TLS<a class="headerlink" href="#tls" title="Permanent link">&para;</a></h2>
+<p>Since <strong>8.0 U3</strong> you choose a profile. Old TLS 1.0 and 1.1 are off in every one of them.</p>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>TLS</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>COMPATIBLE</code></td>
+<td>1.3 and 1.2</td>
+<td>the default</td>
+</tr>
+<tr>
+<td><code>NIST_2024</code></td>
+<td>1.3 and 1.2, only strong ciphers</td>
+<td>recommended</td>
+</tr>
+<tr>
+<td><code>NIST_2024_TLS_13_ONLY</code></td>
+<td>only 1.3</td>
+<td>version 9</td>
+</tr>
+</tbody>
+</table>
+<p><strong>On vCenter:</strong> <em>Developer Center → API Explorer → appliance → tls/profiles/global</em>. <code>GET</code> shows the profile. <code>PUT</code> changes it, and <strong>restarts the vCenter services</strong>.</p>
+<p><strong>On a host:</strong> put it in maintenance mode, change it, then restart it.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Which profile is in use? Only reading</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>tls<span class="w"> </span>server<span class="w"> </span>get
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>tls<span class="w"> </span>client<span class="w"> </span>get
+</code></pre></div>
+<p>Older backup or monitoring tools may no longer connect. Test them, and go back to <code>COMPATIBLE</code> if needed.</p>
+<p>The old tool (<em>TLS Reconfiguration Utility</em>) is replaced by these profiles. Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/managing-tls-protocol-configuration-with-the-tls-reconfiguration-utility.html">vSphere TLS</a>.</p>
+<p><strong>Test from your own computer:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Must fail</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>vcenter.example.local:443<span class="w"> </span>-tls1_1
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Must work</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>vcenter.example.local:443<span class="w"> </span>-tls1_2
+</code></pre></div>
+<h2 id="lockdown-mode-on-hosts">Lockdown Mode on Hosts<a class="headerlink" href="#lockdown-mode-on-hosts" title="Permanent link">&para;</a></h2>
+<p>With lockdown mode, you manage a host only through vCenter.</p>
 <table>
 <thead>
 <tr>
 <th>Mode</th>
-<th>Direct SSH</th>
-<th>Direct API</th>
-<th>Is vCenter needed?</th>
+<th>Console of the host</th>
+<th>Recommended</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Disabled</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>No</td>
+<td>Off</td>
+<td>works</td>
+<td>no</td>
 </tr>
 <tr>
-<td>Normal</td>
-<td>Only some approved users, and only if SSH is on</td>
-<td>Only approved accounts</td>
-<td>Usually, but some approved users can use DCUI</td>
+<td><strong>Normal</strong></td>
+<td>works for a few people</td>
+<td><strong>yes</strong></td>
 </tr>
 <tr>
 <td>Strict</td>
-<td>Only some approved users, and only if SSH is on</td>
-<td>Only approved accounts</td>
-<td>Usually. DCUI is stopped</td>
+<td>stopped</td>
+<td>only with a tested plan</td>
 </tr>
 </tbody>
 </table>
-<p><strong>What Broadcom says:</strong></p>
-<ul>
-<li><strong>Normal mode:</strong> the host's own console (DCUI) keeps running. Users listed in <code>DCUI.Access</code>, and Exception Users with administrator rights, can use it. People who can use it can also turn Normal mode off (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
-<li><strong>Strict mode:</strong> DCUI is stopped, and Strict mode can only be turned off from the vSphere Client (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
-<li><strong>If vCenter is lost in Strict mode:</strong> you can't access the host unless the ESXi Shell and SSH are on <strong>and</strong> Exception Users are set up. <strong>If you can't restore the vCenter connection, you must reinstall the host</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
-<li><strong>Open sessions:</strong> when lockdown mode starts, the host closes sessions for everyone except Exception Users with administrator rights (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
-<li><strong>Exception Users:</strong> this list is for service accounts, such as those used for backups. Adding administrators <strong>"defeats the purpose of lockdown mode"</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
-<li><strong><code>DCUI.Access</code>:</strong> this gives emergency DCUI access if vCenter is lost. Its users don't need administrator rights on the host (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
-</ul>
-<p>The 8.0 guide doesn't say what happens if vCenter is lost. Check Broadcom's guide for your exact version.</p>
-<p><strong>Before changing lockdown mode, SSH or the ESXi Shell:</strong></p>
-<ol>
-<li>Choose <strong>one host</strong> and check its exact vCenter, owner and version with a second person. Save its current lockdown mode, Exception Users, <code>DCUI.Access</code> users, SSH and Shell settings in approved storage.</li>
-<li>Find everything that signs in to the host directly, including backup, monitoring, hardware and support tools. <strong>Don't remove an account until its owner and the vendor agree.</strong></li>
-<li>Check that vCenter is healthy, and that its backup has been restored in a safe test. From separate sessions, test vCenter access and emergency console access. <strong>For Normal mode, confirm that an approved emergency account can use DCUI.</strong></li>
-<li>Agree how to recover, and when to stop. <strong>Don't use Strict mode</strong> until Broadcom, the security team and any hardware vendor agree on a tested recovery plan for losing vCenter. Make sure everyone accepts the reinstall risk.</li>
-<li>Get approval. Use vCenter to change <strong>one setting on one host</strong>, and keep a working vCenter session open.</li>
-<li>Test vCenter, emergency access, backups, monitoring and support tools from new sessions. <strong>If a check fails, is blank or isn't clear, stop and get help.</strong> Get separate approval before changing another setting or host.</li>
-</ol>
 <div class="admonition danger">
-<p class="admonition-title">Commands that changed access to hosts removed</p>
-<p>The old command turned on lockdown mode on <strong>every host in a cluster</strong>. <strong>No other way in was tested first.</strong> <strong>If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.</strong> Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a <strong>separate</strong> session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. <strong>If someone may have got in without permission, let the security team lead.</strong> The safety steps are general guidance, not a vendor procedure.</p>
+<p class="admonition-title">Strict mode: you could have to reinstall the host</p>
+<p>Is vCenter gone for good, and SSH or the exception users weren't ready? Then Broadcom's only way is to <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">reinstall the host</a>.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># View only: check one host. $conn must be your approved vCenter connection</span>
+<p><strong>Two lists decide who still gets in:</strong></p>
+<ul>
+<li><strong><code>DCUI.Access</code>:</strong> people who may use the host console in an emergency. They don't need to be administrators on the host</li>
+<li><strong>Exception Users:</strong> for service accounts, such as backup. <strong>Don't</strong> add administrators, because that "defeats the purpose"</li>
+</ul>
+<p><strong>One host at a time:</strong></p>
+<ol>
+<li>Write down the mode, both lists, and whether SSH and the Shell are on</li>
+<li>Find everything that signs in to the host directly: backup, monitoring, hardware tools</li>
+<li>Test that vCenter works, and that your emergency account can use the host console</li>
+<li>Get approval. Keep one vCenter session open</li>
+<li><em>Host → Configure → Security Profile → Lockdown Mode → Edit</em></li>
+<li>Test vCenter, the console, backup and monitoring again. <strong>Something fails or isn't clear? Stop and get help</strong></li>
+</ol>
+<p>Lockdown mode closes the open sessions of everyone who isn't an Exception User with administrator rights. Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Lockdown Mode Behavior</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Only reading, for one host. $conn is your vCenter connection</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-VMHost</span> <span class="n">-Name</span> <span class="s2">"&lt;esxi-host&gt;"</span> <span class="n">-Server</span> <span class="nv">$conn</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span> <span class="p">|</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"Lockdown"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">Config</span><span class="p">.</span><span class="n">LockdownMode</span><span class="p">}}</span>
 </code></pre></div>
-<p><strong>A blank result or an error means the check failed.</strong> A result only shows the current mode. It doesn't prove that emergency access works.</p>
-<hr />
-<h2 id="firewall-hardening">Firewall Hardening<a class="headerlink" href="#firewall-hardening" title="Permanent link">&para;</a></h2>
-<p>Restrict access to vCenter management interfaces at the network layer:</p>
-<table>
-<thead>
-<tr>
-<th>Interface</th>
-<th>Port</th>
-<th>Access Should Be Restricted To</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vSphere Client / API</td>
-<td>443</td>
-<td>Admin jump hosts, automation servers, monitoring</td>
-</tr>
-<tr>
-<td>VAMI</td>
-<td>5480</td>
-<td>Admin jump hosts only</td>
-</tr>
-<tr>
-<td>SSH</td>
-<td>22</td>
-<td>Admin jump hosts only; disable when not in use</td>
-</tr>
-<tr>
-<td>ESXi management</td>
-<td>443, 902</td>
-<td>vCenter appliance IP and admin jump hosts</td>
-</tr>
-</tbody>
-</table>
-<p>Configure host-based firewall rules on ESXi hosts to restrict management traffic:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># On ESXi host — view firewall rules</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>get
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>list
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Restrict management traffic to specific subnets</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>sshClient<span class="w"> </span>--allowed-all<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>allowedip<span class="w"> </span>add<span class="w"> </span>--ruleset-id<span class="w"> </span>sshClient<span class="w"> </span>--ip-address<span class="w"> </span><span class="m">10</span>.0.1.0/24
-</code></pre></div></p>
-<hr />
-<h2 id="audit-logging-configuration">Audit Logging Configuration<a class="headerlink" href="#audit-logging-configuration" title="Permanent link">&para;</a></h2>
-<h3 id="vcenter-events-retention">vCenter Events Retention<a class="headerlink" href="#vcenter-events-retention" title="Permanent link">&para;</a></h3>
-<p>Default event retention is 30 days. Extend for compliance:</p>
-<p><strong>Administration → vCenter Server Settings → Statistics</strong>:
-- Set maximum event age to 90 days minimum
-- Set maximum task age to 90 days minimum</p>
-<h3 id="syslog-forwarding-to-siem">Syslog Forwarding to SIEM<a class="headerlink" href="#syslog-forwarding-to-siem" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>VAMI (https://&lt;vcenter&gt;:5480) → Syslog → Add Syslog Server
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Protocol: TLS (preferred)
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>Port: 6514 (TLS) or 514 (UDP)
-</code></pre></div>
-<p>Key events to alert on in SIEM:</p>
-<table>
-<thead>
-<tr>
-<th>Event</th>
-<th>SIEM Alert Priority</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>com.vmware.sso.LoginFailure</code> (&gt; 3 in 5 minutes)</td>
-<td>High</td>
-</tr>
-<tr>
-<td><code>vim.event.PermissionAddedEvent</code></td>
-<td>Medium</td>
-</tr>
-<tr>
-<td><code>vim.event.PermissionRemovedEvent</code></td>
-<td>Medium</td>
-</tr>
-<tr>
-<td><code>vim.event.UserLoginSessionEvent</code> where user = <code>administrator@vsphere.local</code></td>
-<td>High</td>
-</tr>
-<tr>
-<td><code>vim.event.HostAddedEvent</code></td>
-<td>Low</td>
-</tr>
-<tr>
-<td><code>vim.event.VMRemovedEvent</code></td>
-<td>Medium</td>
-</tr>
-</tbody>
-</table>
-<h3 id="vcenter-alarm-for-security-events">vCenter Alarm for Security Events<a class="headerlink" href="#vcenter-alarm-for-security-events" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Create alarm for failed logins (PowerCLI)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">$am</span> <span class="p">=</span> <span class="nb">Get-View</span> <span class="n">AlarmManager</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nv">$as</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">VMware</span><span class="p">.</span><span class="n">Vim</span><span class="p">.</span><span class="n">AlarmSpec</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nv">$as</span><span class="p">.</span><span class="n">Name</span> <span class="p">=</span> <span class="s2">"SSO Login Failure Alert"</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nv">$as</span><span class="p">.</span><span class="n">Description</span> <span class="p">=</span> <span class="s2">"Alert on repeated failed SSO logins"</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="nv">$as</span><span class="p">.</span><span class="n">Enabled</span> <span class="p">=</span> <span class="nv">$true</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="nv">$as</span><span class="p">.</span><span class="n">Expression</span> <span class="p">=</span> <span class="nb">New-Object</span> <span class="n">VMware</span><span class="p">.</span><span class="n">Vim</span><span class="p">.</span><span class="n">EventAlarmExpression</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nv">$as</span><span class="p">.</span><span class="n">Expression</span><span class="p">.</span><span class="n">EventType</span> <span class="p">=</span> <span class="s2">"com.vmware.sso.LoginFailure"</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="nv">$as</span><span class="p">.</span><span class="n">Expression</span><span class="p">.</span><span class="n">Status</span> <span class="p">=</span> <span class="s2">"red"</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c"># Note: Full alarm creation via PowerCLI requires detailed AlarmTriggeringAction — use vSphere Client UI for production</span>
-</code></pre></div>
-<p>Simpler approach: <strong>vCenter → Monitor → Alarms → Alarm Definitions → Add</strong> and select event-based trigger.</p>
-<hr />
-<h2 id="vcenter-configuration-hardening-checklist">vCenter Configuration Hardening Checklist<a class="headerlink" href="#vcenter-configuration-hardening-checklist" title="Permanent link">&para;</a></h2>
-<h3 id="network-and-access">Network and Access<a class="headerlink" href="#network-and-access" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SSH disabled on VCSA (re-enable only for maintenance)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Port 5480 (VAMI) restricted to admin subnets at network level</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Port 443 restricted to required clients (management, monitoring, automation)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> TLS 1.0 and 1.1 disabled; TLS 1.2+ enforced (verify with openssl)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Firewall rules reviewed and documented</li>
-</ul>
-<h3 id="authentication-and-accounts">Authentication and Accounts<a class="headerlink" href="#authentication-and-accounts" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> NTP configured (at least 2 sources, matching ESXi host NTP)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> DNS forward/reverse resolution working for all hosts</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> AD identity source using LDAPS (port 636), not LDAP (port 389)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SSO lockout policy: 5 failed attempts, 5-minute lockout</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>administrator@vsphere.local</code> password rotated; stored in password vault</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No named administrator accounts using shared credentials</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All admin access through named AD accounts or named local accounts</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Break-glass procedure documented and tested</li>
-</ul>
-<h3 id="certificates-and-encryption">Certificates and Encryption<a class="headerlink" href="#certificates-and-encryption" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Certificate validity checked (&gt; 90 days remaining on all certs)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Certificate expiry monitoring in place (alert at 60 days)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> VMCA root certificate backed up</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> NKP or external KMS configured if VM encryption is required</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> NKP backup downloaded and stored securely</li>
-</ul>
-<h3 id="monitoring-and-logging">Monitoring and Logging<a class="headerlink" href="#monitoring-and-logging" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Syslog forwarding configured to SIEM/log aggregator</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SMTP relay configured for alarm email notifications</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vCenter event retention extended to 90 days</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SIEM alerts configured for failed logins and permission changes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Alarm definitions reviewed and email recipients set</li>
-</ul>
-<h3 id="esxi-host-controls-managed-via-vcenter">ESXi Host Controls (Managed via vCenter)<a class="headerlink" href="#esxi-host-controls-managed-via-vcenter" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Normal Lockdown mode enabled on all production hosts</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SSH disabled on all hosts (enabled only during maintenance)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> ESXi Shell disabled on all hosts (enabled only during maintenance)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Host Profiles in use for consistent security baseline</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All hosts NTP-synced and using approved NTP servers</li>
-</ul>
-<hr />
-<h2 id="host-profiles-for-security-baseline-enforcement">Host Profiles for Security Baseline Enforcement<a class="headerlink" href="#host-profiles-for-security-baseline-enforcement" title="Permanent link">&para;</a></h2>
-<p>Host Profiles capture the entire ESXi host configuration (including security settings) and enforce it across all hosts in a cluster. Deviations are flagged as non-compliant.</p>
-<p>Create a Host Profile: <strong>vCenter → Policies and Profiles → Host Profiles → Extract Profile from Host</strong></p>
-<p>Select a known-good, fully hardened host as the reference. Apply to all cluster hosts via <strong>Policies and Profiles → Attach/Detach Hosts and Clusters</strong>, then use <strong>Check Compliance</strong> to identify drifted hosts.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># Check compliance of all hosts against their profile</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="nv">$profile</span> <span class="p">=</span> <span class="nb">Get-VMHostProfile</span> <span class="n">-Entity</span> <span class="nv">$_</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$profile</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>        <span class="nb">Test-VMHostProfileCompliance</span> <span class="n">-VMHost</span> <span class="nv">$_</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">VMHost</span><span class="p">,</span> <span class="n">ComplianceStatus</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="p">}</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="p">}</span>
-</code></pre></div>
-<hr />
-<h2 id="reference-vmware-security-advisories-vmsa">Reference: VMware Security Advisories (VMSA)<a class="headerlink" href="#reference-vmware-security-advisories-vmsa" title="Permanent link">&para;</a></h2>
-<p>Subscribe to VMware security advisories for critical CVE notifications:</p>
+<p>A blank answer or an error means the check failed. And the mode alone doesn't prove that your emergency way in works.</p>
+<details class="info">
+<summary>Did you use the old command from this page?</summary>
+<p>An older version of this page had a command that switched on lockdown mode on <strong>every host in a cluster</strong>, without testing another way in.</p>
 <ul>
-<li>RSS: <code>https://support.broadcom.com/web/ecx/security-advisory</code></li>
-<li>Email alerts: Configure in your Broadcom Support portal profile</li>
+<li>Keep every open vCenter, host and console session open</li>
+<li>Don't repeat it, and don't try to undo it on your own</li>
+<li>Test vCenter and the emergency console from a <strong>new</strong> session</li>
+<li>Tell the VMware and security teams which hosts it was, and when. Is someone locked out? Treat it as an emergency, and call support</li>
 </ul>
-<p>Patch response SLAs (align with your security policy):
-- <strong>Critical (CVSS 9.0+)</strong>: Apply within 72 hours; emergency patching
-- <strong>High (CVSS 7.0–8.9)</strong>: Apply within 30 days
-- <strong>Medium and below</strong>: Include in next quarterly patching cycle</p>
+</details>
+<h2 id="security-advisories">Security Advisories<a class="headerlink" href="#security-advisories" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Sign up for the emails:</strong> <a href="https://www.broadcom.com/support/vmware-security-advisories">VMware Security Advisories</a>. There is no RSS feed</li>
+<li>Agree with your security team how fast you update. vCenter comes first, because whoever has vCenter has everything</li>
+</ul>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>You can still sign in, also with the emergency account</li>
+<li>Backup, monitoring and automation still connect</li>
+<li>From a network that isn't allowed, ports 5480 and 22 don't answer</li>
+<li>A test message arrives on the log server</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../access-control/">vCenter Security — Access Control</a></li>
 <li><a href="../authentication/">vCenter Security — Authentication</a></li>
+<li><a href="../../../esxi/security/hardening/">ESXi Security — Hardening</a></li>
 <li><a href="../../operations/health-checks/">vCenter — Health Checks</a></li>
 </ul>
 
@@ -9685,7 +9527,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 05:19:04 UTC"><span class="timeago" datetime="2027-01-02T05:19:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 05:19:04 UTC">2027-01-02</span>
   </span>
 
     

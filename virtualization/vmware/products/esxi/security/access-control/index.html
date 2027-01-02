@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Who may sign in to an ESXi host: lockdown mode, exception users, local accounts and roles in vCenter.">
+        <meta name="description" content="Who may sign in to an ESXi host: local accounts, emergency access, lockdown lists, SSH, and roles in vCenter.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi Access Control", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Who may sign in to an ESXi host: lockdown mode, exception users, local accounts and roles in vCenter.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi Access Control", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Who may sign in to an ESXi host: local accounts, emergency access, lockdown lists, SSH, and roles in vCenter.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ESXi Access Control - Chris KB" />
-<meta property="og:description" content="Who may sign in to an ESXi host: lockdown mode, exception users, local accounts and roles in vCenter." />
+<meta property="og:description" content="Who may sign in to an ESXi host: local accounts, emergency access, lockdown lists, SSH, and roles in vCenter." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/security/access-control.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/esxi/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ESXi Access Control - Chris KB" />
-<meta property="twitter:description" content="Who may sign in to an ESXi host: lockdown mode, exception users, local accounts and roles in vCenter." />
+<meta property="twitter:description" content="Who may sign in to an ESXi host: local accounts, emergency access, lockdown lists, SSH, and roles in vCenter." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/security/access-control.png" />
 </head>
   
@@ -2080,280 +2080,79 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#exception-users" class="md-nav__link">
+  <a href="#roles-in-vcenter" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exception Users
+        Roles in vCenter
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Exception Users">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#strict-lockdown-considerations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Strict Lockdown Considerations
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#local-account-management" class="md-nav__link">
+  <a href="#the-two-lockdown-lists" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Local Account Management
+        The Two Lockdown Lists
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Local Account Management">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#view-local-accounts" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        View Local Accounts
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#add-a-local-account" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Add a Local Account
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#check-local-accounts" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Check Local Accounts
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#set-root-password" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Set Root Password
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#vcenter-role-based-access-control" class="md-nav__link">
+  <a href="#local-accounts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vCenter Role-Based Access Control
+        Local Accounts
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="vCenter Role-Based Access Control">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#standard-role-hierarchy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Standard Role Hierarchy
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#assign-a-role-powercli" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Assign a Role (PowerCLI)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#least-privilege-assignment-checklist" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Least-Privilege Assignment Checklist
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#esxi-shell-and-ssh-access-controls" class="md-nav__link">
+  <a href="#change-the-root-password" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ESXi Shell and SSH Access Controls
+        Change the Root Password
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="ESXi Shell and SSH Access Controls">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#disable-shell-and-ssh" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Disable Shell and SSH
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#set-shell-timeout" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Set Shell Timeout
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#restrict-ssh-access-by-ip" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Restrict SSH Access by IP
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#firewall-ruleset-management" class="md-nav__link">
+  <a href="#ssh-and-the-esxi-shell" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Firewall Ruleset Management
+        SSH and the ESXi Shell
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Firewall Ruleset Management">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#review-current-state" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Review Current State
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#minimum-required-rulesets-production" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Minimum Required Rulesets (Production)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#host-profile-enforcement" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Host Profile Enforcement
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#auditing-esxi-access-events" class="md-nav__link">
+  <a href="#who-was-here" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Auditing ESXi Access Events
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Auditing ESXi Access Events">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#key-log-files-for-access-events" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Log Files for Access Events
+        Who Was Here?
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#syslog-forwarding" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Syslog Forwarding
+        Verify
       
     </span>
   </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -9417,368 +9216,234 @@
 
 <h1 id="esxi-access-control">ESXi Access Control<a class="headerlink" href="#esxi-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Who may sign in to an ESXi host: lockdown mode, exception users, local accounts and roles in vCenter.</p>
+<p>Who may sign in to a host, how to keep an emergency way in, and how to change a root password safely.</p>
 <p><em>Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<p>ESXi Access Control Model</p>
+<p><img alt="ESXi Access Control diagram: Every day: vCenter and a role, Backup, monitoring: service account, vCenter is gone: host console, ESXi host" src="kroki-generated-e1d7b627-3b7e-3ea4-9f65-d20b9a26bbb2.svg" /></p>
+<p><strong>Every day, people sign in to vCenter, not to the host.</strong> vCenter checks who may do what, and writes it down.</p>
+<table>
+<thead>
+<tr>
+<th>Who</th>
+<th>How</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Admins</td>
+<td>vCenter</td>
+<td>a role in vCenter</td>
+</tr>
+<tr>
+<td>Backup, monitoring</td>
+<td>directly, only if they must</td>
+<td>a local account, and the <em>Exception Users</em> list</td>
+</tr>
+<tr>
+<td>Emergency</td>
+<td>the host console (DCUI)</td>
+<td>a local account, and the <code>DCUI.Access</code> list</td>
+</tr>
+</tbody>
+</table>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Access:</strong> the <em>Administrator</em> role on the host</li>
 <li><strong>Way back:</strong> save the current settings first, and keep a second way to sign in. Security settings can lock you out</li>
 <li><strong>Test:</strong> try it on one test system first, and get approval for the real one</li>
 </ul>
-<hr />
-<h2 id="exception-users">Exception Users<a class="headerlink" href="#exception-users" title="Permanent link">&para;</a></h2>
-<p><strong>Don't add an emergency administrator account to this list just for access.</strong> Broadcom says the list is for service accounts, and adding administrators <strong>"defeats the purpose of lockdown mode"</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>). <strong>Don't remove existing accounts without checking what uses them.</strong></p>
-<p><strong>What Broadcom says:</strong></p>
+<h2 id="roles-in-vcenter">Roles in vCenter<a class="headerlink" href="#roles-in-vcenter" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Normal mode:</strong> the host's own console (DCUI) keeps running. Users listed in <code>DCUI.Access</code>, and Exception Users with administrator rights, can use it. People who can use it can also turn Normal mode off (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
-<li><strong>Strict mode:</strong> DCUI is stopped, and Strict mode can only be turned off from the vSphere Client (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
-<li><strong>If vCenter is lost in Strict mode:</strong> you can't access the host unless the ESXi Shell and SSH are on <strong>and</strong> Exception Users are set up. <strong>If you can't restore the vCenter connection, you must reinstall the host</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
-<li><strong>Open sessions:</strong> when lockdown mode starts, the host closes sessions for everyone except Exception Users with administrator rights (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
-<li><strong>Exception Users:</strong> this list is for service accounts, such as those used for backups. Adding administrators <strong>"defeats the purpose of lockdown mode"</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
-<li><strong><code>DCUI.Access</code>:</strong> this gives emergency DCUI access if vCenter is lost. Its users don't need administrator rights on the host (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
+<li>Give a role to a <strong>group</strong>, not to a person</li>
+<li>Give it on a <strong>cluster or folder</strong>, not at the top</li>
+<li>Backup and monitoring get only what their vendor lists. <em>Read-only</em> is often enough for monitoring</li>
 </ul>
-<p>The 8.0 guide doesn't say what happens if vCenter is lost. Check Broadcom's guide for your exact version.</p>
-<p>To view the list in vCenter, go to: <strong>Host → Configure → Security Profile → Lockdown Mode → Exception Users</strong>.</p>
-<h3 id="strict-lockdown-considerations">Strict Lockdown Considerations<a class="headerlink" href="#strict-lockdown-considerations" title="Permanent link">&para;</a></h3>
-<p><strong>Don't use DCUI as your recovery plan for Strict mode. Strict mode stops it.</strong> Having vCenter high availability isn't a complete recovery plan either. If you lose vCenter, work with the VMware team and Broadcom support to restore its connection safely. <strong>Don't restart hosts or change how they start up to get around lockdown mode.</strong> Broadcom's 7.0 guide says you must reinstall the host if you can't restore the connection.</p>
-<p><strong>Before changing lockdown mode, SSH or the ESXi Shell:</strong></p>
-<ol>
-<li>Choose <strong>one host</strong> and check its exact vCenter, owner and version with a second person. Save its current lockdown mode, Exception Users, <code>DCUI.Access</code> users, SSH and Shell settings in approved storage.</li>
-<li>Find everything that signs in to the host directly, including backup, monitoring, hardware and support tools. <strong>Don't remove an account until its owner and the vendor agree.</strong></li>
-<li>Check that vCenter is healthy, and that its backup has been restored in a safe test. From separate sessions, test vCenter access and emergency console access. <strong>For Normal mode, confirm that an approved emergency account can use DCUI.</strong></li>
-<li>Agree how to recover, and when to stop. <strong>Don't use Strict mode</strong> until Broadcom, the security team and any hardware vendor agree on a tested recovery plan for losing vCenter. Make sure everyone accepts the reinstall risk.</li>
-<li>Get approval. Use vCenter to change <strong>one setting on one host</strong>, and keep a working vCenter session open.</li>
-<li>Test vCenter, emergency access, backups, monitoring and support tools from new sessions. <strong>If a check fails, is blank or isn't clear, stop and get help.</strong> Get separate approval before changing another setting or host.</li>
-</ol>
-<hr />
-<h2 id="local-account-management">Local Account Management<a class="headerlink" href="#local-account-management" title="Permanent link">&para;</a></h2>
-<p>Keep local accounts to a minimum, but <strong>don't remove accounts just to meet a number</strong>. Some may be used by the system or vendor tools:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># A role that may only use machines, for one cluster</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">New-VIRole</span> <span class="n">-Name</span> <span class="s2">"VM-Operator"</span> <span class="n">-Privilege</span> <span class="p">(</span><span class="nb">Get-VIPrivilege</span> <span class="n">-Id</span> <span class="s2">"VirtualMachine.Interact.PowerOn"</span><span class="p">,</span><span class="s2">"VirtualMachine.Interact.PowerOff"</span><span class="p">,</span><span class="s2">"VirtualMachine.Interact.ConsoleInteract"</span><span class="p">)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">New-VIPermission</span> <span class="n">-Entity</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"CL-PROD"</span><span class="p">)</span> <span class="n">-Principal</span> <span class="s2">"CORP\vm-operators"</span> <span class="n">-Role</span> <span class="s2">"VM-Operator"</span> <span class="n">-Propagate</span><span class="p">:</span><span class="nv">$true</span>
+</code></pre></div>
+<p>More: <a href="../../../../internals/vsphere-permissions/">vSphere permissions</a>.</p>
+<h2 id="the-two-lockdown-lists">The Two Lockdown Lists<a class="headerlink" href="#the-two-lockdown-lists" title="Permanent link">&para;</a></h2>
+<p>With <a href="../../../vcenter/security/hardening/#lockdown-mode-on-hosts">lockdown mode</a>, only these accounts still get in directly:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>DCUI.Access</code></th>
+<th>Exception Users</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>For</td>
+<td>an emergency, when vCenter is gone</td>
+<td>service accounts</td>
+</tr>
+<tr>
+<td>Who</td>
+<td><strong>local</strong> accounts only</td>
+<td>local accounts, or single domain accounts</td>
+</tr>
+<tr>
+<td>Can switch lockdown mode off</td>
+<td><strong>yes, always</strong></td>
+<td>only with administrator rights</td>
+</tr>
+<tr>
+<td>At the start</td>
+<td><code>root</code></td>
+<td>empty</td>
+</tr>
+<tr>
+<td>Where</td>
+<td><em>Advanced System Settings</em></td>
+<td><em>Security Profile → Lockdown Mode</em></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>A domain group doesn't work</strong> in the Exception Users. Its members lose their rights in lockdown mode</li>
+<li><strong>Don't add administrators</strong> to the Exception Users. Broadcom says that "defeats the purpose of lockdown mode"</li>
+<li>Broadcom suggests one named account in <code>DCUI.Access</code> instead of <code>root</code>, so you can see who it was. Keep its password in a safe</li>
+</ul>
+<div class="admonition danger">
+<p class="admonition-title">Strict mode stops the host console</p>
+<p>Then <code>DCUI.Access</code> doesn't help you. Is vCenter gone for good, and SSH wasn't ready? You may have to <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">reinstall the host</a>.</p>
+</div>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/specifying-accounts-with-access-privileges-in-lockdown-mode.html">Accounts in lockdown mode</a>.</p>
+<h2 id="local-accounts">Local Accounts<a class="headerlink" href="#local-accounts" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Show all local accounts, and what they may do. Only reading</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>account<span class="w"> </span>list
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>permission<span class="w"> </span>list
+</code></pre></div>
 <table>
 <thead>
 <tr>
 <th>Account</th>
-<th>Purpose</th>
-<th>State</th>
+<th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>root</code></td>
-<td>Primary break-glass</td>
-<td>Enabled; strong unique password per host</td>
+<td>the main administrator. A different password on each host</td>
 </tr>
 <tr>
-<td>Second emergency account</td>
-<td>Emergency access, if the security team approves it</td>
-<td>Test it. <strong>Don't add it to Exception Users just for access</strong></td>
+<td><code>vpxuser</code></td>
+<td><strong>vCenter uses it</strong> to manage the host. Never delete or change it</td>
 </tr>
 <tr>
-<td>Other accounts</td>
-<td>Find each account's owner and everything that uses it</td>
-<td><strong>Don't delete or disable it until its owner, the security team and the vendor agree</strong></td>
+<td><code>dcui</code></td>
+<td>the host console uses it. Never delete it</td>
+</tr>
+<tr>
+<td>Others</td>
+<td>find out who uses it <strong>before</strong> you change anything</td>
 </tr>
 </tbody>
 </table>
-<h3 id="view-local-accounts">View Local Accounts<a class="headerlink" href="#view-local-accounts" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Via ESXCLI (SSH or shell)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>account<span class="w"> </span>list
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Via vSphere API (PowerCLI)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="o">(</span>Get-VMHost<span class="w"> </span><span class="s2">"esxi-01.example.local"</span><span class="o">)</span>.ExtensionData.Config.LocalAccountManager.QueryUserList<span class="o">()</span>
-</code></pre></div>
-<h3 id="add-a-local-account">Add a Local Account<a class="headerlink" href="#add-a-local-account" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>account<span class="w"> </span>add<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>-i<span class="w"> </span><span class="s2">"breakglass"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>-p<span class="w"> </span><span class="s2">"Str0ngP@ssw0rd!!"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s2">"Break-glass account"</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Set role on the account</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>esxcli<span class="w"> </span>system<span class="w"> </span>permission<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-i<span class="w"> </span><span class="s2">"breakglass"</span><span class="w"> </span>-r<span class="w"> </span>Admin
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: The account already exists</code></td>
-<td>Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="check-local-accounts">Check Local Accounts<a class="headerlink" href="#check-local-accounts" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Command that deleted a local account removed</p>
-<p>Don't delete an account because it looks unused. <strong>vCenter uses <code>vpxuser</code> to manage the host</strong>, and the system may need other accounts you don't recognise. Find out what uses the account, and check that another approved administrator can sign in. Use VMware's guide for your version, and get approval before any change. If an account was already deleted, check the host's connection in vCenter. <strong>Don't recreate accounts, reset passwords, reconnect the host or restart it.</strong> Keep the logs, and contact VMware support. This is general safety guidance, not a vendor procedure.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Show all local accounts</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>account<span class="w"> </span>list
-</code></pre></div>
-<p><strong>No output, or an error?</strong> Then this check hasn't passed.</p>
-<h3 id="set-root-password">Set Root Password<a class="headerlink" href="#set-root-password" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Command that changed every root password removed</p>
-<p>The old command set the <strong>same public example password on every host it found</strong>. If PowerCLI was connected to more than one vCenter by default, that could include hosts in all of them. It didn't ask first or test the new password. If it failed partway through, hosts could have different passwords. <strong>If someone used it, contact the VMware and security teams straight away. Don't include the password.</strong> Say which vCenters and hosts may be affected, and when it was run. The teams should check every host, who could reach it and who signed in. <strong>If someone may have got in without permission, treat it as a security incident.</strong> Keep working vCenter, host and console sessions open, and check approved emergency access. <strong>Don't run it again or change every password at once.</strong> Don't restart or disconnect hosts, or put them in maintenance mode. Have the teams quickly agree on a tested change for one host at a time. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
-</div>
-<p><strong>To change a root password safely:</strong></p>
+<p><strong>Add an account:</strong> sign in to the host in a browser (<code>https://&lt;esxi-host&gt;/ui</code>), then <em>Manage → Security &amp; users → Users → Add user</em>. There you type the password in a field. Don't type a password into a command: it can stay in the logs.</p>
+<h2 id="change-the-root-password">Change the Root Password<a class="headerlink" href="#change-the-root-password" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Check the exact vCenter, host and owner with a second person. Find everything that uses the account, including backup, monitoring, automation and support tools.</li>
-<li>Get approval. Keep an admin session open, and test approved console and emergency access. Check whether lockdown mode is on, and plan how to recover.</li>
-<li>Create a <strong>unique password for each host</strong> in approved secure storage. Never put it in a command, script, file, ticket or chat.</li>
-<li>Sign in to one host the approved way. Run the command below and type the password <strong>only when asked</strong>.</li>
-<li>Before you close the first session, test the new password from a <strong>separate</strong> session. Check host management, backups, monitoring and emergency access too.</li>
-<li>If anything fails, stop. Keep the working session open and contact Broadcom support. <strong>Don't start the next host until every check passes.</strong></li>
+<li>Find everything that uses it: backup, monitoring, scripts</li>
+<li>Make a <strong>different</strong> password for each host, and save it in your password safe first</li>
+<li>Keep one session open. Know your second way in</li>
+<li>Sign in to <strong>one</strong> host, and run:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Run on one approved host only. Type the password when asked</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>passwd<span class="w"> </span>root
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Asks for the new password twice</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>passwd<span class="w"> </span>root
 </code></pre></div>
-<hr />
-<h2 id="vcenter-role-based-access-control">vCenter Role-Based Access Control<a class="headerlink" href="#vcenter-role-based-access-control" title="Permanent link">&para;</a></h2>
-<p>Roles assigned in vCenter propagate to ESXi hosts — this is the primary access control mechanism for day-to-day operations.</p>
-<h3 id="standard-role-hierarchy">Standard Role Hierarchy<a class="headerlink" href="#standard-role-hierarchy" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>vCenter Role</th>
-<th>ESXi Permissions</th>
-<th>Typical Assignee</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Administrator</td>
-<td>Full host access</td>
-<td>Named admin users only</td>
-</tr>
-<tr>
-<td>Read-only</td>
-<td>Host monitoring, no changes</td>
-<td>NOC, L1 teams</td>
-</tr>
-<tr>
-<td>VM Operator (custom)</td>
-<td>Power ops on VMs only</td>
-<td>App team</td>
-</tr>
-<tr>
-<td>Network Admin (custom)</td>
-<td>vSwitch and port group management</td>
-<td>Network team</td>
-</tr>
-</tbody>
-</table>
-<p>Create custom roles in vCenter with only the privileges required for the specific use case.</p>
-<h3 id="assign-a-role-powercli">Assign a Role (PowerCLI)<a class="headerlink" href="#assign-a-role-powercli" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Create a custom role</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">New-VIRole</span> <span class="n">-Name</span> <span class="s2">"VM-Operator"</span> <span class="n">-Privilege</span> <span class="p">(</span><span class="nb">Get-VIPrivilege</span> <span class="s2">"VirtualMachine.Interact.*"</span><span class="p">)</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c"># Assign role to a user on a specific cluster</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">New-VIPermission</span> <span class="n">-Entity</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"CL-PROD"</span><span class="p">)</span> <span class="p">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">-Principal</span> <span class="s2">"CORP\vm-operators"</span> <span class="p">\</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">-Role</span> <span class="s2">"VM-Operator"</span> <span class="p">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="n">-Propagate</span> <span class="nv">$true</span>
-</code></pre></div>
-<h3 id="least-privilege-assignment-checklist">Least-Privilege Assignment Checklist<a class="headerlink" href="#least-privilege-assignment-checklist" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No AD accounts assigned the built-in <code>Administrator</code> role at the vCenter root level</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Break-glass <code>administrator@vsphere.local</code> account password in vault; not used for daily work</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Custom roles scoped to specific clusters or objects — not the vCenter root</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> AD group memberships reviewed and documented</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Service accounts (backup, monitoring) assigned read-only or the minimum required role</li>
+<ol>
+<li>Test the new password in a <strong>new</strong> window. Check backup and monitoring</li>
+<li>Everything works? Only now close the first session, and go to the next host</li>
+</ol>
+<details class="info">
+<summary>Did you use the old password command from this page?</summary>
+<p>An older version of this page set the <strong>same example password on every host</strong> it found. That password was public.</p>
+<ul>
+<li>Treat those hosts as open to others. Tell the security team straight away</li>
+<li>Change the password on each host, one at a time, as above</li>
+<li>Look in the logs for sign-ins that nobody can explain</li>
 </ul>
-<hr />
-<h2 id="esxi-shell-and-ssh-access-controls">ESXi Shell and SSH Access Controls<a class="headerlink" href="#esxi-shell-and-ssh-access-controls" title="Permanent link">&para;</a></h2>
-<p>The ESXi Shell and SSH service provide direct command-line access to the host. Both must be disabled in production and enabled only during maintenance or break-glass.</p>
-<h3 id="disable-shell-and-ssh">Disable Shell and SSH<a class="headerlink" href="#disable-shell-and-ssh" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Commands that changed access to hosts removed</p>
-<p>The PowerCLI commands said they changed one cluster, but could turn off SSH and the ESXi Shell on <strong>every host PowerCLI found</strong>. The host commands could also affect your only way in. <strong>No other way in was tested first.</strong> <strong>If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.</strong> Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a <strong>separate</strong> session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. <strong>If someone may have got in without permission, let the security team lead.</strong> The safety steps are general guidance, not a vendor procedure.</p>
-</div>
-<p><strong>Before changing lockdown mode, SSH or the ESXi Shell:</strong></p>
-<ol>
-<li>Choose <strong>one host</strong> and check its exact vCenter, owner and version with a second person. Save its current lockdown mode, Exception Users, <code>DCUI.Access</code> users, SSH and Shell settings in approved storage.</li>
-<li>Find everything that signs in to the host directly, including backup, monitoring, hardware and support tools. <strong>Don't remove an account until its owner and the vendor agree.</strong></li>
-<li>Check that vCenter is healthy, and that its backup has been restored in a safe test. From separate sessions, test vCenter access and emergency console access. <strong>For Normal mode, confirm that an approved emergency account can use DCUI.</strong></li>
-<li>Agree how to recover, and when to stop. <strong>Don't use Strict mode</strong> until Broadcom, the security team and any hardware vendor agree on a tested recovery plan for losing vCenter. Make sure everyone accepts the reinstall risk.</li>
-<li>Get approval. Use vCenter to change <strong>one setting on one host</strong>, and keep a working vCenter session open.</li>
-<li>Test vCenter, emergency access, backups, monitoring and support tools from new sessions. <strong>If a check fails, is blank or isn't clear, stop and get help.</strong> Get separate approval before changing another setting or host.</li>
-</ol>
-<h3 id="set-shell-timeout">Set Shell Timeout<a class="headerlink" href="#set-shell-timeout" title="Permanent link">&para;</a></h3>
-<p>If ESXi Shell or SSH must remain enabled temporarily:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Shell auto-closes after 10 minutes of inactivity</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/UserVars/ESXiShellTimeOut<span class="w"> </span>-i<span class="w"> </span><span class="m">600</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Interactive shell sessions timeout after 5 minutes</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/UserVars/ESXiShellInteractiveTimeOut<span class="w"> </span>-i<span class="w"> </span><span class="m">300</span>
-</code></pre></div>
-<h3 id="restrict-ssh-access-by-ip">Restrict SSH Access by IP<a class="headerlink" href="#restrict-ssh-access-by-ip" title="Permanent link">&para;</a></h3>
-<p>Use the ESXi built-in firewall to limit SSH access to specific source IPs:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>sshServer<span class="w"> </span>--allowed-all<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>allowedip<span class="w"> </span>add<span class="w"> </span>--ruleset-id<span class="w"> </span>sshServer<span class="w"> </span>--ip-address<span class="w"> </span><span class="m">10</span>.0.1.0/24
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Verify</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>allowedip<span class="w"> </span>list<span class="w"> </span>--ruleset-id<span class="w"> </span>sshServer
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+</details>
+<h2 id="ssh-and-the-esxi-shell">SSH and the ESXi Shell<a class="headerlink" href="#ssh-and-the-esxi-shell" title="Permanent link">&para;</a></h2>
+<p><strong>Normally off.</strong> Need them? <em>Host → Configure → System → Services</em>. Switch them on, do the work, and switch them off.</p>
+<p>Two limits switch them off for you, if you forget:</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Setting</th>
+<th>What it does</th>
+<th>Recommended</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Unknown option or flag</code></td>
-<td>The documented flag is <code>--ruleset-id</code> (short form <code>-r</code>), e.g. <code>esxcli network firewall ruleset set --ruleset-id sshServer --allowed-all false</code>.</td>
+<td><code>UserVars.ESXiShellTimeOut</code></td>
+<td>the <strong>service</strong> stops</td>
+<td>600 seconds</td>
+</tr>
+<tr>
+<td><code>UserVars.ESXiShellInteractiveTimeOut</code></td>
+<td>an <strong>idle session</strong> ends</td>
+<td>900 seconds</td>
 </tr>
 </tbody>
 </table>
-</div>
-<hr />
-<h2 id="firewall-ruleset-management">Firewall Ruleset Management<a class="headerlink" href="#firewall-ruleset-management" title="Permanent link">&para;</a></h2>
-<p>ESXi's host-based firewall controls which services are accessible and from which source IPs.</p>
-<h3 id="review-current-state">Review Current State<a class="headerlink" href="#review-current-state" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># All rulesets and their state</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>list
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Specific ruleset detail (rules and allowed IPs)</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>list<span class="w"> </span>--ruleset-id<span class="w"> </span>sshServer
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>rule<span class="w"> </span>list<span class="w"> </span>--ruleset-id<span class="w"> </span>sshServer
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>allowedip<span class="w"> </span>list<span class="w"> </span>--ruleset-id<span class="w"> </span>sshServer
-</code></pre></div>
-<p>Official help: <a href="https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_network.html">Broadcom, esxcli network</a>. One row per ruleset / rule / allowed IP.</p>
-<h3 id="minimum-required-rulesets-production">Minimum Required Rulesets (Production)<a class="headerlink" href="#minimum-required-rulesets-production" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Ruleset</th>
-<th>Port</th>
-<th>Required For</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vpxHeartbeats</code></td>
-<td>TCP 80</td>
-<td>vCenter HA heartbeat</td>
-</tr>
-<tr>
-<td><code>vSphereClient</code></td>
-<td>TCP 443, 902</td>
-<td>vCenter API access</td>
-</tr>
-<tr>
-<td><code>ntpClient</code></td>
-<td>UDP 123</td>
-<td>NTP outbound</td>
-</tr>
-<tr>
-<td><code>syslog</code></td>
-<td>UDP/TCP 514</td>
-<td>Log forwarding</td>
-</tr>
-<tr>
-<td><code>vSANTransport</code></td>
-<td>TCP/UDP various</td>
-<td>vSAN if enabled</td>
-</tr>
-<tr>
-<td><code>CIMHttpsServer</code></td>
-<td>TCP 5989</td>
-<td>Hardware monitoring (if CIM used)</td>
-</tr>
-</tbody>
-</table>
-<p>All other rulesets (FTP, telnet, etc.) should be disabled:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Disable an unused ruleset</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="w"> </span><span class="nb">false</span><span class="w"> </span>--ruleset-id<span class="w"> </span>ftpClient
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown option or flag '--ruleset-id'.</code></td>
-<td>The documented flag is <code>--ruleset-id</code> (short form <code>-r</code>); check spelling and placement after the subcommand.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="host-profile-enforcement">Host Profile Enforcement<a class="headerlink" href="#host-profile-enforcement" title="Permanent link">&para;</a></h3>
-<p>Firewall ruleset configuration is captured in Host Profiles. Changes on individual hosts that drift from the profile are flagged as non-compliant. Use <strong>Check Compliance</strong> after any firewall change to confirm the host profile still matches.</p>
-<hr />
-<h2 id="auditing-esxi-access-events">Auditing ESXi Access Events<a class="headerlink" href="#auditing-esxi-access-events" title="Permanent link">&para;</a></h2>
-<h3 id="key-log-files-for-access-events">Key Log Files for Access Events<a class="headerlink" href="#key-log-files-for-access-events" title="Permanent link">&para;</a></h3>
+<p>Set them in <em>Host → Configure → Advanced System Settings</em>. Then restart the SSH and Shell services, because only then they count. An open session keeps running when the service stops.</p>
+<p><strong>Only from your admin network:</strong> <em>Host → Configure → System → Firewall → Edit → Secure Shell</em>. Untick <em>Allow connections from any IP address</em>, and enter your network. Use the vSphere Client for this. Over SSH you could lock yourself out halfway.</p>
+<details class="info">
+<summary>Did you use the old SSH commands from this page?</summary>
+<p>An older version of this page could switch off SSH and the Shell on <strong>every host it found</strong>, without testing another way in.</p>
+<ul>
+<li>Keep every open session open. Don't repeat it, and don't try to undo it on your own</li>
+<li>Test vCenter and the host console from a <strong>new</strong> session</li>
+<li>Check backup and hardware tools that use SSH</li>
+</ul>
+</details>
+<h2 id="who-was-here">Who Was Here?<a class="headerlink" href="#who-was-here" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Log</th>
-<th>Path</th>
-<th>Content</th>
+<th>Shows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>auth.log</td>
 <td><code>/var/log/auth.log</code></td>
-<td>SSH logins, PAM authentication</td>
+<td>sign-ins</td>
 </tr>
 <tr>
-<td>shell.log</td>
 <td><code>/var/log/shell.log</code></td>
-<td>Commands entered in ESXi Shell</td>
+<td>commands typed in the Shell</td>
 </tr>
 <tr>
-<td>hostd.log</td>
 <td><code>/var/log/hostd.log</code></td>
-<td>API calls, vCenter agent actions</td>
-</tr>
-<tr>
-<td>vobd.log</td>
-<td><code>/var/log/vobd.log</code></td>
-<td>DCUI logins, hardware events</td>
+<td>what came in through the client or the API</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Find all SSH login events (successful and failed)</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"sshd\|Accepted\|Failed\|Invalid"</span><span class="w"> </span>/var/log/auth.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Find shell commands executed</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"exec\|cmd"</span><span class="w"> </span>/var/log/shell.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Find DCUI logins</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"dcui\|login"</span><span class="w"> </span>/var/log/vobd.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># The last sign-ins. Only reading</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"accepted|failed|invalid"</span><span class="w"> </span>/var/log/auth.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># The last commands</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>tail<span class="w"> </span>-20<span class="w"> </span>/var/log/shell.log
 </code></pre></div>
-<h3 id="syslog-forwarding">Syslog Forwarding<a class="headerlink" href="#syslog-forwarding" title="Permanent link">&para;</a></h3>
-<p>All access events must be forwarded to a central SIEM. Logs stored only in ESXi ramdisk are lost on reboot.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Configure syslog forwarding</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--loghost<span class="o">=</span><span class="s2">"tcp://syslog.example.local:514"</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>reload
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Verify</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span>get<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>loghost
-</code></pre></div>
-<p>Configure via Host Profile to enforce consistently across all cluster hosts.</p>
+<p>An intruder can delete these files. So send them to another server too: <a href="../hardening/#logs">Logs</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>You can sign in to vCenter and manage the host</li>
+<li>The emergency account can use the host console</li>
+<li>Backup and monitoring still work</li>
+<li>SSH is off, and the limits are set</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../authentication/">ESXi — Authentication</a></li>
 <li><a href="../hardening/">ESXi — Hardening</a></li>
+<li><a href="../../../vcenter/security/hardening/">vCenter Security — Hardening</a></li>
 </ul>
 
 
@@ -9802,7 +9467,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 05:19:04 UTC"><span class="timeago" datetime="2027-01-02T05:19:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 05:19:04 UTC">2027-01-02</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Make ESXi safer: firewall, advanced settings, Secure Boot, logs, host profiles and allowed packages.">
+        <meta name="description" content="Make ESXi safer: the settings Broadcom recommends for Secure Boot, the firewall, logs, sessions and software packages.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Make ESXi safer: firewall, advanced settings, Secure Boot, logs, host profiles and allowed packages.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Hardening", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/security/hardening/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Make ESXi safer: the settings Broadcom recommends for Secure Boot, the firewall, logs, sessions and software packages.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ESXi — Hardening - Chris KB" />
-<meta property="og:description" content="Make ESXi safer: firewall, advanced settings, Secure Boot, logs, host profiles and allowed packages." />
+<meta property="og:description" content="Make ESXi safer: the settings Broadcom recommends for Secure Boot, the firewall, logs, sessions and software packages." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/security/hardening.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/esxi/security/hardening/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ESXi — Hardening - Chris KB" />
-<meta property="twitter:description" content="Make ESXi safer: firewall, advanced settings, Secure Boot, logs, host profiles and allowed packages." />
+<meta property="twitter:description" content="Make ESXi safer: the settings Broadcom recommends for Secure Boot, the firewall, logs, sessions and software packages." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/security/hardening.png" />
 </head>
   
@@ -2164,38 +2164,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#firewall-hardening" class="md-nav__link">
+  <a href="#what-you-should-change" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Firewall Hardening
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Firewall Hardening">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#minimum-required-rulesets" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Minimum Required Rulesets
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#advanced-security-settings" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Advanced Security Settings
+        What You Should Change
       
     </span>
   </a>
@@ -2203,10 +2175,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#secure-boot" class="md-nav__link">
+  <a href="#secure-boot-and-tpm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Secure Boot
+        Secure Boot and TPM
       
     </span>
   </a>
@@ -2214,38 +2186,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#audit-logging" class="md-nav__link">
+  <a href="#logs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Audit Logging
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Audit Logging">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#configure-syslog-forwarding" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Configure Syslog Forwarding
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#host-profile-enforcement" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Host Profile Enforcement
+        Logs
       
     </span>
   </a>
@@ -2253,10 +2197,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vib-acceptance-level-policy" class="md-nav__link">
+  <a href="#firewall" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VIB Acceptance Level Policy
+        Firewall
       
     </span>
   </a>
@@ -2264,10 +2208,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tpm-20-and-attestation" class="md-nav__link">
+  <a href="#software-packages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        TPM 2.0 and Attestation
+        Software Packages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sessions-and-passwords" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sessions and Passwords
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TLS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keep-all-hosts-the-same" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep All Hosts the Same
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -9250,303 +9238,258 @@
 
 <h1 id="esxi-hardening">ESXi — Hardening<a class="headerlink" href="#esxi-hardening" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Make ESXi safer: firewall, advanced settings, Secure Boot, logs, host profiles and allowed packages.</p>
+<p>The settings worth changing, with the value Broadcom recommends and what each one can break.</p>
 <p><em>Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<p>ESXi Host Hardening Layers</p>
-<p>Configure via vCenter: <strong>Host → Configure → Security Profile → Lockdown Mode → Exception Users</strong></p>
-<hr />
+<p><img alt="ESXi — Hardening diagram: 1. Updates, 2. Secure Boot and TPM, 3. Logs to another server, 4. Firewall and sessions, 5. TLS and lockdown mode" src="kroki-generated-ab5dd7be-e6ac-324a-bbae-818b2da4710e.svg" /></p>
+<p>The values come from Broadcom's <a href="https://github.com/vmware/vcf-security-and-compliance-guidelines/tree/main/security-configuration-hardening-guide">Security Configuration Guide</a> for version 8. Version 9 has its own guide in the same place.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Access:</strong> the <em>Administrator</em> role on the host</li>
 <li><strong>Way back:</strong> save the current settings first, and keep a second way to sign in. Security settings can lock you out</li>
 <li><strong>Test:</strong> try it on one test system first, and get approval for the real one</li>
 </ul>
-<hr />
-<h2 id="firewall-hardening">Firewall Hardening<a class="headerlink" href="#firewall-hardening" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check firewall is enabled</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>get
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Expected: Enabled: true, Default Action: DROP</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># List all rulesets and their state</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>list
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Show allowed IPs for a specific ruleset</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>allowedip<span class="w"> </span>list<span class="w"> </span>--ruleset-id<span class="w"> </span>sshServer
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Restrict SSH access to admin subnet</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>sshServer<span class="w"> </span>--allowed-all<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>allowedip<span class="w"> </span>add<span class="w"> </span>--ruleset-id<span class="w"> </span>sshServer<span class="w"> </span>--ip-address<span class="w"> </span><span class="m">10</span>.0.1.0/24
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># Restrict vSphere Client access</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>webAccess<span class="w"> </span>--allowed-all<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>allowedip<span class="w"> </span>add<span class="w"> </span>--ruleset-id<span class="w"> </span>webAccess<span class="w"> </span>--ip-address<span class="w"> </span><span class="m">10</span>.0.1.0/24
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Disable unused rulesets (examples)</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="w"> </span><span class="nb">false</span><span class="w"> </span>--ruleset-id<span class="w"> </span>ftpClient
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="w"> </span><span class="nb">false</span><span class="w"> </span>--ruleset-id<span class="w"> </span>ftpServer
-</code></pre></div>
-<h3 id="minimum-required-rulesets">Minimum Required Rulesets<a class="headerlink" href="#minimum-required-rulesets" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Ruleset</th>
-<th>Port</th>
-<th>Required For</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vpxHeartbeats</code></td>
-<td>TCP 80</td>
-<td>vCenter HA heartbeat</td>
-</tr>
-<tr>
-<td><code>vSphereClient</code></td>
-<td>TCP 443, 902</td>
-<td>vCenter API and management</td>
-</tr>
-<tr>
-<td><code>ntpClient</code></td>
-<td>UDP 123</td>
-<td>NTP time sync</td>
-</tr>
-<tr>
-<td><code>syslog</code></td>
-<td>UDP/TCP 514</td>
-<td>Log forwarding</td>
-</tr>
-<tr>
-<td><code>DHCPv6</code></td>
-<td>—</td>
-<td>Disable if not using IPv6</td>
-</tr>
-<tr>
-<td><code>vSANTransport</code></td>
-<td>Various</td>
-<td>vSAN cluster traffic (if vSAN enabled)</td>
-</tr>
-</tbody>
-</table>
-<p>Disable all rulesets not in the above list.</p>
-<hr />
-<h2 id="advanced-security-settings">Advanced Security Settings<a class="headerlink" href="#advanced-security-settings" title="Permanent link">&para;</a></h2>
-<p>Configure via <code>esxcli system settings advanced set</code> or via Host Profile.</p>
+<h2 id="what-you-should-change">What You Should Change<a class="headerlink" href="#what-you-should-change" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Setting</th>
-<th>Recommended Value</th>
-<th>ESXCLI Option Path</th>
+<th>New host</th>
+<th>Recommended</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Shell idle timeout</td>
+<td>Updates</td>
+<td>old</td>
+<td>current</td>
+</tr>
+<tr>
+<td>Secure Boot</td>
+<td>off</td>
+<td>on</td>
+</tr>
+<tr>
+<td>Only run installed software</td>
+<td>off</td>
+<td>on</td>
+</tr>
+<tr>
+<td>Logs to another server</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Audit records</td>
+<td>off</td>
+<td>on</td>
+</tr>
+<tr>
+<td>Time servers</td>
+<td>none</td>
+<td>4, or 1. <strong>Never 2</strong></td>
+</tr>
+<tr>
+<td>Idle session ends after</td>
+<td>never</td>
+<td>900 seconds</td>
+</tr>
+<tr>
+<td>SSH switches itself off after</td>
+<td>never</td>
 <td>600 seconds</td>
-<td><code>/UserVars/ESXiShellTimeOut</code></td>
 </tr>
 <tr>
-<td>Shell interactive timeout</td>
-<td>300 seconds</td>
-<td><code>/UserVars/ESXiShellInteractiveTimeOut</code></td>
+<td>Firewall</td>
+<td>open to all addresses</td>
+<td>only your networks</td>
 </tr>
 <tr>
-<td>Failed login lockout threshold</td>
-<td>5 attempts</td>
-<td><code>/Security/AccountLockFailures</code></td>
+<td>TLS profile</td>
+<td><code>COMPATIBLE</code></td>
+<td><code>NIST_2024</code></td>
 </tr>
 <tr>
-<td>Account unlock time</td>
-<td>900 seconds (15 min)</td>
-<td><code>/Security/AccountUnlockTime</code></td>
-</tr>
-<tr>
-<td>Login banner</td>
-<td>Legal warning text</td>
-<td><code>/Config/Etc/issue</code></td>
-</tr>
-<tr>
-<td>Suppress hyperthreading warning</td>
-<td>false</td>
-<td>(Leave unset)</td>
+<td>Lockdown mode</td>
+<td>off</td>
+<td>Normal</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Apply security settings</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/UserVars/ESXiShellTimeOut<span class="w"> </span>-i<span class="w"> </span><span class="m">600</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/UserVars/ESXiShellInteractiveTimeOut<span class="w"> </span>-i<span class="w"> </span><span class="m">300</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/Security/AccountLockFailures<span class="w"> </span>-i<span class="w"> </span><span class="m">5</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/Security/AccountUnlockTime<span class="w"> </span>-i<span class="w"> </span><span class="m">900</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span><span class="nb">set</span><span class="w"> </span>-o<span class="w"> </span>/Config/Etc/issue<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>-s<span class="w"> </span><span class="s2">"AUTHORISED USERS ONLY. Unauthorised access to this system is prohibited."</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Verify</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span>list<span class="w"> </span>-o<span class="w"> </span>/Security/AccountLockFailures
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>advanced<span class="w"> </span>list<span class="w"> </span>-o<span class="w"> </span>/UserVars/ESXiShellTimeOut
+<p><strong>Already right on a new host:</strong> SSH and Shell off, a lock for 900 seconds after 5 wrong tries, 5 old passwords remembered, and old TLS versions off. Just check that nobody changed them.</p>
+<h2 id="secure-boot-and-tpm">Secure Boot and TPM<a class="headerlink" href="#secure-boot-and-tpm" title="Permanent link">&para;</a></h2>
+<p><strong>Secure Boot</strong> only starts signed software. A <strong>TPM</strong> chip (2.0) lets vCenter check that the host started cleanly.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Is it on?</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>/usr/lib/vmware/secureboot/bin/secureBoot.py<span class="w"> </span>-s
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Could it be switched on?</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>/usr/lib/vmware/secureboot/bin/secureBoot.py<span class="w"> </span>-c
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Is the TPM in use?</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>esxcli<span class="w"> </span>hardware<span class="w"> </span>trustedboot<span class="w"> </span>get
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Is the host's own configuration protected?</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>encryption<span class="w"> </span>get
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>The set commands return no output on success. The list output shows the option's
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>current and default values; exact fields vary by host and release. See
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_system.html
+<ol>
+<li>Run the second command. It must say <em>Secure boot can be enabled</em></li>
+<li><strong>Save the recovery key</strong> of the host: <a href="../encryption/">ESXi — Encryption</a></li>
+<li>Maintenance mode, then switch Secure Boot on in the server's own setup (UEFI)</li>
+<li>Start the host, and run the first command again</li>
+</ol>
+<div class="admonition danger">
+<p class="admonition-title">No more password reset</p>
+<p>With Secure Boot and a TPM you can't reset a lost root password. Keep the passwords and recovery keys safe, <strong>outside</strong> this host.</p>
+</div>
+<p><strong>Check in vCenter:</strong> data center or cluster → <em>Monitor → Security → Attestation</em>. Did it fail? Find out what changed, for example a firmware update, <strong>before</strong> you trust the host again.</p>
+<p>Sources: <a href="https://knowledge.broadcom.com/external/article/393506">KB 393506</a>, <a href="https://knowledge.broadcom.com/external/article/369525">KB 369525</a>.</p>
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
+<p>Without another server, you can lose the logs when the host breaks, or when an intruder deletes them.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Where do the logs go now? Only reading</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span>get
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Send them to another server, with TLS</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--loghost<span class="o">=</span><span class="s2">"ssl://syslog.example.local:6514"</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>reload
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Open the firewall for it</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>syslog<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
 </code></pre></div>
-<hr />
-<h2 id="secure-boot">Secure Boot<a class="headerlink" href="#secure-boot" title="Permanent link">&para;</a></h2>
-<p>UEFI Secure Boot verifies the bootloader and VIBs are signed by VMware before loading. It prevents unsigned kernel modules from running.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Verify Secure Boot is active</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>/usr/lib/vmware/secureboot/bin/secureBoot.py<span class="w"> </span>-s
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Expected: Enabled</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Check whether Secure Boot can be enabled on this host (validation script)</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>/usr/lib/vmware/secureboot/bin/secureBoot.py<span class="w"> </span>-c
+<ul>
+<li><strong>With TLS,</strong> the host must trust the certificate of the log server. Can your log server do only <code>tcp://</code> or <code>udp://</code>? Then use port 514</li>
+<li><strong>Audit records</strong> are a second, smaller log of security events. They're off at the start: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/managing-esxi-audit-records.html">Audit records</a></li>
+<li><strong>Check</strong> that the messages really arrive</li>
+</ul>
+<h2 id="firewall">Firewall<a class="headerlink" href="#firewall" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Is it on, and what is allowed? Only reading</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>get
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>list
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>-s prints the Secure Boot state (for example "Enabled"). -c reports whether Secure Boot
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>can be enabled on this host. See Broadcom KB 317698:
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>https://knowledge.broadcom.com/external/article/317698
-</code></pre></div>
-<p>If Secure Boot reports <code>Disabled</code>, check the server BIOS/UEFI settings. On an existing host, run the validation script (<code>secureBoot.py -c</code>) first, then enable Secure Boot in the server firmware (Broadcom KB 317698: https://knowledge.broadcom.com/external/article/317698).</p>
-<p>Secure Boot disallows installation of unsigned VIBs and disallows the <code>--force</code> flag that would otherwise bypass the host acceptance level (KB 317698). Check the host acceptance level:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>esxcli<span class="w"> </span>software<span class="w"> </span>acceptance<span class="w"> </span>get
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># Must return: VMwareCertified or VMwareAccepted (not CommunitySupported)</span>
-</code></pre></div>
-<hr />
-<h2 id="audit-logging">Audit Logging<a class="headerlink" href="#audit-logging" title="Permanent link">&para;</a></h2>
-<p>All ESXi security-relevant events must be forwarded off-host. Logs are stored in ramdisk and are <strong>lost on reboot</strong> without syslog forwarding.</p>
+<p>The list has two extra columns since 8.0 U2: what <strong>you</strong> may change, and what the host manages itself. <em>Owned by system service</em> is normal, not a fault (<a href="https://knowledge.broadcom.com/external/article/384384">KB 384384</a>).</p>
+<p><strong>Limit who may connect:</strong> <em>Host → Configure → System → Firewall → Edit</em>. Open the service, untick <em>Allow connections from any IP address</em>, and enter your networks.</p>
 <table>
 <thead>
 <tr>
-<th>Log</th>
-<th>Path</th>
-<th>Security-Relevant Content</th>
+<th>Rule</th>
+<th>Port</th>
+<th>Allow</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>auth.log</td>
-<td><code>/var/log/auth.log</code></td>
-<td>SSH logins, PAM failures</td>
+<td><code>sshServer</code></td>
+<td>TCP 22</td>
+<td>admin network</td>
 </tr>
 <tr>
-<td>shell.log</td>
-<td><code>/var/log/shell.log</code></td>
-<td>ESXi Shell commands</td>
+<td><code>webAccess</code></td>
+<td>TCP 80</td>
+<td>admin network</td>
 </tr>
 <tr>
-<td>hostd.log</td>
-<td><code>/var/log/hostd.log</code></td>
-<td>API calls, vCenter agent actions</td>
-</tr>
-<tr>
-<td>vobd.log</td>
-<td><code>/var/log/vobd.log</code></td>
-<td>DCUI logins, hardware events</td>
+<td><code>vSphereClient</code></td>
+<td>TCP 443, 902</td>
+<td>admin network, <strong>vCenter, backup</strong> and monitoring</td>
 </tr>
 </tbody>
 </table>
-<h3 id="configure-syslog-forwarding">Configure Syslog Forwarding<a class="headerlink" href="#configure-syslog-forwarding" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Configure syslog target</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--loghost<span class="o">=</span><span class="s2">"tcp://syslog.example.local:514"</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Multiple targets</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>--loghost<span class="o">=</span><span class="s2">"tcp://syslog1.example.local:514,udp://syslog2.example.local:514"</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Apply config</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>reload
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># Verify</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span>get
-</code></pre></div>
-<p>Configure via Host Profile to apply uniformly across all cluster hosts.</p>
-<hr />
-<h2 id="host-profile-enforcement">Host Profile Enforcement<a class="headerlink" href="#host-profile-enforcement" title="Permanent link">&para;</a></h2>
-<p>Host Profiles enforce the security baseline across all cluster hosts. Deviations are reported as non-compliant.</p>
-<p>Security settings captured in a Host Profile:
-- SSH and ESXi Shell service state and startup policy
-- Firewall ruleset state and allowed IPs
-- Advanced settings (shell timeout, lockout thresholds, banner text)
-- NTP configuration
-- Syslog target
-- VIB acceptance level
-- Lockdown mode</p>
 <div class="admonition danger">
-<p class="admonition-title">Host profile command removed</p>
-<p>The old commands tried to attach one profile to <strong>every host in a cluster</strong>. Parts of the PowerShell were also wrong, so they may have failed or only partly worked. <strong>If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.</strong> Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a <strong>separate</strong> session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. <strong>If someone may have got in without permission, let the security team lead.</strong> The safety steps are general guidance, not a vendor procedure.</p>
+<p class="admonition-title">Don't switch off every rule you don't know</p>
+<p>An older version of this page said so. But vMotion, iSCSI, Fault Tolerance, replication and vSAN all need their own rules. And without <code>vpxHeartbeats</code> (<strong>UDP 902</strong> to vCenter), vCenter shows the host as <em>Not responding</em> after 60 seconds (<a href="https://knowledge.broadcom.com/external/article/323612">KB 323612</a>).</p>
 </div>
-<p><strong>To use a host profile safely:</strong></p>
-<ol>
-<li>Check the profile against <strong>one host</strong>. Review every difference with the VMware, network, storage and security teams. Applying a profile can change network and storage settings, and may need maintenance mode.</li>
-<li>Save the host's settings and check its backups. Test emergency access, vSAN health and data protection, and make sure there's enough spare capacity.</li>
-<li>Plan for maintenance mode, a possible restart and a failed change. Agree when to stop, then get approval.</li>
-<li>Follow <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/managing-vsphere-with-powercl/vcenter-server-and-host-management/apply-a-host-profile-to-a-host-on-vsphere.html">Broadcom's host profile steps</a> for your exact version. The current PowerCLI command is <code>Invoke-VMHostProfile</code>. <strong>Don't use <code>-Confirm:$false</code>.</strong></li>
-<li>Change one host, then check its access, networks, storage, vSAN and VMs. <strong>Stop if anything is wrong or unclear.</strong> Get separate approval before changing another host.</li>
-</ol>
-<p><strong>A "compliant" result only compares settings. It doesn't prove that the host is healthy or that you can still get in.</strong></p>
-<p>Run <strong>Check Compliance</strong> after every approved change. If a host doesn't match, <strong>review each difference before changing it</strong>. Don't choose "Remediate" just because the change window is ending.</p>
-<hr />
-<h2 id="vib-acceptance-level-policy">VIB Acceptance Level Policy<a class="headerlink" href="#vib-acceptance-level-policy" title="Permanent link">&para;</a></h2>
-<p>ESXi enforces VIB (driver/plugin) signing requirements through acceptance levels:</p>
+<p>All ports: <a href="../../architecture/ports/">Ports</a>.</p>
+<h2 id="software-packages">Software Packages<a class="headerlink" href="#software-packages" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Level</th>
-<th>Signing</th>
-<th>Production Use</th>
+<th>Signed by</th>
+<th>In production</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>VMwareCertified</td>
-<td>VMware tested and certified</td>
-<td>Approved</td>
+<td><code>VMwareCertified</code></td>
+<td>VMware, fully tested</td>
+<td>yes</td>
 </tr>
 <tr>
-<td>VMwareAccepted</td>
-<td>Partner signed; VMware accepted</td>
-<td>Approved</td>
+<td><code>VMwareAccepted</code></td>
+<td>VMware</td>
+<td>yes</td>
 </tr>
 <tr>
-<td>PartnerSupported</td>
-<td>Vendor signed only</td>
-<td>Review case-by-case</td>
+<td><code>PartnerSupported</code></td>
+<td>the vendor</td>
+<td>yes. This is the default</td>
 </tr>
 <tr>
-<td>CommunitySupported</td>
-<td>No signing</td>
-<td>Not in production</td>
+<td><code>CommunitySupported</code></td>
+<td><strong>nobody</strong></td>
+<td><strong>no</strong></td>
 </tr>
 </tbody>
 </table>
-<p>Enforce minimum acceptance level:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Check current acceptance level</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>esxcli<span class="w"> </span>software<span class="w"> </span>acceptance<span class="w"> </span>get
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Set minimum to VMwareAccepted</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>esxcli<span class="w"> </span>software<span class="w"> </span>acceptance<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--level<span class="o">=</span>VMwareAccepted
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># List all installed VIBs and their acceptance level</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $1, $4}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># What is allowed, and what is installed? Only reading</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>software<span class="w"> </span>acceptance<span class="w"> </span>get
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list
 </code></pre></div>
-<p>Any VIB with <code>CommunitySupported</code> acceptance level in production should be removed or replaced with a supported alternative.</p>
-<hr />
-<h2 id="tpm-20-and-attestation">TPM 2.0 and Attestation<a class="headerlink" href="#tpm-20-and-attestation" title="Permanent link">&para;</a></h2>
-<p>vSphere 7.0+ supports TPM 2.0 host attestation, which verifies the ESXi host's boot measurements have not changed since the last known-good state.</p>
-<p>Requirements:
-- Physical TPM 2.0 chip in the server
-- UEFI Secure Boot enabled
-- Nothing more. vSphere Trust Authority, an extra check in versions 7 and 8, was <a href="../../../vcenter/security/encryption/#vsphere-trust-authority-is-gone">removed in vCenter 9.0</a></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Trusted boot status (TPM, DRTM) from ESXi Shell</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>esxcli<span class="w"> </span>hardware<span class="w"> </span>trustedboot<span class="w"> </span>get
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Encryption mode and policy (secure ESXi configuration)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>encryption<span class="w"> </span>get
+<p><strong><code>PartnerSupported</code> is fine.</strong> Broadcom recommends it or higher. Many drivers and storage plug-ins use it, so a stricter level can block them.</p>
+<p><strong>Only run installed software:</strong> <code>VMkernel.Boot.execInstalledOnly</code> stops programs that weren't installed as a package. Much malware for ESXi is one of those. Needs a restart.</p>
+<h2 id="sessions-and-passwords">Sessions and Passwords<a class="headerlink" href="#sessions-and-passwords" title="Permanent link">&para;</a></h2>
+<p><em>Host → Configure → System → Advanced System Settings</em>:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Recommended</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UserVars.ESXiShellInteractiveTimeOut</code></td>
+<td>900</td>
+</tr>
+<tr>
+<td><code>UserVars.ESXiShellTimeOut</code></td>
+<td>600</td>
+</tr>
+<tr>
+<td><code>Security.AccountLockFailures</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>Security.AccountUnlockTime</code></td>
+<td>900</td>
+</tr>
+<tr>
+<td><code>Security.PasswordHistory</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>Config.Etc.issue</code></td>
+<td>a warning text from your legal team</td>
+</tr>
+</tbody>
+</table>
+<p>What the first two do: <a href="../access-control/#ssh-and-the-esxi-shell">SSH and the ESXi Shell</a>.</p>
+<h2 id="tls">TLS<a class="headerlink" href="#tls" title="Permanent link">&para;</a></h2>
+<p>Since 8.0 U3 you choose a profile. The change needs maintenance mode and a <strong>restart</strong>, and old tools may no longer connect.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Which profile is in use? Only reading</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>tls<span class="w"> </span>server<span class="w"> </span>get
 </code></pre></div>
-<p>Official help: <a href="https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_hardware.html">Broadcom, esxcli hardware</a>, <a href="https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_system.html">Broadcom, esxcli system</a>.</p>
-<p>View in vCenter: <strong>Host → Configure → System → TPM</strong></p>
-<p>If TPM attestation fails, investigate recent firmware or BIOS changes. A failed attestation indicates the host's boot chain has changed — investigate before trusting the host.</p>
+<p>More: <a href="../../../vcenter/security/hardening/#tls">TLS on vCenter and hosts</a>.</p>
+<h2 id="keep-all-hosts-the-same">Keep All Hosts the Same<a class="headerlink" href="#keep-all-hosts-the-same" title="Permanent link">&para;</a></h2>
+<p>Use <strong>vSphere Configuration Profiles</strong>. Host Profiles still work in version 9, but Broadcom will <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/host-profiles/what-are-vsphere-host-profiles.html">remove them</a> later.</p>
+<p><strong>Checking</strong> is safe. <strong>Applying</strong> can change network and storage, and may need a restart. So do one host at a time, as on the <a href="../../../vsan/security/hardening/#keep-all-hosts-the-same">vSAN page</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>vCenter shows the host as connected, and <em>Attestation</em> is fine</li>
+<li>vMotion, storage, backup and monitoring still work</li>
+<li>Log messages arrive on the other server</li>
+<li>You can still sign in, also with the emergency account</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../access-control/">ESXi Access Control</a></li>
 <li><a href="../authentication/">ESXi — Authentication</a></li>
+<li><a href="../encryption/">ESXi — Encryption</a></li>
 <li><a href="../../operations/health-checks/">ESXi — Health Checks</a></li>
 </ul>
 
@@ -9571,7 +9514,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 03:21:50 UTC"><span class="timeago" datetime="2027-01-02T03:21:50+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 03:21:50 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 05:19:04 UTC"><span class="timeago" datetime="2027-01-02T05:19:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 05:19:04 UTC">2027-01-02</span>
   </span>
 
     
