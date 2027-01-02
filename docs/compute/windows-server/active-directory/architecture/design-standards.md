@@ -2,164 +2,15 @@
 tags:
   - architecture
   - windows
-description: "Organisational standards for OU structure, naming conventions, group policy design, and privileged access."
+description: "A simple standard for Active Directory: OUs, names, group policies, password rules, service accounts and the three admin tiers."
 ---
 # Active Directory Standards
 
 <div class="kb-summary">
-Organisational standards for OU structure, naming conventions, group policy design, and privileged access. Consistent standards reduce delegation complexity, enable scoped GPO application, and simplify access reviews.
+Simple rules for folders (OUs), names, policies and admin accounts.
 
-*Applies to: Active Directory (Windows Server 2019 / 2022)*
+*Applies to: Active Directory on Windows Server 2019, 2022 and 2025*
 </div>
-
----
-
-## OU and GPO Hierarchy
-
-```d2
-direction: right
-
-r: "Domain root\nDC=corp,DC=example,DC=com" {shape: rectangle}
-s: "OU=Servers" {shape: rectangle}
-w: "OU=Workstations" {shape: rectangle}
-u: "OU=Users" {shape: rectangle}
-o: "OU=Groups\nOU=Service Accounts" {shape: rectangle}
-a: "OU=Admin" {shape: rectangle}
-g1: "OU=EMEA\nOU=APAC\nOU=AMER" {shape: rectangle}
-g2: "OU=Staff\nOU=Contractors" {shape: rectangle}
-g3: "OU=Tier0\nOU=Tier1\nOU=PAW" {shape: rectangle}
-pp: "GPO: ALL-USERS-PasswordPolicy" {shape: rectangle}
-sb: "GPO: PROD-SERVERS-SecBaseline" {shape: rectangle}
-
-pp -> r: "linked"
-r -> s
-r -> w
-r -> u
-r -> o
-r -> a
-sb -> s: "linked"
-s -> g1
-u -> g2
-a -> g3
-```
-
-## OU Structure
-
-Top-level OUs are functional (Servers, Workstations, Users, Groups, Service Accounts). Geographic sub-OUs are used where region-specific GPO or delegation is required.
-
-```text
-corp.example.com
-├─ Servers            EMEA, APAC, AMER
-├─ Workstations       EMEA, AMER
-├─ Users              Staff, Contractors, External
-├─ Groups             Security, Distribution
-├─ Service Accounts   Managed
-└─ Admin              Tier0, Tier1, PAW
-```
-
-Rules:
-- Computers must always be in the correct OU before GPO applies — do not leave in the default `CN=Computers` container.
-- User objects must not be placed in the `CN=Users` container.
-- The `OU=Admin` subtree is protected with `AdminSDHolder`-style ACL review and delegated only to Tier 0 admins.
-
----
-
-## Naming Conventions
-
-### User Accounts
-
-| Type | Format | Example |
-|---|---|---|
-| Standard user | `firstname.lastname` | `john.smith` |
-| Admin account (Tier 1) | `adm1-jsmith` | `adm1-jsmith` |
-| Admin account (Tier 0) | `adm0-jsmith` | `adm0-jsmith` |
-| Service account | `svc-<appname>` | `svc-vcenter` |
-| Generic / shared | `gen-<purpose>` | `gen-monitoring` |
-
-### Group Accounts
-
-| Scope | Prefix | Example |
-|---|---|---|
-| Global group | `GG_` | `GG_Server_Admins` |
-| Domain Local group | `DL_` | `DL_FileShare_HR_RW` |
-| Universal group | `UG_` | `UG_Enterprise_Admins` |
-| Distribution list | `DL_DIST_` | `DL_DIST_IT_Team` |
-
-Role-based access groups follow: `GG_<System>_<Role>` (e.g., `GG_vCenter_ReadOnly`, `GG_CyberArk_SafeOwners`).
-
-### Computer Accounts
-
-Format: `<SITE><TYPE><NN>` — e.g., `LDNDC01` (London Domain Controller 01), `NYCWS042` (New York Workstation 042).
-
----
-
-## Group Policy Standards
-
-### GPO Naming
-
-Pattern: `ENV-SCOPE-PURPOSE`
-
-| Example GPO Name | Description |
-|---|---|
-| `PROD-SERVERS-SecBaseline` | Security baseline for production servers |
-| `PROD-WORKSTATIONS-BitLocker` | BitLocker enforcement on all workstations |
-| `PROD-DCs-AuditPolicy` | Advanced audit policy for Domain Controllers |
-| `LAB-SERVERS-SecBaseline` | Security baseline for lab servers |
-| `ALL-USERS-PasswordPolicy` | Password policy applied at domain level |
-
-### GPO Design Rules
-
-- One GPO, one purpose — do not combine unrelated settings in a single GPO.
-- Never edit the **Default Domain Policy** or **Default Domain Controllers Policy** directly. Create new GPOs for any changes and link at the appropriate level.
-- Use **WMI filters** or **Security Filtering** to target sub-populations rather than creating OUs for GPO scoping alone.
-- All GPOs must have a comment describing their purpose and the date last reviewed.
-
-```powershell
-# Set a GPO description / comment
-$gpo = Get-GPO -Name "PROD-SERVERS-SecBaseline"
-$gpo.Description = "CIS L1 baseline. Last reviewed 2026-12-31. Owner: infra-sec."
-
-# Generate an HTML report for a GPO before changes
-Get-GPOReport -Name "PROD-SERVERS-SecBaseline" -ReportType Html -Path "C:\Temp\pre-change-report.html"
-```
-
----
-
-## Password Policy Standards
-
-Default domain policy and Fine-Grained Password Policies (PSOs):
-
-| Policy | Min Length | Max Age | Complexity | Applies To |
-|---|---|---|---|---|
-| Domain Default | 14 chars | 90 days | Required | All users |
-| PSO: Service Accounts | 20 chars | 90 days | Required | `svc-*` accounts |
-| PSO: Admin Accounts | 20 chars | 60 days | Required | `adm0-*`, `adm1-*` |
-| PSO: CyberArk Managed | 30 chars | Per CPM policy | N/A | Rotated by CPM |
-
-```powershell
-# View existing PSOs
-Get-ADFineGrainedPasswordPolicy -Filter * | Select-Object Name, MinPasswordLength, MaxPasswordAge, Precedence
-
-# Apply a PSO to a group
-Add-ADFineGrainedPasswordPolicySubject -Identity "PSO_ServiceAccounts" -Subjects "GG_ServiceAccounts"
-```
-
----
-
-## Kerberos Settings
-
-| Setting | Value |
-|---|---|
-| TGT lifetime | 10 hours |
-| Max renewal period | 7 days |
-| Clock skew tolerance | 5 minutes |
-| Encryption types | AES256-CTS-HMAC-SHA1-96, AES128; RC4 disabled via GPO |
-
-Disable RC4 via GPO: **Computer Config > Windows Settings > Security Settings > Local Policies > Security Options > Network security: Configure encryption types allowed for Kerberos**.
-
----
-
-## Tiered Administration Model
 
 ```d2
 vars: {d2-config: {pad: 12}}
@@ -167,35 +18,118 @@ direction: down
 *.style.font-size: 26
 (* -> *)[*].style.font-size: 24
 (* <-> *)[*].style.font-size: 24
-a: "adm0 account"
-b: "adm1 account"
-c: "Help desk\naccount"
-p: "Tier 0 admin\ncomputer"
-q: "Tier 1 jump\nserver"
-0: "Tier 0: domain\ncontrollers, ADCS"
-1: "Tier 1:\nservers"
-2: "Tier 2:\nPCs"
-a -> p -> 0
-b -> q -> 1
-c -> 2
+r: "Domain"
+a: "Admin OU:\nonly Tier 0 admins"
+s: "Servers, workstations,\nusers, groups"
+p: "Group policies"
+r -> a
+r -> s
+p -> s: "count here"
+```
+## OUs
+
+An OU is a folder in AD. Make one only for a **reason**: another team manages it, or another policy counts there.
+
+```text
+corp.example.com
+├─ Admin              Tier 0, Tier 1, admin computers
+├─ Servers            by site or by team
+├─ Workstations       by site
+├─ Users              staff, external
+├─ Groups
+└─ Service Accounts
 ```
 
-## Privileged Access Model (Tiering)
+- **New computers don't belong in `CN=Computers`.** You can't link a policy to that folder. Move them, or change where new ones go with `redircmp`
+- **Admin** is managed only by Tier 0 admins
+- Protect each OU from accidental deletion. New ones have this by default
 
-| Tier | Scope | Examples |
+## Names
+
+| What | Pattern | Example |
 |---|---|---|
-| Tier 0 | AD, PKI, CyberArk Vault, DNS | `adm0-*` accounts; access from PAW only |
-| Tier 1 | Servers, hypervisors, storage | `adm1-*` accounts; access from jump server |
-| Tier 2 | Workstations, end-user devices | Helpdesk accounts; local admin via LAPS |
+| Person | `first.last` | `john.smith` |
+| Admin, servers | `adm1-` | `adm1-jsmith` |
+| Admin, domain | `adm0-` | `adm0-jsmith` |
+| Service account | `svc-` | `svc-backup` |
+| Group of people | `GG_` | `GG_Server_Admins` |
+| Group with rights | `DL_` | `DL_FileShare_HR_RW` |
+| Computer | site, type, number | `LDNDC01` |
 
-- Tier 0 accounts must not log on to Tier 1 or Tier 2 systems (enforced via logon restriction GPO and Authentication Policies).
-- Privileged Access Workstations (PAWs) are dedicated hardened hosts for Tier 0 and Tier 1 administration.
-- All Tier 0 and Tier 1 admin accounts are onboarded to CyberArk for credential management and session recording.
+Put people in a `GG_` group, put that group in a `DL_` group, and give rights only to the `DL_` group. Computer names: 15 characters at most.
 
----
+## Group Policies
+
+- **One policy, one purpose.** The name says where and what: `PROD-SERVERS-SecBaseline`
+- Leave the two *Default* policies alone, and make your own
+- Write the owner and the last check date into the comment
+- Before each change, save a backup and a report:
+
+```powershell
+New-Item -ItemType Directory -Path 'C:\GPOBackup' -Force
+Backup-GPO -Name 'PROD-SERVERS-SecBaseline' -Path 'C:\GPOBackup'
+Get-GPOReport -Name 'PROD-SERVERS-SecBaseline' -ReportType Html -Path 'C:\GPOBackup\before.html'
+```
+
+- Test on a few computers first, with *Security Filtering*
+
+For the security settings, start with [Microsoft's baseline](../security/hardening.md#use-microsofts-security-baseline), and don't collect your own.
+
+## Passwords
+
+| Who | Length | Changes |
+|---|---|---|
+| Everybody | 14 or more | when it may be known to somebody else |
+| Admins | 20 or more, and a second factor | as your security team decides |
+| Services | none: use a **gMSA** | Windows does it alone |
+
+- Microsoft's baseline no longer asks for a change every 60 or 90 days. **Your auditor or contract may still want it**, so ask first
+- One domain has one normal password rule. Other rules for some people need a *fine-grained policy*. It counts for **users and global groups**, not for OUs and not for name patterns
+
+```powershell
+# Which extra rules are there, and which one counts for this person?
+Get-ADFineGrainedPasswordPolicy -Filter * | Select-Object Name, Precedence, MinPasswordLength
+Get-ADUserResultantPasswordPolicy -Identity '<username>'
+```
+
+More: [Password rules](../security/authentication.md#password-rules).
+
+## Service Accounts
+
+1. **gMSA:** Windows changes the password, and nobody knows it. Works for most Windows services
+2. **dMSA:** new in Windows Server 2025. Can take over from an old account
+3. **Normal account:** only if the program can't do anything else. 25 characters or more, from the password safe, with rights only where it needs them
+
+How to make one: [Service accounts](../security/authentication.md#service-accounts).
+
+## Three Tiers for Admins
+
+| Tier | What | Sign in from |
+|---|---|---|
+| 0 | domain controllers, certificate server, Entra Connect, password vault | its own admin computer |
+| 1 | servers, VMware, storage, backup | its own admin computer or jump server |
+| 2 | PCs of the users | help desk |
+
+**The most important rule:** an account of a higher tier **never** signs in to a lower one. Otherwise somebody on a PC can steal the key to the whole domain.
+
+!!! tip "VMware and backup can be Tier 0"
+    Whoever manages the hosts with your domain controllers, or their backups, can copy the whole domain. So treat them like Tier 0.
+
+Set it up: [Access Control](../security/access-control.md#split-your-admins-into-tiers). Source: [Microsoft's tier model](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/tier-model).
+
+## Kerberos
+
+| Setting | Normal |
+|---|---|
+| Ticket lifetime | 10 hours |
+| Can be renewed for | 7 days |
+| Clock difference | 5 minutes at most |
+| Encryption | AES. **Since July 2026, updated domain controllers refuse old RC4 by default** |
+
+You normally don't have to change anything. Does something old fail? See [RC4](../security/encryption.md#kerberos-and-rc4).
 
 ## See also
 
-- [Active Directory — How It Works](../how-it-works/)
-- [Active Directory — Integrations](../integrations/)
-- [Active Directory — Deploy](../../deploy/)
+- [Active Directory — How It Works](how-it-works.md)
+- [Active Directory — Integrations](integrations.md)
+- [Active Directory — Security](../security/index.md)

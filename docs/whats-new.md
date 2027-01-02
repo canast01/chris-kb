@@ -18,6 +18,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — Active Directory: simpler standards, safer connections
+
+- [Standards](compute/windows-server/active-directory/architecture/design-standards.md): OUs, names, passwords and the three admin tiers, each in a few lines
+- [Integrations](compute/windows-server/active-directory/architecture/integrations.md): three rules for every system, and how to test LDAPS first
+- **Corrected:** *Integrated Windows Authentication* doesn't exist any more in vCenter 9.0. Change it before you upgrade
+- **Remember:** Entra Connect Sync older than 2.6.84.0 stops on 7 April 2027
+
 ### 2027-01-02 — Missing diagrams are back
 
 - New, simple diagrams for [Evergreen](storage/products/pure/evergreen/architecture/index.md), [Evergreen//One](storage/products/pure/evergreen-one/architecture/index.md), [Active Directory](compute/windows-server/active-directory/architecture/index.md), [Unity](storage/products/dell/unity/architecture/design-standards.md) and [ONTAP roles](storage/products/netapp/ontap/security/access-control.md)

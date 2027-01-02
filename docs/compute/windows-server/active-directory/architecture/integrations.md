@@ -2,190 +2,131 @@
 tags:
   - architecture
   - windows
-description: "Active Directory serves as the central identity provider for the enterprise. Integrations span VMware infrastructure, Linux systems, network devices, security tooling, and SIEM platforms."
+description: "Connect other systems to Active Directory: Entra ID, vCenter, NSX, Linux, network devices, CyberArk and a SIEM, with LDAPS and safe accounts."
 ---
 # Active Directory Integration
 
 <div class="kb-summary">
-Active Directory serves as the central identity provider for the enterprise. Integrations span VMware infrastructure, Linux systems, network devices, security tooling, and SIEM platforms.
+Connect other systems to Active Directory, safely.
 
-*Applies to: Active Directory (Windows Server 2019 / 2022)*
+*Applies to: Active Directory on Windows Server 2019, 2022 and 2025*
 </div>
 
----
-
-## Integration Overview
-
-| Integration | Method | Notes |
-|---|---|---|
-| Azure AD Connect (Entra ID) | LDAP sync + writeback | Password hash sync or PTA; staged rollout supported |
-| Linux (SSSD/PAM) | SSSD `ad` provider | `realm join` for domain join; `/etc/sssd/sssd.conf` for config |
-| Cisco switches / MDS | RADIUS via NPS (NPS does not support TACACS+) | NPS Network Policy maps AD groups to privilege levels |
-| VMware vCenter | AD SSO integration | vCenter joined to AD domain; AD groups mapped to vCenter roles |
-| VxRail / HCI | AD via vCenter SSO | Inherits vCenter AD integration; no separate join required |
-| NSX-T | AD via LDAP | NSX Manager integrates directly via LDAPS for role assignment |
-| SRM | AD via vCenter SSO | SRM uses vCenter SSO; no additional AD configuration required |
-| CyberArk | LDAP bind from PVWA | Users authenticate via AD; safe access driven by AD group membership |
-| Venafi TPP | LDAP / AD group membership | AD groups mapped to Venafi RBAC roles |
-| Splunk (SIEM) | Windows Event Log forwarding | UF on DCs ships Security log; audit events 4624/4625/4740 indexed |
-
-## AD Integration Hub
-
 ```d2
-direction: right
-
-ad: "Active Directory" {shape: rectangle}
-e: "Microsoft Entra ID" {shape: rectangle}
-l: "Linux servers" {shape: rectangle}
-n: "Network devices" {shape: rectangle}
-v: "vCenter and NSX" {shape: rectangle}
-c: "CyberArk and Venafi" {shape: rectangle}
-s: "Splunk" {shape: rectangle}
-
-ad -> e: "Entra Connect Sync"
-ad -> l: "SSSD"
-ad -> n: "RADIUS through NPS"
-ad -> v: "sign-in and groups over LDAPS"
-ad -> c: "sign-in and groups over LDAPS"
-ad -> s: "security events"
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "Active Directory"
+c: "Microsoft Entra ID"
+l: "vCenter, NSX,\nCyberArk"
+x: "Linux"
+a -> c: "sync"
+a -> l: "LDAPS 636"
+a -> x: "Kerberos"
 ```
+## Which Way for Which System?
 
----
+| System | Way | More |
+|---|---|---|
+| Microsoft Entra ID | Cloud Sync or Connect Sync | [below](#microsoft-entra-id) |
+| vCenter | a login service (preferred in 9.x), or AD over LDAPS | [below](#vcenter) |
+| NSX | AD over LDAPS | [below](#nsx) |
+| Linux | SSSD and `realm join` | [below](#linux) |
+| Switches | RADIUS with Windows NPS. NPS can't do TACACS+ | |
+| CyberArk, Venafi and others | LDAPS, and groups for the rights | [LDAP Integration](../../../../security/ldap-integration/index.md) |
+| SIEM such as Splunk | an agent on each domain controller | [below](#siem) |
 
-## Service Account Standards
+## Three Rules for All
 
-All service accounts must follow these standards before being integrated with any platform:
+**1. LDAPS, not plain LDAP.** Plain LDAP on port 389 can send passwords in clear text. And new domains on Windows Server 2025 refuse unsigned LDAP.
 
-- **Naming:** `svc-<appname>` (e.g., `svc-vcenter`, `svc-cyberark-ldap`)
-- **OU placement:** `OU=Service Accounts,OU=Managed,DC=corp,DC=example,DC=com`
-- **Password:** Minimum 30 characters; managed by CyberArk or a Fine-Grained Password Policy (PSO)
-- **Kerberos delegation:** Disabled unless explicitly required; use constrained delegation only
-- **SPNs:** Set explicitly with `setspn`; never use `setspn -A` without checking for conflicts
+**2. The account can only read.** It doesn't need to be an admin. One account per system, with a long password from the password safe. Never *Domain Admins*.
 
-```powershell
-# Create a service account with a strong random password
-$pwd = ConvertTo-SecureString (New-Guid).Guid -AsPlainText -Force
-New-ADUser -Name "svc-vcenter" `
-  -SamAccountName "svc-vcenter" `
-  -UserPrincipalName "svc-vcenter@corp.example.com" `
-  -Path "OU=Service Accounts,OU=Managed,DC=corp,DC=example,DC=com" `
-  -AccountPassword $pwd `
-  -Enabled $true `
-  -PasswordNeverExpires $false `
-  -CannotChangePassword $true
+**3. Two domain controllers.** With only one address, nobody can sign in while it restarts.
 
-# Check for duplicate SPNs before setting
-setspn -Q "ldap/vcenter.corp.example.com"
-setspn -S "ldap/vcenter.corp.example.com" svc-vcenter
-```
+**And always keep a local emergency account** on the other system. AD can be down too.
 
----
+## Test LDAPS First
 
-## VMware vCenter LDAP / AD SSO Integration
-
-vCenter uses the vSphere SSO domain (`vsphere.local`) as its primary identity source; AD is added as an additional identity source.
-
-1. Navigate to **Administration > Single Sign On > Configuration > Identity Sources**.
-2. Add source type: **Active Directory (Integrated Windows Authentication)** or **LDAP**.
-3. For LDAPS, import the AD Domain Controller certificate into the vCenter trusted certificate store first.
-4. Map AD groups to vCenter roles:
+From the system that wants to connect:
 
 ```bash
-# Verify LDAP connectivity from vCenter to AD (run on vCenter appliance)
-ldapsearch -H ldaps://dc01.corp.example.com:636 \
-  -D "svc-vcenter@corp.example.com" \
-  -W \
-  -b "DC=corp,DC=example,DC=com" \
-  "(sAMAccountName=testuser)" cn
+openssl s_client -connect dc01.corp.example.com:636 -CAfile corp-ca.crt -verify_return_error </dev/null
 ```
 
----
+`Verify return code: 0 (ok)` is what you want. If not:
 
-## NSX-T LDAP Integration
+- The system needs the certificate of your **CA**, not the one of the domain controller. That one changes each year
+- The name must be the same as in the certificate. **Don't use an IP address**
+- Certificate expired? See [LDAPS certificates](../security/encryption.md#ldaps-certificates)
 
-NSX Manager connects to AD via LDAPS for user authentication and role mapping.
+**Don't switch off the certificate check** to make it work. Then somebody else can pretend to be your AD, and collect passwords.
 
-1. In NSX Manager, go to **System > User Management > LDAP**.
-2. Add LDAP server with LDAPS (port 636); provide bind DN as `svc-nsx@corp.example.com`.
-3. Test connection before saving.
-4. Assign AD groups to NSX roles under **Role Assignments**.
+## Microsoft Entra ID
 
-Ensure the NSX service account has `Read` access to the domain and is placed in the service accounts OU.
+!!! danger "Before 7 April 2027: update Connect Sync"
+    Versions older than **2.6.84.0** stop synchronizing on that day. It must also use application-based sign-in. See [Entra ID](../../../../cloud/azure/identity/entra-id/index.md).
 
----
+| | Cloud Sync | Connect Sync |
+|---|---|---|
+| Where it runs | small agents, several at once | one server, and one in reserve |
+| Size | up to 150,000 objects per domain | larger |
+| Special sync rules | only simple ones | yes |
 
-## Linux SSSD / PAM Integration
+New, and nothing special? Take Cloud Sync. Compare first: [Microsoft's guide](https://learn.microsoft.com/en-us/entra/identity/hybrid/cloud-sync/connect-to-cloud-sync-decision-guide).
+
+**The sync server is Tier 0.** Protect it like a domain controller.
+
+## vCenter
+
+!!! warning "*Integrated Windows Authentication* is gone in vCenter 9.0"
+    Older versions of this page still suggested it. Do you use it in 8.0? Change **before** the upgrade, or nobody from AD can sign in. Source: [KB 314324](https://knowledge.broadcom.com/external/article/314324).
+
+- **AD over LDAPS:** steps on [vCenter — Procedures](../../../../virtualization/vmware/products/vcenter/operations/procedures.md)
+- **A login service** (Entra ID, Okta, AD FS, PingFederate): with a second factor. Broadcom prefers this in 9.x
+- Give rights to **groups**, not to people
+
+## NSX
+
+**System → User Management → LDAP**. Add the server with LDAPS and port 636, press *Check Status*, and then give roles to groups. See [NSX — Authentication](../../../../virtualization/vmware/products/nsx/security/authentication.md).
+
+## Linux
 
 ```bash
-# Install required packages (RHEL/CentOS)
-yum install -y sssd sssd-ad realmd adcli oddjob oddjob-mkhomedir
-
-# Join the domain (prompts for AD credentials with domain join rights)
-realm join -U svc-linux-join corp.example.com
-
-# Verify join
+# Red Hat, Rocky, Alma
+sudo dnf install sssd-ad realmd adcli oddjob-mkhomedir
+# What does the domain look like from here?
+realm discover corp.example.com
+# Asks for the password
+sudo realm join -U <join-account> corp.example.com
+# Only this group may sign in
+sudo realm permit -g 'Linux_Admins@corp.example.com'
 realm list
-
-# Restrict login to a specific AD group
-realm permit -g "Linux_Admins@corp.example.com"
+id '<username>@corp.example.com'
 ```
 
-Key `/etc/sssd/sssd.conf` settings:
+- **Without `realm permit`**, maybe everybody in the domain can sign in
+- Time and DNS must come from the domain. Most join errors come from there
+- After a join, keep one `root` session open until a domain user has signed in
 
-```ini
-[domain/corp.example.com]
-id_provider        = ad
-auth_provider      = ad
-access_provider    = ad
-ad_domain          = corp.example.com
-ad_server          = dc01.corp.example.com, dc02.corp.example.com
-ad_access_filter   = memberOf=CN=Linux_Admins,OU=Groups,DC=corp,DC=example,DC=com
-fallback_homedir   = /home/%u
-use_fully_qualified_names = False
-```
+## SIEM
 
----
+Collect the *Security* log of **every** domain controller. A sign-in is only logged on the one that answered.
 
-## LDAPS Certificate Requirements
+| Event | Means |
+|---|---|
+| 4625, 4771 | wrong sign-in |
+| 4740 | account locked |
+| 4720, 4726 | account created, deleted |
+| 4728, 4732, 4756 | somebody was added to a group |
+| 1102 | **somebody cleared the log** |
 
-All integrations using LDAPS (port 636) require the following:
-
-- The DC certificate must be issued by an internal CA trusted by the connecting system.
-- The certificate Subject or SAN must match the DC hostname used in the LDAPS URI.
-- Export the issuing CA certificate and import it into the trust store of each platform:
-
-```bash
-# Import CA cert into system trust store (RHEL/CentOS)
-cp corp-issuing-ca.crt /etc/pki/ca-trust/source/anchors/
-update-ca-trust
-
-# Test LDAPS connectivity
-openssl s_client -connect dc01.corp.example.com:636 -showcerts
-```
-
----
-
-## Splunk Universal Forwarder on Domain Controllers
-
-```ini
-# inputs.conf snippet for Security event log collection
-[WinEventLog://Security]
-disabled = 0
-index = wineventlog
-renderXml = true
-
-# Recommended event IDs to index for AD monitoring:
-# 4624 - Successful logon
-# 4625 - Failed logon
-# 4740 - Account lockout
-# 4720 - User account created
-# 4726 - User account deleted
-# 4728/4732/4756 - Member added to security group
-```
-
----
+What to alarm on: [Alert on these events](../security/hardening.md#alert-on-these-events).
 
 ## See also
 
-- [Active Directory — How It Works](../how-it-works/)
-- [Active Directory — Design Standards](../design-standards/)
+- [Active Directory — How It Works](how-it-works.md)
+- [Active Directory — Design Standards](design-standards.md)
+- [Active Directory — Ports](ports.md)
