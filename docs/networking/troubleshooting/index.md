@@ -14,6 +14,14 @@ Something can't connect? Go through these steps in order. Stop at the first one 
 *Applies to: Linux, Windows and Cisco switches*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="network-connectivity/"><strong>Network Connectivity</strong><span>The same steps in more detail, with VLANs, routes and firewalls.</span></a>
+<a class="kb-card" href="dns-resolution/"><strong>DNS Resolution Failures</strong><span>Names that don't resolve, or give the wrong address.</span></a>
+<a class="kb-card" href="known-issues/"><strong>Known Issues</strong><span>Where to find known faults for each device.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 vars: {d2-config: {pad: 12}}
 direction: down
@@ -31,11 +39,6 @@ m: "7. Packet size"
 l -> a -> n -> r -> p -> t -> m
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="network-connectivity/"><strong>Network Connectivity</strong><span>The same steps in more detail, with VLANs, routes and firewalls.</span></a>
-<a class="kb-card" href="dns-resolution/"><strong>DNS Resolution Failures</strong><span>Names that don't resolve, or give the wrong address.</span></a>
-<a class="kb-card" href="known-issues/"><strong>Known Issues</strong><span>Where to find known faults for each device.</span></a>
-</div>
 
 **Ask first:** is it one computer or many? Did it ever work? What changed?
 

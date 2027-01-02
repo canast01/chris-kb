@@ -2044,6 +2044,23 @@ from coming_dates import problems as _date_problems
 for _x in _date_problems():
     warn(issues, _x)
 
+# ── Check 90: pictures with text too small for a phone ───────────────────────
+# Found 2027-01-01 by the user on /virtualization/ and /san/: 111 old pictures
+# showed their text about 4 pixels high. Use an upright d2 diagram or a list.
+issues = check(90, 'Pictures with text under 7 pixels on a phone')
+import glob as _glob
+_svg_files = {os.path.basename(_s): _s for _s in _glob.glob(os.path.join(DOCS, '**', '*.svg'), recursive=True)}
+for _p in all_md():
+    _t = re.sub(r'^`{3,}.*?^`{3,}[ \t]*$', '', open(_p, encoding='utf-8').read(), flags=re.M | re.S)
+    for _n in re.findall(r'!\[[^\]\n]*\]\([^)\n]*?([\w.-]+\.svg)\)', _t):
+        if _n not in _svg_files:
+            continue
+        _x = open(_svg_files[_n], encoding='utf-8').read()
+        _w = re.search(r'viewBox="[\d.-]+ [\d.-]+ ([\d.]+) ', _x)
+        _f = sorted(float(_v) for _v in re.findall(r'font-size[=:]\s*"?\s*([\d.]+)', _x))
+        if _w and _f and _f[len(_f) // 2] * min(1, 366 / float(_w[1])) < 7:
+            warn(issues, f'{os.path.relpath(_p, DOCS)}: {_n}')
+
 # ── Report ────────────────────────────────────────────────────────────────────
 print('\n' + '='*70)
 print('KB SITE AUDIT REPORT')

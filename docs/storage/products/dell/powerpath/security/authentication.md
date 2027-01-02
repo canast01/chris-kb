@@ -22,7 +22,6 @@ Who may change PowerPath on a host: root and sudo on Linux, administrators on Wi
 
 ## Overview
 
-![Overview](../../../../../assets/storage-dell-powerpath-security-authentication-mermaid-svg.svg)
 
 PowerPath does not implement its own authentication system. There is no PowerPath-native login, user database, or session management. Access to `powermt` CLI commands is controlled entirely by the host operating system's authentication and authorisation mechanisms.
 

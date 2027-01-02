@@ -11,21 +11,6 @@ How to manage OpenShift access, sign-in, encryption, workload security and audit
 *Applies to: OpenShift Container Platform 4.22*
 </div>
 
-```d2
-direction: down
-
-access: "Access" {shape: rectangle}
-sign_in: "Sign-in" {shape: rectangle}
-encryption: "Encryption" {shape: rectangle}
-workloads_and_nodes: "Workloads and nodes" {shape: rectangle}
-audit_and_review: "Audit and review" {shape: rectangle}
-
-access -> sign_in
-sign_in -> encryption
-encryption -> workloads_and_nodes
-workloads_and_nodes -> audit_and_review
-```
-
 <div class="kb-grid">
   <a class="kb-card" href="access-control/">
     <span class="kb-card-title">Access Control</span>
@@ -44,4 +29,22 @@ workloads_and_nodes -> audit_and_review
     <span class="kb-card-desc">SCCs, pod security, network rules, compliance scans and audit logs</span>
   </a>
 </div>
+
+## In one picture
+
+```d2
+direction: down
+
+access: "Access" {shape: rectangle}
+sign_in: "Sign-in" {shape: rectangle}
+encryption: "Encryption" {shape: rectangle}
+workloads_and_nodes: "Workloads and nodes" {shape: rectangle}
+audit_and_review: "Audit and review" {shape: rectangle}
+
+access -> sign_in
+sign_in -> encryption
+encryption -> workloads_and_nodes
+workloads_and_nodes -> audit_and_review
+```
+
 

@@ -12,8 +12,6 @@ Cisco DCNM 11.x is the last standalone SAN management appliance for Cisco MDS en
 *Applies to: Cisco MDS · Nexus*
 </div>
 
-![Cisco DCNM — Architecture — Diagram](../../../../assets/san-cisco-cisco-dcnm-architecture-diagram.svg)
-![Cisco DCNM Architecture](../../../../assets/cisco-dcnm-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>

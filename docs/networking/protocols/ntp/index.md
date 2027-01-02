@@ -13,6 +13,16 @@ NTP keeps all clocks the same. Kerberos sign-ins fail at a difference of 5 minut
 *Applies to: Linux with chrony · Windows Server 2019 to 2025 · VMware ESXi 8 · network devices*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="sources/"><strong>Sources</strong><span>How many servers, and how to set them.</span></a>
+<a class="kb-card" href="sync-state/"><strong>Sync state</strong><span>Read the output of chrony and Windows.</span></a>
+<a class="kb-card" href="drift/"><strong>Drift</strong><span>Why clocks run wrong, above all in VMs.</span></a>
+<a class="kb-card" href="firewalls/"><strong>Firewalls</strong><span>UDP 123, and rules that block by mistake.</span></a>
+<a class="kb-card" href="validation/"><strong>Validation</strong><span>Check one system or a hundred.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 direction: down
 
@@ -34,13 +44,6 @@ pdc -> dcs
 dcs -> win
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="sources/"><strong>Sources</strong><span>How many servers, and how to set them.</span></a>
-<a class="kb-card" href="sync-state/"><strong>Sync state</strong><span>Read the output of chrony and Windows.</span></a>
-<a class="kb-card" href="drift/"><strong>Drift</strong><span>Why clocks run wrong, above all in VMs.</span></a>
-<a class="kb-card" href="firewalls/"><strong>Firewalls</strong><span>UDP 123, and rules that block by mistake.</span></a>
-<a class="kb-card" href="validation/"><strong>Validation</strong><span>Check one system or a hundred.</span></a>
-</div>
 
 ## Terms
 

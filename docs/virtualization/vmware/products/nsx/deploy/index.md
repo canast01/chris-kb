@@ -16,9 +16,6 @@ End-to-end deployment guide for VMware NSX network virtualisation. Phases 1–2 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
 </div>
 
-![NSX Deploy Stages](../../../../../assets/nsx-deploy-stages.svg)
-
-![NSX Deploy Topology](../../../../../assets/nsx-deploy-topology.svg)
 
 ---
 

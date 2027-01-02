@@ -12,7 +12,6 @@ FlashBlade — Operations reference: Health Checks, Procedures, Common Issues, C
 *Applies to: Everpure (formerly Pure Storage) FlashBlade, Purity//FB 4.x (documented through 4.8.6; management REST API 2.x)*
 </div>
 
-![FlashBlade — Operations — Diagram](../../../../../assets/storage-pure-flashblade-operations-diagram.svg)
 
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="health-checks/"><strong>Health Checks</strong><span>Routine checks, service validation, and status verification.</span></a>

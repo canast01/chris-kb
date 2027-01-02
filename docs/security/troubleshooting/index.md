@@ -14,6 +14,12 @@ First steps when a login, a certificate, the password vault, Duo or the log serv
 *Applies to: Active Directory, TLS, CyberArk and Duo*
 </div>
 
+<div class="kb-grid kb-grid-1">
+<a class="kb-card" href="authentication-failures/"><strong>Authentication Failures</strong><span>Logins with Active Directory, Kerberos, LDAP, certificates and MFA, step by step.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 vars: {d2-config: {pad: 12}}
 direction: down
@@ -32,9 +38,6 @@ q -> v
 q -> g
 ```
 
-<div class="kb-grid kb-grid-1">
-<a class="kb-card" href="authentication-failures/"><strong>Authentication Failures</strong><span>Logins with Active Directory, Kerberos, LDAP, certificates and MFA, step by step.</span></a>
-</div>
 
 !!! danger "Don't switch the protection off to test"
     Turning off MFA, certificate checks or the firewall "for a moment" is how many attacks begin. If you must, get approval, do it for one account or one server, and write down when it goes back on.

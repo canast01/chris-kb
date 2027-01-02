@@ -14,6 +14,17 @@ How vSAN is built, and what happens when a host fails.
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>The two designs, and how data is written.</span></a>
+<a class="kb-card" href="component-states/"><strong>Component States</strong><span>What "absent" and "degraded" mean.</span></a>
+<a class="kb-card" href="resync-mechanics/"><strong>Resync</strong><span>When vSAN copies data again, and how much space it needs.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>vCenter, witness, file shares and monitoring.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Hosts, policies, names and free space.</span></a>
+<a class="kb-card" href="ports/"><strong>Ports</strong><span>Which firewall ports it needs.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 vars: {d2-config: {pad: 12}}
 direction: down
@@ -30,14 +41,6 @@ c -> d: "yes"
 c -> e: "no"
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>The two designs, and how data is written.</span></a>
-<a class="kb-card" href="component-states/"><strong>Component States</strong><span>What "absent" and "degraded" mean.</span></a>
-<a class="kb-card" href="resync-mechanics/"><strong>Resync</strong><span>When vSAN copies data again, and how much space it needs.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>vCenter, witness, file shares and monitoring.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Hosts, policies, names and free space.</span></a>
-<a class="kb-card" href="ports/"><strong>Ports</strong><span>Which firewall ports it needs.</span></a>
-</div>
 
 With the usual policy, a copy is on another host. So nothing is lost, and the machines that ran there start again elsewhere.
 

@@ -13,6 +13,16 @@ iSCSI gives servers disks over a normal Ethernet network. It works as well as th
 *Applies to: Linux with open-iscsi · Windows Server 2019 to 2025 · VMware ESXi 8*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="initiators/"><strong>Initiators</strong><span>Set up the server: Linux, Windows and ESXi.</span></a>
+<a class="kb-card" href="targets/"><strong>Targets</strong><span>The storage side: portals, discovery and access.</span></a>
+<a class="kb-card" href="sessions/"><strong>Sessions</strong><span>Log in, reconnect, timeouts, and safe logout.</span></a>
+<a class="kb-card" href="multipathing/"><strong>Multipathing</strong><span>Two paths to every disk, on each system.</span></a>
+<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>From the network to the disk, step by step.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 shape: sequence_diagram
 
@@ -28,13 +38,6 @@ t -> i: "Those assigned to your IQN"
 i -> t: "Same again over the second network"
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="initiators/"><strong>Initiators</strong><span>Set up the server: Linux, Windows and ESXi.</span></a>
-<a class="kb-card" href="targets/"><strong>Targets</strong><span>The storage side: portals, discovery and access.</span></a>
-<a class="kb-card" href="sessions/"><strong>Sessions</strong><span>Log in, reconnect, timeouts, and safe logout.</span></a>
-<a class="kb-card" href="multipathing/"><strong>Multipathing</strong><span>Two paths to every disk, on each system.</span></a>
-<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>From the network to the disk, step by step.</span></a>
-</div>
 
 ## Terms
 

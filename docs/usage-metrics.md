@@ -12,11 +12,11 @@ Generated: 2027-01-01
 |---|---:|
 | Total markdown pages | 2,847 |
 | Sections | 11 |
-| Pages with full-width ASCII diagrams | 10 |
-| Pages with SVG diagrams | 44 |
+| Pages with full-width ASCII diagrams | 11 |
+| Pages with SVG diagrams | 1 |
 | Pages with Mermaid diagrams | 48 |
 | Pages with kb-summary | 2,831 |
-| Pages with tags | 2,837 |
+| Pages with tags | 2,838 |
 | Audit score | 54 / 55 |
 
 ## Section page counts

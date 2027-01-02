@@ -22,10 +22,6 @@ ONTAP provides encryption at rest via NetApp Volume Encryption (NVE) and NetApp 
 
 ---
 
-## Encryption Layer Architecture
-
-![Encryption Layer Architecture](../../../../../assets/storage-netapp-ontap-security-encryption-mermaid-svg.svg)
-
 ## Encryption Architecture Overview
 
 | Layer | Technology | Scope |

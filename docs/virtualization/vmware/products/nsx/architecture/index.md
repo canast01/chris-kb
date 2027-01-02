@@ -14,6 +14,15 @@ How NSX is built, and which part does what.
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Tunnels, gateways, and the way of a packet.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Routers, Active Directory, vCenter and logs.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Gateways, Edge clusters and firewall rules.</span></a>
+<a class="kb-card" href="ports/"><strong>Ports</strong><span>Which firewall ports it needs.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 vars: {d2-config: {pad: 12}}
 direction: down
@@ -28,12 +37,6 @@ p: "Physical network"
 v -> f -> 1 -> 0 -> p
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Tunnels, gateways, and the way of a packet.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Routers, Active Directory, vCenter and logs.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Gateways, Edge clusters and firewall rules.</span></a>
-<a class="kb-card" href="ports/"><strong>Ports</strong><span>Which firewall ports it needs.</span></a>
-</div>
 
 ## The Parts
 

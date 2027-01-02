@@ -14,7 +14,6 @@ FlashArray — Troubleshooting navigation for Common Issues, Diagnostics, Escala
 *Applies to: Everpure (formerly Pure Storage) FlashArray, Purity//FA 6.x (documented through 6.12.4, REST API 2.59)*
 </div>
 
-![FlashArray — Troubleshooting — Diagram](../../../../../assets/storage-pure-flasharray-troubleshooting-diagram.svg)
 
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="common-issues/"><strong>Common Issues</strong><span>Quick reference for common problems and resolutions.</span></a>

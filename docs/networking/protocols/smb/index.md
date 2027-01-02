@@ -13,6 +13,16 @@ SMB is the protocol for Windows file shares. It needs only TCP port 445. Turn ve
 *Applies to: Windows Server 2019 to 2025 · Windows 10 and 11 · Linux with Samba or cifs-utils*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="shares/"><strong>Shares</strong><span>Create, hide, encrypt, and use DFS paths.</span></a>
+<a class="kb-card" href="permissions/"><strong>Share permissions</strong><span>The first of two checks.</span></a>
+<a class="kb-card" href="ntfs/"><strong>NTFS permissions</strong><span>The second check, inheritance and icacls.</span></a>
+<a class="kb-card" href="sessions/"><strong>Sessions</strong><span>Who is connected, open files, signing.</span></a>
+<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>No access, wrong password, slow copies.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 shape: sequence_diagram
 
@@ -29,13 +39,6 @@ c -> s: "Open the share"
 s -> c: "Share rights, then NTFS rights"
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="shares/"><strong>Shares</strong><span>Create, hide, encrypt, and use DFS paths.</span></a>
-<a class="kb-card" href="permissions/"><strong>Share permissions</strong><span>The first of two checks.</span></a>
-<a class="kb-card" href="ntfs/"><strong>NTFS permissions</strong><span>The second check, inheritance and icacls.</span></a>
-<a class="kb-card" href="sessions/"><strong>Sessions</strong><span>Who is connected, open files, signing.</span></a>
-<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>No access, wrong password, slow copies.</span></a>
-</div>
 
 ## Versions
 

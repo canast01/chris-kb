@@ -12,8 +12,6 @@ Architecture reference for Pure Storage FlashArray. Covers the dual-controller H
 *Applies to: Everpure (formerly Pure Storage) FlashArray, Purity//FA 6.x (documented through 6.12.4, REST API 2.59)*
 </div>
 
-![FlashArray — Architecture — Diagram](../../../../../assets/storage-pure-flasharray-architecture-diagram.svg)
-![FlashArray Architecture Models](../../../../../assets/flasharray-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
 

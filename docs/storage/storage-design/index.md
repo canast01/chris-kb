@@ -8,8 +8,6 @@ description: "Enterprise storage design: classifying workloads, choosing a tier,
 
 <div class="kb-summary">
 Enterprise storage design: classifying workloads, choosing a tier, redundancy, data protection and capacity.
-
-![Storage Design Overview](../../assets/storage-design-overview.svg)
 </div>
 
 ## Overview
@@ -69,10 +67,15 @@ The storage access protocol determines how hosts communicate with the storage ar
 
 **Protocol selection decision guide:**
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
+- **The most speed for databases:** Fibre Channel or NVMe over Fabrics
+- **Block storage without a separate network:** iSCSI
+- **Files for VMware or Linux:** NFS
+- **Files for Windows:** SMB
+- **Archive and backup copies:** S3 (object)
 
-![Storage Design — Diagram](../../assets/storage-storage-design-diagram.svg)
+**How much can I use?**
+
+`Usable = raw capacity × RAID efficiency × (1 − overhead)`
 
 Where:
 - **RAID Efficiency**: RAID-1 = 50%; RAID-5 (4+1) = 80%; RAID-6 (4+2) = 67%; RAID-10 = 50%
@@ -152,7 +155,30 @@ For ransomware protection, extend to **3-2-1-1**: one of the copies must be **im
 
 ## Storage Architecture Diagram
 
-![Storage Architecture Diagram](../../assets/storage-storage-design-mermaid-svg.svg)
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+h: "ESXi hosts"
+a: "FC switch,\nfabric A"
+b: "FC switch,\nfabric B"
+e: "Storage network\n(Ethernet)"
+p: "Block storage,\ntier 0 and 1" {shape: cylinder}
+n: "File and iSCSI\nstorage" {shape: cylinder}
+v: "Backup server"
+o: "Copy that can't\nbe changed" {shape: cylinder}
+h -> a
+h -> b
+h -> e
+a -> p
+b -> p
+e -> n
+p -> v
+n -> v
+v -> o
+```
 
 ---
 

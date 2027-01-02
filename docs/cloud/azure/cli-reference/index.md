@@ -12,21 +12,6 @@ The Azure CLI (`az`) does nearly everything that the portal does, and you can re
 *Applies to: Azure CLI 2.x*
 </div>
 
-```d2
-direction: down
-
-you: "You\n(with second factor)"
-app: "Script\n(managed identity)"
-az: "az"
-arm: "Azure Resource Manager"
-data: "Data: blobs,\nsecrets"
-
-you -> az
-app -> az
-az -> arm: "create, change, list"
-az -> data: "needs its own role"
-```
-
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="account/">
@@ -80,6 +65,24 @@ az -> data: "needs its own role"
 </a>
 
 </div>
+
+## In one picture
+
+```d2
+direction: down
+
+you: "You\n(with second factor)"
+app: "Script\n(managed identity)"
+az: "az"
+arm: "Azure Resource Manager"
+data: "Data: blobs,\nsecrets"
+
+you -> az
+app -> az
+az -> arm: "create, change, list"
+az -> data: "needs its own role"
+```
+
 
 ## Before every change
 

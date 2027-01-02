@@ -12,8 +12,6 @@ Pure1 is a SaaS monitoring and analytics platform. FlashArray and FlashBlade sys
 *Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
 </div>
 
-![Pure1 — Architecture — Diagram](../../../../../assets/storage-pure-pure1-architecture-diagram.svg)
-![Pure1 Architecture](../../../../../assets/pure1-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>SaaS architecture, telemetry collection, Pure1 Meta AI, data retention, and network requirements.</span></a>

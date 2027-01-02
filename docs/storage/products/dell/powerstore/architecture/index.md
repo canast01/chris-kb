@@ -12,21 +12,6 @@ How PowerStore works, how to design it safely, and what to check before you conn
 *Applies to: PowerStore T, Q and X models. Features depend on the model and version.*
 </div>
 
-```d2
-direction: down
-
-s1: "Hosts" {shape: rectangle}
-s2: "Two nodes in each appliance" {shape: rectangle}
-s3: "PowerStore storage" {shape: rectangle}
-s4: "Snapshots and replication" {shape: rectangle}
-s5: "A separate, tested backup" {shape: rectangle}
-
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
-```
-
 <div class="kb-grid kb-grid-3">
   <a class="kb-card" href="how-it-works/">
     <div class="kb-card-icon">⚙️</div>
@@ -44,6 +29,24 @@ s4 -> s5
     <div class="kb-card-desc">Choose supported versions, and plan for failures, growth and recovery.</div>
   </a>
 </div>
+
+## In one picture
+
+```d2
+direction: down
+
+s1: "Hosts" {shape: rectangle}
+s2: "Two nodes in each appliance" {shape: rectangle}
+s3: "PowerStore storage" {shape: rectangle}
+s4: "Snapshots and replication" {shape: rectangle}
+s5: "A separate, tested backup" {shape: rectangle}
+
+s1 -> s2
+s2 -> s3
+s3 -> s4
+s4 -> s5
+```
+
 
 ## Models
 

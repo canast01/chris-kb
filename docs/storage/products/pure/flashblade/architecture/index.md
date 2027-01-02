@@ -12,9 +12,6 @@ Architecture reference for Pure Storage FlashBlade. Covers the scale-out blade m
 *Applies to: Everpure (formerly Pure Storage) FlashBlade, Purity//FB 4.x (documented through 4.8.6; management REST API 2.x)*
 </div>
 
-![FlashBlade Architecture](../../../../../assets/flashblade-architecture-overview.svg)
-
-![FlashBlade — Architecture — Diagram](../../../../../assets/storage-pure-flashblade-architecture-diagram.svg)
 
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Scale-out architecture, HA topology, protocols, file and object services.</span></a>

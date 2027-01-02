@@ -7,8 +7,6 @@ description: "Enterprise network design: the hierarchical model, VLANs, routing,
 
 <div class="kb-summary">
 Enterprise network design: the hierarchical model, VLANs, routing, redundancy, firewall zones and load balancers.
-
-![Network Design Overview](../../assets/network-design-overview.svg)
 </div>
 
 ## Overview
@@ -37,7 +35,7 @@ a: "Access: switches\nA and B"
 h: "Servers, connected\nto both"
 i -> f -> c -> d -> a -> h
 ```
-![Network Design — Diagram](../../assets/networking-network-design-diagram.svg)
+
 
 **Zone definitions:**
 

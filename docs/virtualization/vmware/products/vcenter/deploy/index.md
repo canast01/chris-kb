@@ -16,9 +16,6 @@ End-to-end deployment guide for VMware vCenter Server Appliance (VCSA). Covers p
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
-![vCenter Deploy Stages](../../../../../assets/vcenter-deploy-stages.svg)
-
-![vCenter Deploy Topology](../../../../../assets/vcenter-deploy-topology.svg)
 
 ---
 

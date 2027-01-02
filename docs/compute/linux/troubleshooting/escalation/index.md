@@ -225,7 +225,11 @@ Blast radius: 3 applications on this host unavailable; 150 users affected
 
 ## Escalation Path
 
-![Linux — Escalation — Diagram](../../../../assets/compute-linux-troubleshooting-escalation-diagram.svg)
+1. Open the case with the vendor, and add the data you collected above.
+2. Say how bad it is: what's down, since when, how many people, and whether data is at risk.
+3. Agree on the time of the next answer, and write it down.
+4. No progress by then? Ask **in the case** for a higher level of support, or for the manager on duty.
+5. Tell your own team leader, and keep the timeline up to date.
 
 ---
 

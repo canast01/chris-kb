@@ -11,6 +11,17 @@ People sign in through IAM Identity Center, and programs use roles. Both get acc
 *Applies to: AWS IAM · IAM Identity Center*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="iam/"><strong>IAM</strong><span>Terms, first settings and the root user.</span></a>
+<a class="kb-card" href="iam-roles/"><strong>IAM roles</strong><span>Who may use a role, and what may it do?</span></a>
+<a class="kb-card" href="iam-policies/"><strong>IAM policies</strong><span>Read, write and test rules.</span></a>
+<a class="kb-card" href="access-keys/"><strong>Access keys</strong><span>Find, exchange and get rid of them.</span></a>
+<a class="kb-card" href="permission-review/"><strong>Permission review</strong><span>Remove what nobody uses.</span></a>
+<a class="kb-card" href="cross-account-access/"><strong>Cross-account access</strong><span>Work safely in several accounts.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 direction: right
 
@@ -29,11 +40,3 @@ o -> r: "Roles Anywhere,\ncertificate"
 r -> a
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="iam/"><strong>IAM</strong><span>Terms, first settings and the root user.</span></a>
-<a class="kb-card" href="iam-roles/"><strong>IAM roles</strong><span>Who may use a role, and what may it do?</span></a>
-<a class="kb-card" href="iam-policies/"><strong>IAM policies</strong><span>Read, write and test rules.</span></a>
-<a class="kb-card" href="access-keys/"><strong>Access keys</strong><span>Find, exchange and get rid of them.</span></a>
-<a class="kb-card" href="permission-review/"><strong>Permission review</strong><span>Remove what nobody uses.</span></a>
-<a class="kb-card" href="cross-account-access/"><strong>Cross-account access</strong><span>Work safely in several accounts.</span></a>
-</div>

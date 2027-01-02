@@ -12,6 +12,15 @@ How Terraform is built, and where to keep its state.
 *Applies to: Terraform CLI 1.x (checked against 1.17.2, released 2026-11-11)*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Code, state, real objects, and what each command does.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>AWS, vSphere, Vault, GitHub and more.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Folders, names, versions and a review list.</span></a>
+<a class="kb-card" href="ports/"><strong>Ports</strong><span>What Terraform must reach.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 vars: {d2-config: {pad: 12}}
 direction: down
@@ -26,12 +35,6 @@ t -> s: "reads, writes"
 t -> p -> a
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Code, state, real objects, and what each command does.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>AWS, vSphere, Vault, GitHub and more.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Folders, names, versions and a review list.</span></a>
-<a class="kb-card" href="ports/"><strong>Ports</strong><span>What Terraform must reach.</span></a>
-</div>
 
 ## Where to Keep the State
 

@@ -12,6 +12,14 @@ Keystone STaaS architecture reference — how the service, Collector, billing an
 *Applies to: Keystone STaaS*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Who runs the service, how usage is collected and how billing works.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Dashboards, the API, ITSM tools and cloud storage.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Choosing service levels, naming volumes and planning capacity.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 direction: down
 
@@ -25,11 +33,6 @@ usage_collection -> netapp_billing
 netapp_billing -> dashboard_and_invoices
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Who runs the service, how usage is collected and how billing works.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Dashboards, the API, ITSM tools and cloud storage.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Choosing service levels, naming volumes and planning capacity.</span></a>
-</div>
 
 NetApp sets performance targets for **each storage system**, not for each TB. See
 [Service Levels](../service-levels/) for the current targets and minimum capacities.

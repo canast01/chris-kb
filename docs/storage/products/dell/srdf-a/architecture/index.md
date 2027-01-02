@@ -12,6 +12,14 @@ How SRDF/A works, how to plan it, and what its pair states can miss.
 *Applies to: SRDF/A with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Cycles, consistency, DSE and resync risks.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Safe use of recovery, copy and monitoring tools.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Planning for busy times, outages and recovery.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 direction: down
 
@@ -25,11 +33,6 @@ s2 -> s3
 s3 -> s4
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Cycles, consistency, DSE and resync risks.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Safe use of recovery, copy and monitoring tools.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Planning for busy times, outages and recovery.</span></a>
-</div>
 
 ## Pair States
 

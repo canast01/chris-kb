@@ -12,7 +12,13 @@ Host-side multipath I/O driver for Dell/EMC arrays. Intercepts block I/O and dis
 *Applies to: PowerPath*
 </div>
 
-![PowerPath — Architecture — Diagram](../../../../../assets/storage-dell-powerpath-architecture-diagram.svg)
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Integration with PowerMax, Unity, and host OS multipath frameworks.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Path count requirements, load-balancing policy standards, and installation best practices.</span></a>
+</div>
+
+## In one picture
 
 ```d2
 direction: down
@@ -29,13 +35,7 @@ p -> p2 -> a
 p -> p3 -> a
 p -> p4 -> a
 ```
-![PowerPath Architecture](../../../../../assets/powerpath-architecture-overview.svg)
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Integration with PowerMax, Unity, and host OS multipath frameworks.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Path count requirements, load-balancing policy standards, and installation best practices.</span></a>
-</div>
 
 ## Load-Balancing Policies
 

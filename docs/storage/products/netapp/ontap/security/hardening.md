@@ -20,10 +20,6 @@ Security hardening for ONTAP focuses on reducing attack surface, enforcing stron
 
 ---
 
-## Hardening Control Layers
-
-![Hardening Control Layers](../../../../../assets/storage-netapp-ontap-security-hardening-mermaid-svg.svg)
-
 ## Hardening Checklist
 
 ### Authentication and Access

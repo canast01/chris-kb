@@ -15,9 +15,14 @@ Recent additions and updates to the knowledge base. Major changes by date — ne
 Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside the browser.
 </div>
 
-![What's New](assets/whats-new.svg)
 
 ## January 2027
+
+### 2027-01-01 — Old pictures with tiny text replaced
+
+- **About 110 old pictures are gone.** On a phone their text was too small to read. Where one said something useful, there's now a list or a diagram you can read.
+- **Links first:** overview pages show the links at the top, and the picture below.
+- **[Dell Unity](storage/products/dell/unity/architecture/how-it-works.md):** corrected the drive tiers.
 
 ### 2027-01-01 — Diagrams you can read on a phone, and SANnav
 

@@ -13,19 +13,6 @@ Safe PowerCLI checks, commands, procedures, exports and updates.
 *Applies to: VCF PowerCLI 9.1*
 </div>
 
-```d2
-direction: down
-
-check_health: "Check health" {shape: rectangle}
-choose_one_target: "Choose one target" {shape: rectangle}
-preview_the_change: "Preview the change" {shape: rectangle}
-check_the_result: "Check the result" {shape: rectangle}
-
-check_health -> choose_one_target
-choose_one_target -> preview_the_change
-preview_the_change -> check_the_result
-```
-
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="cli-reference/">
@@ -60,3 +47,19 @@ preview_the_change -> check_the_result
 
   <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
 </div>
+
+## In one picture
+
+```d2
+direction: down
+
+check_health: "Check health" {shape: rectangle}
+choose_one_target: "Choose one target" {shape: rectangle}
+preview_the_change: "Preview the change" {shape: rectangle}
+check_the_result: "Check the result" {shape: rectangle}
+
+check_health -> choose_one_target
+choose_one_target -> preview_the_change
+preview_the_change -> check_the_result
+```
+

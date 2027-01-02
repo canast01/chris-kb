@@ -13,6 +13,16 @@ NFS lets Linux and Unix servers, and ESXi, use a folder on another server as if 
 *Applies to: RHEL 9 and 10 · Ubuntu 22.04 and later · storage systems with NFS*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="exports/"><strong>Exports</strong><span>Share a folder, and decide who may use it.</span></a>
+<a class="kb-card" href="mounts/"><strong>Mounts</strong><span>Use it on a client, now and after a restart.</span></a>
+<a class="kb-card" href="permissions/"><strong>Permissions</strong><span>User numbers, root, groups and Kerberos.</span></a>
+<a class="kb-card" href="versions/"><strong>Versions</strong><span>3, 4.0, 4.1 and 4.2, and their ports.</span></a>
+<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>Hanging mounts, stale handles, access denied.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 direction: down
 
@@ -28,13 +38,6 @@ srv -> exp: "1. is this client allowed?"
 srv -> fs: "2. is this user allowed?"
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="exports/"><strong>Exports</strong><span>Share a folder, and decide who may use it.</span></a>
-<a class="kb-card" href="mounts/"><strong>Mounts</strong><span>Use it on a client, now and after a restart.</span></a>
-<a class="kb-card" href="permissions/"><strong>Permissions</strong><span>User numbers, root, groups and Kerberos.</span></a>
-<a class="kb-card" href="versions/"><strong>Versions</strong><span>3, 4.0, 4.1 and 4.2, and their ports.</span></a>
-<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>Hanging mounts, stale handles, access denied.</span></a>
-</div>
 
 ## First share in five steps
 

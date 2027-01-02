@@ -11,6 +11,18 @@ EC2 gives you virtual machines, Lambda runs short pieces of code, and ECS or EKS
 *Applies to: AWS*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="ec2/"><strong>EC2</strong><span>Instance types, prices, access and problems.</span></a>
+<a class="kb-card" href="auto-scaling/"><strong>Auto Scaling</strong><span>Replace broken servers and follow the load.</span></a>
+<a class="kb-card" href="lambda/"><strong>Lambda</strong><span>Limits, errors, runtimes and concurrency.</span></a>
+<a class="kb-card" href="systems-manager/"><strong>Systems Manager</strong><span>Access without SSH, and commands on many servers.</span></a>
+<a class="kb-card" href="amis/"><strong>AMIs</strong><span>Build, share and retire images.</span></a>
+<a class="kb-card" href="patch-manager/"><strong>Patch Manager</strong><span>Baselines, schedules and reports.</span></a>
+<a class="kb-card" href="instance-recovery/"><strong>Instance recovery</strong><span>Failed status checks and what to do.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 direction: right
 
@@ -28,12 +40,3 @@ e -> a
 e -> s
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="ec2/"><strong>EC2</strong><span>Instance types, prices, access and problems.</span></a>
-<a class="kb-card" href="auto-scaling/"><strong>Auto Scaling</strong><span>Replace broken servers and follow the load.</span></a>
-<a class="kb-card" href="lambda/"><strong>Lambda</strong><span>Limits, errors, runtimes and concurrency.</span></a>
-<a class="kb-card" href="systems-manager/"><strong>Systems Manager</strong><span>Access without SSH, and commands on many servers.</span></a>
-<a class="kb-card" href="amis/"><strong>AMIs</strong><span>Build, share and retire images.</span></a>
-<a class="kb-card" href="patch-manager/"><strong>Patch Manager</strong><span>Baselines, schedules and reports.</span></a>
-<a class="kb-card" href="instance-recovery/"><strong>Instance recovery</strong><span>Failed status checks and what to do.</span></a>
-</div>

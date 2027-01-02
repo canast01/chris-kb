@@ -13,19 +13,6 @@ How to protect replication, recovery access, encryption and certificates.
 *Applies to: vSphere Replication 9.0.x*
 </div>
 
-```d2
-direction: down
-
-limit_access: "Limit access" {shape: rectangle}
-protect_traffic: "Protect traffic" {shape: rectangle}
-check_keys_and_certificates: "Check keys and certificates" {shape: rectangle}
-test_safely: "Test safely" {shape: rectangle}
-
-limit_access -> protect_traffic
-protect_traffic -> check_keys_and_certificates
-check_keys_and_certificates -> test_safely
-```
-
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="authentication/">
@@ -49,4 +36,20 @@ check_keys_and_certificates -> test_safely
 </a>
 
 </div>
+
+## In one picture
+
+```d2
+direction: down
+
+limit_access: "Limit access" {shape: rectangle}
+protect_traffic: "Protect traffic" {shape: rectangle}
+check_keys_and_certificates: "Check keys and certificates" {shape: rectangle}
+test_safely: "Test safely" {shape: rectangle}
+
+limit_access -> protect_traffic
+protect_traffic -> check_keys_and_certificates
+check_keys_and_certificates -> test_safely
+```
+
 

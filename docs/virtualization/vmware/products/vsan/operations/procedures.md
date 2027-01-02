@@ -97,7 +97,6 @@ esxcli vsan debug object list | awk '/Object UUID:/{u=$NF} /Health:/ && !/Health
 
 ### Put a Host in Maintenance Mode
 
-![Put a Host in Maintenance Mode](../../../../../assets/vsan-proc-put-a-host-in-maintenance-mode.svg)
 
 Always use vCenter, not the ESXi shell — vSAN health validation runs automatically before maintenance begins.
 
@@ -174,7 +173,6 @@ watch -n 60 "esxcli vsan debug resync summary get"
 
 ### Create a Storage Policy
 
-![Create a Storage Policy](../../../../../assets/vsan-proc-create-a-storage-policy.svg)
 
 **Step 1 — Open the storage policy editor**
 
@@ -218,7 +216,6 @@ Get-SpbmStoragePolicy -Name "VSAN-T1-FTT2-RAID6" | Select Name, Description
 
 ### Apply a Storage Policy to a VM
 
-![Apply a Storage Policy to a VM](../../../../../assets/vsan-proc-apply-a-storage-policy-to-a-vm.svg)
 
 **Step 1 — Apply via vCenter UI**
 
@@ -256,7 +253,6 @@ Wait until `Active resyncing components = 0` before applying further changes.
 
 ### Check Policy Compliance
 
-![Check Policy Compliance](../../../../../assets/vsan-proc-check-policy-compliance.svg)
 
 **Step 1 — Check all VMs (PowerCLI)**
 
@@ -285,7 +281,6 @@ Non-compliant objects mean the policy cannot be satisfied — typically due to i
 
 ### Check Resync Status
 
-![Check Resync Status](../../../../../assets/vsan-proc-check-resync-status.svg)
 
 **Step 1 — Summary view (bytes remaining and operation count)**
 
@@ -313,7 +308,6 @@ Cluster → Monitor → vSAN → Resyncing Objects
 
 ### Throttle Resync During Production Hours
 
-![Throttle Resync During Production Hours](../../../../../assets/vsan-proc-throttle-resync-during-production-hours.svg)
 
 **Step 1 — Check the current throttle setting**
 
@@ -358,7 +352,6 @@ esxcli vsan resync throttle set --level 0
 
 ### Adjust the Absent Component Timer
 
-![Adjust the Absent Component Timer](../../../../../assets/vsan-proc-adjust-the-absent-component-timer.svg)
 
 The default `clomRepairDelay` is 60 minutes — vSAN waits this long before starting a rebuild for absent components.
 
@@ -379,7 +372,6 @@ Recommended values:
 
 ### Force a Policy Recalculation
 
-![Force a Policy Recalculation](../../../../../assets/vsan-proc-force-a-policy-recalculation.svg)
 
 If objects remain non-compliant after a cluster change (host added, disk replaced) and the cluster has sufficient capacity:
 
@@ -420,7 +412,6 @@ Allow 15–30 minutes. If objects remain non-compliant, check capacity and host 
 
 ### Check Current Capacity
 
-![Check Current Capacity](../../../../../assets/vsan-proc-check-current-capacity.svg)
 
 **Step 1 — Per-host disk summary**
 
@@ -451,7 +442,6 @@ Alert if `UsedPct` exceeds 70% — resync operations require 30% free headroom.
 
 ### Identify Large Snapshot Consumers
 
-![Identify Large Snapshot Consumers](../../../../../assets/vsan-proc-identify-large-snapshot-consumers.svg)
 
 Snapshots are a common cause of unexpected capacity consumption. Each snapshot creates a delta disk that grows with every write.
 
@@ -482,7 +472,6 @@ Get-VsanSpaceUsage -Cluster (Get-Cluster "VSAN-LON-01") |
 
 ### Add Capacity to an Existing Cluster
 
-![Add Capacity to an Existing Cluster](../../../../../assets/vsan-proc-add-capacity-to-an-existing-cluster.svg)
 
 **Option A — Add a new host**
 
@@ -544,7 +533,6 @@ esxcli vsan storage list | grep -A5 "Disk Group UUID"
 
 ### Validate Stretched Cluster Health
 
-![Validate Stretched Cluster Health](../../../../../assets/vsan-proc-validate-stretched-cluster-health.svg)
 
 **Step 1 — Check fault domain configuration**
 
@@ -581,7 +569,6 @@ Both data sites and the witness site must show as connected. A partition between
 
 ### Site Failover Test (Planned)
 
-![Site Failover Test (Planned)](../../../../../assets/vsan-proc-site-failover-test-planned.svg)
 
 **Step 1 — Confirm cluster health before starting**
 
@@ -637,7 +624,6 @@ watch -n 60 "esxcli vsan debug resync summary get"
 
 ### Enable vSAN Performance Service
 
-![Enable vSAN Performance Service](../../../../../assets/vsan-proc-enable-vsan-performance-service.svg)
 
 **Step 1 — Enable via vCenter UI**
 
@@ -699,7 +685,6 @@ Output varies by release and cluster state; see https://developer.broadcom.com/x
 
 ### Deploy Witness Appliance
 
-![Deploy Witness Appliance](../../../../../assets/vsan-proc-deploy-witness-appliance.svg)
 
 **Step 1 — Download the OVA**
 
@@ -735,7 +720,6 @@ Witness RTT must be < 200 ms from both data sites.
 
 ### Validate Witness Connectivity
 
-![Validate Witness Connectivity](../../../../../assets/vsan-proc-validate-witness-connectivity.svg)
 
 **Step 1 — Ping witness vmkernel from data site hosts**
 
@@ -765,7 +749,6 @@ Test during peak hours, not only in lab conditions.
 
 ### Replace a Failed Witness
 
-![Replace a Failed Witness](../../../../../assets/vsan-proc-replace-a-failed-witness.svg)
 
 **Step 1 — Deploy a new witness appliance**
 
@@ -808,11 +791,6 @@ vSAN on-disk format (ODF) must be upgraded manually after upgrading ESXi hosts. 
 ### Prerequisites
 
 
-
-
-
-
-
 - All ESXi hosts in the cluster must be upgraded to the target ESXi version first.
 - Cluster health must be green — no degraded or absent objects.
 - Minimum 30% free capacity (the upgrade triggers a rolling resync).
@@ -820,7 +798,6 @@ vSAN on-disk format (ODF) must be upgraded manually after upgrading ESXi hosts. 
 
 ### Check Current Format Version
 
-![Check Current Format Version](../../../../../assets/vsan-proc-check-current-format-version.svg)
 
 **Step 1 — Check via CLI**
 
@@ -835,7 +812,6 @@ Cluster → Configure → vSAN → On-disk Format Upgrade — shows current vers
 
 ### Run the Upgrade
 
-![Run the Upgrade](../../../../../assets/vsan-proc-run-the-upgrade.svg)
 
 **Step 1 — Run the pre-check**
 
@@ -860,7 +836,6 @@ The upgrade runs host-by-host — each host's disk groups are upgraded one at a 
 
 ### Monitor Progress
 
-![Monitor Progress](../../../../../assets/vsan-proc-monitor-progress.svg)
 
 **Step 1 — Monitor resync during the upgrade**
 
@@ -1019,7 +994,6 @@ Deduplication and compression (dedup+compression) reduces capacity consumption b
 
 ### Enable Deduplication and Compression
 
-![Enable Deduplication and Compression](../../../../../assets/vsan-proc-enable-deduplication-and-compression.svg)
 
 **Step 1 — Verify prerequisites**
 
@@ -1058,7 +1032,6 @@ watch -n 60 "esxcli vsan debug resync summary get"
 
 ### Disable Deduplication and Compression
 
-![Disable Deduplication and Compression](../../../../../assets/vsan-proc-disable-deduplication-and-compression.svg)
 
 Disabling triggers a full cluster resync as data is rewritten without dedup.
 
@@ -1077,7 +1050,6 @@ Allow 4–8 hours for resync to complete before performing any other cluster cha
 
 ### Check Space Savings
 
-![Check Space Savings](../../../../../assets/vsan-proc-check-space-savings.svg)
 
 **Step 1 — Check via vCenter UI**
 
@@ -1106,7 +1078,6 @@ vSAN Data at Rest Encryption (D@RE) encrypts all data on vSAN capacity disks. It
 
 ### Register KMS in vCenter
 
-![Register KMS in vCenter](../../../../../assets/vsan-proc-register-kms-in-vcenter.svg)
 
 **Step 1 — Add the KMS provider**
 
@@ -1123,7 +1094,6 @@ All KMS nodes should show as connected. Confirm at least 2 KMS nodes for HA.
 
 ### Enable Encryption
 
-![Enable Encryption](../../../../../assets/vsan-proc-enable-encryption.svg)
 
 **Step 1 — Confirm dedup+compression is disabled**
 
@@ -1152,7 +1122,6 @@ Expected duration: several hours. Do not add or remove hosts during encryption e
 
 ### Rotate Encryption Keys
 
-![Rotate Encryption Keys](../../../../../assets/vsan-proc-rotate-encryption-keys.svg)
 
 !!! danger "Rekey commands removed"
     The old steps started a rekey in vCenter. They then used PowerCLI to start a **shallow rekey and a deep rekey**. Anyone who followed every step **could have started three key changes**. A deep rekey re-encrypts every disk. The steps didn't check the key provider, vSAN health, free space or backups first. The last check **didn't prove that every host and disk had finished**. **If a rekey is running, or you aren't sure, contact the VMware storage and security teams and Broadcom support straight away.** Say which cluster it is, what was run and when. **Don't start another rekey, or try to cancel it yourself.** Until support says it's safe, don't restart hosts, vCenter or services. Don't put hosts in maintenance mode, remove disks, turn encryption off, or change or delete any keys or key providers. Keep the key provider and its backups available, and keep the logs. If data or VMs aren't available, treat it as an emergency. The command options were checked for our [PowerCLI encryption page](../../powercli/security/encryption.md). The rest is general safety guidance.
@@ -1181,7 +1150,6 @@ Output varies by environment. If it is blank, incomplete or shows an error, the 
 
 ### Verify Encryption Status
 
-![Verify Encryption Status](../../../../../assets/vsan-proc-verify-encryption-status.svg)
 
 **Step 1 — Check disk group encryption state via CLI**
 
@@ -1207,7 +1175,6 @@ Non-compliant objects are vSAN objects that do not meet their assigned storage p
 
 ### Identify Non-Compliant Objects
 
-![Identify Non-Compliant Objects](../../../../../assets/vsan-proc-identify-non-compliant-objects.svg)
 
 **Step 1 — Check via CLI**
 
@@ -1240,7 +1207,6 @@ Cluster → Monitor → vSAN → Virtual Objects → filter Non-compliant
 
 ### Force Re-evaluation
 
-![Force Re-evaluation](../../../../../assets/vsan-proc-force-re-evaluation.svg)
 
 If the cluster has sufficient capacity and hosts but objects remain non-compliant:
 
@@ -1265,7 +1231,6 @@ watch -n 60 "esxcli vsan debug resync summary get"
 
 ### Bulk Remediation
 
-![Bulk Remediation](../../../../../assets/vsan-proc-bulk-remediation.svg)
 
 **Step 1 — Re-apply policy to all non-compliant VMs**
 
@@ -1302,7 +1267,6 @@ Use fault domains when your cluster spans multiple racks or power domains. Witho
 
 ### Create Fault Domains
 
-![Create Fault Domains](../../../../../assets/vsan-proc-create-fault-domains.svg)
 
 **Step 1 — Open fault domain configuration**
 
@@ -1330,7 +1294,6 @@ watch -n 60 "esxcli vsan debug resync summary get"
 
 ### Verify Fault Domain Configuration
 
-![Verify Fault Domain Configuration](../../../../../assets/vsan-proc-verify-fault-domain-configuration.svg)
 
 **Step 1 — List domains and member hosts**
 
@@ -1349,7 +1312,6 @@ Cluster → Configure → vSAN → Fault Domains — verify each host is in a na
 
 ### Update Fault Domains After Hardware Changes
 
-![Update Fault Domains After Hardware Changes](../../../../../assets/vsan-proc-update-fault-domains-after-hardware-changes.svg)
 
 **Step 1 — Assign new host to the correct domain**
 
@@ -1608,7 +1570,6 @@ A 2-node vSAN cluster uses a witness appliance at a third site to form quorum. T
 
 ### Enable 2-Node vSAN
 
-![Enable 2-Node vSAN](../../../../../assets/vsan-proc-enable-2-node-vsan.svg)
 
 **Step 1 — Create the cluster and enable vSAN**
 
@@ -1638,7 +1599,6 @@ Get-VsanClusterConfiguration -Cluster (Get-Cluster "VSAN-ROBO-01") |
 
 ### Storage Policy for 2-Node
 
-![Storage Policy for 2-Node](../../../../../assets/vsan-proc-storage-policy-for-2-node.svg)
 
 Do not use RAID-5 or RAID-6 — they require a minimum of 4 and 6 nodes respectively.
 
@@ -1664,7 +1624,6 @@ Get-VM | ForEach-Object {
 
 ### Validate the 2-Node Setup
 
-![Validate the 2-Node Setup](../../../../../assets/vsan-proc-validate-the-2-node-setup.svg)
 
 **Step 1 — Confirm witness is a cluster member**
 
@@ -1685,7 +1644,6 @@ Cluster → Monitor → vSAN → Skyline Health → 2-Node cluster checks — al
 
 ### Simulate Failure (Test)
 
-![Simulate Failure (Test)](../../../../../assets/vsan-proc-simulate-failure-test.svg)
 
 **Step 1 — Put one data node into maintenance mode**
 

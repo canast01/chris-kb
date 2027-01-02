@@ -217,7 +217,11 @@ Blast radius:
 
 ## Escalation Path
 
-![Python Automation — Escalation — Diagram](../../../../assets/automation-python-troubleshooting-escalation-diagram.svg)
+1. **Did something change?** Look for new package versions, and go back to the last ones that worked.
+2. **Certificates, network or operating system?** Ask the team that runs the server.
+3. **A package?** Open an issue in its project. Add the versions, and the smallest script that shows the error.
+4. **Python itself?** Report it at [github.com/python/cpython/issues](https://github.com/python/cpython/issues).
+5. **A security hole in a package?** Update it, tell the security team, and replace every secret the script could read.
 
 ---
 

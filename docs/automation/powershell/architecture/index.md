@@ -12,6 +12,15 @@ How PowerShell is built, and which of its two kinds you have.
 *Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Commands, objects, modules and remote sessions.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>VMware, Windows services, disks and event logs.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Names, errors, logs and tests for your scripts.</span></a>
+<a class="kb-card" href="ports/"><strong>Ports</strong><span>Which ports remote sessions need.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 vars: {d2-config: {pad: 12}}
 direction: down
@@ -25,12 +34,6 @@ y -> w: "WinRM:\n5985, 5986"
 y -> l: "SSH: 22"
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Commands, objects, modules and remote sessions.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>VMware, Windows services, disks and event logs.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Names, errors, logs and tests for your scripts.</span></a>
-<a class="kb-card" href="ports/"><strong>Ports</strong><span>Which ports remote sessions need.</span></a>
-</div>
 
 ## Two Kinds of PowerShell
 

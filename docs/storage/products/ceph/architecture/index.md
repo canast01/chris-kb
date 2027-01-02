@@ -14,9 +14,6 @@ Ceph architecture: RADOS object store, daemon roles (OSD/MON/MGR/MDS), CRUSH map
 *Applies to: Red Hat Ceph Storage · Upstream Ceph*
 </div>
 
-![Ceph — Architecture — Diagram](../../../../assets/storage-ceph-architecture-diagram.svg)
-
-![Ceph Architecture Overview](../../../../assets/ceph-architecture-overview.svg)
 
 ```text
   RADOS  = Reliable Autonomic Distributed Object Store — Ceph's foundational storage layer

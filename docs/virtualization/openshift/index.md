@@ -6,21 +6,6 @@ How to plan, install, run, secure and troubleshoot Red Hat OpenShift Container P
 *Applies to: OpenShift Container Platform 4.22*
 </div>
 
-```d2
-direction: down
-
-plan: "Plan" {shape: rectangle}
-install: "Install" {shape: rectangle}
-operate: "Operate" {shape: rectangle}
-secure: "Secure" {shape: rectangle}
-troubleshoot: "Troubleshoot" {shape: rectangle}
-
-plan -> install
-install -> operate
-operate -> secure
-secure -> troubleshoot
-```
-
 <div class="kb-grid">
   <a class="kb-card" href="architecture/">
     <span class="kb-card-title">Architecture</span>
@@ -43,3 +28,21 @@ secure -> troubleshoot
     <span class="kb-card-desc">CrashLoopBackOff, node NotReady, must-gather, and escalation</span>
   </a>
 </div>
+
+## In one picture
+
+```d2
+direction: down
+
+plan: "Plan" {shape: rectangle}
+install: "Install" {shape: rectangle}
+operate: "Operate" {shape: rectangle}
+secure: "Secure" {shape: rectangle}
+troubleshoot: "Troubleshoot" {shape: rectangle}
+
+plan -> install
+install -> operate
+operate -> secure
+secure -> troubleshoot
+```
+

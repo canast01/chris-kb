@@ -16,9 +16,6 @@ End-to-end deployment guide from bare metal to a validated vSAN cluster. Phases 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
-![vSAN Deploy Stages](../../../../../assets/vsan-deploy-stages.svg)
-
-![vSAN Deploy Topology](../../../../../assets/vsan-deploy-topology.svg)
 
 ---
 

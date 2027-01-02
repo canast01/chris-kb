@@ -16,11 +16,21 @@ Step-by-step guide to deploying a new ESXi host: hardware readiness, installatio
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
 
-![ESXi Deploy Stages](../../../../../assets/esxi-deploy-stages.svg)
 
-![ESXi Deploy Topology](../../../../../assets/esxi-deploy-topology.svg)
-
-![ESXi Host Deployment — 6-Phase Process](../../../../../assets/virtualization-vmware-esxi-deploy-pipeline.svg)
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "1. Hardware:\nfirmware, BIOS, DNS"
+b: "2. Install ESXi"
+c: "3. Network"
+e: "4. Storage"
+f: "5. Add it to vCenter"
+g: "6. Security settings,\nfinal checks"
+a -> b -> c -> e -> f -> g
+```
 
 ## Before you begin
 

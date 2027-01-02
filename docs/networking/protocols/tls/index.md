@@ -13,6 +13,17 @@ TLS encrypts a connection and proves that you've reached the right server. Allow
 *Applies to: TLS 1.2 and 1.3 · OpenSSL 3 · nginx · Apache 2.4 · HAProxy*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="certificates/"><strong>Certificates</strong><span>Contents, requests, formats and key sizes.</span></a>
+<a class="kb-card" href="chains/"><strong>Chains</strong><span>From the server to a trusted root.</span></a>
+<a class="kb-card" href="expiration/"><strong>Expiration</strong><span>The new short lifetimes, alarms, renewal.</span></a>
+<a class="kb-card" href="ciphers/"><strong>Cipher suites</strong><span>What to allow, and server settings.</span></a>
+<a class="kb-card" href="validation/"><strong>Validation</strong><span>Check a server or a certificate file.</span></a>
+<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>Find the reason for a failed connection.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 shape: sequence_diagram
 
@@ -28,14 +39,6 @@ c -> s: "Encrypted data" {style.bold: true}
 s -> c: "Encrypted data" {style.bold: true}
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="certificates/"><strong>Certificates</strong><span>Contents, requests, formats and key sizes.</span></a>
-<a class="kb-card" href="chains/"><strong>Chains</strong><span>From the server to a trusted root.</span></a>
-<a class="kb-card" href="expiration/"><strong>Expiration</strong><span>The new short lifetimes, alarms, renewal.</span></a>
-<a class="kb-card" href="ciphers/"><strong>Cipher suites</strong><span>What to allow, and server settings.</span></a>
-<a class="kb-card" href="validation/"><strong>Validation</strong><span>Check a server or a certificate file.</span></a>
-<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>Find the reason for a failed connection.</span></a>
-</div>
 
 ## Versions
 

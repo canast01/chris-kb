@@ -13,6 +13,16 @@ With SNMP, a monitoring system reads values from devices, and devices report ala
 *Applies to: network devices · storage · UPS · Linux with Net-SNMP 5.8 and later*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="polling/"><strong>Polling</strong><span>Read values, useful OIDs, and how often.</span></a>
+<a class="kb-card" href="traps/"><strong>Traps</strong><span>Alarms that a device sends by itself.</span></a>
+<a class="kb-card" href="snmpv3/"><strong>SNMPv3</strong><span>Users, passwords and encryption.</span></a>
+<a class="kb-card" href="communities/"><strong>Communities</strong><span>The old way, and how to limit its risk.</span></a>
+<a class="kb-card" href="monitoring/"><strong>Monitoring</strong><span>Prometheus, Zabbix and others.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 direction: down
 
@@ -24,13 +34,6 @@ d -> m: "Answer"
 d -> m: "Alarm: UDP 162\nPort 1 is down"
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="polling/"><strong>Polling</strong><span>Read values, useful OIDs, and how often.</span></a>
-<a class="kb-card" href="traps/"><strong>Traps</strong><span>Alarms that a device sends by itself.</span></a>
-<a class="kb-card" href="snmpv3/"><strong>SNMPv3</strong><span>Users, passwords and encryption.</span></a>
-<a class="kb-card" href="communities/"><strong>Communities</strong><span>The old way, and how to limit its risk.</span></a>
-<a class="kb-card" href="monitoring/"><strong>Monitoring</strong><span>Prometheus, Zabbix and others.</span></a>
-</div>
 
 ## Terms
 

@@ -47,7 +47,15 @@ a -> g3
 
 Top-level OUs are functional (Servers, Workstations, Users, Groups, Service Accounts). Geographic sub-OUs are used where region-specific GPO or delegation is required.
 
-![Active Directory Standards — Diagram](../../../../assets/compute-windows-server-active-directory-architecture-design-standards-diagram.svg)
+```text
+corp.example.com
+├─ Servers            EMEA, APAC, AMER
+├─ Workstations       EMEA, AMER
+├─ Users              Staff, Contractors, External
+├─ Groups             Security, Distribution
+├─ Service Accounts   Managed
+└─ Admin              Tier0, Tier1, PAW
+```
 
 Rules:
 - Computers must always be in the correct OU before GPO applies — do not leave in the default `CN=Computers` container.

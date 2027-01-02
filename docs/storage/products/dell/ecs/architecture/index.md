@@ -12,7 +12,13 @@ Scale-out software-defined object storage on commodity x86 nodes. Exposes S3, Sw
 *Applies to: Dell ObjectScale (formerly ECS): ECS 3.8.x and ObjectScale 4.x (checked against the ECS 3.8.x Data Access Guide)*
 </div>
 
-![Dell ECS — Architecture — Diagram](../../../../../assets/storage-dell-ecs-architecture-diagram.svg)
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Integration with S3 clients, Hadoop, LDAP/AD, KMS, and backup tools.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>VDC sizing, replication group design, namespace and bucket configuration standards.</span></a>
+</div>
+
+## In one picture
 
 ```d2
 vars: {d2-config: {pad: 12}}
@@ -30,13 +36,7 @@ l -> 1
 l -> 2
 l -> 3
 ```
-![Dell ECS Architecture](../../../../../assets/ecs-architecture-overview.svg)
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Integration with S3 clients, Hadoop, LDAP/AD, KMS, and backup tools.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>VDC sizing, replication group design, namespace and bucket configuration standards.</span></a>
-</div>
 
 ## Erasure Coding Schemes
 

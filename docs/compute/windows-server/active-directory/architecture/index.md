@@ -12,12 +12,10 @@ Windows Server Active Directory forest with multi-site domain controllers, Kerbe
 *Applies to: Active Directory (Windows Server 2019 / 2022)*
 </div>
 
-![Active Directory — Architecture — Diagram](../../../../assets/compute-windows-server-active-directory-architecture-diagram.svg)
 
 !!! warning "Diagram removed: don't use old copies"
     The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
 
-![Active Directory Architecture](../../../../assets/active-directory-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
 

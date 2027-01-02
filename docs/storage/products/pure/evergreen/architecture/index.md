@@ -12,9 +12,6 @@ Architecture reference for Pure Storage Evergreen. Covers the non-disruptive con
 *Applies to: Everpure (formerly Pure Storage) Evergreen//Forever, Evergreen//Foundation and Evergreen//Flex subscriptions (program terms as published in 2026)*
 </div>
 
-![Evergreen Architecture](../../../../../assets/evergreen-architecture-overview.svg)
-
-![Evergreen — Architecture — Diagram](../../../../../assets/storage-pure-evergreen-architecture-diagram.svg)
 
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Controller refresh model, HA topology, DFMs, NVRAM, and connectivity.</span></a>

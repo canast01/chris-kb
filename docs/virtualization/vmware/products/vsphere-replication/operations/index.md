@@ -13,21 +13,6 @@ How to manage replication, check every VM, and test recovery safely.
 *Applies to: vSphere Replication 9.0.x*
 </div>
 
-```d2
-direction: down
-
-check_every_vm: "Check every VM" {shape: rectangle}
-check_its_rpo: "Check its RPO" {shape: rectangle}
-keep_separate_backups: "Keep separate backups" {shape: rectangle}
-test_a_recovery_plan: "Test a recovery plan" {shape: rectangle}
-clean_up: "Clean up" {shape: rectangle}
-
-check_every_vm -> check_its_rpo
-check_its_rpo -> keep_separate_backups
-keep_separate_backups -> test_a_recovery_plan
-test_a_recovery_plan -> clean_up
-```
-
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="cli-reference/">
@@ -62,3 +47,21 @@ test_a_recovery_plan -> clean_up
 
   <a class="kb-card" href="faq/"><strong>FAQ</strong><span>Frequently asked questions, common issues, and quick answers for day-to-day operations.</span></a>
 </div>
+
+## In one picture
+
+```d2
+direction: down
+
+check_every_vm: "Check every VM" {shape: rectangle}
+check_its_rpo: "Check its RPO" {shape: rectangle}
+keep_separate_backups: "Keep separate backups" {shape: rectangle}
+test_a_recovery_plan: "Test a recovery plan" {shape: rectangle}
+clean_up: "Clean up" {shape: rectangle}
+
+check_every_vm -> check_its_rpo
+check_its_rpo -> keep_separate_backups
+keep_separate_backups -> test_a_recovery_plan
+test_a_recovery_plan -> clean_up
+```
+

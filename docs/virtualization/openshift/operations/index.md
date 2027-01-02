@@ -11,21 +11,6 @@ How to check, maintain, update and back up an OpenShift cluster.
 *Applies to: OpenShift Container Platform 4.22*
 </div>
 
-```d2
-direction: down
-
-check_health: "Check health" {shape: rectangle}
-back_up: "Back up" {shape: rectangle}
-make_approved_changes: "Make approved changes" {shape: rectangle}
-update: "Update" {shape: rectangle}
-check_again: "Check again" {shape: rectangle}
-
-check_health -> back_up
-back_up -> make_approved_changes
-make_approved_changes -> update
-update -> check_again
-```
-
 <div class="kb-grid">
   <a class="kb-card" href="cli-reference/">
     <span class="kb-card-title">CLI Reference</span>
@@ -56,3 +41,21 @@ update -> check_again
     <span class="kb-card-desc">Frequently asked questions, common issues, and quick answers for day-to-day operations.</span>
   </a>
 </div>
+
+## In one picture
+
+```d2
+direction: down
+
+check_health: "Check health" {shape: rectangle}
+back_up: "Back up" {shape: rectangle}
+make_approved_changes: "Make approved changes" {shape: rectangle}
+update: "Update" {shape: rectangle}
+check_again: "Check again" {shape: rectangle}
+
+check_health -> back_up
+back_up -> make_approved_changes
+make_approved_changes -> update
+update -> check_again
+```
+

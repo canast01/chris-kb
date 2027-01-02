@@ -4762,4 +4762,6 @@ RULES = [{'pattern': '\\bget tunnel (?:status|endpoints)\\b',
  # dates cd1, 2027-01-01
  # howitworks hw6, 2027-01-01
  {'scope': 'san/brocade/sannav', 'pattern': 'InfluxDB', 'wrong': 'InfluxDB', 'right': "no Broadcom guide names an InfluxDB in SANnav; don't list inner services", 'source': 'https://techdocs.broadcom.com/us/en/fibre-channel-networking/sannav/management-portal/3-0-1x/v24250417.html'},
+ # pictures pic1, 2027-01-01
+ {'scope': 'storage/products/dell/unity', 'pattern': '\\|\\s*NVMe SSD\\s*\\|\\s*Tier 0|10K SAS or NVMe drives', 'wrong': '\\|\\s*NVMe SSD\\s*\\|\\s*Tier 0|10K SAS or NVMe drives', 'right': 'Unity tiers: Extreme Performance (SAS flash), Performance (SAS), Capacity (NL-SAS)', 'source': 'https://www.dell.com/support/manuals/en-us/unity-380/unity_p_pool_config/storage-tiers'},
 ]

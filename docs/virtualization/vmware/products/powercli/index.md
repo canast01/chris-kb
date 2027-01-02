@@ -12,21 +12,6 @@ How to use VCF PowerCLI safely to view and manage vSphere and related products.
 *Applies to: VCF PowerCLI 9.1*
 </div>
 
-```d2
-direction: down
-
-install: "Install" {shape: rectangle}
-connect_safely: "Connect safely" {shape: rectangle}
-read_first: "Read first" {shape: rectangle}
-check_the_target: "Check the target" {shape: rectangle}
-make_approved_changes: "Make approved changes" {shape: rectangle}
-
-install -> connect_safely
-connect_safely -> read_first
-read_first -> check_the_target
-check_the_target -> make_approved_changes
-```
-
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="architecture/">
@@ -55,3 +40,21 @@ check_the_target -> make_approved_changes
 </a>
 
 </div>
+
+## In one picture
+
+```d2
+direction: down
+
+install: "Install" {shape: rectangle}
+connect_safely: "Connect safely" {shape: rectangle}
+read_first: "Read first" {shape: rectangle}
+check_the_target: "Check the target" {shape: rectangle}
+make_approved_changes: "Make approved changes" {shape: rectangle}
+
+install -> connect_safely
+connect_safely -> read_first
+read_first -> check_the_target
+check_the_target -> make_approved_changes
+```
+

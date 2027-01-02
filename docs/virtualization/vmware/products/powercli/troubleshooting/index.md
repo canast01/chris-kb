@@ -15,19 +15,6 @@ How to check PowerCLI errors safely and contact Broadcom Support.
 *Applies to: VCF PowerCLI 9.1*
 </div>
 
-```d2
-direction: down
-
-save_the_error: "Save the error" {shape: rectangle}
-test_read_only: "Test read-only" {shape: rectangle}
-find_the_cause: "Find the cause" {shape: rectangle}
-contact_support_if_needed: "Contact support if needed" {shape: rectangle}
-
-save_the_error -> test_read_only
-test_read_only -> find_the_cause
-find_the_cause -> contact_support_if_needed
-```
-
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="common-issues/">
@@ -46,4 +33,20 @@ find_the_cause -> contact_support_if_needed
 </a>
 
 </div>
+
+## In one picture
+
+```d2
+direction: down
+
+save_the_error: "Save the error" {shape: rectangle}
+test_read_only: "Test read-only" {shape: rectangle}
+find_the_cause: "Find the cause" {shape: rectangle}
+contact_support_if_needed: "Contact support if needed" {shape: rectangle}
+
+save_the_error -> test_read_only
+test_read_only -> find_the_cause
+find_the_cause -> contact_support_if_needed
+```
+
 

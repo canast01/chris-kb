@@ -12,6 +12,14 @@ How SRDF/S works, how to plan it, and what its pair states can miss.
 *Applies to: SRDF/S with Solutions Enabler 10.4. Check the guides for your version and setup.*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Writes, states, consistency and link failures.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Safe use of recovery and copy tools, and how Metro is different.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Test delays, and decide what happens when a link fails.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 direction: down
 
@@ -25,11 +33,6 @@ s2 -> s3
 s3 -> s4
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Writes, states, consistency and link failures.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Safe use of recovery and copy tools, and how Metro is different.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Test delays, and decide what happens when a link fails.</span></a>
-</div>
 
 ## Pair States
 

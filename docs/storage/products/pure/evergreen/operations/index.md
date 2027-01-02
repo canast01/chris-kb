@@ -12,7 +12,6 @@ Evergreen — Operations reference: Health Checks, Procedures, Common Issues, CL
 *Applies to: Everpure (formerly Pure Storage) Evergreen//Forever, Evergreen//Foundation and Evergreen//Flex subscriptions (program terms as published in 2026)*
 </div>
 
-![Evergreen — Operations — Diagram](../../../../../assets/storage-pure-evergreen-operations-diagram.svg)
 
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="health-checks/"><strong>Health Checks</strong><span>Routine checks, service validation, and status verification.</span></a>

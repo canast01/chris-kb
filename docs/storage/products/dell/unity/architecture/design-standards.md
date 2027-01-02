@@ -56,8 +56,8 @@ Every Unity deployment should be built to the following baseline before handover
 
 **Pool Configuration**
 
-- Production performance pools: RAID-10 using 10K SAS or NVMe drives.
-- Production capacity pools: RAID-5 (4+1) using NL-SAS drives.
+- Production performance pools: SAS flash or 10K SAS drives.
+- Production capacity pools: RAID-6 (6+2) using NL-SAS drives.
 - All-flash pools: RAID-5 or RAID-6 with data reduction (compression + deduplication) enabled.
 - FAST Cache enabled for pools with mixed or random I/O profiles; disabled for backup or sequential workloads.
 - Pool capacity alerts set at 70% and 80% subscribed in Unisphere.

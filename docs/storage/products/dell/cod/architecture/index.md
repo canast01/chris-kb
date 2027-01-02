@@ -12,7 +12,6 @@ Capacity on Demand architecture: no Dell document we have describes it. See the 
 *Applies to: Dell Capacity on Demand (no checked Dell source)*
 </div>
 
-![Capacity on Demand Architecture](../../../../../assets/cod-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>

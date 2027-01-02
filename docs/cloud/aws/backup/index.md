@@ -11,6 +11,17 @@ AWS Backup makes and keeps backups of many AWS services from one place. Set up a
 *Applies to: AWS Backup*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="aws-backup/"><strong>AWS Backup</strong><span>How it works, and the first setup.</span></a>
+<a class="kb-card" href="backup-plans/"><strong>Backup plans</strong><span>Schedule, retention, copies and selection by tag.</span></a>
+<a class="kb-card" href="backup-vaults/"><strong>Backup vaults</strong><span>Storage, keys, access and Vault Lock.</span></a>
+<a class="kb-card" href="backup-jobs/"><strong>Backup jobs</strong><span>States, errors and alarms.</span></a>
+<a class="kb-card" href="restore-testing/"><strong>Restore testing</strong><span>Prove that backups really work.</span></a>
+<a class="kb-card" href="backup-compliance/"><strong>Backup compliance</strong><span>Controls and reports for auditors.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 direction: down
 
@@ -25,11 +36,3 @@ r -> p -> v -> c
 v -> t -> a
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="aws-backup/"><strong>AWS Backup</strong><span>How it works, and the first setup.</span></a>
-<a class="kb-card" href="backup-plans/"><strong>Backup plans</strong><span>Schedule, retention, copies and selection by tag.</span></a>
-<a class="kb-card" href="backup-vaults/"><strong>Backup vaults</strong><span>Storage, keys, access and Vault Lock.</span></a>
-<a class="kb-card" href="backup-jobs/"><strong>Backup jobs</strong><span>States, errors and alarms.</span></a>
-<a class="kb-card" href="restore-testing/"><strong>Restore testing</strong><span>Prove that backups really work.</span></a>
-<a class="kb-card" href="backup-compliance/"><strong>Backup compliance</strong><span>Controls and reports for auditors.</span></a>
-</div>

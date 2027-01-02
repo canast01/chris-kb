@@ -14,6 +14,15 @@ How ESXi is built, and which kinds of cluster you can make.
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it shares processor and memory, and how it starts.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Storage, switches, backup, logs and monitoring.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Start disk, time, storage paths and cluster size.</span></a>
+<a class="kb-card" href="ports/"><strong>Ports</strong><span>Which firewall ports it needs.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 vars: {d2-config: {pad: 12}}
 direction: down
@@ -26,12 +35,6 @@ c: "Its machines start\non other hosts"
 a -> b -> c
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it shares processor and memory, and how it starts.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Storage, switches, backup, logs and monitoring.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Start disk, time, storage paths and cluster size.</span></a>
-<a class="kb-card" href="ports/"><strong>Ports</strong><span>Which firewall ports it needs.</span></a>
-</div>
 
 The machines are off for a few minutes, because they start again. This needs a cluster and storage that all hosts can reach.
 

@@ -11,6 +11,16 @@ Fibre Channel is a separate network for storage. Servers reach their disks throu
 *Applies to: Brocade Fabric OS 9 and later · Cisco MDS NX-OS 9 and later*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="wwns/"><strong>WWNs</strong><span>The addresses of ports, and where to find them.</span></a>
+<a class="kb-card" href="zoning/"><strong>Zoning</strong><span>Who may talk to whom, with commands for both vendors.</span></a>
+<a class="kb-card" href="fabric-login/"><strong>Fabric Login</strong><span>What happens when a port connects.</span></a>
+<a class="kb-card" href="paths/"><strong>Paths</strong><span>Check multipathing on Linux, Windows and ESXi.</span></a>
+<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>Link, login, zone, storage, server: in this order.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 direction: down
 
@@ -33,13 +43,6 @@ fb -> s.c1
 fb -> s.c2
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="wwns/"><strong>WWNs</strong><span>The addresses of ports, and where to find them.</span></a>
-<a class="kb-card" href="zoning/"><strong>Zoning</strong><span>Who may talk to whom, with commands for both vendors.</span></a>
-<a class="kb-card" href="fabric-login/"><strong>Fabric Login</strong><span>What happens when a port connects.</span></a>
-<a class="kb-card" href="paths/"><strong>Paths</strong><span>Check multipathing on Linux, Windows and ESXi.</span></a>
-<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>Link, login, zone, storage, server: in this order.</span></a>
-</div>
 
 ## Terms
 

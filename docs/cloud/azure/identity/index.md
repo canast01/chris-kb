@@ -12,18 +12,6 @@ Who may do what in Azure. People and applications sign in through Microsoft Entr
 *Applies to: Azure CLI 2.x*
 </div>
 
-```d2
-direction: down
-
-who: "Person or app"
-e: "Entra ID\n(who are you?)"
-ca: "Conditional Access\n(from where, with what?)"
-r: "Role\n(what may you do?)"
-a: "Azure resource"
-
-who -> e -> ca -> r -> a
-```
-
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="entra-id/">
@@ -67,6 +55,21 @@ who -> e -> ca -> r -> a
 </a>
 
 </div>
+
+## In one picture
+
+```d2
+direction: down
+
+who: "Person or app"
+e: "Entra ID\n(who are you?)"
+ca: "Conditional Access\n(from where, with what?)"
+r: "Role\n(what may you do?)"
+a: "Azure resource"
+
+who -> e -> ca -> r -> a
+```
+
 
 ## What to set up first
 

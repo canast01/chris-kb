@@ -545,7 +545,6 @@ shasum -a 256 vendor-appliance.ova
 
 ### Step 2 — Deploy via vCenter UI
 
-![Step 2 — Deploy via vCenter UI](../../../../../assets/vcenter-proc-step-2-deploy-via-vcenter-ui.svg)
 
 1. In vCenter, right-click the target cluster or resource pool → **Deploy OVF Template**
 2. **Select Source**: upload the local `.ova` file or provide a URL
@@ -584,7 +583,6 @@ A VDS is a cluster-wide virtual switch managed centrally from vCenter, replacing
 
 ### Step 2 — Add Hosts to the VDS
 
-![Step 2 — Add Hosts to the VDS](../../../../../assets/vcenter-proc-step-2-add-hosts-to-the-vds.svg)
 
 1. Right-click the VDS → **Add and Manage Hosts**
 2. Select **Add Hosts** → select all hosts in the cluster

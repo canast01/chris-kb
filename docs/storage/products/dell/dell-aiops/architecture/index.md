@@ -12,8 +12,6 @@ Dell AIOps runs in Dell's cloud. Your systems send it health data, mostly throug
 *Applies to: Dell AIOps*
 </div>
 
-![Dell AIOps — Architecture — Diagram](../../../../../assets/storage-dell-dell-aiops-architecture-diagram.svg)
-![Dell AIOps Architecture](../../../../../assets/dell-aiops-architecture-overview.svg)
 
 <div class="kb-grid kb-grid-4">
 <a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>The path of the data, how often it updates, how long it's kept, and health scores.</span></a>

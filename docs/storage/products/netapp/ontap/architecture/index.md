@@ -12,6 +12,15 @@ How ONTAP is built, and which NetApp system is for what.
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Node pairs, writing data, volumes and copies.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>VMware, Active Directory, SnapCenter, Veeam and cloud.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Names, settings, free space and a final check.</span></a>
+<a class="kb-card" href="ports/"><strong>Ports</strong><span>Which firewall ports it needs.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 vars: {d2-config: {pad: 12}}
 direction: down
@@ -29,12 +38,6 @@ v -> b
 a <-> b: "takes over"
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Node pairs, writing data, volumes and copies.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>VMware, Active Directory, SnapCenter, Veeam and cloud.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Names, settings, free space and a final check.</span></a>
-<a class="kb-card" href="ports/"><strong>Ports</strong><span>Which firewall ports it needs.</span></a>
-</div>
 
 If one node fails, its partner takes over the disks and addresses.
 

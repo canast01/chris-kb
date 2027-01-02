@@ -12,6 +12,15 @@ How a solid AWS platform is built: separate accounts, a central network, systems
 *Applies to: AWS*
 </div>
 
+<div class="kb-grid kb-grid-2">
+<a class="kb-card" href="how-it-works/"><strong>How it works</strong><span>Regions, zones, accounts and recovery.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design standards</strong><span>Rules, and how they are enforced.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Directory, data center, SIEM, GitHub and Terraform.</span></a>
+<a class="kb-card" href="ports/"><strong>Ports</strong><span>What has to be open, and how to test it.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 direction: down
 
@@ -37,9 +46,3 @@ c.n -> w: "Transit Gateway"
 c.n <-> d: "VPN, Direct Connect"
 ```
 
-<div class="kb-grid kb-grid-2">
-<a class="kb-card" href="how-it-works/"><strong>How it works</strong><span>Regions, zones, accounts and recovery.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design standards</strong><span>Rules, and how they are enforced.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Directory, data center, SIEM, GitHub and Terraform.</span></a>
-<a class="kb-card" href="ports/"><strong>Ports</strong><span>What has to be open, and how to test it.</span></a>
-</div>

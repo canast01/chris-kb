@@ -18,7 +18,6 @@ description: "Cross-product runbook for migrating virtual machine workloads from
 Cross-product runbook for migrating virtual machine workloads from VMware vSAN to a NetApp ONTAP NFS datastore using Storage vMotion. Covers SVM provisioning, NFS export policy, datastore mount, moving VMs in small approved groups, validation, and what to do if something fails. Plan vSAN removal as a separate project.
 </div>
 
-![Migrate VM Workloads from vSAN to ONTAP NFS — Diagram](../../assets/storage-runbooks-vmware-vsan-to-ontap-migration-diagram.svg)
 
 ```d2
 direction: down

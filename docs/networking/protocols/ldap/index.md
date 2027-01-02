@@ -13,6 +13,16 @@ Applications use LDAP to look up users and groups in a directory and to check pa
 *Applies to: Active Directory (Windows Server 2019 to 2025) · OpenLDAP · Linux clients*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="binds/"><strong>Binds</strong><span>How a client signs in, and which way is safe.</span></a>
+<a class="kb-card" href="ports/"><strong>Ports</strong><span>389, 636 and the global catalog.</span></a>
+<a class="kb-card" href="tls/"><strong>LDAP over TLS</strong><span>Certificates, signing and channel binding.</span></a>
+<a class="kb-card" href="queries/"><strong>Queries</strong><span>Filters that work, nested groups and large results.</span></a>
+<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>From the name to the login, step by step.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 shape: sequence_diagram
 
@@ -29,13 +39,6 @@ d -> a: "Success, or error 49"
 a -> u: "Signed in, or refused"
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="binds/"><strong>Binds</strong><span>How a client signs in, and which way is safe.</span></a>
-<a class="kb-card" href="ports/"><strong>Ports</strong><span>389, 636 and the global catalog.</span></a>
-<a class="kb-card" href="tls/"><strong>LDAP over TLS</strong><span>Certificates, signing and channel binding.</span></a>
-<a class="kb-card" href="queries/"><strong>Queries</strong><span>Filters that work, nested groups and large results.</span></a>
-<a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>From the name to the login, step by step.</span></a>
-</div>
 
 ## Terms
 

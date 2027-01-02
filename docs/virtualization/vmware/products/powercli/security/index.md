@@ -13,19 +13,6 @@ How to protect PowerCLI sign-ins, accounts, scripts and encryption changes.
 *Applies to: VCF PowerCLI 9.1*
 </div>
 
-```d2
-direction: down
-
-protect_sign_ins: "Protect sign-ins" {shape: rectangle}
-limit_access: "Limit access" {shape: rectangle}
-check_certificates: "Check certificates" {shape: rectangle}
-review_changes: "Review changes" {shape: rectangle}
-
-protect_sign_ins -> limit_access
-limit_access -> check_certificates
-check_certificates -> review_changes
-```
-
 <div class="kb-grid kb-grid-3">
 
 <a class="kb-card" href="access-control/">
@@ -49,4 +36,20 @@ check_certificates -> review_changes
 </a>
 
 </div>
+
+## In one picture
+
+```d2
+direction: down
+
+protect_sign_ins: "Protect sign-ins" {shape: rectangle}
+limit_access: "Limit access" {shape: rectangle}
+check_certificates: "Check certificates" {shape: rectangle}
+review_changes: "Review changes" {shape: rectangle}
+
+protect_sign_ins -> limit_access
+limit_access -> check_certificates
+check_certificates -> review_changes
+```
+
 

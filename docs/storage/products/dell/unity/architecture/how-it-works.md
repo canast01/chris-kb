@@ -24,9 +24,9 @@ skinparam roundcorner 5
 
 participant "Host\n(FC / iSCSI / NFS / SMB)" as HOST
 participant "Storage Processor A\n(active)" as SPA
-participant "Storage Processor B\n(standby / HA)" as SPB
+participant "Storage Processor B\n(also active)" as SPB
 participant "Cache\n(DRAM + SSD)" as CACHE
-participant "Drive Enclosures\n(SAS / NL-SAS / NVMe)" as DISK
+participant "Drive Enclosures\n(SAS flash / SAS / NL-SAS)" as DISK
 participant "Unisphere\n(management)" as UI
 
 == 1. Host I/O path ==
@@ -88,13 +88,32 @@ Unity XT uses an active-active dual-SP model:
 
 ## Storage Pool Architecture
 
-![Storage Pool Architecture](../../../../../assets/storage-dell-unity-architecture-how-it-works-mermaid-svg.svg)
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+f: "Flash drives"
+s: "SAS drives"
+n: "NL-SAS drives"
+p: "Storage pool" {shape: cylinder}
+l: "LUN"
+x: "File system,\nNFS or SMB"
+f -> p
+s -> p
+n -> p
+p -> l
+p -> x
+```
 
-| Drive Type | Tier | Use |
+| Drives | Tier | For |
 |---|---|---|
-| NVMe SSD | Tier 0 | Ultra-low latency; FAST VP performance tier |
-| SAS SSD | Tier 1 | High IOPS; performance tier in hybrid pools |
-| NL-SAS | Tier 3 | High capacity; archive and backup targets |
+| SAS flash | Extreme Performance | Data that's used all the time |
+| SAS, 10K or 15K | Performance | Normal use |
+| NL-SAS, 7.2K | Capacity | Large data that's rarely used |
+
+FAST VP moves data between these tiers. It needs a hybrid system, and doesn't use *SAS Flash 4* drives. Source: [Dell, storage tiers](https://www.dell.com/support/manuals/en-us/unity-380/unity_p_pool_config/storage-tiers?guid=guid-8e14cd8c-f430-404d-897b-318b0acc546d&lang=en-us).
 
 ## Data Services
 

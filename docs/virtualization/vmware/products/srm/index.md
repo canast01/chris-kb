@@ -14,9 +14,6 @@ Site Recovery Manager (SRM) starts your virtual machines at a second site, in th
 *Applies to: VMware Live Site Recovery 9.0 (formerly SRM). Check the guide for your version.*
 </div>
 
-![SRM Capabilities Overview](../../../../assets/srm-capabilities-overview.svg)
-
-![SRM Stack Position](../../../../assets/srm-stack-overview.svg)
 
 ## Set Up SRM Safely
 

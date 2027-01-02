@@ -12,6 +12,14 @@ How APEX storage fits together: deployment types, shared responsibilities, suppo
 *Applies to: APEX Storage-as-a-Service*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Dell AIOps, the support gateway and your own tools.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Responsibilities, capacity, support access and recovery.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 direction: down
 
@@ -25,11 +33,6 @@ array -> scg: "Support data (if used)"
 scg -> dell: "Ports 443 and 8443"
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>How it works, integrations, and design standards.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Dell AIOps, the support gateway and your own tools.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Responsibilities, capacity, support access and recovery.</span></a>
-</div>
 
 ## Deployment types
 

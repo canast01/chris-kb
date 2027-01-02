@@ -14,6 +14,15 @@ How vCenter is built, and what still works when it's down.
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
+<div class="kb-grid kb-grid-3">
+<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Its services, sizes and logs.</span></a>
+<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Sign-in, monitoring, logs and NSX.</span></a>
+<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Names, cluster settings and machines.</span></a>
+<a class="kb-card" href="ports/"><strong>Ports</strong><span>Which firewall ports it needs.</span></a>
+</div>
+
+## In one picture
+
 ```d2
 vars: {d2-config: {pad: 12}}
 direction: down
@@ -29,12 +38,6 @@ v -> d: "stores"
 v -> h: "commands"
 ```
 
-<div class="kb-grid kb-grid-3">
-<a class="kb-card" href="how-it-works/"><strong>How It Works</strong><span>Its services, sizes and logs.</span></a>
-<a class="kb-card" href="integrations/"><strong>Integrations</strong><span>Sign-in, monitoring, logs and NSX.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Design Standards</strong><span>Names, cluster settings and machines.</span></a>
-<a class="kb-card" href="ports/"><strong>Ports</strong><span>Which firewall ports it needs.</span></a>
-</div>
 
 ## If vCenter Is Down
 
