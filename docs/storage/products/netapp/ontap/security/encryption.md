@@ -2,441 +2,171 @@
 tags:
   - netapp
   - security
-description: "ONTAP provides encryption at rest via NetApp Volume Encryption (NVE) and NetApp Aggregate Encryption (NAE)."
+search:
+  boost: 1.5
+description: "Encrypt ONTAP data on disk and on the network: choose the key manager, encrypt volumes, save the keys, and change certificates safely."
 ---
 # ONTAP — Encryption
 
 <div class="kb-summary">
-ONTAP provides encryption at rest via NetApp Volume Encryption (NVE) and NetApp Aggregate Encryption (NAE), and encryption in transit via TLS for management interfaces and Kerberos/IPsec for data protocols.
+Choose where the keys live, encrypt the volumes, and save the keys. Then protect the data on the network.
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
 
- Key management is handled by the Onboard Key Manager (OKM) or an external KMIP key manager.
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+q: "Key server needed,\nor already there?" {shape: diamond}
+x: "External keys (KMIP)\nat least 2 servers"
+o: "Onboard keys\nin the cluster"
+s: "Save the passphrase\nAND the key backup\noutside the cluster"
+v: "Encrypt the volumes"
+q -> x: "yes"
+q -> o: "no"
+o -> s -> v
+x -> v
+```
 
 ## Before you begin
 
 - **Access:** the `admin` role on the cluster
-- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
-- **Test:** try it on one test system first, and get approval for the real one
+- **Way back:** keep one admin session open, and test every change from a **second** window. Make sure you can reach the Service Processor too
+- **Test:** try it on a test system first, and get approval for the real one
 
----
+!!! danger "Lost keys mean lost data"
+    Nobody can read the data without the keys, not even NetApp. Save them **before** you encrypt the first volume.
 
-## Encryption Architecture Overview
+## Which Kind?
 
-| Layer | Technology | Scope |
-|---|---|---|
-| Volume-level at rest | NetApp Volume Encryption (NVE) | Per-volume AES-256; each volume has a unique data encryption key |
-| Aggregate-level at rest | NetApp Aggregate Encryption (NAE) | Per-aggregate AES-256; enables cross-volume deduplication savings |
-| Self-encrypting drives | NSE (NetApp Storage Encryption) | Hardware-level encryption at the drive; no software overhead |
-| Management in transit | TLS 1.2/1.3 | HTTPS for System Manager, REST API, and ONTAPI |
-| Data in transit (NFS) | NFS Kerberos (krb5p) | AES-256 encryption for NFS data traffic |
-| Data in transit (SMB) | SMB signing + SMB 3.0 encryption | Per-share or per-SVM SMB data encryption |
-| Replication in transit | TLS on SnapMirror | SnapMirror traffic encrypted over TLS (ONTAP 9.6+) |
+| | NVE | NAE | NSE |
+|---|---|---|---|
+| Encrypts | One volume | All volumes of an aggregate | The whole drive |
+| Keys | One per volume | Shared in the aggregate | In the drive |
+| Saves space across volumes | No | **Yes** | Yes |
+| Secure purge of single files | **Yes** | No | No |
+| Needs | Any drive | Any drive | Special drives |
 
----
+**In short:** take **NAE**, and use NVE when a volume needs its own key. With a key manager and the license (part of ONTAP One), **new** aggregates use NAE by themselves. Old volumes stay as they are.
 
-## NetApp Volume Encryption (NVE)
+Source: [NetApp Volume Encryption](https://docs.netapp.com/us-en/ontap/encryption-at-rest/configure-netapp-volume-encryption-concept.html).
 
-NVE is software-based per-volume encryption using AES-256 in XTS mode. Each volume has a unique data encryption key (DEK) stored in the key manager. Encryption is transparent to applications and protocols — no client-side changes are needed.
-
-### Requirements
-
-- NVE license (included in ONTAP One or available separately)
-- Key manager configured (OKM or external KMIP) before creating encrypted volumes
-- AFF platforms: NVE encryption does not reduce storage efficiency (dedup, compression still operate)
-
-### Enabling NVE on a New Volume
+## Keys in the Cluster
 
 ```bash
-# Create a new volume with encryption enabled
-volume create \
-    -vserver <svm> \
-    -volume <vol_name> \
-    -aggregate <aggr_name> \
-    -size 500G \
-    -encrypt true \
-    -junction-path /<vol_name>
-
-# Confirm encryption is active
-volume show -vserver <svm> -volume <vol_name> -fields encrypt,encryption-state
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: Cannot create volume on aggregate aggr1: aggregate does not support encryption` | Use an aggregate with Self-Encrypting Drives (SEDs) or enable software encryption; check aggregate encryption capability with `storage aggregate show -fields encrypt-with-aggr-key`. |
-
-### Enabling NVE on an Existing Volume
-
-Encrypting an existing volume requires re-keying — ONTAP rewrites the volume data with the new DEK. This is an online, non-disruptive operation for most workloads but runs in the background and affects I/O performance temporarily.
-
-```bash
-# Start encryption conversion on an existing volume
-volume encryption conversion start -vserver <svm> -volume <vol_name>
-
-# Monitor conversion progress
-volume encryption conversion show -vserver <svm> -volume <vol_name>
-
-# Confirm volume is encrypted after conversion completes
-volume show -vserver <svm> -volume <vol_name> -fields encryption-state
-# Expected: full (fully encrypted)
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: command failed: volume encryption conversion is not supported on this volume` | Verify the volume is not a SnapMirror destination, MetroCluster volume, or using an unsupported aggregate encryption type with `storage aggregate show -fields encrypt-with-aggr-key`. |
-
-### NVE Key Operations
-
-```bash
-# Show encryption status for all volumes
-volume show -fields encrypt,encryption-state
-
-# Show the key ID protecting a volume (key-id field of volume show)
-volume show -vserver <svm> -volume <vol_name> -fields key-id
-
-# Rekey a volume (rotate the DEK)
-volume encryption rekey start -vserver <svm> -volume <vol_name>
-volume encryption rekey show -vserver <svm> -volume <vol_name>
-```
-
-Vendor reference for this output: [volume-show](https://docs.netapp.com/us-en/ontap-cli/volume-show.html).
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: This operation is not supported on unencrypted volumes` | Ensure the volume has encryption enabled; encrypt it first with `volume encryption conversion start -vserver <svm> -volume <vol_name>`. |
-
----
-
-## NetApp Aggregate Encryption (NAE)
-
-NAE encrypts at the aggregate level. All volumes within an NAE aggregate share an aggregate encryption key (AEK). NAE is required when you want both encryption and cross-volume deduplication savings — NVE encrypts each volume independently, which prevents dedup fingerprints from matching across volumes.
-
-### Creating an NAE Aggregate
-
-```bash
-# Create a new NAE-enabled aggregate
-storage aggregate create \
-    -aggregate <aggr_name> \
-    -node <node_name> \
-    -diskcount 24 \
-    -encrypt-with-aggr-key true
-
-# Verify NAE is active on the aggregate
-storage aggregate show -aggregate <aggr_name> -fields encrypt-with-aggr-key
-```
-
-### Converting an Existing Aggregate to NAE
-
-```bash
-# Convert a non-NAE aggregate to an NAE aggregate
-storage aggregate modify -aggregate <aggr_name> -encrypt-with-aggr-key true
-
-# Verify the aggregate is enabled for aggregate-level encryption
-storage aggregate show -aggregate <aggr_name> -fields encrypt-with-aggr-key
-```
-
-Official help: [NetApp, enable aggregate level encryption nve license](https://docs.netapp.com/us-en/ontap/encryption-at-rest/enable-aggregate-level-encryption-nve-license-task.html).
-
-### NAE vs NVE Decision
-
-| Consideration | NVE | NAE |
-|---|---|---|
-| Cross-volume dedup savings preserved | No | Yes |
-| Per-volume key isolation | Yes | No (aggregate-level key) |
-| Volume can be moved off aggregate and remain encrypted | Yes | Volume re-encrypts with new aggregate key |
-| Suitable for mixed-workload clusters | Yes | Yes |
-| Required for compliance needing per-volume key control | Yes | Depends on audit requirement |
-
----
-
-## NetApp Storage Encryption (NSE) — Self-Encrypting Drives
-
-NSE uses hardware-level self-encrypting drives (SEDs). Encryption happens at the drive firmware level, with no ONTAP CPU overhead. NSE is often combined with NVE (double encryption) for defense-in-depth.
-
-```bash
-# Show the drives with their protection mode. "open" means: data is NOT protected
-storage encryption disk show
-storage encryption disk show -fields protection-mode
-
-# Assign authentication keys to NSE drives
-storage encryption disk modify -disk <disk_id> -data-key-id <key_id>
-```
-
----
-
-## Key Management
-
-### Onboard Key Manager (OKM)
-
-OKM is ONTAP's built-in key manager. Keys are stored within the cluster itself, protected by a cluster-wide passphrase. Suitable for single-cluster environments or where an external KMS is not available.
-
-```bash
-# Configure OKM (first-time setup)
 security key-manager onboard enable
-# You will be prompted to enter and confirm a passphrase
-
-# Back up the OKM passphrase and key hierarchy
-# CRITICAL: Store the passphrase in a secure vault (CyberArk, HashiCorp Vault, or password manager)
-# Without the passphrase, encrypted data is unrecoverable after a cluster loss
-
-# Show configured key managers (keystores) and their state
-security key-manager keystore show
-
-# Display OKM backup information (store it securely with the passphrase)
-security key-manager onboard show-backup
-
-# Show key IDs in the configured key managers
-security key-manager key query
-
-# Synchronize OKM keys to a new node added to the cluster
-security key-manager onboard sync
 ```
 
-Vendor reference for this output: [security-key-manager-keystore-show](https://docs.netapp.com/us-en/ontap-cli/security-key-manager-keystore-show.html), [security-key-manager-onboard-show-backup](https://docs.netapp.com/us-en/ontap-cli/security-key-manager-onboard-show-backup.html), [security-key-manager-key-query](https://docs.netapp.com/us-en/ontap-cli/security-key-manager-key-query.html).
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Onboard Key Management is already enabled on this cluster` | Run `security key-manager keystore show` first to verify current status before attempting re-enablement. |
-
-### External KMIP Key Manager
-
-KMIP (Key Management Interoperability Protocol) integrates ONTAP with an enterprise KMS such as Thales CipherTrust, IBM SKLM, Entrust KeyControl, or HashiCorp Vault (via KMIP adapter). External key management is required for:
-
-- Multi-cluster environments sharing a common KMS
-- Compliance mandates (PCI-DSS, HIPAA, FedRAMP) requiring externally managed keys
-- Key lifecycle policies enforced outside of ONTAP
+It asks for a passphrase with 32 to 256 characters. Then save the backup:
 
 ```bash
-# Install the client certificate ONTAP uses to authenticate to the KMS
-security certificate install -vserver <admin-svm> -type client-ca
-
-# Install the KMS server CA certificate
-security certificate install -vserver <admin-svm> -type server-ca
-
-# Enable external KMIP key manager
-security key-manager external enable \
-    -vserver <admin-svm> \
-    -key-servers <kmip-server-ip>:5696 \
-    -client-cert <client-cert-name> \
-    -server-ca-certs <server-ca-cert-name>
-
-# Add a secondary KMS server for high availability
-security key-manager external add-servers \
-    -vserver <admin-svm> \
-    -key-servers <secondary-kmip-server-ip>:5696
-
-# Verify KMS connectivity
-security key-manager external show
-security key-manager external show-status
-
-# Show keys in the configured key managers
-security key-manager key query
+set -privilege advanced
+security key-manager onboard show-backup
+set -privilege admin
 ```
 
-Vendor reference for this output: [security-key-manager-external-show-status](https://docs.netapp.com/us-en/ontap-cli/security-key-manager-external-show-status.html), [security-key-manager-key-query](https://docs.netapp.com/us-en/ontap-cli/security-key-manager-key-query.html).
+**Keep both** in your password safe, and not on this cluster. After you add a node, run `security key-manager onboard sync`.
 
-### Key Manager Decision
+## Keys on a Key Server
 
-```d2
-direction: down
-
-q: "Do you have an external\nkey server, or does a\npolicy require one?" {shape: diamond}
-ext: "External key manager\nKMIP key servers" {shape: rectangle}
-okm: "Onboard Key Manager" {shape: rectangle}
-e2: "Use more than one key server\nCheck every node can reach them" {shape: rectangle}
-o2: "Store the passphrase and the\nkey backup outside the cluster" {shape: rectangle}
-
-q -> ext: "Yes"
-q -> okm: "No"
-ext -> e2
-okm -> o2
-```
-
-### Key Manager Health Checks
+Use at least two servers. Every node must reach them on port 5696.
 
 ```bash
-# Show key IDs and whether they are restored on each node
-security key-manager key query
-
-# Show key manager (keystore) type and state
-security key-manager keystore show
-
-# For OKM: confirm backup information is available
-security key-manager onboard show-backup
-
-# For KMIP: server configuration and connectivity
-security key-manager external show
+# 1. The certificate and key of the cluster itself: type "client"
+security certificate install -vserver <cluster-name> -type client
+# 2. The CA of the key server
+security certificate install -vserver <cluster-name> -type server-ca
+security certificate show -vserver <cluster-name> -type client
+# 3. Connect
+security key-manager external enable -vserver <cluster-name> -key-servers <server1>:5696,<server2>:5696 -client-cert <client-cert-name> -server-ca-certs <ca-cert-name>
 security key-manager external show-status
 ```
 
-Official help: [NetApp, security key manager key query](https://docs.netapp.com/us-en/ontap-cli/security-key-manager-key-query.html), [NetApp, security key manager keystore show](https://docs.netapp.com/us-en/ontap-cli/security-key-manager-keystore-show.html), [NetApp, security key manager onboard show backup](https://docs.netapp.com/us-en/ontap-cli/security-key-manager-onboard-show-backup.html), [NetApp, security key manager external show status](https://docs.netapp.com/us-en/ontap-cli/security-key-manager-external-show-status.html).
+**Good:** `available` for every node and every server.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Key manager is not configured` | Run `security key-manager onboard enable` to initialize onboard key management or configure KMIP servers with `security key-manager external add-servers`. |
-    | `Error: Connection failed to KMIP server <ip>:5696` | Verify network connectivity to the KMIP server, confirm firewall rules allow port 5696, and check server status with `security key-manager external show-status`. |
-    | OKM backup not recorded | Display the OKM backup data with `security key-manager onboard show-backup` and store it, with the passphrase, outside the cluster. |
+!!! warning "Don't store the key server on this cluster"
+    After a power failure, the cluster needs the keys to start its volumes. The key server would need the volumes to start.
 
----
+Source: [External keys](https://docs.netapp.com/us-en/ontap/encryption-at-rest/enable-external-key-management-96-later-nve-task.html).
 
-## TLS and SSH Hardening
-
-### Enforce TLS 1.2 Minimum
+## Encrypt a Volume
 
 ```bash
-# Set minimum TLS version for HTTPS management
-security config modify -supported-protocols TLSv1.3,TLSv1.2
-
-# Show current TLS/SSL configuration
-security config show
-
-# Verify TLS version from a client
-openssl s_client -connect <cluster-mgmt-ip>:443 -tls1_1
-# Should fail (connection rejected) if TLS 1.2 minimum is enforced
+# Which ones are not encrypted yet?
+volume show -is-encrypted false
+# Encrypt in place. Users go on working, but it costs speed
+volume encryption conversion start -vserver <svm> -volume <volume>
+volume encryption conversion show
 ```
 
-### Restrict SSH Ciphers and MACs
+Too slow for the users? Use `volume encryption conversion pause`, and later `resume`. You can't cancel it.
+
+**SnapLock volumes** can't be encrypted this way.
+
+**To NAE:** move the volume to an aggregate with NAE:
 
 ```bash
-# Restrict SSH to strong ciphers and MAC algorithms
-security ssh modify \
-    -vserver <cluster-name> \
-    -ciphers aes256-ctr,aes192-ctr,aes128-ctr,aes256-gcm@openssh.com,aes128-gcm@openssh.com \
-    -mac-algorithms hmac-sha2-256,hmac-sha2-512,hmac-sha2-256-etm@openssh.com
-
-# Verify SSH configuration
-security ssh show -vserver <cluster-name>
-
-# Disable weak KEX algorithms (ONTAP 9.10+)
-security ssh modify -vserver <cluster-name> \
-    -key-exchange-algorithms ecdh-sha2-nistp256,ecdh-sha2-nistp384,diffie-hellman-group14-sha256
+storage aggregate show -fields encrypt-with-aggr-key
+volume move start -vserver <svm> -volume <volume> -destination-aggregate <nae-aggregate> -encrypt-with-aggr-key true
 ```
 
-### Disable Telnet and RSH
+**New key for an NVE volume:** `volume encryption rekey start -vserver <svm> -volume <volume>`.
 
-These protocols must not be enabled on production clusters:
+**Drives with NSE:** `storage encryption disk show`. The mode `open` means that the drive is **not** protected.
+
+## On the Network
+
+| Traffic | Protection | Check |
+|---|---|---|
+| Admin pages, API | TLS 1.2 and 1.3 | `security config show` |
+| Between clusters (SnapMirror) | TLS, for peers made since 9.6 | `cluster peer show -instance` |
+| SMB | SMB 3 encryption, per SVM or share | `vserver cifs security show -fields is-smb-encryption-required` |
+| NFS | Kerberos with `krb5p` | [Authentication](authentication.md#kerberos-for-nfs) |
+
+Peers from before 9.6 stay unencrypted until you [turn it on](https://docs.netapp.com/us-en/ontap/peering/enable-cluster-peering-encryption-existing-task.html).
+
+## Change the Web Certificate
+
+**Install the new one first. Delete the old one last.** The other way round, System Manager and the API can fail.
 
 ```bash
-# Verify insecure protocols are disabled
-security protocol show
-# Confirm telnet and rsh show enabled: false
-
-# Disable if enabled
-security protocol modify -application telnet -enabled false
-security protocol modify -application rsh -enabled false
+# 1. Make the request. It also prints the private key: keep it safe
+security certificate generate-csr -common-name <cluster-fqdn> -size 2048 -hash-function SHA256
+# 2. Your CA has signed it? Install it. You paste certificate, key and CA chain
+security certificate install -vserver <cluster-name> -type server
+# 3. Note the serial number and the CA of the new one
+security certificate show -vserver <cluster-name> -type server -fields common-name,serial,ca,expiration
+# 4. Use it
+security ssl modify -vserver <cluster-name> -ca <ca> -serial <serial>
+security ssl show -vserver <cluster-name>
 ```
 
-### FIPS 140-2 Mode
+Now open System Manager in a new window, and look at the certificate. Only when it's right, delete the old one **by its serial number**.
 
-ONTAP supports a FIPS 140-2 compliance mode that restricts cryptographic algorithms to FIPS-approved ciphers and disallows non-compliant algorithms for all management interfaces.
+**Get a warning before the next one ends:** watch for the events `mgmtgwd.certificate.expiring` and `mgmtgwd.certificate.expired`.
 
-```bash
-# Enable FIPS 140-2 compliance mode
-# WARNING: This will drop existing SSH sessions using non-FIPS ciphers
-# Ensure all management clients support FIPS-approved algorithms before enabling
-security config modify -is-fips-enabled true
+## FIPS Mode
 
-# Verify FIPS mode is enabled
-security config show -fields is-fips-enabled
-```
+Turn it on only if a rule demands it. It can lock you out:
 
-FIPS mode implications:
-- SSLv3, TLSv1.0, TLSv1.1 are disabled
-- SSH ciphers are restricted to AES-128-CTR, AES-192-CTR, AES-256-CTR
-- MD5 and non-FIPS MACs are rejected
-- System Manager and API clients must use TLS 1.2 or later
+- SSH keys of a type that FIPS doesn't allow **stop working**. Since 9.11.1, only `ecdsa-sha2-nistp256` is allowed. `ssh-rsa` and `ssh-ed25519` are not
+- Certificates with RSA 4096 can't be installed
+- MetroCluster and SVM disaster recovery need it on **both** sides
 
----
+Change the keys first, and test them. All steps: [NetApp FIPS](https://docs.netapp.com/us-en/ontap/networking/configure_network_security_using_federal_information_processing_standards_fips.html).
 
-## Certificate Management
+## Verify
 
-### Listing and Inspecting Certificates
-
-```bash
-# List all installed certificates
-security certificate show
-security certificate show -vserver <svm>
-
-# Show certificate details including expiration
-security certificate show -vserver <svm> -fields common-name,expiration,type
-
-# All certificates of servers, with their last day
-security certificate show -type server -fields common-name,expiration
-```
-
-### Generating a CSR and Installing a Signed Certificate
-
-```bash
-# Generate a CSR (Certificate Signing Request)
-security certificate generate-csr \
-    -common-name <cluster-fqdn> \
-    -size 2048 \
-    -country US \
-    -state "New York" \
-    -locality "New York City" \
-    -organization "Example Corp" \
-    -unit "Infrastructure"
-
-# The CSR output is printed to the terminal — copy and submit to your CA
-
-# After receiving the signed certificate from the CA, install it
-security certificate install -vserver <svm> -type server
-# Paste the PEM certificate when prompted
-
-# Install the CA chain certificate
-security certificate install -vserver <svm> -type server-ca
-# Paste the CA chain PEM when prompted
-```
-
-### Certificate Rotation for System Manager (HTTPS)
-
-```bash
-# Delete the existing self-signed or expired certificate
-security certificate delete -vserver <svm> -common-name <cn> -type server
-
-# Generate a new CSR, get it signed, and install as above
-
-# Activate the new certificate for HTTPS
-security ssl modify -vserver <svm> -common-name <new-cert-common-name> -ca <issuing-ca> -serial <serial>
-
-# Verify the active SSL certificate
-security ssl show -vserver <svm>
-```
-
-Vendor reference for this output: [security-ssl-modify](https://docs.netapp.com/us-en/ontap-cli/security-ssl-modify.html).
-
-### Certificate Monitoring
-
-Set up EMS alerting for certificate expiry:
-
-```bash
-# Check if any EMS events fire for certificate expiry
-event log show -message-name mgmtgwd.certificate.expired
-event log show -message-name mgmtgwd.certificate.expiring
-
-# Configure email alert for certificate expiry events
-event notification destination create -name cert-alerts -email ops@corp.local
-event filter create -filter-name cert-filter
-event filter rule add -filter-name cert-filter -type include -message-name mgmtgwd.certificate.*
-event notification create -filter-name cert-filter -destinations cert-alerts
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: "cert-alerts" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: "cert-filter" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change. |
-
----
+- [ ] `volume show -is-encrypted false` lists nothing that should be encrypted
+- [ ] `security key-manager key query` shows `true` under *Restored* on every node
+- [ ] The passphrase and key backup are in the safe, and a second person can get them
+- [ ] The browser shows the new certificate
 
 ## See also
 
-- [Ontap — Hardening](../hardening/)
-- [Ontap — Authentication](../authentication/)
-- [Ontap — Access Control](../access-control/)
+- [ONTAP — Hardening](hardening.md)
+- [ONTAP — Authentication](authentication.md)
+- [ONTAP — Access Control](access-control.md)

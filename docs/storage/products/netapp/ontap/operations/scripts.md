@@ -177,7 +177,7 @@ python3 ontap_check.py
 
 - It asks for the password. For a scheduled job, let your **password store** set `ONTAP_PASSWORD`
 - `ONTAP_CA` is the file with your company's certificate authority. Leave it out if the computer trusts it already
-- `CERTIFICATE_VERIFY_FAILED` means that the cluster has its own, unknown certificate. [Install a proper one](../security/encryption.md#certificate-management)
+- `CERTIFICATE_VERIFY_FAILED` means that the cluster has its own, unknown certificate. [Install a proper one](../security/encryption.md#change-the-web-certificate)
 
 ## Run It Every Morning
 

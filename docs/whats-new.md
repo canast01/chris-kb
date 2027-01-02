@@ -18,6 +18,15 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — ONTAP security, shorter and safer
+
+- [Hardening](storage/products/netapp/ontap/security/hardening.md), [Encryption](storage/products/netapp/ontap/security/encryption.md) and [Authentication](storage/products/netapp/ontap/security/authentication.md): from 1,350 lines to about 550
+- **New:** snapshots that nobody can delete, and two people who must approve dangerous commands. Both help against ransomware
+- **New:** send the audit log to another system. The old page only sent warnings
+- **Corrected:** to change the web certificate, install the new one **first**. The old page deleted the old one first
+- **Corrected:** the certificate for a key server had the wrong type
+- **Good to know:** after you turn on SAML, local users can't open System Manager. Test the Service Processor console before
+
 ### 2027-01-01 — Getting help from Broadcom, in four short pages
 
 - **Support pages for** [vSAN](virtualization/vmware/products/vsan/troubleshooting/escalation.md), [ESXi](virtualization/vmware/products/esxi/troubleshooting/escalation.md), [vCenter](virtualization/vmware/products/vcenter/troubleshooting/escalation.md) and [NSX](virtualization/vmware/products/nsx/troubleshooting/escalation.md): what not to touch, what to collect, how to open the case. From 1,230 lines to about 510
