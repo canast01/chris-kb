@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Ceph operational procedures: add/replace/decommission OSDs, reweight for capacity balance, scrub management, PG repair, and controlled cluster maintenance with noout/norebalance flags.">
+        <meta name="description" content="Ceph step by step: add or replace a disk, add or remove a server, repair a PG, balance the space and do maintenance.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Procedures", "url": "https://chrisanastasiadis.com/storage/products/ceph/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph operational procedures: add/replace/decommission OSDs, reweight for capacity balance, scrub management, PG repair, and controlled cluster maintenance with noout/norebalance flags.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Procedures", "url": "https://chrisanastasiadis.com/storage/products/ceph/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph step by step: add or replace a disk, add or remove a server, repair a PG, balance the space and do maintenance.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ceph — Procedures - Chris KB" />
-<meta property="og:description" content="Ceph operational procedures: add/replace/decommission OSDs, reweight for capacity balance, scrub management, PG repair, and controlled cluster maintenance with noout/norebalance flags." />
+<meta property="og:description" content="Ceph step by step: add or replace a disk, add or remove a server, repair a PG, balance the space and do maintenance." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/operations/procedures/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/ceph/operations/procedures/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ceph — Procedures - Chris KB" />
-<meta property="twitter:description" content="Ceph operational procedures: add/replace/decommission OSDs, reweight for capacity balance, scrub management, PG repair, and controlled cluster maintenance with noout/norebalance flags." />
+<meta property="twitter:description" content="Ceph step by step: add or replace a disk, add or remove a server, repair a PG, balance the space and do maintenance." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/operations/procedures/index.png" />
 </head>
   
@@ -7977,180 +7977,150 @@
 
 <h1 id="ceph-procedures">Ceph — Procedures<a class="headerlink" href="#ceph-procedures" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Ceph operational procedures: add/replace/decommission OSDs, reweight for capacity balance, scrub management, PG repair, and controlled cluster maintenance with noout/norebalance flags.</p>
-<p><em>Applies to: Ceph Reef / Squid</em></p>
+<p>Add or replace a disk, add or remove a server, and do maintenance, step by step.</p>
+<p><em>Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<p><img alt="Ceph — Procedures diagram: What is the task?, Add an OSD Replace a failed OSD, Find the cause first then repair, Set noout Remove it afterwards" src="kroki-generated-2cf0ab3b-ce7e-3eea-a24f-d440454a5763.svg" /></p>
+<p><img alt="Ceph — Procedures diagram: What is the task?, Disk: add or replace, Server: add, remove, maintenance, PG is inconsistent" src="kroki-generated-abbbd585-8214-3e91-b298-b70ba60d6639.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> a node with the admin keyring, or <code>cephadm shell</code></li>
-<li><strong>Timing:</strong> some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes</li>
-<li><strong>Not at the same time:</strong> no upgrade or data move is running on the same systems</li>
+<li><strong>Access:</strong> a node with the admin key, or <code>cephadm shell</code></li>
+<li><strong>Healthy first:</strong> run <code>ceph health detail</code>. Don't start a change while data is missing or moving</li>
 <li><strong>Notes:</strong> save what you see before and after</li>
 </ul>
-<hr />
-<h2 id="add-a-new-osd-single-device">Add a New OSD (Single Device)<a class="headerlink" href="#add-a-new-osd-single-device" title="Permanent link">&para;</a></h2>
+<p>An <strong>OSD</strong> is the Ceph service for one disk. A <strong>PG</strong> is a group of objects that Ceph keeps together.</p>
+<h2 id="add-a-disk">Add a Disk<a class="headerlink" href="#add-a-disk" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
-<p class="admonition-title">Zapping a disk erases it</p>
-<p>Don't zap a disk to clear an "already in use" error. It could hold data you need. Check
-the host, serial number and current use first, and have someone else check too.</p>
+<p class="admonition-title">Is the disk really empty?</p>
+<p>Never erase a disk (<em>zap</em>) just because Ceph says that it's in use. Check the server and the <strong>serial number</strong>, and let a second person look too.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ceph<span class="w"> </span>orch<span class="w"> </span>device<span class="w"> </span>ls<span class="w"> </span>&lt;hostname&gt;<span class="w"> </span>--wide
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>add<span class="w"> </span>osd<span class="w"> </span>&lt;hostname&gt;:/dev/sdX<span class="w">    </span><span class="c1"># only after checking the serial number</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ceph<span class="w"> </span>orch<span class="w"> </span>device<span class="w"> </span>ls<span class="w"> </span>&lt;host&gt;<span class="w"> </span>--wide
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>add<span class="w"> </span>osd<span class="w"> </span>&lt;host&gt;:/dev/sdX
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>tree
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
 </code></pre></div>
-<p>Official help: <a href="https://docs.ceph.com/en/latest/cephadm/services/osd/">Ceph, osd</a>.</p>
+<div class="admonition warning">
+<p class="admonition-title"><code>ceph orch apply osd --all-available-devices</code> goes on working</p>
+<p>It takes <strong>every</strong> empty disk on <strong>every</strong> server, also those that you add or erase later. Look first with <code>--dry-run</code>. To switch it off, run it again with <code>--unmanaged=true</code> (<a href="https://docs.ceph.com/en/latest/cephadm/services/osd/">source</a>).</p>
+</div>
 <h2 id="replace-a-failed-osd">Replace a Failed OSD<a class="headerlink" href="#replace-a-failed-osd" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
-<p class="admonition-title">Don't skip the safety checks</p>
-<p><code>ceph osd purge ... --yes-i-really-mean-it</code> means the same as <code>--force</code>. It <strong>skips the
-safety check and can cause permanent data loss</strong>. <code>ceph orch osd rm --force</code> also
-skips the waits that protect your data. Don't use either to get past an error. See
-<a href="https://docs.ceph.com/en/latest/rados/operations/add-or-rm-osds/">Removing OSDs</a> and <a href="https://docs.ceph.com/en/latest/cephadm/services/osd/">cephadm OSDs</a>.</p>
+<p class="admonition-title">Never force it to get past an error</p>
+<p><code>ceph osd purge … --yes-i-really-mean-it</code> and <code>ceph orch osd rm --force</code> skip the checks that protect your data. <strong>The data can then be gone for good.</strong></p>
 </div>
-<p>Before you start, check that the other OSDs have enough space for the data that will move. If more than one disk has failed, or any data is unavailable, <strong>stop and get help</strong>. Keep the old disks, and don't erase them.</p>
+<p><strong>More than one disk failed, or data is missing?</strong> Stop and <a href="../../troubleshooting/escalation/">get help</a>. Keep the old disks.</p>
 <ol>
-<li>Match the OSD to the right host and disk <strong>by serial number</strong>. Device names like <code>/dev/sdb</code> can change.</li>
-<li>An OSD service spec can <strong>automatically reuse an erased disk</strong>. Set it to <code>unmanaged: true</code> first if you don't want that.</li>
-<li>Schedule the removal. <strong>It starts straight away, without asking you to confirm.</strong> <code>--replace</code> keeps the OSD ID for the new disk. <strong>In some versions it also erases the old disk</strong> (the release notes list the fix in 21.2.1), so don't count on that disk as a spare copy:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>osd<span class="w"> </span>rm<span class="w"> </span>&lt;osd-id&gt;<span class="w"> </span>--replace
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>ceph<span class="w"> </span>orch<span class="w"> </span>osd<span class="w"> </span>rm<span class="w"> </span>status
+<li>Find the server and the disk <strong>by serial number</strong>. Names like <code>/dev/sdb</code> can change.</li>
+<li>Do the other disks have enough space? Look at <code>ceph osd df</code>.</li>
+<li>Does a rule take empty disks by itself? Set it to <code>unmanaged: true</code> if you don't want that.</li>
+<li>
+<p>Start. <strong>It doesn't ask again.</strong> <code>--replace</code> keeps the number for the new disk. Some versions also erase the old disk.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ceph<span class="w"> </span>orch<span class="w"> </span>osd<span class="w"> </span>rm<span class="w"> </span>&lt;osd-id&gt;<span class="w"> </span>--replace
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>osd<span class="w"> </span>rm<span class="w"> </span>status
 </code></pre></div>
-<ol>
-<li>Wait for the removal to finish. Ceph moves the data, then checks that the OSD is safe to destroy. If it stays in the queue, <strong>find out why, and don't force it</strong>. To cancel a removal that hasn't finished, use <code>ceph orch osd rm stop &lt;osd-id&gt;</code>.</li>
-<li>Check the serial number again, then replace the disk <strong>in the same host</strong>.</li>
-<li>Preview your OSD spec with <code>--dry-run</code>. If it shows the right disk, apply it.</li>
-<li>Wait for recovery to finish, then check <code>ceph health detail</code> and <code>ceph osd tree</code>.</li>
+</li>
+<li>
+<p>Wait until it's done. Does it hang? Find out why. To stop it: <code>ceph orch osd rm stop &lt;osd-id&gt;</code>.</p>
+</li>
+<li>Check the serial number again. Change the disk, <strong>in the same server</strong>.</li>
+<li>Look at your rule with <code>--dry-run</code>, then apply it.</li>
+<li>Wait until the data is back: <code>ceph -s</code>.</li>
 </ol>
-<p><strong>Encrypted OSDs:</strong> destroying one removes its key, so <strong>its data can never be read again</strong>.</p>
+<p><strong>Encrypted disk:</strong> its key is deleted too. Nobody can read the old disk any more.</p>
+<h2 id="add-a-server">Add a Server<a class="headerlink" href="#add-a-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ssh-copy-id<span class="w"> </span>-f<span class="w"> </span>-i<span class="w"> </span>/etc/ceph/ceph.pub<span class="w"> </span>root@&lt;host&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>add<span class="w"> </span>&lt;host&gt;<span class="w"> </span>&lt;address&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>ceph<span class="w"> </span>orch<span class="w"> </span>device<span class="w"> </span>ls<span class="w"> </span>&lt;host&gt;<span class="w"> </span>--wide
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>add<span class="w"> </span>osd<span class="w"> </span>&lt;host&gt;:/dev/sdX
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>ceph<span class="w"> </span>-s
+</code></pre></div>
+<p>Ceph then moves data to the new disks. That can take hours, and makes the cluster busier.</p>
 <h2 id="decommission-a-host-remove-all-its-osds">Decommission a Host (Remove All Its OSDs)<a class="headerlink" href="#decommission-a-host-remove-all-its-osds" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
-<p class="admonition-title">Don't skip the safety checks</p>
-<p><code>ceph osd purge ... --yes-i-really-mean-it</code> means the same as <code>--force</code>. It <strong>skips the
-safety check and can cause permanent data loss</strong>. <code>ceph orch osd rm --force</code> also
-skips the waits that protect your data. Don't use either to get past an error. See
-<a href="https://docs.ceph.com/en/latest/rados/operations/add-or-rm-osds/">Removing OSDs</a> and <a href="https://docs.ceph.com/en/latest/cephadm/services/osd/">cephadm OSDs</a>.</p>
+<p class="admonition-title">Never force it to get past an error</p>
+<p><code>ceph osd purge … --yes-i-really-mean-it</code> and <code>ceph orch osd rm --force</code> skip the checks that protect your data. <strong>The data can then be gone for good.</strong></p>
 </div>
-<p><strong>Draining a host schedules all of its OSDs for removal.</strong> First check that the other hosts have enough space, and that your CRUSH rules and monitors will still work without it. Don't use <code>--zap-osd-devices</code> unless you mean to <strong>erase its disks</strong>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>drain<span class="w"> </span>&lt;hostname&gt;
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>ceph<span class="w"> </span>orch<span class="w"> </span>osd<span class="w"> </span>rm<span class="w"> </span>status
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>ceph<span class="w"> </span>orch<span class="w"> </span>ps<span class="w"> </span>&lt;hostname&gt;
+<p>First check: do the other servers have enough space? Do the monitors and your rules still work without it?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>drain<span class="w"> </span>&lt;host&gt;
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>osd<span class="w"> </span>rm<span class="w"> </span>status
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ceph<span class="w"> </span>orch<span class="w"> </span>ps<span class="w"> </span>&lt;host&gt;
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Only when nothing runs there any more</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>rm<span class="w"> </span>&lt;host&gt;
 </code></pre></div>
-<p>Official help: <a href="https://docs.ceph.com/en/latest/cephadm/host-management/">Ceph, host management</a>.</p>
-<p>Wait until every OSD has been removed and <code>ceph orch ps</code> shows <strong>no daemons</strong> on the host. Then run <code>ceph orch host rm &lt;hostname&gt;</code>. If the host is offline and can't be recovered, follow the <a href="https://docs.ceph.com/en/latest/cephadm/host-management/">offline host steps</a> carefully, because they can cause data loss.</p>
-<h2 id="reweight-osds-to-balance-capacity">Reweight OSDs to Balance Capacity<a class="headerlink" href="#reweight-osds-to-balance-capacity" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check current utilization per OSD</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ceph<span class="w"> </span>osd<span class="w"> </span>df<span class="w"> </span>tree
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Sort to find most-full OSDs</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>ceph<span class="w"> </span>osd<span class="w"> </span>df<span class="w"> </span>tree<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k8<span class="w"> </span>-rn
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Automatic reweight: move data off OSDs more than 115% of average utilization</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>ceph<span class="w"> </span>osd<span class="w"> </span>reweight-by-utilization<span class="w"> </span><span class="m">115</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Manual reweight for a single OSD (lower value = less data placed on it)</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>ceph<span class="w"> </span>osd<span class="w"> </span>reweight<span class="w"> </span>&lt;id&gt;<span class="w"> </span>&lt;<span class="m">0</span>.0–1.0&gt;
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Changing weights moves data. Check free space first, and make small changes.</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>ceph<span class="w"> </span>osd<span class="w"> </span>test-reweight-by-utilization<span class="w"> </span><span class="m">115</span><span class="w">   </span><span class="c1"># preview only: run this first</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c1"># Verify effect after rebalance</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>ceph<span class="w"> </span>osd<span class="w"> </span>df<span class="w"> </span>tree<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-k8<span class="w"> </span>-rn
+<p>Don't add <code>--zap-osd-devices</code> unless the disks may be erased. <strong>Server broken, and never coming back?</strong> That can cost data. Read <a href="https://docs.ceph.com/en/latest/cephadm/host-management/#offline-host-removal">Ceph's steps</a> first.</p>
+<h2 id="maintenance-mode">Maintenance Mode<a class="headerlink" href="#maintenance-mode" title="Permanent link">&para;</a></h2>
+<p>For a restart or a repair. <strong>One server at a time</strong>, and only when all is healthy.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>ok-to-stop<span class="w"> </span>&lt;host&gt;
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>maintenance<span class="w"> </span>enter<span class="w"> </span>&lt;host&gt;
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># … work, restart …</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>maintenance<span class="w"> </span><span class="nb">exit</span><span class="w"> </span>&lt;host&gt;
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>ceph<span class="w"> </span>-s
 </code></pre></div>
-<p>Official help: <a href="https://docs.ceph.com/en/latest/rados/operations/control/">Ceph, control</a>.</p>
-<h2 id="manage-scrub-operations">Manage Scrub Operations<a class="headerlink" href="#manage-scrub-operations" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check scrub status across PGs</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>scrub
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Force immediate scrub on a specific PG</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>ceph<span class="w"> </span>pg<span class="w"> </span>scrub<span class="w"> </span>&lt;pgid&gt;
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Force scrub on all PGs in a pool</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>scrub<span class="w"> </span>&lt;pool&gt;
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>deep-scrub<span class="w"> </span>&lt;pool&gt;
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Disable scrub during maintenance window</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>noscrub
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>nodeep-scrub
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># Re-enable after maintenance</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">unset</span><span class="w"> </span>noscrub
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">unset</span><span class="w"> </span>nodeep-scrub
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1"># Restrict automatic scrub to off-hours</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>osd<span class="w"> </span>osd_scrub_begin_hour<span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>osd<span class="w"> </span>osd_scrub_end_hour<span class="w"> </span><span class="m">5</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="c1"># Per-pool scrub disable (does not affect other pools)</span>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;pool&gt;<span class="w"> </span>noscrub<span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;pool&gt;<span class="w"> </span>nodeep-scrub<span class="w"> </span><span class="m">1</span>
-</code></pre></div>
+<p>Ceph's services on this server stop, and Ceph doesn't start to copy the data. <strong>Wait for <code>HEALTH_OK</code> before the next server.</strong> Does <code>enter</code> refuse? Find out why, and don't force it.</p>
 <h2 id="repair-an-inconsistent-pg">Repair an Inconsistent PG<a class="headerlink" href="#repair-an-inconsistent-pg" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
-<p class="admonition-title">Find out what's wrong before you repair it</p>
-<p>If the copies don't match but none of them has an error, <code>ceph pg repair</code> keeps the
-copy on the <strong>primary OSD, which could be the damaged one</strong>.</p>
+<p class="admonition-title">First look, then repair</p>
+<p>The copies differ, but none shows an error? Then <code>ceph pg repair</code> keeps the copy on the first OSD. <strong>That can be the bad one.</strong></p>
 </div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>rados<span class="w"> </span>list-inconsistent-obj<span class="w"> </span>&lt;pgid&gt;<span class="w"> </span>--format<span class="o">=</span>json-pretty
 </code></pre></div>
-<p>Official help: <a href="https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/">Ceph, troubleshooting pg</a>.</p>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read errors on one failing disk</td>
+<td><a href="#replace-a-failed-osd">Replace the disk</a>. Then <code>ceph pg deep-scrub &lt;pgid&gt;</code></td>
+</tr>
+<tr>
+<td>Copies differ, without an error</td>
+<td>Stop, and get help</td>
+</tr>
+<tr>
+<td>Something else</td>
+<td>Read <a href="https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/">Ceph's page</a>, before <code>ceph pg repair &lt;pgid&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p>Never write an object back that you read from Ceph (<code>rados get</code>, then <code>rados put</code>). You could save the bad copy over the good ones.</p>
+<h2 id="some-disks-are-fuller-than-others">Some Disks Are Fuller Than Others<a class="headerlink" href="#some-disks-are-fuller-than-others" title="Permanent link">&para;</a></h2>
+<p>Ceph's <strong>balancer</strong> does this by itself, and it's on by default.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ceph<span class="w"> </span>balancer<span class="w"> </span>status
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ceph<span class="w"> </span>osd<span class="w"> </span>df<span class="w"> </span>tree
+</code></pre></div>
 <ul>
-<li><strong>Read errors on one OSD with a failing disk:</strong> you don't need <code>pg repair</code>. Replace the OSD, then run a deep scrub of the PG.</li>
-<li><strong>Copies that don't match, with no errors:</strong> stop and get help to find out which copy is right.</li>
-<li><strong>Other errors:</strong> read <a href="https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/">Repairing an Inconsistent PG</a> before running <code>ceph pg repair &lt;pgid&gt;</code>. Save the results above first, because the list is empty while the repair runs.</li>
+<li><strong>It's off?</strong> <code>ceph balancer on</code>. This moves data</li>
+<li><strong>It's on, and still uneven?</strong> Then often a server or a disk is smaller, or a pool has too few PGs: <code>ceph osd pool autoscale-status</code></li>
+<li>Don't use <code>reweight-by-utilization</code> while the balancer is on. The two work against each other</li>
 </ul>
-<p>Our old steps used <code>rados get</code> and then <code>rados put</code> on the same object. Don't do that: nothing checks that the copy you read is good, so you could <strong>overwrite the object with bad data</strong>.</p>
-<h2 id="osd-replacement-original-procedure-ceph-orch">OSD Replacement (Original Procedure — ceph orch)<a class="headerlink" href="#osd-replacement-original-procedure-ceph-orch" title="Permanent link">&para;</a></h2>
-<p>Don't use our old steps: they forced the removal. Follow <a href="#replace-a-failed-osd">Replace a Failed OSD</a> instead.</p>
-<h2 id="add-new-node">Add New Node<a class="headerlink" href="#add-new-node" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># 1. Prepare the new node: install dependencies, configure networking</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># 2. Copy SSH key</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>ssh-copy-id<span class="w"> </span>-f<span class="w"> </span>-i<span class="w"> </span>/etc/ceph/ceph.pub<span class="w"> </span>root@new-node
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># 3. Add host to cluster</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>add<span class="w"> </span>new-node<span class="w"> </span><span class="m">10</span>.0.1.30
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># 4. Add OSDs from new node</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>add<span class="w"> </span>osd<span class="w"> </span>new-node:/dev/sdb
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>add<span class="w"> </span>osd<span class="w"> </span>new-node:/dev/sdc
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># 5. Monitor rebalancing (data redistributes to new OSDs)</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">10</span><span class="w"> </span>ceph<span class="w"> </span>-s<span class="w">   </span><span class="c1"># wait for HEALTH_OK</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c1"># 6. Adjust CRUSH weight if needed (should happen automatically)</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>ceph<span class="w"> </span>osd<span class="w"> </span>tree
+<h2 id="pause-the-checks-scrub">Pause the Checks (Scrub)<a class="headerlink" href="#pause-the-checks-scrub" title="Permanent link">&para;</a></h2>
+<p>Ceph reads all data regularly, to find damage. Only pause it for a short time.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>noscrub
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>nodeep-scrub
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># Afterwards. Don't forget it!</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">unset</span><span class="w"> </span>noscrub
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">unset</span><span class="w"> </span>nodeep-scrub
 </code></pre></div>
-<h2 id="maintenance-mode">Maintenance Mode<a class="headerlink" href="#maintenance-mode" title="Permanent link">&para;</a></h2>
-<p>Use this before you restart or repair a server. Do <strong>one server at a time</strong>, and start only when the cluster is healthy.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>ok-to-stop<span class="w"> </span>&lt;hostname&gt;
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>maintenance<span class="w"> </span>enter<span class="w"> </span>&lt;hostname&gt;
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># ... do the work, restart the server ...</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>maintenance<span class="w"> </span><span class="nb">exit</span><span class="w"> </span>&lt;hostname&gt;
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>ceph<span class="w"> </span>osd<span class="w"> </span>tree
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
+<p>Better: only at night, such as from 1 to 5.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>osd<span class="w"> </span>osd_scrub_begin_hour<span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ceph<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>osd<span class="w"> </span>osd_scrub_end_hour<span class="w"> </span><span class="m">5</span>
 </code></pre></div>
-<p>This stops all Ceph parts on the server. It also <a href="https://docs.ceph.com/en/latest/cephadm/host-management/">sets <code>noout</code> for its OSDs</a>, so Ceph doesn't start to move data. <code>exit</code> puts that back. <strong>Wait for <code>HEALTH_OK</code> before the next server.</strong></p>
-<p>If <code>enter</code> refuses, find out why. Don't add <code>--yes-i-really-mean-it</code>: it can stop the whole cluster.</p>
-<hr />
+<p>Is the time too short? Then <code>ceph health detail</code> shows PGs that were <em>not deep-scrubbed in time</em>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>ceph -s</code> shows <code>HEALTH_OK</code>, or only warnings that you know</li>
+<li>All placement groups (PGs) are <code>active+clean</code></li>
+<li><code>ceph osd tree</code> shows no OSD that is down</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../health-checks/">Ceph — Health Checks</a></li>
 <li><a href="../../troubleshooting/common-issues/">Ceph — Common Issues</a></li>
 <li><a href="../cli-reference/">Ceph — CLI Reference</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>ceph -s</code> shows <code>HEALTH_OK</code>, or only warnings that you know</li>
-<li>All placement groups are <code>active+clean</code></li>
-<li><code>ceph osd tree</code> shows no OSD that is unexpectedly down</li>
 </ul>
 
 
@@ -8174,7 +8144,7 @@ copy on the <strong>primary OSD, which could be the damaged one</strong>.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 07:42:08 UTC"><span class="timeago" datetime="2027-01-02T07:42:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 07:42:08 UTC">2027-01-02</span>
   </span>
 
     

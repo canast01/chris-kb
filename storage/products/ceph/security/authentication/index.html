@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to protect Ceph keys, and plan key, permission and connection changes safely.">
+        <meta name="description" content="Handle Ceph keys safely: which commands show them, how to replace a key without an outage, and what to do when one leaked.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Authentication", "url": "https://chrisanastasiadis.com/storage/products/ceph/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to protect Ceph keys, and plan key, permission and connection changes safely.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Authentication", "url": "https://chrisanastasiadis.com/storage/products/ceph/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Handle Ceph keys safely: which commands show them, how to replace a key without an outage, and what to do when one leaked.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ceph — Authentication - Chris KB" />
-<meta property="og:description" content="How to protect Ceph keys, and plan key, permission and connection changes safely." />
+<meta property="og:description" content="Handle Ceph keys safely: which commands show them, how to replace a key without an outage, and what to do when one leaked." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/security/authentication/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/ceph/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ceph — Authentication - Chris KB" />
-<meta property="twitter:description" content="How to protect Ceph keys, and plan key, permission and connection changes safely." />
+<meta property="twitter:description" content="Handle Ceph keys safely: which commands show them, how to replace a key without an outage, and what to do when one leaked." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/security/authentication/index.png" />
 </head>
   
@@ -7829,124 +7829,109 @@
 
 <h1 id="ceph-authentication">Ceph — Authentication<a class="headerlink" href="#ceph-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How to protect Ceph keys, and plan key, permission and connection changes safely.</p>
-<p><em>Applies to: Ceph Reef / Squid</em></p>
+<p>Which commands show keys, how to replace a key without an outage, and what to do when one leaked.</p>
+<p><em>Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
+<p><img alt="Ceph — Authentication diagram: 1. New key, old one still works, 2. Give it to the program, 3. Test, 4. Old key off" src="kroki-generated-2edd492b-c89b-3a54-9eb1-64641c6ce5d4.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> a node with the admin keyring, or <code>cephadm shell</code></li>
-<li><strong>Way back:</strong> save the current settings first, and keep a second way to sign in. Security settings can lock you out</li>
-<li><strong>Test:</strong> try it on one test system first, and get approval for the real one</li>
+<li><strong>Access:</strong> a node with the admin key</li>
+<li><strong>Way back:</strong> a second admin can sign in too</li>
+<li><strong>Try it</strong> with a test account first</li>
 </ul>
-<hr />
-<h2 id="before-you-run-a-command">Before you run a command<a class="headerlink" href="#before-you-run-a-command" title="Permanent link">&para;</a></h2>
-<p><img alt="Before you run a command diagram: Do you need to check or change a Ceph account or key?, Could a key have been shown, saved or copied?" src="kroki-generated-2b1953d0-eef9-3e81-991f-67a9ba457eb8.svg" /></p>
-<p><em>This is a general safety rule, not a Ceph procedure.</em></p>
 <h2 id="commands-that-show-keys">Commands that show keys<a class="headerlink" href="#commands-that-show-keys" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Some commands that look safe show secret keys</p>
-<p><strong>Don't use the old commands from this page or saved copies of them.</strong> One showed the <strong>monitor's key</strong>. Others showed the main admin key, and bootstrap, storage device and app keys. Stop automation that uses them before its next run. If one is already running, <strong>don't stop it suddenly</strong>. Contact the Ceph team.</p>
-<p>Protect the monitor's key <strong>as carefully as the main admin key</strong>. Ceph's <em>User Management</em> page (latest docs, for a <strong>development</strong> version) uses it to repair the main admin account. <strong>Use that recovery method only with your Ceph support provider.</strong></p>
-</div>
 <table>
 <thead>
 <tr>
 <th>Command</th>
-<th>What the latest Ceph docs say</th>
+<th>Shows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>ceph auth ls</code></td>
-<td>The sample output includes <strong>each account's key</strong></td>
+<td><strong>all</strong> keys</td>
 </tr>
 <tr>
-<td><code>ceph auth get</code>, <code>ceph auth export</code></td>
-<td>They return an account's <strong>key</strong> and permissions</td>
+<td><code>ceph auth get</code>, <code>export</code>, <code>get-key</code>, <code>print-key</code></td>
+<td>one key</td>
 </tr>
 <tr>
-<td><code>ceph auth get-or-create</code>, <code>ceph auth get-or-create-key</code></td>
-<td>They return the account's <strong>key</strong></td>
+<td><code>ceph auth get-or-create</code>, <code>rotate</code></td>
+<td>They return the new key</td>
 </tr>
 <tr>
-<td><code>ceph auth print-key</code></td>
-<td>It shows <strong>only the key</strong></td>
+<td><code>ceph config-key dump</code></td>
+<td>keys of the disk encryption, and others</td>
 </tr>
 </tbody>
 </table>
-<p>The old page also used <code>ceph auth get-key</code>. It isn't on the Ceph page we checked, but <strong>treat it as showing a key</strong>. Hiding lines with <code>grep</code> doesn't make these commands safe.</p>
-<p><strong>If a key may have been exposed, contact the security and Ceph teams straight away:</strong></p>
-<ol>
-<li>Let the security team lead. Bring in your Ceph support provider.</li>
-<li>Keep the logs. Check the screen, terminal history, recordings, backups and saved files. <strong>Don't copy or share the key.</strong></li>
-<li>Find <strong>everything</strong> that uses the key, then plan and test the replacement. <strong>Don't change or delete a monitor's key yourself.</strong> That could stop the monitors working.</li>
-</ol>
-<hr />
+<ul>
+<li>Add <code>-o &lt;file&gt;</code> after <code>umask 077</code>. Then the key is in the file, not on the screen</li>
+<li>The key of the <strong>monitors</strong> is as powerful as that of the admin</li>
+</ul>
+<p><strong>Did a key get out,</strong> in a log, a chat, a ticket or a recording? Tell the security team now. Then <a href="#replace-a-key-safely">replace it</a>. Old versions of this page had commands that showed keys. Did you use them in a recorded session? Check that too.</p>
 <h2 id="store-and-share-key-files-safely">Store and share key files safely<a class="headerlink" href="#store-and-share-key-files-safely" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Give each app its own account, with only the access it needs. <strong>Never give an app the main admin key.</strong></li>
-<li>Limit who can read each key file <strong>before</strong> you put a key in it. The service that uses it must still be able to read it, and that service might not run as <code>root</code>.</li>
-<li>Don't put keys in <code>/tmp</code>, command options, environment variables, logs, chats or tickets.</li>
-<li>Send keys through an approved, encrypted method. <strong>Check that you have the right server, and never turn off SSH host key checks.</strong></li>
-<li>Keep admin and monitor keys off app servers. Encrypt any backup that contains keys, and limit who can read it.</li>
-<li><strong>A failed check doesn't prove that a key isn't on a server.</strong> The old check could say "absent" when it failed. Use <strong>UNKNOWN</strong>, and check that server by hand.</li>
+<li>Each program gets <a href="../access-control/">its own account</a></li>
+<li>Set the rights of the file <strong>before</strong> the key is in it</li>
+<li>Never in <code>/tmp</code>, on a command line, in Git, in a chat or in a ticket</li>
+<li>No admin key on servers that run programs</li>
+<li>Encrypt backups that contain keys</li>
 </ul>
-<hr />
+<h2 id="replace-a-key-safely">Replace a key safely<a class="headerlink" href="#replace-a-key-safely" title="Permanent link">&para;</a></h2>
+<p><strong>The old and the new key can work at the same time.</strong> So there's no outage.</p>
+<ol>
+<li>List every server and program that uses this account.</li>
+<li>Make a <strong>pending</strong> key: <code>rotate-pending</code>, from versions 20.2.6 and 21.2.1 on. Before that, it's <code>get-or-create-pending</code>. The old key still works.</li>
+<li>Bring the new key to <strong>all</strong> these servers. In the output, it's the line <code>pending key</code>.</li>
+<li>Only then restart the programs, one after the other, and test.</li>
+<li>Make the new key final: <code>commit-pending</code>. Now the old one stops working.</li>
+</ol>
+<p>The exact commands: <a href="https://docs.ceph.com/en/latest/rados/operations/user-management/#key-rotation">Ceph, Key Rotation</a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">The old key can end earlier</p>
+<p>It works until the new key is <strong>used for the first time</strong>. That's why step 3 comes before step 4. Something wrong before that? <code>clear-pending</code> removes the new key again</p>
+</div>
+<ul>
+<li>Plain <code>rotate</code> ends the old key <strong>at once</strong>. Only use it when a key leaked, together with the security team</li>
+<li>Keys of Ceph's <strong>own services</strong> (<code>osd.</code>, <code>mgr.</code>, <code>mon.</code>) work differently. Read Ceph's page first</li>
+</ul>
 <h2 id="change-permissions-safely">Change permissions safely<a class="headerlink" href="#change-permissions-safely" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
-<p class="admonition-title"><code>ceph auth caps</code> replaces all of an account's permissions</p>
-<p>Ceph's <em>User Management</em> page (latest docs, for a <strong>development</strong> version) says this command <strong>replaces all of the account's current permissions</strong>. Anything you leave out is removed. In its example, the main admin account loses most of its access. <strong>Don't use it to clear an "access denied" error or to check permissions.</strong> That includes bootstrap accounts.</p>
+<p class="admonition-title"><code>ceph auth caps</code> replaces everything</p>
+<p>What you leave out is gone. If that happens with <code>client.admin</code>, <strong>you lock yourself out</strong>.</p>
 </div>
 <ol>
-<li>Find out what uses the account, and exactly what access it needs.</li>
-<li>Have an approved Ceph administrator review its current permissions on a secure admin computer. <strong>The command they use may also show the key.</strong></li>
-<li>Keep an approved record of <strong>all</strong> the current permissions, without the key. Include every permission that's still needed in the plan.</li>
-<li>Get approval from the Ceph, app and security teams. Agree how to restore access, and make sure another approved administrator can sign in.</li>
-<li>Make one change using the guide for your version, then test the app.</li>
+<li>A Ceph admin writes down <strong>all</strong> rights that the account has now, without the key.</li>
+<li>Write the complete new list: the old rights that are still needed, <strong>and</strong> the new ones.</li>
+<li>Let a second person read it.</li>
+<li>Change it with <a href="https://docs.ceph.com/en/latest/rados/operations/user-management/#modifying-user-capabilities">Ceph's steps</a>.</li>
 </ol>
-<p><strong>If access has already been lost,</strong> don't keep guessing at permissions or recreate the account. Keep the logs, and contact your Ceph support provider. If apps or administrators have lost access, treat it as an outage.</p>
-<hr />
-<h2 id="replace-a-key-safely">Replace a key safely<a class="headerlink" href="#replace-a-key-safely" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Don't use the old key replacement steps</p>
-<p>They deleted an account that the steps <strong>never created</strong>, and didn't list every app that used it. They also suggested deleting an account first. <strong>If the wrong account is deleted, its apps can lose access.</strong></p>
-</div>
-<ol>
-<li>If the key may have been exposed, <strong>let the security team lead straight away</strong>. Don't wait for a routine change.</li>
-<li>List <strong>every</strong> app, server, backup and service that uses the key. Agree with their owners how you'll replace it and restore access.</li>
-<li>Check whether your version lets you move each app to a <strong>separate new account</strong> first. If you use this method, test every app with the new account.</li>
-<li>The latest docs also list <code>ceph auth rotate</code>, but the page we checked <strong>doesn't say whether apps need the new key afterwards</strong>. Don't use it without a tested plan for your version.</li>
-<li>Keep the old account until you know that <strong>nothing</strong> uses it. Get approval before deleting it, then check every app again.</li>
-</ol>
-<hr />
+<p>Then test the program. Locked out as admin? Don't try around. <a href="../../troubleshooting/escalation/">Get help</a>.</p>
 <h2 id="change-encryption-and-connection-settings-safely">Change encryption and connection settings safely<a class="headerlink" href="#change-encryption-and-connection-settings-safely" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Don't paste the old encryption commands</p>
-<p>One block turned on secure connections across the cluster, checked the settings, then <strong>turned off the older connection method (msgr1)</strong>. A failed check <strong>didn't stop the last command</strong>, so older apps and services could lose access. Another block showed the sign-in ticket settings, then <strong>changed two of them</strong>.</p>
-</div>
+<p>Ceph has two ways to connect: the new one (port 3300, can encrypt) and the old one (port 6789, can't).</p>
 <ol>
-<li>Find every app, service and Ceph version that connects to the cluster. Check each one using the guide for its exact version.</li>
-<li>Test each change away from live systems. Get approval, choose a safe time and agree how to undo it.</li>
-<li>Change one setting at a time, then check cluster health and every app. <strong>Don't turn off msgr1 until you've confirmed that nothing uses it.</strong></li>
+<li>Which clients are there? <code>ceph features</code> shows how old they are.</li>
+<li>Test the change on a test cluster.</li>
+<li>Change one setting, and check all programs. Then the next one.</li>
+<li>Switch the old way off <strong>last</strong>, when nobody uses it any more.</li>
 </ol>
-<p><strong>If something stops working,</strong> don't keep switching settings, or restart monitors or storage services. Keep the logs, and contact your Ceph support provider.</p>
-<h2 id="check-sign-in-problems-safely">Check sign-in problems safely<a class="headerlink" href="#check-sign-in-problems-safely" title="Permanent link">&para;</a></h2>
+<p>The settings are in <a href="../encryption/">Encryption</a>.</p>
+<h2 id="access-denied-what-to-check">"Access denied": what to check<a class="headerlink" href="#access-denied-what-to-check" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Check cluster health, and read the full error message. <strong>"Access denied" isn't a reason to give an account more access.</strong></li>
-<li>Check that the app uses the right account, cluster and key file. Make sure the service can read the file, <strong>but don't show what's in it</strong>.</li>
-<li>Check the time on the app server and <strong>every</strong> monitor.</li>
-<li>Sign-in debug logs can contain sensitive information. Only turn them on if your Ceph support provider asks you to, protect the logs, and turn them off afterwards.</li>
+<li>Is the right account used, with the right key file?</li>
+<li>Can the program read the file? Check as the account that runs it.</li>
+<li>Is the time right, on the client and on <strong>all</strong> monitors?</li>
+<li>Was a key replaced lately?</li>
+<li>Only then look at the rights. Don't just give <code>allow *</code>.</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Show cluster health (this doesn't check sign-in)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail
-</code></pre></div>
-<p><strong>No output, or an error?</strong> Then this check hasn't passed.</p>
-<p><strong>Source:</strong> Ceph's <em>User Management</em> page (latest docs, for a <strong>development</strong> version) covers the key commands, permission warning, recovery method and <code>ceph auth rotate</code>. A page-reading tool checked it on 1 December 2026, and <strong>your version may be different</strong>. The other advice is general safety guidance. The commands weren't run on a real system. The old page also had unconfirmed technical details, so they were removed.</p>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../access-control/">Ceph — Access Control</a></li>
 <li><a href="../hardening/">Ceph — Hardening</a></li>
+<li><a href="https://docs.ceph.com/en/latest/rados/operations/user-management/">Ceph's page about accounts</a></li>
 </ul>
 
 
@@ -7970,7 +7955,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 07:42:08 UTC"><span class="timeago" datetime="2027-01-02T07:42:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 07:42:08 UTC">2027-01-02</span>
   </span>
 
     

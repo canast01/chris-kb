@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for Ceph. Covers monitor (MON) messaging, OSD data and heartbeat traffic, MDS (CephFS), RADOS Gateway (RGW/S3), Dashboard, Prometheus metrics, and cephadm SSH orchestration.">
+        <meta name="description" content="Which firewall ports Ceph needs: for clients, between the servers, for S3, NFS, the dashboard and monitoring.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/ceph/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for Ceph. Covers monitor (MON) messaging, OSD data and heartbeat traffic, MDS (CephFS), RADOS Gateway (RGW/S3), Dashboard, Prometheus metrics, and cephadm SSH orchestration.", "dateModified": "2027-01-01", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/storage/products/ceph/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Which firewall ports Ceph needs: for clients, between the servers, for S3, NFS, the dashboard and monitoring.", "dateModified": "2027-01-02", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ceph — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for Ceph. Covers monitor (MON) messaging, OSD data and heartbeat traffic, MDS (CephFS), RADOS Gateway (RGW/S3), Dashboard, Prometheus metrics, and cephadm SSH orchestration." />
+<meta property="og:description" content="Which firewall ports Ceph needs: for clients, between the servers, for S3, NFS, the dashboard and monitoring." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/ceph/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ceph — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for Ceph. Covers monitor (MON) messaging, OSD data and heartbeat traffic, MDS (CephFS), RADOS Gateway (RGW/S3), Dashboard, Prometheus metrics, and cephadm SSH orchestration." />
+<meta property="twitter:description" content="Which firewall ports Ceph needs: for clients, between the servers, for S3, NFS, the dashboard and monitoring." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/architecture/ports.png" />
 </head>
   
@@ -1632,10 +1632,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#before-you-begin" class="md-nav__link">
+  <a href="#for-clients" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Before you begin
+        For Clients
       
     </span>
   </a>
@@ -1643,10 +1643,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#monitor-mon-client-zone-to-cluster" class="md-nav__link">
+  <a href="#for-admins" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Monitor (MON) — Client Zone to Cluster
+        For Admins
       
     </span>
   </a>
@@ -1654,98 +1654,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#osd-client-zone-public-network" class="md-nav__link">
+  <a href="#between-the-ceph-servers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        OSD — Client Zone (Public Network)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#osd-cluster-network-replication" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        OSD — Cluster Network (Replication)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#mds-cephfs-metadata-server" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        MDS (CephFS Metadata Server)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#rados-gateway-rgw-s3-compatible-api" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        RADOS Gateway (RGW / S3 Compatible API)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#cephfs-nfs-via-nfs-ganesha-optional" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        CephFS — NFS via NFS Ganesha (Optional)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#ceph-dashboard-mgr-plugin" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Ceph Dashboard (MGR Plugin)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#prometheus-monitoring-integration-mgr-plugin" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Prometheus Monitoring Integration (MGR Plugin)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#cephadm-ssh-orchestration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        cephadm SSH Orchestration
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Firewall Zone Summary
+        Between the Ceph Servers
       
     </span>
   </a>
@@ -7976,360 +7888,161 @@
 
 <h1 id="ceph-ports-and-network-requirements">Ceph — Ports and Network Requirements<a class="headerlink" href="#ceph-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Firewall port reference for Ceph. Covers monitor (MON) messaging, OSD data and heartbeat traffic, MDS (CephFS), RADOS Gateway (RGW/S3), Dashboard, Prometheus metrics, and cephadm SSH orchestration.</p>
-<p><em>Applies to: Ceph Reef (18.x) / Squid (19.x)</em></p>
+<p>Which ports must be open, and from where.</p>
+<p><em>Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Ceph uses two networks: <strong>public</strong> (client-facing, MON, OSD client I/O) and <strong>cluster</strong> (OSD replication and heartbeat, ideally a separate NIC)</li>
-<li>If the cluster network is on separate NICs with no firewall between OSD nodes, no rules are needed there — only open ports on the public network boundary</li>
-<li>The OSD port range (6800–7568) is large because each OSD uses several ports (check <code>ss -tlnp | grep ceph-osd</code> to see actual allocations)</li>
-<li>Firewall rules between cluster nodes on the cluster network should be absent — add only on the boundary to the client/admin zone</li>
-</ul>
-<hr />
-<h2 id="monitor-mon-client-zone-to-cluster">Monitor (MON) — Client Zone to Cluster<a class="headerlink" href="#monitor-mon-client-zone-to-cluster" title="Permanent link">&para;</a></h2>
+<p><img alt="Ceph — Ports and Network Requirements diagram: Clients, Monitors 3300, 6789, OSD servers 6800-7568, S3 gateway 80 or 443, RBD, CephFS, data" src="kroki-generated-e232d30f-6cc9-3357-9bbb-1f7078decd3e.svg" /></p>
+<h2 id="for-clients">For Clients<a class="headerlink" href="#for-clients" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
+<th>Uses</th>
+<th>To</th>
+<th>Port (TCP)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>3300</td>
-<td>TCP</td>
-<td>All clients, OSDs, MDSs, RGW</td>
-<td>msgr2 — Ceph native messenger v2 (preferred for Reef+)</td>
+<td>RBD, CephFS, RADOS</td>
+<td>Monitors</td>
+<td><strong>3300</strong>. Old clients also 6789</td>
 </tr>
 <tr>
-<td>6789</td>
-<td>TCP</td>
-<td>Legacy clients, tools that don't support msgr2</td>
-<td>msgr1 — legacy Ceph messenger v1 (keep open if mixed versions)</td>
-</tr>
-</tbody>
-</table>
-<p>MON must be reachable on these ports from all cluster daemons (OSDs, MDSs, RGWs) and all clients.</p>
-<hr />
-<h2 id="osd-client-zone-public-network">OSD — Client Zone (Public Network)<a class="headerlink" href="#osd-client-zone-public-network" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>6800–7568</td>
-<td>TCP</td>
-<td>Clients, MON, other OSDs</td>
-<td>OSD data and heartbeat. Each OSD uses several ports from this range</td>
-</tr>
-</tbody>
-</table>
-<p>Each OSD uses ports for:
-- <strong>front</strong>: client I/O (reads/writes) — on public network
-- <strong>back</strong>: replication/heartbeat — on cluster network (if separate) or same range
-- <strong>v2</strong>: msgr2 port for modern clients</p>
-<p>You can see the real ports via <code>ceph osd find &lt;id&gt;</code>.</p>
-<hr />
-<h2 id="osd-cluster-network-replication">OSD — Cluster Network (Replication)<a class="headerlink" href="#osd-cluster-network-replication" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>6800–7568</td>
-<td>TCP</td>
-<td>OSD ↔ OSD</td>
-<td>Replication data, PG recovery, scrub</td>
-</tr>
-</tbody>
-</table>
-<p>If a dedicated cluster network is used (recommended), no external firewall exists here. If OSDs share the public network, the same port range handles both client I/O and replication.</p>
-<hr />
-<h2 id="mds-cephfs-metadata-server">MDS (CephFS Metadata Server)<a class="headerlink" href="#mds-cephfs-metadata-server" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>6800–7568</td>
-<td>TCP</td>
-<td>CephFS clients, other MDSs</td>
-<td>MDS client sessions and MDS-to-MDS communication</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="rados-gateway-rgw-s3-compatible-api">RADOS Gateway (RGW / S3 Compatible API)<a class="headerlink" href="#rados-gateway-rgw-s3-compatible-api" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>7480</td>
-<td>TCP</td>
-<td>S3 clients, application servers</td>
-<td>HTTP — S3 and Swift compatible object API (default)</td>
+<td>RBD, CephFS, RADOS</td>
+<td><strong>all</strong> servers with OSD, MGR or MDS</td>
+<td><strong>6800–7568</strong></td>
 </tr>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>S3 clients (when TLS configured)</td>
-<td>HTTPS — S3 over TLS</td>
+<td>S3, Swift</td>
+<td>Gateway</td>
+<td><strong>80</strong>, or <strong>443</strong> with TLS</td>
 </tr>
-</tbody>
-</table>
-<p>The port is configurable in ceph.conf (<code>rgw frontends</code>). Port 80 is sometimes used instead of 7480 — check deployment config.</p>
-<hr />
-<h2 id="cephfs-nfs-via-nfs-ganesha-optional">CephFS — NFS via NFS Ganesha (Optional)<a class="headerlink" href="#cephfs-nfs-via-nfs-ganesha-optional" title="Permanent link">&para;</a></h2>
-<p>When CephFS is exported via NFS Ganesha:</p>
-<table>
-<thead>
 <tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
+<td>NFS</td>
+<td>NFS server</td>
 <td>2049</td>
-<td>TCP/UDP</td>
-<td>NFS clients</td>
-<td>NFS v3/v4 file access</td>
 </tr>
 <tr>
-<td>111</td>
-<td>TCP/UDP</td>
-<td>NFS clients</td>
-<td>rpcbind (NFSv3 portmapper)</td>
+<td>iSCSI</td>
+<td>Gateway</td>
+<td>3260</td>
+</tr>
+<tr>
+<td>NVMe over TCP</td>
+<td>Gateway</td>
+<td>4420, 8009</td>
+</tr>
+<tr>
+<td>SMB</td>
+<td>SMB server</td>
+<td>445</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="ceph-dashboard-mgr-plugin">Ceph Dashboard (MGR Plugin)<a class="headerlink" href="#ceph-dashboard-mgr-plugin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Open the whole range 6800–7568.</strong> After a restart, a service can take another port</li>
+<li><strong>S3 on port 7480?</strong> Only without cephadm. The old page said that it's always 7480</li>
+<li><strong>NFS version 3</strong> also needs 111 and one more port. cephadm doesn't open them</li>
+</ul>
+<h2 id="for-admins">For Admins<a class="headerlink" href="#for-admins" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
+<th>To</th>
+<th>Port (TCP)</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>MGR servers</td>
 <td>8443</td>
-<td>TCP</td>
-<td>Admin workstations</td>
-<td>Dashboard HTTPS (default — recommended)</td>
+<td>Dashboard</td>
 </tr>
 <tr>
-<td>8080</td>
-<td>TCP</td>
-<td>Admin workstations</td>
-<td>Dashboard HTTP (disable in production)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="prometheus-monitoring-integration-mgr-plugin">Prometheus Monitoring Integration (MGR Plugin)<a class="headerlink" href="#prometheus-monitoring-integration-mgr-plugin" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>9283</td>
-<td>TCP</td>
-<td>Prometheus server</td>
-<td>MGR node</td>
-<td>Ceph Prometheus exporter (metrics scrape)</td>
+<td>Grafana</td>
+<td>3000</td>
+<td>Charts, also those in the dashboard</td>
 </tr>
 <tr>
+<td>Prometheus</td>
+<td>9095</td>
+<td>Measured values</td>
+</tr>
+<tr>
+<td>Alertmanager</td>
 <td>9093</td>
-<td>TCP</td>
-<td>Ceph MGR</td>
-<td>Alertmanager</td>
-<td>Alert forwarding to Alertmanager</td>
-</tr>
-<tr>
-<td>9094</td>
-<td>TCP</td>
-<td>Ceph MGR</td>
-<td>Alertmanager</td>
-<td>Alertmanager cluster port</td>
-</tr>
-<tr>
-<td>9100</td>
-<td>TCP</td>
-<td>Prometheus server</td>
-<td>Each cluster node</td>
-<td>Node Exporter (OS-level metrics — if deployed)</td>
+<td>Alerts</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="cephadm-ssh-orchestration">cephadm SSH Orchestration<a class="headerlink" href="#cephadm-ssh-orchestration" title="Permanent link">&para;</a></h2>
-<p>cephadm uses SSH to deploy and manage daemons on cluster nodes.</p>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>22</td>
-<td>TCP</td>
-<td>Admin node (cephadm bootstrap host)</td>
-<td>All cluster nodes</td>
-<td>SSH — daemon deployment, configuration</td>
-</tr>
-<tr>
-<td>22</td>
-<td>TCP</td>
-<td>Jump host</td>
-<td>Admin node</td>
-<td>Admin access to run ceph orch commands</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
+<h2 id="between-the-ceph-servers">Between the Ceph Servers<a class="headerlink" href="#between-the-ceph-servers" title="Permanent link">&para;</a></h2>
+<p>Simplest: <strong>no firewall between them</strong>, in a network of their own. Otherwise:</p>
 <table>
 <thead>
 <tr>
 <th>From</th>
 <th>To</th>
-<th>Ports</th>
-<th>Notes</th>
+<th>Port (TCP)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>All cluster daemons</td>
-<td>MON nodes</td>
+<td>all</td>
+<td>Monitors</td>
 <td>3300, 6789</td>
-<td>MON must be reachable from all nodes</td>
 </tr>
 <tr>
-<td>Admin clients</td>
-<td>MON nodes</td>
-<td>3300, 6789</td>
-<td>For CLI and RADOS clients</td>
+<td>all</td>
+<td>OSD, MGR, MDS</td>
+<td>6800–7568</td>
 </tr>
 <tr>
-<td>Clients (block/file/object)</td>
-<td>OSD nodes</td>
-<td>6800-7568</td>
-<td>Public network boundary</td>
-</tr>
-<tr>
-<td>OSD nodes</td>
-<td>OSD nodes (cluster net)</td>
-<td>6800-7568</td>
-<td>Replication — no firewall if dedicated NIC</td>
-</tr>
-<tr>
-<td>S3/RGW clients</td>
-<td>RGW nodes</td>
-<td>7480 or 443</td>
-<td>Object API</td>
-</tr>
-<tr>
-<td>NFS clients</td>
-<td>Ganesha nodes</td>
-<td>2049, 111</td>
-<td>CephFS NFS export (if enabled)</td>
-</tr>
-<tr>
-<td>Admin workstations</td>
-<td>MGR node</td>
-<td>8443</td>
-<td>Dashboard</td>
+<td><strong>every</strong> MGR server</td>
+<td>all servers</td>
+<td>22 (SSH)</td>
 </tr>
 <tr>
 <td>Prometheus</td>
-<td>MGR node</td>
-<td>9283</td>
-<td>Metrics scrape</td>
+<td>all servers</td>
+<td>9100, 9926</td>
 </tr>
 <tr>
-<td>Admin node</td>
-<td>All nodes</td>
-<td>22</td>
-<td>cephadm SSH</td>
+<td>Prometheus</td>
+<td>MGR servers</td>
+<td>9283, 8765</td>
+</tr>
+<tr>
+<td>Prometheus</td>
+<td>NFS server</td>
+<td>9587</td>
+</tr>
+<tr>
+<td>Alertmanager</td>
+<td>Alertmanager</td>
+<td>9094, also UDP</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<ul>
+<li>A second network only for copies between OSDs isn't needed. Use it only if one isn't fast enough</li>
+<li>If <code>firewalld</code> runs, cephadm opens most ports by itself</li>
+</ul>
+<p>Source, with all services: <a href="https://docs.ceph.com/en/latest/cephadm/ports/">Ceph's port list</a>.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert &lt;ca-file&gt;. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># From a client — test MON reachability</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;mon-ip&gt;<span class="w"> </span><span class="m">3300</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;mon-ip&gt;<span class="w"> </span><span class="m">6789</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># From a client — test S3/RGW endpoint</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>http://&lt;rgw-ip&gt;:7480/
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># From admin workstation — test Dashboard</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;mgr-ip&gt;:8443/
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># From Ceph admin node — check daemon endpoints</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>ceph<span class="w"> </span>orch<span class="w"> </span>ps
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>ss<span class="w"> </span>-tlnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>ceph
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># From Ceph admin node — verify Prometheus metrics</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://&lt;mgr-ip&gt;:9283/metrics<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># From admin node — verify OSD port allocation for a specific OSD</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>ceph<span class="w"> </span>osd<span class="w"> </span>find<span class="w"> </span><span class="m">0</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From a client</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;monitor&gt;<span class="w"> </span><span class="m">3300</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;osd-server&gt;<span class="w"> </span><span class="m">6800</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># On a server with the admin key: which ports are really used?</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ceph<span class="w"> </span>orch<span class="w"> </span>ps
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>services
 </code></pre></div>
-<hr />
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../how-it-works/">Ceph — Architecture</a></li>
+<li><a href="../how-it-works/">Ceph — How It Works</a></li>
 <li><a href="../../deploy/">Ceph — Deploy</a></li>
-<li><a href="../../operations/">Ceph — Operations</a></li>
-<li><a href="../../troubleshooting/">Ceph — Troubleshooting</a></li>
+<li><a href="../../security/hardening/">Ceph — Hardening</a></li>
 </ul>
 
 
@@ -8353,7 +8066,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 07:42:08 UTC"><span class="timeago" datetime="2027-01-02T07:42:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 07:42:08 UTC">2027-01-02</span>
   </span>
 
     

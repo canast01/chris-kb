@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Ceph backup: RBD snapshot export for VM disks, CephFS snapshots for file data, RGW bucket replication for objects, cluster configuration backup, and MON data recovery.">
+        <meta name="description" content="Back up and restore Ceph: disk images with daily changes, file snapshots, a copy in a second cluster, and the settings.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/storage/products/ceph/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph backup: RBD snapshot export for VM disks, CephFS snapshots for file data, RGW bucket replication for objects, cluster configuration backup, and MON data recovery.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/storage/products/ceph/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Back up and restore Ceph: disk images with daily changes, file snapshots, a copy in a second cluster, and the settings.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ceph — Backup &amp; Restore - Chris KB" />
-<meta property="og:description" content="Ceph backup: RBD snapshot export for VM disks, CephFS snapshots for file data, RGW bucket replication for objects, cluster configuration backup, and MON data recovery." />
+<meta property="og:description" content="Back up and restore Ceph: disk images with daily changes, file snapshots, a copy in a second cluster, and the settings." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/operations/backup-restore/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/ceph/operations/backup-restore/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ceph — Backup &amp; Restore - Chris KB" />
-<meta property="twitter:description" content="Ceph backup: RBD snapshot export for VM disks, CephFS snapshots for file data, RGW bucket replication for objects, cluster configuration backup, and MON data recovery." />
+<meta property="twitter:description" content="Back up and restore Ceph: disk images with daily changes, file snapshots, a copy in a second cluster, and the settings." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/operations/backup-restore/index.png" />
 </head>
   
@@ -7977,123 +7977,128 @@
 
 <h1 id="ceph-backup-restore">Ceph — Backup &amp; Restore<a class="headerlink" href="#ceph-backup-restore" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Ceph backup: RBD snapshot export for VM disks, CephFS snapshots for file data, RGW bucket replication for objects, cluster configuration backup, and MON data recovery.</p>
-<p><em>Applies to: Ceph Reef / Squid</em></p>
+<p>Snapshots in the same cluster are no backup. How to get a copy out, and back in.</p>
+<p><em>Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<p><img alt="Ceph — Backup &amp; Restore diagram: Ceph cluster, RBD snapshots, exported to another system, CephFS snapshots, RGW multisite copies to another cluster" src="kroki-generated-bcd70f65-2430-3246-a288-a152b6efab46.svg" /></p>
-<p><img alt="Ceph — Backup &amp; Restore diagram: Source (Ceph), Backup Engine, Target / Vault" src="kroki-generated-56064d1f-bae8-3ca2-8def-f175a7990b1d.svg" /></p>
+<p><img alt="Ceph — Backup &amp; Restore diagram: Snapshot, Copy to another system, Test: restore to a new image" src="kroki-generated-62962dd5-e702-3818-af59-b8b97578f976.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> a node with the admin keyring, or <code>cephadm shell</code></li>
-<li><strong>Timing:</strong> some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes</li>
-<li><strong>Not at the same time:</strong> no upgrade or data move is running on the same systems</li>
+<li><strong>Access:</strong> a node with the admin key, or <code>cephadm shell</code></li>
+<li><strong>Healthy first:</strong> run <code>ceph health detail</code>. Don't start a change while data is missing or moving</li>
 <li><strong>Notes:</strong> save what you see before and after</li>
 </ul>
-<hr />
-<h2 id="rbd-snapshot-and-export">RBD Snapshot and Export<a class="headerlink" href="#rbd-snapshot-and-export" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create snapshot before a change or on schedule</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>rbd<span class="w"> </span>snap<span class="w"> </span>create<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;@backup-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>rbd<span class="w"> </span>snap<span class="w"> </span>ls<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Full export to file (for off-cluster backup)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>rbd<span class="w"> </span><span class="nb">export</span><span class="w"> </span>&lt;pool&gt;/&lt;image&gt;@backup-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span><span class="w"> </span>/mnt/backup/image-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>.img
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Incremental export (differential since last snapshot — much smaller)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>rbd<span class="w"> </span>export-diff<span class="w"> </span>--from-snap<span class="w"> </span>&lt;prev-snap&gt;<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;@&lt;snap&gt;<span class="w"> </span>/mnt/backup/diff.img
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Restore: import as new image</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>rbd<span class="w"> </span>import<span class="w"> </span>/mnt/backup/image.img<span class="w"> </span>&lt;pool&gt;/&lt;new-image&gt;
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># A rollback OVERWRITES the image. Restoring to a NEW image is safer. If you must roll</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># back, stop every client first: Ceph might not stop you if the image is in use.</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Apply incremental diff to existing image</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>rbd<span class="w"> </span>import-diff<span class="w"> </span>/mnt/backup/diff.img<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;
-</code></pre></div>
-<p>Official help: <a href="https://docs.ceph.com/en/latest/rbd/">Ceph, rbd</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>What</th>
+<th>How</th>
+<th>Is it a backup?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>rbd: error: image rbd/new-image already exists</code></td>
-<td>Use a new image name. <strong>Don't delete the existing one to make room.</strong></td>
+<td>Disks of VMs (RBD)</td>
+<td>export to another system</td>
+<td><strong>yes</strong></td>
+</tr>
+<tr>
+<td>Files (CephFS)</td>
+<td>snapshot, <strong>and</strong> a copy on another system</td>
+<td>only the copy</td>
+</tr>
+<tr>
+<td>Objects (S3)</td>
+<td>copy in a second cluster</td>
+<td>no: it also copies what was deleted</td>
+</tr>
+<tr>
+<td>Settings and keys</td>
+<td>the script below</td>
+<td>only of the settings</td>
 </tr>
 </tbody>
 </table>
+<h2 id="disk-images-rbd">Disk Images (RBD)<a class="headerlink" href="#disk-images-rbd" title="Permanent link">&para;</a></h2>
+<p><strong>The first time, all. Then only the changes.</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># First time: everything</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>rbd<span class="w"> </span>snap<span class="w"> </span>create<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;@day1
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>rbd<span class="w"> </span>export-diff<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;@day1<span class="w"> </span>/mnt/backup/day1.diff
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Next day: only what changed since day1</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>rbd<span class="w"> </span>snap<span class="w"> </span>create<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;@day2
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>rbd<span class="w"> </span>export-diff<span class="w"> </span>--from-snap<span class="w"> </span>day1<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;@day2<span class="w"> </span>/mnt/backup/day2.diff
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Write down the size. You need it to restore</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>rbd<span class="w"> </span>info<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;
+</code></pre></div>
+<p>Keep the newest snapshot in Ceph: the next day starts from it. Pause the program first if you can. Otherwise the copy is like after a power cut.</p>
+<p><strong>Restore, always to a new image:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>rbd<span class="w"> </span>create<span class="w"> </span>&lt;pool&gt;/&lt;new-image&gt;<span class="w"> </span>--size<span class="w"> </span>&lt;same-size&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># All files, in the right order</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>rbd<span class="w"> </span>import-diff<span class="w"> </span>/mnt/backup/day1.diff<span class="w"> </span>&lt;pool&gt;/&lt;new-image&gt;
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>rbd<span class="w"> </span>import-diff<span class="w"> </span>/mnt/backup/day2.diff<span class="w"> </span>&lt;pool&gt;/&lt;new-image&gt;
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">The old steps didn't work for daily changes</p>
+<p>They started with <code>rbd export</code> and <code>rbd import</code>. The new image then has no snapshot, and <code>import-diff</code> needs it. Do your scripts work like that? <strong>Test a restore now</strong> (<a href="https://docs.ceph.com/en/latest/man/8/rbd/">source</a>).</p>
 </div>
-<h2 id="cephfs-snapshots">CephFS Snapshots<a class="headerlink" href="#cephfs-snapshots" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Create snapshot — snapshots live in the .snap/ virtual directory of each CephFS directory</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>mkdir<span class="w"> </span>/mnt/cephfs/.snap/daily-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># List existing snapshots</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>ls<span class="w"> </span>/mnt/cephfs/.snap/
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Restore: copy files out of the snapshot subtree</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>cp<span class="w"> </span>-a<span class="w"> </span>/mnt/cephfs/.snap/daily-2026-06-01/important-dir<span class="w"> </span>/mnt/cephfs/restored/
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Delete old snapshot</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>rmdir<span class="w"> </span>/mnt/cephfs/.snap/daily-2026-05-01
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Snapshot scheduling via CephFS snapshot scheduler module</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>module<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>snap_schedule
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>ceph<span class="w"> </span>fs<span class="w"> </span>snap-schedule<span class="w"> </span>add<span class="w"> </span>/<span class="w"> </span>1d<span class="w">               </span><span class="c1"># daily snapshots at root</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>ceph<span class="w"> </span>fs<span class="w"> </span>snap-schedule<span class="w"> </span>retention<span class="w"> </span>add<span class="w"> </span>/<span class="w"> </span>7d<span class="w">    </span><span class="c1"># keep 7 days</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>ceph<span class="w"> </span>fs<span class="w"> </span>snap-schedule<span class="w"> </span>list<span class="w"> </span>/
-</code></pre></div>
-<h2 id="rgw-bucket-replication-cross-cluster-dr">RGW Bucket Replication (Cross-Cluster DR)<a class="headerlink" href="#rgw-bucket-replication-cross-cluster-dr" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check multi-site sync status on source</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>radosgw-admin<span class="w"> </span>sync<span class="w"> </span>status
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Commit any pending period updates</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>radosgw-admin<span class="w"> </span>period<span class="w"> </span>update<span class="w"> </span>--commit
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Bucket-level replication using S3 API (via AWS CLI pointed at RGW)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>aws<span class="w"> </span>s3api<span class="w"> </span>put-bucket-replication<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span>--bucket<span class="w"> </span>&lt;src-bucket&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span>--replication-configuration<span class="w"> </span>file://replicate.json
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Check per-bucket sync status</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>radosgw-admin<span class="w"> </span>bucket<span class="w"> </span>sync<span class="w"> </span>status<span class="w"> </span>--bucket<span class="o">=</span>&lt;name&gt;
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># Force sync of a specific bucket</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>radosgw-admin<span class="w"> </span>bucket<span class="w"> </span>sync<span class="w"> </span>run<span class="w"> </span>--bucket<span class="o">=</span>&lt;name&gt;
-</code></pre></div>
-<h2 id="rbd-mirroring-dr-async-replication">RBD Mirroring (DR / Async Replication)<a class="headerlink" href="#rbd-mirroring-dr-async-replication" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Enable mirroring on pool (image mode = per-image opt-in)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>pool<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>rbd<span class="w"> </span>image
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Pool mode (all images in pool are mirrored)</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>pool<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>rbd<span class="w"> </span>pool
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Enable on specific image (journaling feature required)</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>image<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>rbd/my-volume<span class="w"> </span>journaling
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># On secondary cluster: import bootstrap token</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>pool<span class="w"> </span>peer<span class="w"> </span>bootstrap<span class="w"> </span>import<span class="w"> </span>rbd<span class="w"> </span>bootstrap-token
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># Check mirror status</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>pool<span class="w"> </span>status<span class="w"> </span>rbd
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>image<span class="w"> </span>status<span class="w"> </span>rbd/my-volume
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c1"># Planned failover: stop all clients, then demote the image on the PRIMARY site first.</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="c1">#   rbd mirror image demote rbd/my-volume       # on the primary site</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="c1"># Check that the DR site has caught up, THEN promote it there:</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="c1">#   rbd mirror image promote rbd/my-volume      # on the DR site</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="c1"># If the primary site is down, make sure it can't be used before forcing a promotion.</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="c1"># Forcing it causes split-brain. A resync replaces the out-of-date copy, so choose carefully.</span>
-</code></pre></div>
-<h2 id="cluster-configuration-backup">Cluster Configuration Backup<a class="headerlink" href="#cluster-configuration-backup" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
-<p class="admonition-title">These files contain secrets</p>
-<p>They can include <strong>admin keys, disk encryption passphrases and cephadm's SSH key</strong>.
-Encrypt them, limit who can read them, and store them away from the cluster.
-<strong>They don't contain your data</strong>, and they can't rebuild the cluster on their own.</p>
+<p class="admonition-title"><code>rbd snap rollback</code> overwrites the image</p>
+<p>Everything since the snapshot is gone. Restore to a new image instead.</p>
+</div>
+<h2 id="files-cephfs">Files (CephFS)<a class="headerlink" href="#files-cephfs" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># One snapshot now</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>mkdir<span class="w"> </span>/mnt/cephfs/.snap/before-update
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Get a file back</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>cp<span class="w"> </span>-a<span class="w"> </span>/mnt/cephfs/.snap/before-update/&lt;file&gt;<span class="w"> </span>/mnt/cephfs/restored/
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Automatic: every day, keep 7</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>module<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>snap_schedule
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>ceph<span class="w"> </span>fs<span class="w"> </span>snap-schedule<span class="w"> </span>add<span class="w"> </span>/<span class="w"> </span>1d
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>ceph<span class="w"> </span>fs<span class="w"> </span>snap-schedule<span class="w"> </span>retention<span class="w"> </span>add<span class="w"> </span>/<span class="w"> </span>d<span class="w"> </span><span class="m">7</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>ceph<span class="w"> </span>fs<span class="w"> </span>snap-schedule<span class="w"> </span>status<span class="w"> </span>/
+</code></pre></div>
+<p>Also copy the files from the snapshot to another system, with your backup program.</p>
+<h2 id="a-second-cluster">A Second Cluster<a class="headerlink" href="#a-second-cluster" title="Permanent link">&para;</a></h2>
+<p><strong>Disk images</strong> (RBD mirroring):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Journal</th>
+<th>Snapshot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Can be lost</td>
+<td>very little</td>
+<td>everything since the last snapshot</td>
+</tr>
+<tr>
+<td>Price</td>
+<td>writing takes almost twice as long</td>
+<td>little</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># On the first cluster, after the two clusters know each other</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>pool<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>&lt;pool&gt;<span class="w"> </span>image
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>image<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>&lt;pool&gt;/&lt;image&gt;<span class="w"> </span>snapshot
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>snapshot<span class="w"> </span>schedule<span class="w"> </span>add<span class="w"> </span>--pool<span class="w"> </span>&lt;pool&gt;<span class="w"> </span>1h
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>rbd<span class="w"> </span>mirror<span class="w"> </span>pool<span class="w"> </span>status<span class="w"> </span>&lt;pool&gt;<span class="w"> </span>--verbose
+</code></pre></div>
+<p><strong>Change over, planned:</strong></p>
+<ol>
+<li>Stop everything that uses the image.</li>
+<li>First cluster: <code>rbd mirror image demote &lt;pool&gt;/&lt;image&gt;</code></li>
+<li>Second cluster: wait until the status says <em>remote image demoted</em>.</li>
+<li>Second cluster: <code>rbd mirror image promote &lt;pool&gt;/&lt;image&gt;</code></li>
+</ol>
+<p><strong>First cluster gone?</strong> Make sure that nobody can use it. Only then <code>promote --force</code>. Afterwards the two differ. <code>resync</code> <strong>throws away</strong> the copy where you run it. So be sure which one is right (<a href="https://docs.ceph.com/en/latest/rbd/rbd-mirroring/">source</a>).</p>
+<p><strong>Objects</strong> (S3): <code>radosgw-admin sync status</code> shows if the second zone is up to date. To set it up: <a href="https://docs.ceph.com/en/latest/radosgw/multisite/">Multisite</a>.</p>
+<h2 id="save-the-settings">Save the Settings<a class="headerlink" href="#save-the-settings" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">These files contain keys</p>
+<p>Encrypt them, and keep them outside the cluster. They <strong>don't contain your data</strong>.</p>
 </div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="ch">#!/bin/bash</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># ceph-config-export.sh DIR - save a copy of the cluster's settings for reference</span>
@@ -8117,94 +8122,24 @@ Encrypt them, limit who can read them, and store them away from the cluster.
 <a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="o">[[</span><span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$DIR</span><span class="s2">/crush.bin"</span><span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span>fail<span class="w"> </span><span class="s2">"the CRUSH map is empty (don't use </span><span class="nv">$DIR</span><span class="s2">)"</span>
 <a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Saved: </span><span class="nv">$DIR</span><span class="s2">"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Example output (test data)</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Saved: /secure/ceph-2026-11-29.Ab12Cd
-</code></pre></div>
-<h2 id="restore-from-configuration-backup">Restore from Configuration Backup<a class="headerlink" href="#restore-from-configuration-backup" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Don't load old settings into a working cluster</p>
-<p>An old CRUSH map can <strong>move a lot of data or make it unavailable</strong>. Old login keys can
-replace current ones or bring back deleted accounts. Compare the differences first,
-and change only what you need.</p>
-</div>
+<p>Use them to compare. <strong>Never load them all back</strong> into a working cluster: old rules can move a lot of data, and old keys replace the new ones.</p>
+<h2 id="the-cluster-is-broken">The Cluster Is Broken<a class="headerlink" href="#the-cluster-is-broken" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>A lost or damaged RBD image:</strong> restore it to a <strong>new</strong> image, then check it before anything uses it.</li>
-<li><strong>A lost cluster:</strong> settings files can't bring your data back. <strong>Keep all of the OSD disks and monitor data unchanged</strong>, don't create a new cluster on those hosts, and get expert help. If the data can't be recovered, restore it from backups to a new cluster.</li>
+<li><strong>Keep all disks and the data of all monitors as they are.</strong> Don't make a new cluster on these servers</li>
+<li><strong>Most monitors are down?</strong> See <a href="../../troubleshooting/escalation/">what to do first</a>. Even with all monitors lost, Ceph can often collect the information from the OSDs again. Do that only <a href="https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/">with Ceph's steps</a>, better with support</li>
 </ul>
-<p>Running <code>ceph pg repair</code> isn't a way to recover a cluster. See <a href="https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/">Troubleshooting PGs</a>.</p>
-<hr />
-<h2 id="mon-data-recovery-loss-of-quorum">MON Data Recovery (Loss of Quorum)<a class="headerlink" href="#mon-data-recovery-loss-of-quorum" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Keep every monitor's data</p>
-<p>If most monitors are down, normal <code>ceph</code> commands won't work. <strong>Don't delete or rebuild
-a monitor.</strong> Back up each monitor's data first, and get expert help if you can.</p>
-</div>
-<ol>
-<li>Check the power, network, disk space and clocks on <strong>every</strong> monitor host.</li>
-<li>Check each monitor's status and logs on its own host. With cephadm, run <code>cephadm ls</code> to find its service name, then <code>cephadm logs --name mon.&lt;id&gt;</code>.</li>
-<li>Try to bring the existing monitors back first. <strong>Most of them must be running</strong> for the cluster to work.</li>
-<li>If you can't, follow <a href="https://docs.ceph.com/en/latest/rados/operations/add-or-rm-mons/">Removing Monitors from an Unhealthy Cluster</a>. You must stop <strong>all</strong> monitors, then edit a copy of the monitor map taken from a surviving one. Those commands are for package installs, so ask for help if you use cephadm.</li>
-<li>If every monitor's data is lost, see <a href="https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/">Troubleshooting Monitors</a>. <strong>Stop and get expert help.</strong></li>
-</ol>
-<div class="admonition danger">
-<p class="admonition-title">Don't use our old rebuild command</p>
-<p>It skipped the step that collects the cluster maps from <strong>every OSD host</strong>. OSDs must
-be stopped for that step. The official steps also rebuild the login keys, and back up
-each monitor's old data before replacing it. See "Recovery using OSDs" in
-<a href="https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/">Troubleshooting Monitors</a>.</p>
-</div>
-<hr />
-<h2 id="backup-schedule-recommendations">Backup Schedule Recommendations<a class="headerlink" href="#backup-schedule-recommendations" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Data type</th>
-<th>Method</th>
-<th>Frequency</th>
-<th>Retention</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>RBD images (VM disks)</td>
-<td><code>rbd snap create</code> + <code>rbd export-diff</code></td>
-<td>Daily</td>
-<td>7 days</td>
-</tr>
-<tr>
-<td>CephFS directories</td>
-<td><code>.snap/</code> snapshot, <strong>plus a copy on another system</strong></td>
-<td>Daily</td>
-<td>7–14 days</td>
-</tr>
-<tr>
-<td>Cluster settings, keys and config-key store</td>
-<td><code>ceph-config-export.sh</code>, encrypted and stored elsewhere</td>
-<td>Weekly, and after changes</td>
-<td>Set by your security policy</td>
-</tr>
-<tr>
-<td>RGW object data (DR)</td>
-<td>Multisite sync, <strong>plus separate backups</strong>: syncing can copy deletions too</td>
-<td>Continuous</td>
-<td>Set by your backup policy</td>
-</tr>
-</tbody>
-</table>
-<p>Snapshots are cheap (copy-on-write) and do not require cluster downtime. Full image exports consume storage equal to the image size; use <code>export-diff</code> for incremental backups after the first full export.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>Once every three months, with one real image:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Restored to a <strong>new</strong> image, on a test system</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The file system and the program work with it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You know how long it took, and how old the data was</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../procedures/">Ceph — Procedures</a></li>
-<li><a href="../../troubleshooting/common-issues/">Ceph — Common Issues</a></li>
-<li><a href="../health-checks/">Ceph — Health Checks</a></li>
+<li><a href="../scripts/">Ceph — Scripts</a></li>
 </ul>
-<h2 id="verify-backup-integrity">Verify Backup Integrity<a class="headerlink" href="#verify-backup-integrity" title="Permanent link">&para;</a></h2>
-<p>Being able to open or import a file doesn't prove you can use its data. The old example also <strong>showed a login key on screen</strong>.</p>
-<ol>
-<li>Restore to a <strong>new image in a test pool</strong>. For incremental backups, restore the full backup first, then each change in order.</li>
-<li>Connect it to an isolated test system. Check the file system and the application's data.</li>
-<li>Note how long it took and how recent the data was, then have the test copy safely removed.</li>
-</ol>
-<p>Snapshots are only crash-consistent unless you pause I/O first. They're also on the same cluster, so <strong>they aren't backups</strong>. See <a href="https://docs.ceph.com/en/latest/rbd/rbd-snapshot/">RBD snapshots</a>.</p>
 
 
 
@@ -8227,7 +8162,7 @@ each monitor's old data before replacing it. See "Recovery using OSDs" in
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 07:42:08 UTC"><span class="timeago" datetime="2027-01-02T07:42:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 07:42:08 UTC">2027-01-02</span>
   </span>
 
     

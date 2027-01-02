@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="CephX user accounts, capability syntax for granular permissions, per-pool access control, admin key management, and least-privilege design for application service accounts.">
+        <meta name="description" content="Who may do what in Ceph: one account for each program, with the smallest rights that work.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Access Control", "url": "https://chrisanastasiadis.com/storage/products/ceph/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CephX user accounts, capability syntax for granular permissions, per-pool access control, admin key management, and least-privilege design for application service accounts.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Access Control", "url": "https://chrisanastasiadis.com/storage/products/ceph/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Who may do what in Ceph: one account for each program, with the smallest rights that work.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ceph — Access Control - Chris KB" />
-<meta property="og:description" content="CephX user accounts, capability syntax for granular permissions, per-pool access control, admin key management, and least-privilege design for application service accounts." />
+<meta property="og:description" content="Who may do what in Ceph: one account for each program, with the smallest rights that work." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/security/access-control/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/ceph/security/access-control/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ceph — Access Control - Chris KB" />
-<meta property="twitter:description" content="CephX user accounts, capability syntax for granular permissions, per-pool access control, admin key management, and least-privilege design for application service accounts." />
+<meta property="twitter:description" content="Who may do what in Ceph: one account for each program, with the smallest rights that work." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/security/access-control/index.png" />
 </head>
   
@@ -7829,235 +7829,110 @@
 
 <h1 id="ceph-access-control">Ceph — Access Control<a class="headerlink" href="#ceph-access-control" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>CephX user accounts, capability syntax for granular permissions, per-pool access control, admin key management, and least-privilege design for application service accounts.</p>
-<p><em>Applies to: Ceph Reef / Squid</em></p>
+<p>One account for each program, with the smallest rights that work.</p>
+<p><em>Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<p><img alt="Ceph — Access Control diagram: Client shows its key, MON: is the key valid?, Access denied, Client gets a ticket and shows it to the OSD" src="kroki-generated-a85b0133-160f-344f-aa36-2cdc5074d1c9.svg" /></p>
+<p><img alt="Ceph — Access Control diagram: One account for each program, Only its pool or folder, Once a year: still needed?" src="kroki-generated-79b7ff4d-bb36-346f-9041-641b17ba24be.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> a node with the admin keyring, or <code>cephadm shell</code></li>
-<li><strong>Way back:</strong> save the current settings first, and keep a second way to sign in. Security settings can lock you out</li>
-<li><strong>Test:</strong> try it on one test system first, and get approval for the real one</li>
+<li><strong>Access:</strong> a node with the admin key</li>
+<li><strong>Way back:</strong> keep a second way to sign in. Wrong rights can lock you out</li>
+<li><strong>Read first:</strong> <a href="../authentication/#commands-that-show-keys">which commands show keys</a></li>
 </ul>
-<hr />
-<h2 id="cephx-user-management">CephX User Management<a class="headerlink" href="#cephx-user-management" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Commands that showed keys and changed accounts removed</p>
-<p>The old block <strong>showed or saved keys</strong>. It also created accounts, replaced permissions and <strong>deleted</strong> an account. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, <strong>let them lead straight away</strong>. Don't recreate accounts or guess at permissions to undo it. See <a href="../authentication/">Ceph keys and permissions</a>. This is general safety guidance. Use the guide for your exact Ceph version.</p>
-</div>
-<h2 id="capability-syntax-reference">Capability Syntax Reference<a class="headerlink" href="#capability-syntax-reference" title="Permanent link">&para;</a></h2>
+<h2 id="which-rights">Which Rights?<a class="headerlink" href="#which-rights" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Capability String</th>
-<th>Scope</th>
-<th>Effect</th>
+<th>Program</th>
+<th>Rights</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>allow r</code></td>
-<td>any service</td>
-<td>Read-only access</td>
+<td>VMs, Kubernetes (RBD)</td>
+<td><code>mon 'profile rbd' osd 'profile rbd pool=&lt;pool&gt;' mgr 'profile rbd pool=&lt;pool&gt;'</code></td>
 </tr>
 <tr>
-<td><code>allow rw</code></td>
-<td>any service</td>
-<td>Read-write access</td>
+<td>The same, only reading</td>
+<td><code>mon 'profile rbd' osd 'profile rbd-read-only pool=&lt;pool&gt;' mgr 'profile rbd-read-only pool=&lt;pool&gt;'</code></td>
 </tr>
 <tr>
-<td><code>allow rwx</code></td>
-<td>osd</td>
-<td>Read-write plus class method execution</td>
+<td>One folder in CephFS</td>
+<td>use <code>ceph fs authorize</code>, see below</td>
 </tr>
 <tr>
-<td><code>allow *</code></td>
-<td>any service</td>
-<td>Full unrestricted access</td>
+<td>Monitoring</td>
+<td><code>mon 'allow r' mgr 'allow r'</code></td>
 </tr>
 <tr>
-<td><code>allow rw pool=&lt;name&gt;</code></td>
-<td>osd</td>
-<td>Read-write scoped to named pool</td>
-</tr>
-<tr>
-<td><code>allow rw namespace=&lt;ns&gt;</code></td>
-<td>osd</td>
-<td>Read-write scoped to RBD namespace</td>
-</tr>
-<tr>
-<td><code>profile rbd</code></td>
-<td>mon / osd</td>
-<td>Pre-defined RBD client capability set</td>
-</tr>
-<tr>
-<td><code>profile rbd-read-only</code></td>
-<td>osd</td>
-<td>Pre-defined read-only RBD access</td>
-</tr>
-<tr>
-<td><code>allow rw path=/exports/t1</code></td>
-<td>mds</td>
-<td>CephFS directory-level restriction</td>
+<td>S3 users</td>
+<td>none here. See below</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># MON capabilities</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>mon<span class="w"> </span><span class="s1">'allow r'</span><span class="w">         </span><span class="c1"># read-only (status, maps)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>mon<span class="w"> </span><span class="s1">'profile rbd'</span><span class="w">     </span><span class="c1"># preset for RBD clients</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>mon<span class="w"> </span><span class="s1">'allow *'</span><span class="w">         </span><span class="c1"># full admin (use only for client.admin)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># OSD capabilities — combined multi-pool</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>osd<span class="w"> </span><span class="s1">'allow rw pool=volumes, allow r pool=images, allow rw pool=vms'</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Namespace-scoped (RBD namespaces within a pool)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>osd<span class="w"> </span><span class="s1">'allow rw pool=rbd namespace=tenant1'</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># MDS capabilities (CephFS)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>mds<span class="w"> </span><span class="s1">'allow rw path=/exports/tenant1'</span><span class="w">  </span><span class="c1"># directory-level restriction</span>
-</code></pre></div>
-<h2 id="service-account-patterns">Service Account Patterns<a class="headerlink" href="#service-account-patterns" title="Permanent link">&para;</a></h2>
-<p>Never use <code>client.admin</code> in application configuration files. Create a dedicated keyring per application with the minimum required pool access.</p>
+<ul>
+<li><strong>Use the profiles.</strong> For RBD, <code>allow rw</code> isn't enough</li>
+<li><code>allow *</code> is only for <code>client.admin</code></li>
+<li><strong>Never give a program <code>client.admin</code></strong></li>
+</ul>
+<h2 id="make-an-account">Make an Account<a class="headerlink" href="#make-an-account" title="Permanent link">&para;</a></h2>
+<p>This site shows <strong>no commands to copy</strong> for it. They print the new key, and one wrong word can give too many rights.</p>
+<ol>
+<li>Choose the rights from the table above.</li>
+<li>Use Ceph's own steps: <a href="https://docs.ceph.com/en/latest/rados/operations/user-management/#managing-users">for RBD and others</a>, <a href="https://docs.ceph.com/en/latest/cephfs/client-auth/">for a CephFS folder</a>.</li>
+<li>Write the key to a file with <code>-o</code>, after <code>umask 077</code>. Then it isn't on the screen.</li>
+<li>Bring the file to the server with <code>scp</code>, and delete your copy.</li>
+<li>There, only the account that runs the program may read it. That isn't always <code>root</code>.</li>
+</ol>
 <div class="admonition danger">
-<p class="admonition-title">Commands that created app accounts removed</p>
-<p>They returned each new account's <strong>key</strong>, so it could be saved in logs or recordings. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, <strong>let them lead straight away</strong>. Give each app its own account with only the access it needs. Check its permissions with the app and security teams, and store the key securely. See <a href="../authentication/">Ceph keys and permissions</a>. This is general safety guidance. Use the guide for your exact Ceph version.</p>
+<p class="admonition-title"><code>ceph auth caps</code> replaces all rights</p>
+<p>What you don't write again is gone. <a href="../authentication/#change-permissions-safely">How to change rights safely</a>.</p>
 </div>
-<p><strong>Don't delete an old account just because it's time to replace its key.</strong> Follow the <a href="../authentication/#replace-a-key-safely">safe key replacement steps</a>.</p>
-<h2 id="keyring-file-management">Keyring File Management<a class="headerlink" href="#keyring-file-management" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Commands that copied and changed key files removed</p>
-<p>The old block saved a key in <code>/tmp</code>, copied it to another server, and didn't delete the copy in <code>/tmp</code>. It also made every matching key file readable only by <code>root</code>, <strong>which could stop services that don't run as <code>root</code></strong>. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, <strong>let them lead straight away</strong>. Ask the storage and app teams to check the files and services. <strong>Don't delete files or change permissions until they've checked</strong>, unless the security team needs to act straight away. See <a href="../authentication/">Ceph keys and permissions</a>. This is general safety guidance. Use the guide for your exact Ceph version.</p>
-</div>
-<h2 id="rgw-user-layers">RGW User Layers<a class="headerlink" href="#rgw-user-layers" title="Permanent link">&para;</a></h2>
-<p>RGW authentication operates at two independent layers. Confusion between them is a common misconfiguration.</p>
+<h2 id="s3-users-are-something-else">S3 Users Are Something Else<a class="headerlink" href="#s3-users-are-something-else" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Layer</th>
-<th>Entity type</th>
-<th>Managed by</th>
-<th>Purpose</th>
+<th></th>
+<th>Ceph account</th>
+<th>S3 user</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>CephX (daemon auth)</td>
-<td><code>client.rgw.&lt;id&gt;</code></td>
+<td>Example</td>
+<td><code>client.rgw.…</code></td>
+<td><code>backup-app</code></td>
+</tr>
+<tr>
+<td>For</td>
+<td>services and RBD/CephFS clients</td>
+<td>programs that use S3</td>
+</tr>
+<tr>
+<td>Made with</td>
 <td><code>ceph auth</code></td>
-<td>RGW daemon authenticates to MON/OSD</td>
-</tr>
-<tr>
-<td>RGW user (S3/Swift)</td>
-<td>S3 access key / Swift user</td>
-<td><code>radosgw-admin</code></td>
-<td>End-user or application S3/Swift access</td>
+<td><code>radosgw-admin user create</code></td>
 </tr>
 </tbody>
 </table>
-<div class="admonition danger">
-<p class="admonition-title">Commands that showed or created keys removed</p>
-<p>The old block showed the RGW service's <strong>key</strong> and created an S3 user with a sample secret. It also gave that user more access. <code>radosgw-admin user info</code>, <code>user create</code> and <code>key create</code> can <strong>show S3 secret keys</strong>, even when you only want to check an account. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, <strong>let them lead straight away</strong>. Check that user and its access, and <strong>never use the sample secret</strong>. See <a href="../authentication/">Ceph keys and permissions</a>. This is general safety guidance. Use the guide for your exact Ceph version.</p>
-</div>
-<h2 id="rook-kubernetes-keyring-access">Rook / Kubernetes Keyring Access<a class="headerlink" href="#rook-kubernetes-keyring-access" title="Permanent link">&para;</a></h2>
-<p>Rook can store Ceph keys as Kubernetes secrets. Limit who can read them, and <strong>don't fetch a key just to check that it exists</strong>.</p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that showed Ceph keys removed</p>
-<p>The old block showed the <strong>main Ceph admin key</strong> and a storage device (OSD) key. Adding <code>base64 -d</code> <strong>shows the key as readable text</strong>. Base64 isn't encryption, so Kubernetes secrets still need strict access limits. If a secret may have been exposed, <strong>contact the security team straight away and let them lead</strong>. Keep the logs, and don't copy or share it. <strong>Don't replace or delete it</strong> until they know what uses it and have a tested plan. Bring in the Ceph and OpenShift teams. <strong>Don't show, copy or save these keys.</strong> Use Rook's guide for your version, and give each app its own account with only the access it needs. See <a href="../authentication/">Ceph keys and permissions</a>. This is general safety guidance.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># List secret names only (this doesn't show what's in them)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>oc<span class="w"> </span>get<span class="w"> </span>secrets<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span>-o<span class="w"> </span>name
+<p><code>radosgw-admin user create</code> and <code>user info</code> <strong>show the secret key</strong>. Don't run them where the screen is recorded.</p>
+<h2 id="kubernetes-rook">Kubernetes (Rook)<a class="headerlink" href="#kubernetes-rook" title="Permanent link">&para;</a></h2>
+<p>Rook keeps Ceph's keys in Kubernetes secrets. Whoever may read secrets in <code>rook-ceph</code> <strong>has the whole cluster</strong>. Base64 isn't encryption.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Only names, no content</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>kubectl<span class="w"> </span>get<span class="w"> </span>secrets<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span>-o<span class="w"> </span>name
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># May this account read them?</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>kubectl<span class="w"> </span>auth<span class="w"> </span>can-i<span class="w"> </span>get<span class="w"> </span>secrets<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span>--as<span class="w"> </span>&lt;account&gt;
 </code></pre></div>
-<p><strong>No output, or an error?</strong> Then this check hasn't passed.</p>
-<h2 id="capability-audit">Capability Audit<a class="headerlink" href="#capability-audit" title="Permanent link">&para;</a></h2>
-<p>Regularly audit which entities exist and what capabilities they hold. Remove unused entities; tighten capabilities that are wider than needed.</p>
-<div class="admonition danger">
-<p class="admonition-title">Permission check that showed keys removed</p>
-<p>It used <code>ceph auth ls</code>, which <strong>can show every account's key</strong>. Its filters could also miss accounts that have too much access, so <strong>a blank result didn't prove that permissions were safe</strong>. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, <strong>let them lead straight away</strong>. Have an approved Ceph administrator review permissions on a secure admin computer. Keep a record <strong>without keys</strong>. <strong>Don't delete an account because it looks unused.</strong> Find out what uses it first. See <a href="../authentication/">Ceph keys and permissions</a>. This is general safety guidance. Use the guide for your exact Ceph version.</p>
-</div>
-<h2 id="access-control-checklist">Access Control Checklist<a class="headerlink" href="#access-control-checklist" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Expected state</th>
-<th>Command</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>No app uses client.admin</td>
-<td>client.admin absent from all app configs</td>
-<td><code>grep -r client.admin /etc/</code></td>
-</tr>
-<tr>
-<td>All keyring files mode 600</td>
-<td><code>-rw-------</code> on all keyring files</td>
-<td><code>ls -la /etc/ceph/*.keyring</code></td>
-</tr>
-<tr>
-<td>Per-pool scoping</td>
-<td>Each app can only use the pools it needs</td>
-<td>Approved review. <code>ceph auth ls</code> can show keys</td>
-</tr>
-<tr>
-<td>Unused accounts reviewed</td>
-<td>Every account has an owner and a known use</td>
-<td>Approved review. Don't delete an account just because it looks unused</td>
-</tr>
-<tr>
-<td>Bootstrap accounts reviewed</td>
-<td>They only have the access they need</td>
-<td>Approved review. <code>ceph auth get</code> can show keys</td>
-</tr>
-<tr>
-<td>Keyring rotation log</td>
-<td>All rotations logged with date and owner</td>
-<td>Maintain a rotation register</td>
-</tr>
-</tbody>
-</table>
-<h2 id="profile-based-capabilities-pre-defined">Profile-Based Capabilities (Pre-Defined)<a class="headerlink" href="#profile-based-capabilities-pre-defined" title="Permanent link">&para;</a></h2>
-<p>Ceph ships with pre-defined capability profiles that bundle common permissions. Prefer profiles over raw capability strings to reduce misconfiguration risk.</p>
-<table>
-<thead>
-<tr>
-<th>Profile</th>
-<th>Target service</th>
-<th>What it grants</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>profile rbd</code></td>
-<td>mon + osd</td>
-<td>RBD client: pool access, class methods</td>
-</tr>
-<tr>
-<td><code>profile rbd-read-only</code></td>
-<td>osd</td>
-<td>RBD read-only access to a named pool</td>
-</tr>
-<tr>
-<td><code>profile osd</code></td>
-<td>mon</td>
-<td>OSD daemon identity (used by OSD daemons)</td>
-</tr>
-<tr>
-<td><code>profile mds</code></td>
-<td>mon</td>
-<td>MDS daemon identity</td>
-</tr>
-<tr>
-<td><code>profile bootstrap-osd</code></td>
-<td>mon</td>
-<td>Provision new OSD keyrings; limited scope</td>
-</tr>
-</tbody>
-</table>
-<div class="admonition danger">
-<p class="admonition-title">Command that returned a key removed</p>
-<p>Creating the account also returned its <strong>key</strong>. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, <strong>let them lead straight away</strong>. Check the permissions your apps need in the guides for your exact Ceph and OpenStack versions. See <a href="../authentication/">Ceph keys and permissions</a>. This is general safety guidance. Use the guide for your exact Ceph version.</p>
-</div>
+<h2 id="check-once-a-year">Check Once a Year<a class="headerlink" href="#check-once-a-year" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Each account has an owner, and is still used</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No program uses <code>client.admin</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No account has <code>allow *</code>, apart from the admin</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Key files: only the right account can read them</li>
+</ul>
+<p>Ceph's list of accounts shows the rights, <strong>but also all keys</strong>. So let a Ceph admin do this, on a safe computer, and only write down the names and the rights.</p>
+<p>An unused account? Ask its owner before you delete it.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../authentication/">Ceph — Authentication</a></li>
@@ -8085,7 +7960,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 07:42:08 UTC"><span class="timeago" datetime="2027-01-02T07:42:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 07:42:08 UTC">2027-01-02</span>
   </span>
 
     
