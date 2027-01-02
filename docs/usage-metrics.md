@@ -10,13 +10,13 @@ Generated: 2027-01-01
 
 | Metric | Count |
 |---|---:|
-| Total markdown pages | 2,856 |
+| Total markdown pages | 2,867 |
 | Sections | 11 |
-| Pages with full-width ASCII diagrams | 11 |
+| Pages with full-width ASCII diagrams | 10 |
 | Pages with SVG diagrams | 1 |
 | Pages with Mermaid diagrams | 48 |
-| Pages with kb-summary | 2,840 |
-| Pages with tags | 2,847 |
+| Pages with kb-summary | 2,851 |
+| Pages with tags | 2,858 |
 | Audit score | 54 / 55 |
 
 ## Section page counts

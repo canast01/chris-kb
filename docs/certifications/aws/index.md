@@ -16,7 +16,7 @@ Pick an AWS exam, plan it, and practise the parts that people get wrong.
 
 <a class="kb-card" href="cloud-practitioner/">
   <strong>Cloud Practitioner CLF-C02</strong>
-  <span>14-day study plan with 50 questions per day.</span>
+  <span>One page a day, with 50 questions each.</span>
 </a>
 
 <a class="kb-card" href="exam-tracking/">

@@ -18,6 +18,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — The AWS study plan: one page for each day
+
+- The [Cloud Practitioner plan](certifications/aws/cloud-practitioner/index.md) was one page of 4,173 lines. Now each day has its own page
+- **New:** short notes for days 4 to 10, which only had questions
+- All 500 questions are still there. Answers with broken drawings are now small tables and lists that fit on a phone
+- [The last four days](certifications/aws/cloud-practitioner/final-days.md): practice exams, numbers to know, and services that are easy to mix up
+
 ### 2027-01-01 — ESXi and vCenter tasks are now on short pages
 
 - **ESXi:** 867 lines became a page to pick your task, plus [network](virtualization/vmware/products/esxi/operations/network.md), [storage](virtualization/vmware/products/esxi/operations/storage.md) and [host settings](virtualization/vmware/products/esxi/operations/host-settings.md)
