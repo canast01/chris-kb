@@ -91,10 +91,7 @@ service-control --start --all --dry-run
 service-control --status --all
 ```
 
-
-```text title="Expected output"
-Output varies by environment and build; see https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html (service list for 7.x/8.x and service-control usage).
-```
+Official help: [Broadcom KB 344633](https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html).
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -217,11 +214,7 @@ curl -s --cacert "$CA" -H "vmware-api-session-id: $TOKEN" \
     -X DELETE https://vcenter.example.local/api/session
 ```
 
-
-```text title="Expected output"
-Output varies by environment and build; see https://developer.broadcom.com/xapis/vsphere-automation-api/latest/api/appliance/health/system/get/ (health returns a single HealthLevel string) and https://developer.broadcom.com/xapis/vsphere-automation-api/latest/api/session/post/ (session token).
-```
-
+Official help: [vCenter API](https://developer.broadcom.com/xapis/vsphere-automation-api/latest/api/appliance/health/system/get/), [vCenter API](https://developer.broadcom.com/xapis/vsphere-automation-api/latest/api/session/post/). Health returns a single HealthLevel string session token.
 
 !!! warning "Common errors"
     | Error | Fix |

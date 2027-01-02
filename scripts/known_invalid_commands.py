@@ -4776,4 +4776,5 @@ RULES = [{'pattern': '\\bget tunnel (?:status|endpoints)\\b',
  {'scope': 'virtualization/vmware', 'pattern': '(?i)unmounting a VMFS datastore while .*causes immediate data corruption', 'wrong': '(?i)unmounting a VMFS datastore while .*causes immediate data corruption', 'right': 'ESXi refuses to unmount a datastore with registered machines', 'source': 'https://knowledge.broadcom.com/external/article/321318'},
  {'scope': 'virtualization/vmware', 'pattern': '(?i)rename or disable (this group|the automatic ESX Admins)|significant risk if the group exists in AD', 'wrong': '(?i)rename or disable (this group|the automatic ESX Admins)|significant risk if the group exists in AD', 'right': 'ESX Admins is also a risk if the group does not exist: an attacker can create it. Update to 8.0 U3 or change the three settings', 'source': 'https://knowledge.broadcom.com/external/article/369707'},
  # days xd1, 2027-01-01
+ # long lg3, 2027-01-01
 ]

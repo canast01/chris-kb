@@ -342,10 +342,7 @@ esxcli vsan health cluster list
 # All tests should be green
 ```
 
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-```
+Official help: [Broadcom, esxcli vsan](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html).
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -446,11 +443,6 @@ Cluster → Monitor → vSAN → Skyline Health
 # CLI equivalent
 esxcli vsan health cluster list
 # Expected: no output (all tests pass)
-```
-
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
 
 ### Storage Policy Compliance

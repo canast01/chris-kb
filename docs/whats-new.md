@@ -18,6 +18,11 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — NSX commands by place, and links instead of empty boxes
+
+- The [NSX commands](virtualization/vmware/products/nsx/operations/cli-reference.md) are now sorted by where you type them: Manager, edge node or ESXi host. Each part says what a healthy answer looks like. 680 lines became 290
+- **On about 115 pages:** about 400 black boxes only said *Output varies*. Now there is one short link to the official help, or nothing if the link is already on the page
+
 ### 2027-01-01 — The AWS study plan: one page for each day
 
 - The [Cloud Practitioner plan](certifications/aws/cloud-practitioner/index.md) was one page of 4,173 lines. Now each day has its own page

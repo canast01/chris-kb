@@ -55,9 +55,7 @@ cluster peer show -instance
 event log show -message-name snapmirror*
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html
-```
+Official help: [NetApp, snapmirror show](https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html).
 
 If the case is about active sync, include `snapmirror mediator show`. Include the snapshot
 lists for the affected volumes too.
@@ -69,9 +67,7 @@ system node autosupport invoke -node * -type all -message "SnapMirror case <case
 system node autosupport history show -node *
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-invoke.html
-```
+Official help: [NetApp, system node autosupport invoke](https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-invoke.html).
 
 Check that the history shows it was sent. Don't put private details in the message.
 Remove passwords, keys and other private details from any files you send, and upload them

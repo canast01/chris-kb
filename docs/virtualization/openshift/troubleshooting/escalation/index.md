@@ -83,9 +83,7 @@ oc get nodes -o wide
 oc get clusteroperators
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/getting-support
-```
+Official help: [Red Hat, getting support](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/getting-support).
 
 Then collect a [must-gather](../diagnostics/index.md#must-gather). If a command fails,
 include its exact error. Don't delay an urgent case while you wait for it to finish.
@@ -112,9 +110,7 @@ toolbox
 sos report -k crio.all=on -k crio.logs=on -k podman.all=on -k podman.logs=on
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/gathering-cluster-data
-```
+Official help: [Red Hat, gathering cluster data](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/gathering-cluster-data).
 
 Note the filename and checksum shown. Leave the session, then copy the exact file. Compare
 its checksum before you upload it:
@@ -123,10 +119,6 @@ its checksum before you upload it:
 umask 077
 oc debug node/<node> -- bash -c 'cat /host/var/tmp/<sos-file>' > <sos-file>
 echo "Result: $?"
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/gathering-cluster-data
 ```
 
 RHCOS is managed by OpenShift, so don't use `dnf` to install tools on the node.
@@ -172,9 +164,7 @@ oc get mcp
 oc get events -A --sort-by=.lastTimestamp
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
-```
+Official help: [Red Hat, openshift cli oc](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc).
 
 Compare these results with the last update, and include anything new. If a command fails,
 send its error and the time.

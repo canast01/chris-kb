@@ -76,9 +76,7 @@ oc get clusteroperators
 oc describe clusteroperator <name>
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/updating_clusters/understanding-openshift-updates-1
-```
+Official help: [Red Hat, understanding openshift updates 1](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/updating_clusters/understanding-openshift-updates-1).
 
 | Condition | What it means |
 |---|---|
@@ -99,9 +97,7 @@ oc adm top nodes
 oc get mcp -o custom-columns='NAME:.metadata.name,UPDATED:.status.conditions[?(@.type=="Updated")].status,UPDATING:.status.conditions[?(@.type=="Updating")].status,DEGRADED:.status.conditions[?(@.type=="Degraded")].status,PAUSED:.spec.paused'
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/nodes/working-with-nodes
-```
+Official help: [Red Hat, working with nodes](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/nodes/working-with-nodes).
 
 Check that every expected node is listed and `Ready`, with no memory, disk or process ID
 pressure. Every pool should be updated, not updating, not degraded and not paused.
@@ -114,9 +110,7 @@ oc get etcd -o=jsonpath='{range .items[0].status.conditions[?(@.type=="EtcdMembe
 oc -n openshift-etcd get pods -l k8s-app=etcd -o wide
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/etcd/backing-up-and-restoring-etcd-data
-```
+Official help: [Red Hat, backing up and restoring etcd data](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/etcd/backing-up-and-restoring-etcd-data).
 
 Make sure every expected control plane node has a healthy member. Don't remove a member or
 delete its pod to clear an error.
@@ -130,9 +124,7 @@ oc get pods -n openshift-dns -o wide
 oc get pods -n openshift-ingress -o wide
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting
-```
+Official help: [Red Hat, troubleshooting](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting).
 
 Also test DNS, a service and a route **from a real app's network**. Keep certificate checks
 on. Pods that are running don't prove that traffic is getting through.
@@ -146,9 +138,7 @@ oc get pvc -A
 oc get volumeattachments
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/storage/using-container-storage-interface-csi
-```
+Official help: [Red Hat, using container storage interface csi](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/storage/using-container-storage-interface-csi).
 
 Look into claims that stay `Pending` or are `Lost`. A claim can stay `Pending` until a pod
 needs it, if its storage class waits for a pod first. A `Bound` claim doesn't prove that
@@ -178,10 +168,6 @@ every member at once. See
 oc adm top nodes
 oc adm top pods -A
 oc describe node <node>
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/nodes/working-with-nodes
 ```
 
 If metrics are missing, check OpenShift's monitoring. Don't install another metrics

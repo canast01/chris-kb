@@ -118,11 +118,7 @@ nc -zv <new-vm-ip> 22
 terraform plan -var 'test=true' 2>&1 | grep -i "error\|warning\|failed\|timeout" || echo "Plan succeeded"
 ```
 
-
-```text title="Expected output"
-Output varies; see https://curl.se/docs/manpage.html (-w "%{http_code}")
-The status code depends on the endpoint and on authentication (an unauthenticated vCenter session call does not return 200); any HTTP code, rather than a timeout, shows the port is reachable.
-```
+Official help: [curl](https://curl.se/docs/manpage.html). -w "%{http_code}" an unauthenticated vCenter session call does not return 200.
 
 !!! warning "Common errors"
     | Error | Fix |

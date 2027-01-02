@@ -96,9 +96,7 @@ users connect to, and use your company's CA file:
 openssl s_client -connect <appliance-name>:5480 -servername <appliance-name> -CAfile <company-ca.pem> -verify_return_error </dev/null | openssl x509 -noout -subject -issuer -enddate
 ```
 
-```text title="Expected output"
-Output varies. See: https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/troubleshooting-vsphere-replication/generate-vsphere-replication-support-bundle.html
-```
+Official help: [Broadcom, generate vsphere replication support bundle](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/troubleshooting-vsphere-replication/generate-vsphere-replication-support-bundle.html).
 
 If it can't verify the certificate, don't ignore the error. This checks only **one**
 certificate. Check the other site and other components too.

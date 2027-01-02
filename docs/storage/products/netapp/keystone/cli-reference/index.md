@@ -72,9 +72,7 @@ else
 fi
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/keystone-staas/rest-api/get-customer-consumption.html
-```
+Official help: [NetApp Keystone, get customer consumption](https://docs.netapp.com/us-en/keystone-staas/rest-api/get-customer-consumption.html).
 
 Run it with `bash keystone_read.sh`, and enter an **access token** when asked. It isn't
 shown or saved in your command history. If you don't know your customer ID, press Enter to
@@ -111,9 +109,7 @@ volume show -fields size,used,available,percent-used,size-used-by-snapshots
 storage aggregate show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-show.html
-```
+Official help: [NetApp, volume show](https://docs.netapp.com/us-en/ontap-cli/volume-show.html).
 
 **These results aren't your bill.** A volume's space guarantee alone doesn't tell you how
 it's billed. Check **Usage type** in NetApp Console, and don't change a volume to try to

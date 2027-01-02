@@ -131,9 +131,7 @@ api \
 unset PW
 ```
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
+Official help: [NSX API reference](https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/).
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -205,9 +203,7 @@ get logging-servers
 set logging-server 10.0.0.100:514 proto udp level info
 ```
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
-```
+Official help: [all NSX commands](https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html).
 
 !!! warning "Common errors"
     | Error | Fix |

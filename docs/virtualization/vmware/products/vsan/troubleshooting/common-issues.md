@@ -51,9 +51,7 @@ esxcli vsan debug resync summary get
 # Wait until bytesToSync = 0
 ```
 
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-```
+Official help: [Broadcom, esxcli vsan](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html).
 
 !!! danger "Flowchart removed: don't use old copies"
     The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
@@ -69,19 +67,13 @@ esxcli vsan debug object list -u <object-uuid>
 esxcli vsan debug object list | grep -i absent
 ```
 
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-```
-
 ```powershell
 # vSAN network performance test (PowerCLI) — loss or low bandwidth indicates
 # network issues; check switch, NIC, or vDS configuration
 Test-VsanNetworkPerformance -Cluster <cluster>
 ```
 
-```text
-Output varies; see the cmdlet help in VMware.VimAutomation.Storage: https://www.powershellgallery.com/packages/VMware.VimAutomation.Storage/13.5.2.25952617
-```
+Official help: [PowerShell Gallery](https://www.powershellgallery.com/packages/VMware.VimAutomation.Storage/13.5.2.25952617).
 
 ```bash
 # Check object state
@@ -94,10 +86,6 @@ esxcli vsan cluster get | grep -i "member"
 esxcli vsan cluster unicastagent list
 ```
 
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-```
-
 ```bash
 # Check and remove throttle (if set too low)
 esxcli vsan resync throttle get
@@ -108,10 +96,6 @@ esxcli vsan storage list
 
 # Identify blocked components
 esxcli vsan debug object list | grep -i "stale\|absent"
-```
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
 
 !!! warning "Common errors"
@@ -133,10 +117,6 @@ esxcli software vib list | grep -i <controller-vendor>
 grep -i "scsi\|disk\|naa" /var/log/vmkernel.log | grep -i "error\|fail" | tail -30
 ```
 
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-```
-
 !!! danger "Flowchart removed: don't use old copies"
     The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
 
@@ -150,10 +130,6 @@ esxcli vsan debug vmdk list
 
 # Check vSAN network latency
 vmkping -I vmk2 -d -s 8972 <peer_vmk_ip>
-```
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
 
 ```bash
@@ -184,10 +160,6 @@ Get-HardDisk -VM * | Where-Object { $_.StorageFormat -eq "Thick" } |
 ```powershell
 # vSAN network performance test (PowerCLI) — packet loss to one or more hosts
 Test-VsanNetworkPerformance -Cluster <cluster>
-```
-
-```text
-Output varies; see the cmdlet help in VMware.VimAutomation.Storage: https://www.powershellgallery.com/packages/VMware.VimAutomation.Storage/13.5.2.25952617
 ```
 
 ```bash

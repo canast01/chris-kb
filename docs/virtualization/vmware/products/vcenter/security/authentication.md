@@ -116,10 +116,7 @@ shell.set --enabled true    # in the appliance shell, then type: shell
 # Log in with the generated temporary password and change it
 ```
 
-
-```text title="Expected output"
-Output varies by environment and build; see https://knowledge.broadcom.com/external/article/326186/resetting-forgotten-or-locked-vcenter-se.html (vdcadmintool shows a menu; option 3 prints a temporary password). In Enhanced Linked Mode the new password replicates to all linked vCenters.
-```
+Official help: [Broadcom KB 326186](https://knowledge.broadcom.com/external/article/326186/resetting-forgotten-or-locked-vcenter-se.html). Vdcadmintool shows a menu; option 3 prints a temporary password. In Enhanced Linked Mode the new password replicates to all linked vCenters.
 
 ### Unlock an AD Account (from vCenter)
 
@@ -135,9 +132,7 @@ AD account lockouts caused by vCenter (e.g. cached wrong password in identity so
    service-control --stop vmware-stsd && service-control --start vmware-stsd
    ```
 
-   ```text title="Expected output"
-   Output varies by environment and build; see https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html
-   ```
+   Official help: [Broadcom KB 344633](https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html).
 
 ---
 

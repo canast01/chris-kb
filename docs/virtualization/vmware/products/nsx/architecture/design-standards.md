@@ -211,9 +211,7 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/cluster?action=backup_to_remote"
 ```
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
+Official help: [NSX API reference](https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/).
 
 !!! warning "Common errors"
     | Error | Fix |

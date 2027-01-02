@@ -139,11 +139,7 @@ storage aggregate modify -aggregate <aggr_name> -encrypt-with-aggr-key true
 storage aggregate show -aggregate <aggr_name> -fields encrypt-with-aggr-key
 ```
 
-
-```text title="Expected output"
-Output varies; see the vendor procedure:
-https://docs.netapp.com/us-en/ontap/encryption-at-rest/enable-aggregate-level-encryption-nve-license-task.html
-```
+Official help: [NetApp, enable aggregate level encryption nve license](https://docs.netapp.com/us-en/ontap/encryption-at-rest/enable-aggregate-level-encryption-nve-license-task.html).
 
 ### NAE vs NVE Decision
 
@@ -278,14 +274,7 @@ security key-manager external show
 security key-manager external show-status
 ```
 
-
-```text title="Expected output"
-Output varies; see
-https://docs.netapp.com/us-en/ontap-cli/security-key-manager-key-query.html
-https://docs.netapp.com/us-en/ontap-cli/security-key-manager-keystore-show.html
-https://docs.netapp.com/us-en/ontap-cli/security-key-manager-onboard-show-backup.html
-https://docs.netapp.com/us-en/ontap-cli/security-key-manager-external-show-status.html
-```
+Official help: [NetApp, security key manager key query](https://docs.netapp.com/us-en/ontap-cli/security-key-manager-key-query.html), [NetApp, security key manager keystore show](https://docs.netapp.com/us-en/ontap-cli/security-key-manager-keystore-show.html), [NetApp, security key manager onboard show backup](https://docs.netapp.com/us-en/ontap-cli/security-key-manager-onboard-show-backup.html), [NetApp, security key manager external show status](https://docs.netapp.com/us-en/ontap-cli/security-key-manager-external-show-status.html).
 
 !!! warning "Common errors"
     | Error | Fix |

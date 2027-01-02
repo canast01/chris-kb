@@ -174,11 +174,7 @@ esxcli hardware memory get
 # In esxtop: sort by MCTLSZ descending (key: shift+S → column name)
 ```
 
-
-```text title="Expected output"
-Output varies by host and release. See the ESXCLI reference:
-https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_hardware.html
-```
+Official help: [Broadcom, esxcli hardware](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_hardware.html).
 
 Options:
 - Migrate VMs off the host with DRS
@@ -257,11 +253,7 @@ esxcli storage filesystem list | grep -v "^Name"
 esxcli storage filesystem mount -u <volume-uuid>
 ```
 
-
-```text title="Expected output"
-Output varies by host (one row per mounted/unmounted volume; mount returns no output on success). See the ESXCLI reference:
-https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_storage.html
-```
+Official help: [Broadcom, esxcli storage](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_storage.html). One row per mounted/unmounted volume; mount returns no output on success.
 
 !!! warning "Common errors"
     | Error | Fix |

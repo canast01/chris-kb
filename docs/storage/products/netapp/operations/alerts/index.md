@@ -47,9 +47,7 @@ event notification create -filter-name important-events -destinations storage-te
 event notification show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/error-messages/configure-ems-events-send-email-task.html
-```
+Official help: [NetApp, configure ems events send email](https://docs.netapp.com/us-en/ontap/error-messages/configure-ems-events-send-email-task.html).
 
 Send it to a **shared mailbox**, not to one person. For a log server, use `-syslog` with its address in place of `-email`.
 
@@ -63,9 +61,7 @@ system snmp traphost show
 system snmp community show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/networking/commands_for_managing_snmp.html
-```
+Official help: [NetApp, commands for managing snmp](https://docs.netapp.com/us-en/ontap/networking/commands_for_managing_snmp.html).
 
 Use **SNMP version 3**, with a password and encryption. Versions 1 and 2c send everything as plain text. See [Hardening](../../ontap/security/hardening.md).
 
@@ -76,9 +72,7 @@ system node autosupport show -fields state,support,transport,last-subject,last-t
 system node autosupport history show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-show.html
-```
+Official help: [NetApp, system node autosupport show](https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-show.html).
 
 You want `state` and `support` to be `enable`, `transport` to be `https`, and a recent time.
 
@@ -88,9 +82,7 @@ You want `state` and `support` to be `enable`, `transport` to be `https`, and a 
 system node autosupport invoke -node * -type all -message MAINT=4h
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/system-admin/autosupport-case-suppression-maintenance.html
-```
+Official help: [NetApp, autosupport case suppression maintenance](https://docs.netapp.com/us-en/ontap/system-admin/autosupport-case-suppression-maintenance.html).
 
 Give a realistic time. While it runs, **you must watch the cluster yourself**.
 
@@ -102,9 +94,7 @@ system node autosupport invoke -node * -type test -message "Alert test"
 event log show -severity EMERGENCY|ALERT|ERROR -time >7d
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/event-notification-destination-show.html
-```
+Official help: [NetApp, event notification destination show](https://docs.netapp.com/us-en/ontap-cli/event-notification-destination-show.html).
 
 The AutoSupport test checks only the way to NetApp, **not your own mail or log server**. NetApp's command reference has no test for those. So compare the event log with the mailbox: is there a mail for each important event? Also check that the mail server accepts mail from this cluster.
 
@@ -134,9 +124,7 @@ system health alert show -instance
 system health alert modify -node node1 -monitor node-connect -alert-id DualPathToDiskShelf_Alert -alerting-resource "50:05:0c:c1:02:00:0f:02" -acknowledge true
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-health-alert-show.html
-```
+Official help: [NetApp, system health alert show](https://docs.netapp.com/us-en/ontap-cli/system-health-alert-show.html).
 
 `-acknowledge` means that somebody is working on it. **It doesn't fix anything.** Most alerts go away by themselves after the repair. Don't use `delete` or `-suppress` to make the screen look clean: you may hide the next fault.
 

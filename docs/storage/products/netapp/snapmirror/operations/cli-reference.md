@@ -54,9 +54,7 @@ snapmirror show -fields last-transfer-error,last-transfer-end-timestamp
 snapmirror show-history
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html
-```
+Official help: [NetApp, snapmirror show](https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html).
 
 ### Create and Initialize
 

@@ -114,9 +114,7 @@ set logging-server 10.0.0.100:6514 proto tls level info serverca <siem-ca-file>
 get logging-servers
 ```
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
-```
+Official help: [all NSX commands](https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html).
 
 !!! warning "Common errors"
     | Error | Fix |

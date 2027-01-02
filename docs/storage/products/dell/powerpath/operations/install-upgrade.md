@@ -71,9 +71,7 @@ powermt version
 rpm -Uvh <package-file>.rpm
 ```
 
-```text title="Expected output"
-Output varies by version. Follow any message about a restart.
-```
+Follow any message about a restart.
 
 Then follow Dell's guide to start PowerPath. If your own settings are missing, load them with `powermt load`.
 

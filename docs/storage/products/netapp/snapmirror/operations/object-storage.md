@@ -106,9 +106,7 @@ Source: [SnapMirror S3](https://docs.netapp.com/us-en/ontap/s3-snapmirror/index.
     snapmirror show -policy-type continuous -fields status
     ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/s3-snapmirror/create-remote-mirror-new-bucket-task.html
-```
+Official help: [NetApp, create remote mirror new bucket](https://docs.netapp.com/us-en/ontap/s3-snapmirror/create-remote-mirror-new-bucket-task.html).
 
 Source: [Copy to another cluster](https://docs.netapp.com/us-en/ontap/s3-snapmirror/create-remote-mirror-new-bucket-task.html), [Copy to the cloud](https://docs.netapp.com/us-en/ontap/s3-snapmirror/create-cloud-backup-existing-bucket-task.html)
 
@@ -123,9 +121,7 @@ snapmirror failover start -destination-path svm1_dr:/bucket/<bucket_name>
 snapmirror show -fields status
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/s3-snapmirror/takeover-remote-destination-task.html
-```
+Official help: [NetApp, takeover remote destination](https://docs.netapp.com/us-en/ontap/s3-snapmirror/takeover-remote-destination-task.html).
 
 - The copy becomes writable, and the source becomes read-only
 - When the source is back, both are brought together **by themselves**. You don't need a resync

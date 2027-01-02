@@ -75,9 +75,7 @@ oc get mcp -o custom-columns='NAME:.metadata.name,UPDATED:.status.conditions[?(@
 oc get nodes
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_configuration/machine-config-index
-```
+Official help: [Red Hat, machine config index](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_configuration/machine-config-index).
 
 Choose a setting from [Red Hat's machine config guide](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_configuration/machine-configs-configure).
 Don't turn on IP forwarding or copy kernel settings from another cluster.
@@ -95,18 +93,12 @@ oc get complianceremediations -n openshift-compliance
 oc get complianceremediation <name> -n openshift-compliance -o yaml
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/compliance-operator
-```
+Official help: [Red Hat, compliance operator](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/compliance-operator).
 
 After testing and approval, apply **one** fix:
 
 ```bash
 oc -n openshift-compliance patch complianceremediations/<name> --patch '{"spec":{"apply":true}}' --type=merge
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/compliance-operator
 ```
 
 Wait for the pool to finish, test your apps, then **scan again**. To reduce reboots, you can
@@ -131,9 +123,7 @@ oc label namespace <project> pod-security.kubernetes.io/enforce=restricted --ove
 oc label namespace <project> pod-security.kubernetes.io/enforce=restricted --overwrite
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/understanding-and-managing-pod-security-admission
-```
+Official help: [Red Hat, understanding and managing pod security admission](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/understanding-and-managing-pod-security-admission).
 
 The new label applies when pods are created, so a pod that's already running may fail to
 start **the next time it's replaced**. Redeploy the app in a test project first. Don't
@@ -207,9 +197,7 @@ oc describe networkpolicy -n <project>
 oc apply -f deny.yaml -n <project>
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/network_security/network-policy
-```
+Official help: [Red Hat, network policy](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/network_security/network-policy).
 
 The first check should list `openshift-ingress`. If it doesn't, stop and find out why.
 Once any policy selects the pods, **other incoming traffic is already blocked**, even
@@ -249,9 +237,7 @@ oc adm node-logs --role=master --path=kube-apiserver/
 oc adm node-logs <node> --path=kube-apiserver/audit.log | jq 'select(.user.username == "<username>")'
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/audit-log-view
-```
+Official help: [Red Hat, audit log view](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/audit-log-view).
 
 Other logs are in `openshift-apiserver/`, `oauth-apiserver/` and `oauth-server/`. To change
 the profile, see [audit log policy](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/audit-log-policy-config).

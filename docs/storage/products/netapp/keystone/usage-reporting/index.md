@@ -48,9 +48,7 @@ sudo journalctl -u ks-health --since "1 hour ago"
 sudo journalctl -u ks-autoupdate --since "1 day ago"
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html
-```
+Official help: [NetApp Keystone, monitor health](https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html).
 
 | Result | Meaning |
 |---|---|
@@ -106,9 +104,7 @@ costs. Find out who needs them first. Sources:
 volume show -fields size,used,percent-used,size-used-by-snapshots
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-show.html
-```
+Official help: [NetApp, volume show](https://docs.netapp.com/us-en/ontap-cli/volume-show.html).
 
 ONTAP's command line doesn't have Linux tools such as `sort` and `grep`. Copy the output
 to another tool to sort it. **This output isn't your Keystone bill**: subscriptions can be

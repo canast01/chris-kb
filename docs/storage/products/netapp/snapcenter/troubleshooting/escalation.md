@@ -64,9 +64,7 @@ event log show -severity ALERT -time >24h
 event log show -severity ERROR -time >24h
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/event-log-show.html
-```
+Official help: [NetApp, event log show](https://docs.netapp.com/us-en/ontap-cli/event-log-show.html).
 
 Remove passwords, keys and other private details from the files. Upload them only to the
 location NetApp gives you for the case.

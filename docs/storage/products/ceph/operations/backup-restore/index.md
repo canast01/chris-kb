@@ -104,10 +104,7 @@ rbd import /mnt/backup/image.img <pool>/<new-image>
 rbd import-diff /mnt/backup/diff.img <pool>/<image>
 ```
 
-
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/rbd/
-```
+Official help: [Ceph, rbd](https://docs.ceph.com/en/latest/rbd/).
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -181,11 +178,6 @@ rbd mirror image status rbd/my-volume
 #   rbd mirror image promote rbd/my-volume      # on the DR site
 # If the primary site is down, make sure it can't be used before forcing a promotion.
 # Forcing it causes split-brain. A resync replaces the out-of-date copy, so choose carefully.
-```
-
-
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/rbd/
 ```
 
 ## Cluster Configuration Backup

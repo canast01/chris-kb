@@ -55,9 +55,7 @@ ESXi --> Admin: Shell session opened
 esxcli system account list
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
+**No output, or an error?** Then this check hasn't passed.
 
 ---
 
@@ -241,12 +239,7 @@ grep -v "^#" /var/log/shell.log | tail -50
 grep "dcui\|DCUI\|login" /var/log/vobd.log | tail -20
 ```
 
-
-```text title="Expected output"
-Output varies by host (log contents). See the ESXi log file locations in the vSphere
-Monitoring and Performance / vSphere Security documentation:
-https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security-8-0.html
-```
+Official help: [Broadcom, vsphere security 8 0](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security-8-0.html).
 
 ### Verify Logs Are Forwarding
 

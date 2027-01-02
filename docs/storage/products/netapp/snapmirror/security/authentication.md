@@ -34,9 +34,7 @@ cluster peer health show
 cluster peer show -fields auth-status-operational,encryption-protocol
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/cluster-peer-show.html
-```
+Official help: [NetApp, cluster peer show](https://docs.netapp.com/us-en/ontap-cli/cluster-peer-show.html).
 
 Before you delete a peer, make sure nothing uses it.
 
@@ -65,9 +63,7 @@ snapmirror mediator add -peer-cluster <peer-cluster> -mediator-address <mediator
 snapmirror mediator show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-mediator-add.html
-```
+Official help: [NetApp, snapmirror mediator add](https://docs.netapp.com/us-en/ontap-cli/snapmirror-mediator-add.html).
 
 The default port is **TCP 31784**. Don't remove the Mediator unless NetApp's steps for
 your version tell you to.

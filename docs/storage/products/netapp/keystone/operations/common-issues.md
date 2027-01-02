@@ -33,9 +33,7 @@ sudo journalctl -u ks-health --since "1 hour ago"
 sudo journalctl -u ks-autoupdate --since "1 day ago"
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html
-```
+Official help: [NetApp Keystone, monitor health](https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html).
 
 | Result | Meaning |
 |---|---|
@@ -61,9 +59,7 @@ Output varies. See: https://docs.netapp.com/us-en/keystone-staas/installation/mo
 volume show -fields size,used,percent-used,size-used-by-snapshots
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-show.html
-```
+Official help: [NetApp, volume show](https://docs.netapp.com/us-en/ontap-cli/volume-show.html).
 
 Check for new volumes, clones, replicas, large data loads or extra snapshots. Find the
 owner, and **don't delete anything just to reduce the bill**. See

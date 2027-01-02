@@ -93,9 +93,8 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/trust-management/principal-identities/<pi-id>"
 ```
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
+Official help: [NSX API reference](https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/).
+
 ```powershell
 # PowerCLI — cross-check NSX role bindings against AD group membership
 # (runs from a machine with AD RSAT tools and NSX API access)

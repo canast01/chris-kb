@@ -60,10 +60,7 @@ esxcli network nic stats get -n vmnic2 | grep -E "Errors|Dropped"
 echo "=== Done ==="
 ```
 
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-```
+Official help: [Broadcom, esxcli vsan](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html).
 
 **What to look for:**
 
@@ -126,11 +123,6 @@ esxcli vsan debug object list | grep -i "absent"
 
 # Resync detail — which objects are currently rebuilding
 esxcli vsan debug resync list
-```
-
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
 
 **Object states:**

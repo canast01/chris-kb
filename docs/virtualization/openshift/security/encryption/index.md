@@ -68,9 +68,7 @@ oc get kubeapiserver -o=jsonpath='{range .items[0].status.conditions[?(@.type=="
 oc get authentication.operator.openshift.io -o=jsonpath='{range .items[0].status.conditions[?(@.type=="Encrypted")]}{.reason}{"\n"}{.message}{"\n"}{end}'
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/etcd/etcd-encrypt
-```
+Official help: [Red Hat, etcd encrypt](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/etcd/etcd-encrypt).
 
 No output isn't proof that it finished. Then take a new
 [etcd backup](../../operations/backup-restore/index.md#etcd-backup-procedure). Its
@@ -102,9 +100,7 @@ oc patch ingresscontroller.operator default -n openshift-ingress-operator --type
 oc get clusteroperators ingress
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/configuring-certificates
-```
+Official help: [Red Hat, configuring certificates](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/configuring-certificates).
 
 Don't edit or delete the keys in `router-certs-default` to force a new certificate. To
 renew your own certificate, replace the contents of **your** secret and keep its name. The
@@ -112,10 +108,6 @@ router loads the new certificate without a rollout:
 
 ```bash
 oc create secret tls <secret> --cert=<new-chain.crt> --key=<new-private.key> -n openshift-ingress --dry-run=client -o yaml | oc replace -f -
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/configuring-certificates
 ```
 
 Check the new expiry date and test several routes.
@@ -141,10 +133,6 @@ oc edit apiserver cluster
 oc get clusteroperators kube-apiserver
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/configuring-certificates
-```
-
 If a renewed certificate comes from a different root CA, some apps may reject it until they
 trust the new one. Make sure clients trust that CA **before** you switch.
 
@@ -163,10 +151,6 @@ oc patch proxy/cluster --type=merge --patch='{"spec":{"trustedCA":{"name":"custo
 # Watch the nodes and operators
 oc get nodes
 oc get clusteroperators
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/configuring-certificates
 ```
 
 ## Secret Management

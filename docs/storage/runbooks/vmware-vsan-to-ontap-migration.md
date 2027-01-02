@@ -281,10 +281,6 @@ This command only lists snapshots:
 snapshot show -vserver svm_vmware -volume vol_nfs_ds01
 ```
 
-```text title="Expected output"
-Output varies by system.
-```
-
 ---
 
 ## See Also

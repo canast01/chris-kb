@@ -51,9 +51,7 @@ ceph osd tree
 ceph health detail
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/cephadm/services/osd/
-```
+Official help: [Ceph, osd](https://docs.ceph.com/en/latest/cephadm/services/osd/).
 
 ## Replace a Failed OSD
 
@@ -73,10 +71,6 @@ Before you start, check that the other OSDs have enough space for the data that 
 ceph health detail
 ceph orch osd rm <osd-id> --replace
 ceph orch osd rm status
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/cephadm/services/osd/
 ```
 
 4. Wait for the removal to finish. Ceph moves the data, then checks that the OSD is safe to destroy. If it stays in the queue, **find out why, and don't force it**. To cancel a removal that hasn't finished, use `ceph orch osd rm stop <osd-id>`.
@@ -103,9 +97,7 @@ ceph orch osd rm status
 ceph orch ps <hostname>
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/cephadm/host-management/
-```
+Official help: [Ceph, host management](https://docs.ceph.com/en/latest/cephadm/host-management/).
 
 Wait until every OSD has been removed and `ceph orch ps` shows **no daemons** on the host. Then run `ceph orch host rm <hostname>`. If the host is offline and can't be recovered, follow the [offline host steps](https://docs.ceph.com/en/latest/cephadm/host-management/) carefully, because they can cause data loss.
 
@@ -131,10 +123,8 @@ ceph osd test-reweight-by-utilization 115   # preview only: run this first
 ceph osd df tree | sort -k8 -rn
 ```
 
+Official help: [Ceph, control](https://docs.ceph.com/en/latest/rados/operations/control/).
 
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/rados/operations/control/
-```
 ## Manage Scrub Operations
 
 ```bash
@@ -165,11 +155,6 @@ ceph osd pool set <pool> noscrub 1
 ceph osd pool set <pool> nodeep-scrub 1
 ```
 
-
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/rados/operations/control/
-```
-
 ## Repair an Inconsistent PG
 
 !!! danger "Find out what's wrong before you repair it"
@@ -181,9 +166,7 @@ ceph health detail
 rados list-inconsistent-obj <pgid> --format=json-pretty
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/
-```
+Official help: [Ceph, troubleshooting pg](https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/).
 
 - **Read errors on one OSD with a failing disk:** you don't need `pg repair`. Replace the OSD, then run a deep scrub of the PG.
 - **Copies that don't match, with no errors:** stop and get help to find out which copy is right.

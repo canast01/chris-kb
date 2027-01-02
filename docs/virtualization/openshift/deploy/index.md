@@ -128,9 +128,7 @@ mkdir <installation_directory>
 ./openshift-install create cluster --dir <installation_directory> --log-level=info
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_vmware_vsphere/installer-provisioned-infrastructure
-```
+Official help: [Red Hat, installer provisioned infrastructure](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_vmware_vsphere/installer-provisioned-infrastructure).
 
 You can run `create cluster` only once for each installation. Keep the folder, because you
 need it to manage or remove the cluster. If the installation fails, **save the logs and
@@ -160,9 +158,7 @@ before you plan any.
 sha512sum <installation_directory>/*.ign
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure
-```
+Official help: [Red Hat, user provisioned infrastructure](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure).
 
 `mastersSchedulable` should be `false`, unless you're installing a three-node cluster. Use
 the Ignition files **within 12 hours**, and never reuse this folder for another cluster.
@@ -194,10 +190,6 @@ Ignition file. `--ignition-hash` is required when you use HTTP:
 sudo coreos-installer install --ignition-url=https://<server>/<node-type>.ign <device> --ignition-hash=sha512-<digest>
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure
-```
-
 If the HTTPS server uses your company's CA, add it to the live system first. Don't turn
 off certificate checks.
 
@@ -205,10 +197,6 @@ off certificate checks.
 
 ```bash
 ./openshift-install --dir <installation_directory> wait-for bootstrap-complete --log-level=info
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure
 ```
 
 When this succeeds, **remove the bootstrap machine from the load balancer**. Then check
@@ -224,10 +212,6 @@ oc get clusteroperators
 
 # When the operators are ready
 ./openshift-install --dir <installation_directory> wait-for install-complete
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure
 ```
 
 Don't power the cluster off in the first 24 hours, before its certificates rotate.
@@ -263,9 +247,7 @@ oc mirror -c imageset-config.yaml --workspace file://<full-path> docker://<regis
 ls <full-path>/working-dir/cluster-resources
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/disconnected_environments/about-installing-oc-mirror-v2
-```
+Official help: [Red Hat, about installing oc mirror v2](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/disconnected_environments/about-installing-oc-mirror-v2).
 
 If it can't, use Red Hat's mirror-to-disk and disk-to-mirror steps. To use this mirror for
 a **new** installation, follow the settings in your install guide first. On an existing
@@ -282,10 +264,6 @@ oc apply -f <full-path>/working-dir/cluster-resources/signature-configmap.json
 oc get imagedigestmirrorset
 oc get imagetagmirrorset
 oc get mcp
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/disconnected_environments/about-installing-oc-mirror-v2
 ```
 
 `ImageContentSourcePolicy` (ICSP) is **deprecated, but still supported**. Don't delete
@@ -318,9 +296,7 @@ oc get clusteroperators
 oc get mcp
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/validation_and_troubleshooting/validating-an-installation
-```
+Official help: [Red Hat, validating an installation](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/validation_and_troubleshooting/validating-an-installation).
 
 All of these must work and list everything you expect. An empty or failed result **isn't a
 pass**.

@@ -53,9 +53,7 @@ oc project <project>
 oc projects
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
-```
+Official help: [Red Hat, openshift cli oc](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc).
 
 ## Resource Management
 
@@ -74,10 +72,6 @@ oc apply -f manifest.yaml --dry-run=server
 oc apply -f manifest.yaml
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
-```
-
 `oc get all` **doesn't list every type of object**, so don't use it for backups. Don't
 force-delete a pod that uses storage, because it might still be running.
 
@@ -87,10 +81,6 @@ force-delete a pod that uses storage, because it might still be running.
 oc get pods -n <project> -w
 oc get nodes -w
 oc get clusteroperators -w
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
 ```
 
 ## Patching Resources
@@ -105,10 +95,6 @@ oc patch deployment/<name> -n <project> --type=merge -p '{"spec":{"replicas":3}}
 oc patch deployment/<name> -n <project> --type=merge -p '{"spec":{"replicas":3}}'
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
-```
-
 A JSON merge patch **replaces whole lists**. Don't patch an object's status to hide an
 error. To stop new pods being scheduled on a node, use `oc adm cordon`.
 
@@ -118,10 +104,6 @@ error. To stop new pods being scheduled on a node, use `oc adm cordon`.
 oc get pod <pod> -n <project> -o yaml
 oc get node <node> -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}{"\n"}'
 oc get pods -A -o custom-columns='NS:.metadata.namespace,NAME:.metadata.name,NODE:.spec.nodeName'
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
 ```
 
 YAML output can include private data, so check it before you share it. Use names in JSON
@@ -142,10 +124,6 @@ oc label node <node> <key>=<value>
 oc label node <node> <key>-
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
-```
-
 ## Logs
 
 ```bash
@@ -156,9 +134,7 @@ oc adm node-logs <node> -u crio
 oc adm node-logs --role=master --path=kube-apiserver/
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting
-```
+Official help: [Red Hat, troubleshooting](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting).
 
 ## Exec and Remote Shell
 
@@ -170,10 +146,6 @@ oc exec -it <pod> -n <project> -c <container> -- sh
 
 # This gives you root access to the node. Make changes through OpenShift instead
 oc debug node/<node>
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
 ```
 
 ## Administrative Commands
@@ -192,10 +164,6 @@ oc adm inspect clusteroperator/<name> --dest-dir=./inspect
 oc adm inspect ns/<project> --dest-dir=./inspect
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
-```
-
 **Don't assume this output is safe to share.** Check it for private data first. If a
 collection fails, the results may be incomplete.
 
@@ -209,10 +177,6 @@ This one only lists certificate requests. It doesn't hide errors or approve anyt
 
 ```bash
 alias oc-csr='oc get csr'
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
 ```
 
 Don't use an alias with `grep` as a health check, because a failed command can look like

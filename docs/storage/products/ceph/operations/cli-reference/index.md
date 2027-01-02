@@ -86,10 +86,7 @@ ceph config show osd.0
 ceph tell osd.0 config show
 ```
 
-
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
-```
+Official help: [Ceph, ceph](https://docs.ceph.com/en/latest/man/8/ceph/).
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -114,11 +111,6 @@ ceph osd pool set rbd pgp_num 256
 # Quotas
 ceph osd pool set-quota rbd max_objects 10000
 ceph osd pool set-quota rbd max_bytes 10737418240    # 10 GiB
-```
-
-
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
 ```
 
 !!! warning "Common errors"
@@ -148,11 +140,6 @@ ceph osd unset nodeep-scrub
 ceph osd pool autoscale-status
 ```
 
-
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
-```
-
 ## rados (Object-Level)
 
 ```bash
@@ -166,11 +153,6 @@ rados bench -p <pool> 30 write --no-cleanup          # write benchmark for 30 se
 rados bench -p <pool> 30 seq                         # sequential read benchmark
 rados bench -p <pool> 30 rand                        # random read benchmark
 rados cleanup -p <pool>                              # remove bench objects after testing
-```
-
-
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
 ```
 
 !!! warning "Common errors"
@@ -210,11 +192,6 @@ rbd unmap /dev/rbd0
 rbd showmapped
 ```
 
-
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
@@ -233,9 +210,7 @@ radosgw-admin bucket list --uid=<user>
 radosgw-admin bucket stats --bucket=<name>
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
+**No output, or an error?** Then this check hasn't passed.
 
 !!! danger "bucket rm --purge-objects deletes all objects — irreversible"
     `radosgw-admin bucket rm --purge-objects` permanently deletes every object in the bucket before removing it. There is no recycle bin or soft-delete. Confirm the bucket name and ensure no application is actively writing to it. Verify an offsite backup or snapshot exists before running.
@@ -272,10 +247,7 @@ ceph crash archive <crash-id>                        # mark crash as acknowledge
 ceph crash archive-all                               # clear all crash alerts
 ```
 
-
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/cephadm/upgrade/
-```
+Official help: [Ceph, upgrade](https://docs.ceph.com/en/latest/cephadm/upgrade/).
 
 !!! warning "Common errors"
     | Error | Fix |

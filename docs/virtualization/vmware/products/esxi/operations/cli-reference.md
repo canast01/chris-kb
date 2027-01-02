@@ -27,11 +27,7 @@ vim-cmd hostsvc/maintenance_mode_enter
 vim-cmd hostsvc/maintenance_mode_exit
 ```
 
-
-```text title="Expected output"
-Output varies by host and release. See the ESXCLI reference:
-https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_system.html
-```
+Official help: [Broadcom, esxcli system](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_system.html).
 
 ## Before you begin
 
@@ -131,11 +127,8 @@ esxcfg-scsidevs -l
 esxcfg-scsidevs -m
 ```
 
+Official help: [Broadcom, esxcli storage](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_storage.html).
 
-```text title="Expected output"
-Output varies by host and release. See the ESXCLI reference:
-https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_storage.html
-```
 ## Datastores & VMDK
 
 ```bash
@@ -299,11 +292,7 @@ esxcli vsan datastore list
 esxcli vsan trace get
 ```
 
-
-```text title="Expected output"
-Output varies by host and release. See the ESXCLI reference:
-https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-```
+Official help: [Broadcom, esxcli vsan](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html).
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -342,11 +331,7 @@ esxcli network nic stats get -n vmnic0 | grep -i drop
 # CPU ready: use esxtop (CPU view); ESXCLI has no 'sched group' command
 ```
 
-
-```text title="Expected output"
-Output varies by host and release. See the ESXCLI reference:
-https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_network.html
-```
+Official help: [Broadcom, esxcli network](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_network.html).
 
 ## Logs
 
@@ -418,11 +403,7 @@ esxcli hardware ipmi sel list
 esxcli hardware ipmi sdr list
 ```
 
-
-```text title="Expected output"
-Output varies by host and release. See the ESXCLI reference:
-https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_hardware.html
-```
+Official help: [Broadcom, esxcli hardware](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_hardware.html).
 
 ## Firewall & NTP
 

@@ -154,9 +154,7 @@ Get-VsanClusterConfiguration -Cluster $cluster[0] -Server $conn | Format-List *
 Get-Help Start-VsanEncryptionConfiguration -Full
 ```
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
+**No output, or an error?** Then this check hasn't passed.
 
 **Before any rekey:**
 

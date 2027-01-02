@@ -53,9 +53,7 @@ oc get clusteroperators storage cloud-controller-manager
 oc get storageclass
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_vmware_vsphere/preparing-to-install-on-vsphere
-```
+Official help: [Red Hat, preparing to install on vsphere](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_vmware_vsphere/preparing-to-install-on-vsphere).
 
 ### Failure domains
 
@@ -86,9 +84,7 @@ oc get clusteroperators image-registry
 oc get pvc -n openshift-image-registry
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/registry/setting-up-and-configuring-the-registry
-```
+Official help: [Red Hat, setting up and configuring the registry](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/registry/setting-up-and-configuring-the-registry).
 
 - On bare metal, the registry starts as `Removed`. Set up storage when you switch it to
   `Managed`. Allow at least **100 Gi**
@@ -137,9 +133,7 @@ oc get cephcluster -n openshift-storage
 oc get pvc -A
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
-```
+Official help: [Red Hat, openshift cli oc](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc).
 
 If the first two commands fail, ODF might not be installed, or you might not have access.
 

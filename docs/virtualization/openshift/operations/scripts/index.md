@@ -246,9 +246,7 @@ This lists pods with their restart counts, but doesn't restart anything:
 oc get pods -A -o custom-columns='NAMESPACE:.metadata.namespace,POD:.metadata.name,RESTARTS:.status.containerStatuses[*].restartCount'
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
-```
+Official help: [Red Hat, openshift cli oc](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc).
 
 A high number may be old. Check the pod's events and recent logs before you act.
 

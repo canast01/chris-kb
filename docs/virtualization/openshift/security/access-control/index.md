@@ -66,9 +66,7 @@ oc adm policy remove-role-from-user view <username> -n <project>
 oc adm policy who-can get secrets -n <project>
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/using-rbac
-```
+Official help: [Red Hat, using rbac](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/using-rbac).
 
 `add-cluster-role-to-user` gives access across **all projects**. Only use it with
 `cluster-admin` for approved administrators.
@@ -81,9 +79,7 @@ oc create rolebinding read-pods --role=pod-reader --user=<username> -n <project>
 oc describe rolebinding read-pods -n <project>
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
-```
+Official help: [Red Hat, openshift cli oc](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc).
 
 ## Security Context Constraints (SCC)
 
@@ -113,9 +109,7 @@ oc get pod <pod> -n <project> -o jsonpath='{.metadata.annotations.openshift\.io/
 oc policy scc-subject-review -f pod.yaml -n <project>
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/managing-pod-security-policies
-```
+Official help: [Red Hat, managing pod security policies](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/managing-pod-security-policies).
 
 If a workload really needs another SCC, use an RBAC role so the access applies only to that
 project. Assigning a user, group or service account **directly** to an SCC works across
@@ -125,10 +119,6 @@ the cluster.
 # After security approval. Use a separate service account
 oc create role use-<scc> --verb=use --resource=scc --resource-name=<scc> -n <project>
 oc create rolebinding use-<scc> --role=use-<scc> --serviceaccount=<project>:<service-account> -n <project>
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/managing-pod-security-policies
 ```
 
 To make sure a workload uses a certain SCC, set `openshift.io/required-scc` in its **pod
@@ -143,9 +133,7 @@ oc create serviceaccount <service-account> -n <project>
 oc adm policy add-role-to-user view -z <service-account> -n <project>
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/using-service-accounts
-```
+Official help: [Red Hat, using service accounts](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/using-service-accounts).
 
 See [Token Management](../authentication/index.md#token-management) for tokens.
 
@@ -170,9 +158,7 @@ oc create -f template.yaml -n openshift-config
 oc edit project.config.openshift.io/cluster
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/building_applications/projects
-```
+Official help: [Red Hat, projects](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/building_applications/projects).
 
 Create a test project. Check its access, network, quotas and limits, because they affect
 **every new project**. A policy that blocks all outgoing traffic also blocks DNS and any
@@ -189,10 +175,6 @@ oc adm policy remove-cluster-role-from-group self-provisioner system:authenticat
 oc patch clusterrolebinding.rbac self-provisioners -p '{"metadata":{"annotations":{"rbac.authorization.kubernetes.io/autoupdate":"false"}}}'
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/building_applications/projects
-```
-
 Then test it with a normal account. See Red Hat's steps if that group is the binding's
 only member.
 
@@ -207,10 +189,6 @@ oc get clusterrolebindings -o wide
 oc get rolebindings -n <project> -o wide
 oc auth can-i --list --as=<username> -n <project>
 oc adm policy who-can use scc/privileged
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/using-rbac
 ```
 
 `--as` checks access as another user, so you need permission to impersonate them. It might

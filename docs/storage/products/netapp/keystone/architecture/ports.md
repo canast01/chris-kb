@@ -84,9 +84,7 @@ Open only the ports for the protocols you use:
 curl -sS -o /dev/null -w '%{http_code}\n' --max-time 20 https://keystone.netapp.com/
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/keystone-staas/installation/vapp-prereqs.html
-```
+Official help: [NetApp Keystone, vapp prereqs](https://docs.netapp.com/us-en/keystone-staas/installation/vapp-prereqs.html).
 
 Any HTTP code, including 401, 403 or 404, only shows that a web server replied. It could
 be a proxy, and **it doesn't prove that usage is being uploaded**. If you get a
@@ -103,9 +101,7 @@ sudo journalctl -u ks-health --since "1 hour ago"
 sudo journalctl -u ks-autoupdate --since "1 day ago"
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html
-```
+Official help: [NetApp Keystone, monitor health](https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html).
 
 | Result | Meaning |
 |---|---|

@@ -68,9 +68,7 @@ cluster peer health show
 cluster peer show -fields auth-status-operational,encryption-protocol
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/cluster-peer-show.html
-```
+Official help: [NetApp, cluster peer show](https://docs.netapp.com/us-en/ontap-cli/cluster-peer-show.html).
 
 ---
 

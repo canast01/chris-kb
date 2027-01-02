@@ -43,9 +43,7 @@ oc get pods -n openshift-kube-apiserver
 oc get pods -n openshift-etcd
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/architecture/control-plane
-```
+Official help: [Red Hat, control plane](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/architecture/control-plane).
 
 ## etcd Quorum Rules
 
@@ -98,9 +96,7 @@ oc describe mcp <pool>
 oc get nodes
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_configuration/machine-config-index
-```
+Official help: [Red Hat, machine config index](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_configuration/machine-config-index).
 
 ## Networking — OVN-Kubernetes Internals
 
@@ -114,9 +110,7 @@ oc get pods -n openshift-ovn-kubernetes -o wide
 oc get network.config cluster -o yaml
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting
-```
+Official help: [Red Hat, troubleshooting](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting).
 
 Don't change OVN databases or network flows by hand.
 

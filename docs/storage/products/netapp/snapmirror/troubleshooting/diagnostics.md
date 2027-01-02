@@ -34,9 +34,7 @@ snapmirror show -fields state,status,healthy,unhealthy-reason,lag-time,last-tran
 snapmirror show-history
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html
-```
+Official help: [NetApp, snapmirror show](https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html).
 
 If nothing is listed, that doesn't prove that everything is healthy. Compare the full list
 with your records, and check that you're on the **destination** cluster.
@@ -50,9 +48,7 @@ cluster peer health show
 cluster peer show -fields auth-status-operational,encryption-protocol
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/cluster-peer-show.html
-```
+Official help: [NetApp, cluster peer show](https://docs.netapp.com/us-en/ontap-cli/cluster-peer-show.html).
 
 ## Step 3 — Check intercluster LIFs
 
@@ -62,9 +58,7 @@ network interface show -service-policy default-intercluster
 network ping -lif <intercluster-lif> -vserver <cluster> -destination <remote-intercluster-address>
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/network-ping.html
-```
+Official help: [NetApp, network ping](https://docs.netapp.com/us-en/ontap-cli/network-ping.html).
 
 If you use a custom service policy, list its LIFs too. Ping doesn't test TCP ports 11104
 and 11105, so check your firewall as well. See [Ports](../../architecture/ports/).
@@ -79,9 +73,7 @@ event log show -severity ALERT -time >24h
 event log show -severity ERROR -time >24h
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/event-log-show.html
-```
+Official help: [NetApp, event log show](https://docs.netapp.com/us-en/ontap-cli/event-log-show.html).
 
 These show events from the last 24 hours. Run all three, because `ERROR` alone doesn't
 include the more serious levels. NetApp's reference doesn't list a `critical` severity.
@@ -93,9 +85,7 @@ include the more serious levels. NetApp's reference doesn't list a `critical` se
 snapmirror mediator show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-mediator-show.html
-```
+Official help: [NetApp, snapmirror mediator show](https://docs.netapp.com/us-en/ontap-cli/snapmirror-mediator-show.html).
 
 The ONTAP Mediator uses **TCP 31784** by default, not 443. If it isn't connected, automatic
 failover may not work. Don't remove and add it again just to clear an error. ONTAP Cloud

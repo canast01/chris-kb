@@ -57,9 +57,7 @@ vmkping -S vxlan -I vmk<n> <remote-tep-ip>
 vmkping -S vxlan -I vmk<n> -d -s 1572 <remote-tep-ip>
 ```
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
-```
+Official help: [all NSX commands](https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html).
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -109,10 +107,6 @@ get service http
 get service manager
 ```
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
@@ -137,9 +131,7 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/infra/ip-pools/<pool-id>/ip-allocations"
 ```
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
+Official help: [NSX API reference](https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/).
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -154,10 +146,6 @@ get dataplane cpu stats
 # Load balancer status and virtual servers on this Edge
 get load-balancers status
 get load-balancer <lb-uuid> virtual-servers stats
-```
-
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 ```
 
 ## Diagnostic Flow

@@ -52,9 +52,7 @@ snapmirror show -healthy false -fields state,lag-time,unhealthy-reason
 event log show -severity EMERGENCY|ALERT|ERROR -time >1d
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/index.html
-```
+Official help: [all ONTAP commands](https://docs.netapp.com/us-en/ontap-cli/index.html).
 
 | Command | Good result |
 |---|---|
@@ -91,9 +89,7 @@ system license show
 security certificate show -fields expiration
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/security-certificate-show.html
-```
+Official help: [NetApp, security certificate show](https://docs.netapp.com/us-en/ontap-cli/security-certificate-show.html).
 
 ## Before a change
 

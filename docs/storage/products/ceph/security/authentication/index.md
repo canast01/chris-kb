@@ -132,9 +132,7 @@ The old page also used `ceph auth get-key`. It isn't on the Ceph page we checked
 ceph health detail
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
+**No output, or an error?** Then this check hasn't passed.
 
 **Source:** Ceph's *User Management* page (latest docs, for a **development** version) covers the key commands, permission warning, recovery method and `ceph auth rotate`. A page-reading tool checked it on 1 December 2026, and **your version may be different**. The other advice is general safety guidance. The commands weren't run on a real system. The old page also had unconfirmed technical details, so they were removed.
 

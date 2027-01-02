@@ -245,12 +245,7 @@ esxcli hardware trustedboot get
 esxcli system settings encryption get
 ```
 
-
-```text title="Expected output"
-Output varies by host and TPM hardware; see the ESXCLI reference:
-https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_hardware.html
-https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_system.html
-```
+Official help: [Broadcom, esxcli hardware](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_hardware.html), [Broadcom, esxcli system](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_system.html).
 
 View in vCenter: **Host → Configure → System → TPM**
 

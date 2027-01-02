@@ -41,9 +41,7 @@ stop service <service-name>
 #   dataplane, router, and the management-plane agent
 ```
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
-```
+Official help: [all NSX commands](https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html).
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -59,9 +57,7 @@ get edge-cluster status
 get high-availability status
 ```
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
+**No output, or an error?** Then this check hasn't passed.
 
 **Before an edge node goes into maintenance mode:**
 

@@ -80,9 +80,7 @@ python3 openshift_health.py --expect-nodes <number> --minor-update
 echo "Result: $?"
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/updating_clusters/understanding-openshift-updates-1
-```
+Official help: [Red Hat, understanding openshift updates 1](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/updating_clusters/understanding-openshift-updates-1).
 
 Continue only if the result is `0`. `2` means there's a problem. **`3` means a check
 couldn't be completed, so don't treat the cluster as healthy.** The script doesn't check
@@ -98,9 +96,7 @@ oc whoami --show-server
 oc adm upgrade recommend
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/updating_clusters/preparing-to-update-a-cluster
-```
+Official help: [Red Hat, preparing to update a cluster](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/updating_clusters/preparing-to-update-a-cluster).
 
 List the machine health checks, and decide which ones to pause. Some don't need it. Don't
 change any that were already paused:
@@ -110,9 +106,7 @@ oc get machinehealthcheck -n openshift-machine-api
 oc -n openshift-machine-api annotate mhc <name> cluster.x-k8s.io/paused=""
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/updating_clusters/performing-a-cluster-update
-```
+Official help: [Red Hat, performing a cluster update](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/updating_clusters/performing-a-cluster-update).
 
 After approval, choose an exact version from the recommended list:
 
@@ -125,18 +119,10 @@ oc adm upgrade --to=<version>
 oc adm upgrade status
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/updating_clusters/performing-a-cluster-update
-```
-
 After **everything** is updated and healthy, resume **only** the health checks you paused:
 
 ```bash
 oc -n openshift-machine-api annotate mhc <name> cluster.x-k8s.io/paused-
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/updating_clusters/performing-a-cluster-update
 ```
 
 !!! danger "Don't force an update"
@@ -166,10 +152,6 @@ oc patch mcp/<pool> --type merge --patch '{"spec":{"paused":true}}'
 
 # When Red Hat's procedure says to. This can start reboots
 oc patch mcp/<pool> --type merge --patch '{"spec":{"paused":false}}'
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/updating_clusters/performing-a-cluster-update
 ```
 
 If you leave a pool paused, **later minor updates are blocked** and some maintenance
@@ -219,9 +201,7 @@ oc get mcp
 oc adm must-gather
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/updating_clusters/troubleshooting-a-cluster-update
-```
+Official help: [Red Hat, troubleshooting a cluster update](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/updating_clusters/troubleshooting-a-cluster-update).
 
 ## Verify
 

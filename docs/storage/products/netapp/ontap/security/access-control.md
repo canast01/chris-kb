@@ -71,9 +71,7 @@ security login create -user-or-group-name svc-monitor -application ssh -authenti
 security login show
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
+**No output, or an error?** Then this check hasn't passed.
 
 ## Audit Logging
 

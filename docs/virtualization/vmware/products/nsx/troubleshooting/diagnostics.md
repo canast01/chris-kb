@@ -54,9 +54,7 @@ get version
 get nodes
 ```
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
-```
+Official help: [all NSX commands](https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html).
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -101,10 +99,6 @@ d = json.load(sys.stdin)
 print(f'State: {d.get(\"state\",\"?\")}')
 print(f'Transport failures: {d.get(\"transport_failures\",[])}')
 "
-```
-
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 ```
 
 !!! warning "Common errors"
@@ -217,9 +211,6 @@ get cpu-stats
 get memory-stats
 ```
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
-```
 ---
 
 ## Step 6 — Run Traceflow for hop-by-hop path analysis
@@ -269,9 +260,7 @@ api \
 unset PW
 ```
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
+Official help: [NSX API reference](https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/).
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -318,10 +307,6 @@ get cluster status verbose
 get services
 get nodes
 get transport-nodes status
-```
-
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
 ```
 
 !!! warning "Common errors"

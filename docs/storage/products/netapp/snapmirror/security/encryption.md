@@ -43,9 +43,7 @@ cluster peer health show
 cluster peer show -fields auth-status-operational,encryption-protocol
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/cluster-peer-show.html
-```
+Official help: [NetApp, cluster peer show](https://docs.netapp.com/us-en/ontap-cli/cluster-peer-show.html).
 
 `encryption-protocol` should be `tls-psk` on both clusters. Before you change it, ask
 NetApp whether replication will be interrupted, and plan a maintenance window. Enter the
@@ -59,9 +57,7 @@ cluster peer modify <source-cluster> -auth-status-admin use-authentication -encr
 cluster peer modify <destination-cluster> -auth-status-admin use-authentication -encryption-protocol-proposed tls-psk
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/peering/enable-cluster-peering-encryption-existing-task.html
-```
+Official help: [NetApp, enable cluster peering encryption existing](https://docs.netapp.com/us-en/ontap/peering/enable-cluster-peering-encryption-existing-task.html).
 
 Check the peer connection again, then check that a transfer succeeds. Sources:
 [turn on encryption](https://docs.netapp.com/us-en/ontap/peering/enable-cluster-peering-encryption-existing-task.html),

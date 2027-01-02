@@ -45,11 +45,7 @@ service-control --stop --all
 service-control --start --all
 ```
 
-
-```text title="Expected output"
-Output varies by environment and build; see https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html (service-control usage and 7.x/8.x service names).
-```
-
+Official help: [Broadcom KB 344633](https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html).
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -190,10 +186,7 @@ nslookup <ad-domain> <dns-server>
 ldapsearch -x -H ldap://<dc-fqdn> -b "dc=domain,dc=com" "(objectClass=*)" -D "bind-user@domain.com" -W
 ```
 
-
-```text title="Expected output"
-Output varies by environment and build; see https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html (service-control) and https://knowledge.broadcom.com/external/article/310254/enabling-debug-logging-for-sso-and-authe.html (SSO log files).
-```
+Official help: [Broadcom KB 310254](https://knowledge.broadcom.com/external/article/310254/enabling-debug-logging-for-sso-and-authe.html). Service-control SSO log files.
 
 ### Resolution
 
@@ -208,11 +201,7 @@ service-control --start vmware-stsd
 # Select option 3 (Reset account password), enter the UPN, then log in with the temporary password and change it
 ```
 
-
-```text title="Expected output"
-Output varies by environment and build; see https://knowledge.broadcom.com/external/article/326186/resetting-forgotten-or-locked-vcenter-se.html (vdcadmintool prints a menu and a generated temporary password).
-```
-
+Official help: [Broadcom KB 326186](https://knowledge.broadcom.com/external/article/326186/resetting-forgotten-or-locked-vcenter-se.html). Vdcadmintool prints a menu and a generated temporary password.
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -346,9 +335,7 @@ Get-VM -Server $conn | Where-Object { $_.ExtensionData.TriggeredAlarmState.Count
     Select-Object Name, @{N="AlarmCount";E={$_.ExtensionData.TriggeredAlarmState.Count}}
 ```
 
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
-```
+**No output, or an error?** Then this check hasn't passed.
 
 **Acknowledge an alarm only after its owner has checked it**, one at a time in vCenter.
 

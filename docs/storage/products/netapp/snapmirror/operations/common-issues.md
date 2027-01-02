@@ -34,9 +34,7 @@ snapmirror show -fields state,status,healthy,unhealthy-reason,lag-time,last-tran
 snapmirror show-history
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html
-```
+Official help: [NetApp, snapmirror show](https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html).
 
 ## Common Issues Reference
 

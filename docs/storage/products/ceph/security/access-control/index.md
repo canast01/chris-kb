@@ -118,9 +118,7 @@ Rook can store Ceph keys as Kubernetes secrets. Limit who can read them, and **d
 oc get secrets -n rook-ceph -o name
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
+**No output, or an error?** Then this check hasn't passed.
 
 ## Capability Audit
 

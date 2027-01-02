@@ -110,9 +110,7 @@ snapmirror initialize -destination-path svm1_dr:/cg/cg_dst
 snapmirror show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/protect-task.html
-```
+Official help: [NetApp, protect](https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/protect-task.html).
 
 Wait for the status **InSync**. Then map the LUNs on both clusters, and look for new paths on each server. The next steps depend on your servers, so follow the guide.
 
@@ -136,9 +134,7 @@ snapmirror failover start -destination-path svm1_dr:/cg/cg_dst
 snapmirror failover show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/planned-failover-task.html
-```
+Official help: [NetApp, planned failover](https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/planned-failover-task.html).
 
 Source: [Planned failover](https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/planned-failover-task.html)
 
@@ -175,9 +171,7 @@ snapmirror mediator show
 snapmirror show -expand
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/monitor-task.html
-```
+Official help: [NetApp, monitor](https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/monitor-task.html).
 
 - [ ] The Mediator says **connected**, and quorum is **true**
 - [ ] Each relationship is **InSync** and healthy

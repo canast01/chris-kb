@@ -41,9 +41,7 @@ iscsiadm -m session
 cat /sys/class/fc_host/host*/port_state
 ```
 
-```text title="Expected output"
-Output varies. See: https://manpages.debian.org/bookworm/multipath-tools/multipath.8.en.html
-```
+Official help: [the multipath manual](https://manpages.debian.org/bookworm/multipath-tools/multipath.8.en.html).
 
 - Compare the paths with your records. The right number depends on your setup.
 - "No active sessions" is normal if the host doesn't use iSCSI, and a missing

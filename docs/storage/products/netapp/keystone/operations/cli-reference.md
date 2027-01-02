@@ -31,9 +31,7 @@ sudo journalctl -u ks-health --since "1 hour ago"
 sudo journalctl -u ks-autoupdate --since "1 day ago"
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html
-```
+Official help: [NetApp Keystone, monitor health](https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html).
 
 | Result | Meaning |
 |---|---|
@@ -54,9 +52,7 @@ rpm -q keystone-collector
 dpkg -l | grep keystone-collector
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/keystone-staas/installation/upgrade.html
-```
+Official help: [NetApp Keystone, upgrade](https://docs.netapp.com/us-en/keystone-staas/installation/upgrade.html).
 
 NetApp uses a different package name, `keystone-collector-rhel9`, to install the Collector
 on RHEL 9. On RHEL 9, run `rpm -q keystone-collector-rhel9` instead.
@@ -69,9 +65,7 @@ on RHEL 9. On RHEL 9, run `rpm -q keystone-collector-rhel9` instead.
 keystone-collector-tui
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/keystone-staas/installation/configuration.html
-```
+Official help: [NetApp Keystone, configuration](https://docs.netapp.com/us-en/keystone-staas/installation/configuration.html).
 
 | Task | Menu |
 |---|---|

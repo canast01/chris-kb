@@ -70,9 +70,7 @@ Run all of these before opening the SR.
 get version
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
+**No output, or an error?** Then this check hasn't passed.
 
 ### 2. Capture the Manager cluster status
 
@@ -83,10 +81,6 @@ Output varies by system. If it is blank, incomplete or shows an error, the check
 ```bash
 # Run on an NSX Manager after you sign in securely
 get cluster status
-```
-
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
 ### 3. Generate the NSX support bundle (takes 10–30 minutes)
@@ -221,10 +215,6 @@ get services
 get transport-nodes status
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
-
 ```bash
 # Run on each Edge node after you sign in securely
 get version
@@ -233,10 +223,6 @@ get bgp neighbor summary
 get edge-cluster status
 get interfaces
 get bfd-sessions
-```
-
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
 ---

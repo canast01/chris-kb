@@ -79,9 +79,7 @@ system node autosupport invoke -node * -type all -message "Case number: problem 
 system node autosupport history show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-invoke.html
-```
+Official help: [NetApp, system node autosupport invoke](https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-invoke.html).
 
 **Read [Check for secrets](../../ontap/troubleshooting/escalation.md#check-for-secrets) first.** That page also lists what to collect, and what not to touch.
 

@@ -113,9 +113,7 @@ oc describe storageclass <name>
 oc get pvc -A
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/storage/using-container-storage-interface-csi
-```
+Official help: [Red Hat, using container storage interface csi](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/storage/using-container-storage-interface-csi).
 
 Test storage in a test project, then delete **only** that test claim. Don't use `default`
 for tests.

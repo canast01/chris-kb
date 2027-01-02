@@ -71,9 +71,7 @@ ONTAP supports local admin accounts at both the cluster level and the SVM level.
 security login show
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
+**No output, or an error?** Then this check hasn't passed.
 
 ### Built-in Accounts
 
@@ -132,10 +130,6 @@ security login publickey show -username admin
 # Show the admin account's sign-in methods and SSH keys
 security login show -user-or-group-name admin
 security login publickey show -username admin
-```
-
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
 ```
 
 ### Key Rotation

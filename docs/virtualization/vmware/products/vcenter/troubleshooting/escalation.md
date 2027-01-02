@@ -139,10 +139,7 @@ grep -i "ERROR\|FATAL" /var/log/vmware/sso/vmware-identity-sts.log | tail -30
 /usr/lib/vmware-vpostgres/bin/psql -U vc -d VCDB -c "SELECT count(*) FROM vpx_task WHERE state = 'running';"
 ```
 
-
-```text title="Expected output"
-Output varies by environment and build; see https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html (service-control) and https://knowledge.broadcom.com/external/article/310254/enabling-debug-logging-for-sso-and-authe.html (SSO log files).
-```
+Official help: [Broadcom KB 344633](https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html), [Broadcom KB 310254](https://knowledge.broadcom.com/external/article/310254/enabling-debug-logging-for-sso-and-authe.html). Service-control SSO log files.
 
 ### 6. Write the timeline
 
@@ -265,11 +262,7 @@ timedatectl status
 journalctl -n 100 --no-pager 2>/dev/null | tail -50
 ```
 
-
-```text title="Expected output"
-Output varies by environment and build; see https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html (service-control) and https://developer.broadcom.com/xapis/vsphere-automation-api/latest/api/vcenter/vcha/cluster__action=get/post/ (vCenter HA status).
-```
-
+Official help: [vCenter API](https://developer.broadcom.com/xapis/vsphere-automation-api/latest/api/vcenter/vcha/cluster__action=get/post/). Service-control vCenter HA status.
 
 !!! warning "Common errors"
     | Error | Fix |

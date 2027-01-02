@@ -70,11 +70,7 @@ esxcli hardware cpu global get
 esxcli hardware memory get
 ```
 
-
-```text title="Expected output"
-Output varies by host (product, version, build; CPU package/core/thread counts; physical memory). See the ESXCLI reference:
-https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_hardware.html
-```
+Official help: [Broadcom, esxcli hardware](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_hardware.html). Product, version, build; CPU package/core/thread counts; physical memory.
 
 ### 2. Run the vm-support diagnostic bundle (takes 5–15 minutes)
 

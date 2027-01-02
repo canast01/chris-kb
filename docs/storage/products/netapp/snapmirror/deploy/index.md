@@ -71,9 +71,7 @@ network interface create -vserver <cluster> -lif <lif-name> \
 network interface show -service-policy default-intercluster
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/peering/configure-intercluster-lifs-use-dedicated-ports-task.html
-```
+Official help: [NetApp, configure intercluster lifs use dedicated ports](https://docs.netapp.com/us-en/ontap/peering/configure-intercluster-lifs-use-dedicated-ports-task.html).
 
 Create the peer relationship. Enter the passphrase only when ONTAP asks for it, and don't
 save it in notes or scripts:
@@ -87,9 +85,7 @@ cluster peer create -generate-passphrase -offer-expiration 2days \
 cluster peer create -peer-addrs <destination-intercluster-LIFs>
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/peering/create-cluster-relationship-93-later-task.html
-```
+Official help: [NetApp, create cluster relationship 93 later](https://docs.netapp.com/us-en/ontap/peering/create-cluster-relationship-93-later-task.html).
 
 ```bash
 # On both clusters
@@ -98,9 +94,7 @@ cluster peer health show
 cluster peer show -fields auth-status-operational,encryption-protocol
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/cluster-peer-show.html
-```
+Official help: [NetApp, cluster peer show](https://docs.netapp.com/us-en/ontap-cli/cluster-peer-show.html).
 
 Check that the peer is available, healthy and using `tls-psk`. If it isn't encrypted, see
 [Encryption](../security/encryption/).
@@ -117,9 +111,7 @@ vserver peer create -vserver svm1 -peer-cluster <destination-cluster> \
 vserver peer show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/peering/create-intercluster-svm-peer-relationship-93-later-task.html
-```
+Official help: [NetApp, create intercluster svm peer relationship 93 later](https://docs.netapp.com/us-en/ontap/peering/create-intercluster-svm-peer-relationship-93-later-task.html).
 
 ## Create First SnapMirror Relationship
 
@@ -139,9 +131,7 @@ snapmirror create -source-path svm1:vol1 -destination-path svm2:vol1_dr \
 snapmirror show -destination-path svm2:vol1_dr -fields state,status,policy,schedule
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/create-replication-relationship-task.html
-```
+Official help: [NetApp, create replication relationship](https://docs.netapp.com/us-en/ontap/data-protection/create-replication-relationship-task.html).
 
 ## Initialize and Verify
 
@@ -155,9 +145,7 @@ snapmirror initialize -destination-path svm2:vol1_dr
 snapmirror show -destination-path svm2:vol1_dr -fields state,status,healthy,lag-time,last-transfer-error
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/initialize-replication-relationship-task.html
-```
+Official help: [NetApp, initialize replication relationship](https://docs.netapp.com/us-en/ontap/data-protection/initialize-replication-relationship-task.html).
 
 ## Test it
 

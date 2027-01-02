@@ -63,9 +63,7 @@ network interface show -status-oper down
 event log show -severity ERROR -time >1d
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-health-alert-show.html
-```
+Official help: [NetApp, system health alert show](https://docs.netapp.com/us-en/ontap-cli/system-health-alert-show.html).
 
 Ask what changed today. Then use the section below that fits.
 
@@ -80,9 +78,7 @@ volume show -vserver svm1 -volume vol1 -fields files,files-used,snapshot-space-u
 storage aggregate show -fields availsize,percent-used
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-show.html
-```
+Official help: [NetApp, volume show](https://docs.netapp.com/us-en/ontap-cli/volume-show.html).
 
 | Cause | What to do |
 |---|---|
@@ -97,9 +93,7 @@ To make a volume 100 GB bigger:
 volume size -vserver svm1 -volume vol1 -new-size +100GB
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-size.html
-```
+Official help: [NetApp, volume size](https://docs.netapp.com/us-en/ontap-cli/volume-size.html).
 
 ## A local tier (aggregate) is full
 
@@ -112,9 +106,7 @@ volume show -aggregate aggr1_node1 -fields size,used,space-guarantee
 storage aggregate show-spare-disks
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/volumes/aggregate-fullness-overallocation-alerts-concept.html
-```
+Official help: [NetApp, aggregate fullness overallocation alerts](https://docs.netapp.com/us-en/ontap/volumes/aggregate-fullness-overallocation-alerts-concept.html).
 
 Choose **one** action with the storage team:
 
@@ -135,9 +127,7 @@ network interface show -vserver svm1
 volume show -vserver svm1 -fields junction-path,junction-active,policy
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/vserver-export-policy-check-access.html
-```
+Official help: [NetApp, vserver export policy check access](https://docs.netapp.com/us-en/ontap-cli/vserver-export-policy-check-access.html).
 
 | What you see | Likely cause |
 |---|---|
@@ -160,9 +150,7 @@ vserver services name-service dns check -vserver svm1
 cluster date show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/vserver-cifs-check.html
-```
+Official help: [NetApp, vserver cifs check](https://docs.netapp.com/us-en/ontap-cli/vserver-cifs-check.html).
 
 - **DNS and time cause most sign-in problems.** The clock must be close to the domain's clock (normally within 5 minutes)
 - Check the share's permissions **and** the file permissions
@@ -181,9 +169,7 @@ network interface show -vserver svm1 -fields status-oper,curr-node,curr-port
 vserver iscsi session show -vserver svm1
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/lun-show.html
-```
+Official help: [NetApp, lun show](https://docs.netapp.com/us-en/ontap-cli/lun-show.html).
 
 | What you see | What to do |
 |---|---|
@@ -202,9 +188,7 @@ qos statistics volume performance show -iterations 5
 volume move show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/qos-statistics-volume-latency-show.html
-```
+Official help: [NetApp, qos statistics volume latency show](https://docs.netapp.com/us-en/ontap-cli/qos-statistics-volume-latency-show.html).
 
 | High column | Means |
 |---|---|
@@ -226,9 +210,7 @@ storage aggregate show-status -aggregate aggr1_node1
 storage aggregate show-spare-disks
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/disks-aggregates/remove-failed-disk-task.html
-```
+Official help: [NetApp, remove failed disk](https://docs.netapp.com/us-en/ontap/disks-aggregates/remove-failed-disk-task.html).
 
 ONTAP starts to rebuild onto a spare by itself.
 
@@ -247,9 +229,7 @@ network port show -fields link,health-status,mtu
 network interface failover-groups show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/network-interface-show.html
-```
+Official help: [NetApp, network interface show](https://docs.netapp.com/us-en/ontap-cli/network-interface-show.html).
 
 Repair the port, cable or switch first. Then send the address home:
 
@@ -257,9 +237,7 @@ Repair the port, cable or switch first. Then send the address home:
 network interface revert -vserver svm1 -lif nfs_lif1
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/network-interface-revert.html
-```
+Official help: [NetApp, network interface revert](https://docs.netapp.com/us-en/ontap-cli/network-interface-revert.html).
 
 Moving an address can break SMB sessions for a moment, so do it at a quiet time.
 
@@ -273,9 +251,7 @@ storage failover show-giveback
 system node show -fields uptime,health
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/storage-failover-show.html
-```
+Official help: [NetApp, storage failover show](https://docs.netapp.com/us-en/ontap-cli/storage-failover-show.html).
 
 Find out **why** first, and repair it. If the state says that the node is waiting for giveback:
 
@@ -284,9 +260,7 @@ storage failover giveback -ofnode node2
 storage failover show-giveback
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/high-availability/ha_manual_giveback.html
-```
+Official help: [NetApp, ha manual giveback](https://docs.netapp.com/us-en/ontap/high-availability/ha_manual_giveback.html).
 
 !!! danger "If giveback refuses, don't force it"
     ONTAP refuses for a reason. NetApp warns that `-override-vetoes true` can leave volumes **offline**, and users can lose data in open files. Telling ONTAP not to wait for the partner can cause a longer outage. Read the event log, fix the cause, or call Support.
@@ -302,9 +276,7 @@ system node autosupport history show -node node1
 system node autosupport check show-details -node node1
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-check-show.html
-```
+Official help: [NetApp, system node autosupport check show](https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-check-show.html).
 
 Check DNS, the proxy, and TCP 443 to the internet. Use HTTPS, not mail.
 

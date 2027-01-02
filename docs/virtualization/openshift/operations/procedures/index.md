@@ -52,9 +52,7 @@ oc adm cordon <node>
 oc adm drain <node> --ignore-daemonsets --dry-run=server
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/nodes/working-with-nodes
-```
+Official help: [Red Hat, working with nodes](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/nodes/working-with-nodes).
 
 Check that the cordon worked. If the preview looks right, start the drain. Only continue
 if it returns `0`:
@@ -63,10 +61,6 @@ if it returns `0`:
 oc adm drain <node> --ignore-daemonsets --timeout=10m
 echo "Result: $?"
 oc get pods -A --field-selector spec.nodeName=<node> -o wide
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/nodes/working-with-nodes
 ```
 
 DaemonSet and static pods can stay on the node. Find out why any others are still there
@@ -94,10 +88,6 @@ oc adm uncordon <node>
 oc get node <node>
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/nodes/working-with-nodes
-```
-
 Check your apps, then run the health check again before you start on another node.
 
 ## Delete a node
@@ -117,9 +107,7 @@ oc get machinesets.machine.openshift.io -n openshift-machine-api
 oc get machines.machine.openshift.io -n openshift-machine-api -o wide
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_management/manually-scaling-machineset
-```
+Official help: [Red Hat, manually scaling machineset](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_management/manually-scaling-machineset).
 
 To scale up, check your quota, IP addresses and capacity. Add no more than **25 to 50
 machines at a time**:
@@ -127,10 +115,6 @@ machines at a time**:
 ```bash
 oc scale --replicas=<number> machinesets.machine.openshift.io <machineset> -n openshift-machine-api
 oc get machines.machine.openshift.io -n openshift-machine-api -w
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_management/manually-scaling-machineset
 ```
 
 !!! warning "Scaling down deletes machines"
@@ -145,10 +129,6 @@ oc get machines.machine.openshift.io <machine> -n openshift-machine-api -o yaml
 
 # Lower the number only by how many machines you marked
 oc scale --replicas=<number> machinesets.machine.openshift.io <machineset> -n openshift-machine-api
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_management/manually-scaling-machineset
 ```
 
 ## Add New MachineSet
@@ -172,9 +152,7 @@ oc rollout status deployment/<name> -n <project>
 oc rollout history deployment/<name> -n <project>
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
-```
+Official help: [Red Hat, openshift cli oc](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc).
 
 Check for an autoscaler or GitOps tool first, because it might change the number back.
 Before you undo a rollout, check whether the app's data or database has changed as well.
@@ -198,9 +176,7 @@ oc describe csr <csr-name>
 oc adm certificate approve <csr-name>
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure
-```
+Official help: [Red Hat, user provisioned infrastructure](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure).
 
 Wait for the right number of nodes, and make sure each one is `Ready`. Approve new machines'
 client requests **within an hour** of adding the machines. Otherwise, the certificates
@@ -226,9 +202,7 @@ openssl s_client -connect <console-host>:443 -servername <console-host> </dev/nu
 oc get clusteroperators
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/certificate-types-and-descriptions
-```
+Official help: [Red Hat, certificate types and descriptions](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/certificate-types-and-descriptions).
 
 If that certificate is valid, others can still have expired. Use alerts too, and check
 [what manages each certificate](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/certificate-types-and-descriptions)
@@ -255,9 +229,7 @@ cp -p pull-secret.json pull-secret-before.json
 jq -e -r '.auths | keys[]' pull-secret.json
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/images/managing-images
-```
+Official help: [Red Hat, managing images](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/images/managing-images).
 
 Make sure every registry is listed, and test the new login separately. After approval:
 
@@ -265,10 +237,6 @@ Make sure every registry is listed, and test the new login separately. After app
 oc set data secret/pull-secret -n openshift-config --from-file=.dockerconfigjson=pull-secret.json
 oc get mcp
 oc get nodes
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/images/managing-images
 ```
 
 The change goes to every node, but doesn't drain or reboot them. Test image pulls, then

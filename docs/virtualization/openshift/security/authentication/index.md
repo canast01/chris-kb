@@ -54,9 +54,7 @@ oc edit oauth cluster
 oc get clusteroperators authentication
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/configuring-identity-providers
-```
+Official help: [Red Hat, configuring identity providers](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/configuring-identity-providers).
 
 Store secrets and CA certificates in the `openshift-config` namespace. Use a file that only
 you can read for secret values. Don't type them into a command, and delete the file safely
@@ -74,10 +72,6 @@ replaces an existing one, so use it only once:
 umask 077
 htpasswd -c -B users.htpasswd <username>
 oc create secret generic htpass-secret --from-file=htpasswd=users.htpasswd -n openshift-config
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/configuring-identity-providers
 ```
 
 Add this entry to the existing list:
@@ -108,10 +102,6 @@ htpasswd -D users.htpasswd <old-user>
 oc create secret generic htpass-secret --from-file=htpasswd=users.htpasswd --dry-run=client -o yaml -n openshift-config | oc replace -f -
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/configuring-identity-providers
-```
-
 !!! danger "Protect the password file"
     **`users.htpasswd` contains password hashes, so keep it private.** Test sign-in, and make sure another administrator can sign in. Then store it in an approved, protected place or delete it safely. This is general safety guidance.
 
@@ -122,10 +112,6 @@ Output varies. See: https://docs.redhat.com/en/documentation/openshift_container
 ```bash
 oc delete user <old-user>
 oc delete identity my_htpasswd_provider:<old-user>
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/configuring-identity-providers
 ```
 
 ## LDAP Identity Provider
@@ -204,9 +190,7 @@ oc login https://api.<cluster_name>.<base_domain>:6443 -u <username>
 oc get useroauthaccesstokens
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/managing-oauth-access-tokens
-```
+Official help: [Red Hat, managing oauth access tokens](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/managing-oauth-access-tokens).
 
 | Token | How long it lasts |
 |---|---|
@@ -220,9 +204,7 @@ When you request a service account token, set its lifetime with `--duration`. Th
 oc create token <service-account> -n <namespace> --duration 10m
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
-```
+Official help: [Red Hat, openshift cli oc](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc).
 
 ## OAuth Configuration Reference
 
@@ -254,9 +236,7 @@ oc whoami
 oc auth can-i '*' '*' --all-namespaces
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/removing-kubeadmin
-```
+Official help: [Red Hat, removing kubeadmin](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/removing-kubeadmin).
 
 Continue only if the username is right and the answer is `yes`. Test a second admin account
 as well, in case the first stops working. Get approval, then follow
@@ -270,9 +250,7 @@ oc describe clusteroperator authentication
 oc get pods -n openshift-authentication
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting
-```
+Official help: [Red Hat, troubleshooting](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting).
 
 Don't give someone `cluster-admin` just to clear a sign-in error. If nobody can sign in,
 use your protected admin kubeconfig, or contact Red Hat Support.

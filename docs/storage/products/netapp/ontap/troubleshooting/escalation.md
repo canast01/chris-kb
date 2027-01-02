@@ -87,9 +87,7 @@ network interface show -status-oper down
 event log show -severity EMERGENCY|ALERT|ERROR -time >1d
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-node-show.html
-```
+Official help: [NetApp, system node show](https://docs.netapp.com/us-en/ontap-cli/system-node-show.html).
 
 Then send the full data over AutoSupport's normal, secure route:
 
@@ -98,9 +96,7 @@ system node autosupport invoke -node * -type all -message "Case number: problem 
 system node autosupport history show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-invoke.html
-```
+Official help: [NetApp, system node autosupport invoke](https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-invoke.html).
 
 **Don't add a mail address with `-uri`.** Without it, ONTAP uses your normal HTTPS route. If the cluster has no internet, ask Support how to upload the files.
 

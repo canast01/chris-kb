@@ -174,10 +174,7 @@ esxcli vsan network list
 esxcli vsan debug object list | grep -i "inaccessible\|degraded\|absent"
 ```
 
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-```
+Official help: [Broadcom, esxcli vsan](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html).
 
 ### 5. Write the timeline
 
@@ -302,11 +299,6 @@ esxcli vsan network list
 # VMDKs on the local vSAN datastore (per-VMDK latency comes from the
 # vSAN performance service in the vSphere Client)
 esxcli vsan debug vmdk list
-```
-
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
 
 !!! warning "Common errors"

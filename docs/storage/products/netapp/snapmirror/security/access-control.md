@@ -38,9 +38,7 @@ security login role create -role snapmirror-monitor -cmddirname "snapmirror list
 security login role show -role snapmirror-monitor
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/security-login-role-create.html
-```
+Official help: [NetApp, security login role create](https://docs.netapp.com/us-en/ontap-cli/security-login-role-create.html).
 
 Test the role with a separate account. Make sure it **can't** change a relationship. This
 example is for the command line, so check REST API access separately. See

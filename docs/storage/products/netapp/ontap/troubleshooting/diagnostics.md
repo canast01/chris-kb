@@ -65,9 +65,7 @@ system node show -fields uptime,health,model
 version
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-health-subsystem-show.html
-```
+Official help: [NetApp, system health subsystem show](https://docs.netapp.com/us-en/ontap-cli/system-health-subsystem-show.html).
 
 If commands are slow, or nodes disagree, check the cluster's internal databases:
 
@@ -77,9 +75,7 @@ cluster ring show
 set -privilege admin
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/cluster-ring-show.html
-```
+Official help: [NetApp, cluster ring show](https://docs.netapp.com/us-en/ontap-cli/cluster-ring-show.html).
 
 For each unit (`mgmt`, `vldb`, `vifmgr`, `bcomd`, `crs`), all nodes must show the **same master** and the same epoch. None may be `offline`. If not, **call NetApp Support**. Don't restart nodes to try to fix it.
 
@@ -94,9 +90,7 @@ storage aggregate show-spare-disks
 storage shelf show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/storage-aggregate-show-status.html
-```
+Official help: [NetApp, storage aggregate show status](https://docs.netapp.com/us-en/ontap-cli/storage-aggregate-show-status.html).
 
 `raidstatus` should say `normal`. `reconstruct` means that a disk is being rebuilt. `degraded` means that a disk is missing.
 
@@ -110,9 +104,7 @@ lun show -state offline
 snapmirror show -healthy false -fields state,status,lag-time,unhealthy-reason
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-show-space.html
-```
+Official help: [NetApp, volume show space](https://docs.netapp.com/us-en/ontap-cli/volume-show-space.html).
 
 ## Network
 
@@ -124,18 +116,12 @@ network route show
 network ping -vserver svm1 -lif nfs_lif1 -destination 192.0.2.50
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/network-ping.html
-```
+Official help: [NetApp, network ping](https://docs.netapp.com/us-en/ontap-cli/network-ping.html).
 
 To test large packets (jumbo frames, MTU 9000), don't let the network split them:
 
 ```bash
 network ping -vserver svm1 -lif nfs_lif1 -destination 192.0.2.50 -packet-size 8972 -disallow-fragmentation true
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/network-ping.html
 ```
 
 If this fails and a normal ping works, the MTU is wrong somewhere on the way.
@@ -154,9 +140,7 @@ vserver iscsi session show -vserver svm1
 vserver services name-service dns check -vserver svm1
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/vserver-nfs-connected-clients-show.html
-```
+Official help: [NetApp, vserver nfs connected clients show](https://docs.netapp.com/us-en/ontap-cli/vserver-nfs-connected-clients-show.html).
 
 Time matters for Windows sign-in. `cluster time-service ntp status show` (advanced rights) shows whether each node reaches its time servers.
 
@@ -169,9 +153,7 @@ statistics top client show
 statistics top file show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/qos-statistics-volume-latency-show.html
-```
+Official help: [NetApp, qos statistics volume latency show](https://docs.netapp.com/us-en/ontap-cli/qos-statistics-volume-latency-show.html).
 
 The latency command splits the time by layer. [Common Issues](common-issues.md#storage-is-slow) explains the columns.
 
@@ -185,9 +167,7 @@ event log show -message-name monitor.volume*
 event catalog show -message-name callhome.spares.low -instance
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/event-log-show.html
-```
+Official help: [NetApp, event log show](https://docs.netapp.com/us-en/ontap-cli/event-log-show.html).
 
 `-time >1d` means the last day. `event catalog show` explains an event and says what to do.
 
@@ -216,9 +196,7 @@ system node autosupport invoke -node * -type all -message "Case number: problem 
 system node autosupport history show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-invoke.html
-```
+Official help: [NetApp, system node autosupport invoke](https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-invoke.html).
 
 ## Verify
 

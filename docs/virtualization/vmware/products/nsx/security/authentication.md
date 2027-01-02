@@ -51,9 +51,7 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/api/v1/node/aaa/auth-policy"
 ```
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
+Official help: [NSX API reference](https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/).
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -68,10 +66,6 @@ curl -s --cacert "$CA" -u admin \
   "https://<nsx-manager>/policy/api/v1/aaa/ldap-identity-sources/<ldap-source-id>/search?filter_value=nsxadmin"
 
 # Expected: returns the matching user object from AD
-```
-
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
 ```
 
 !!! warning "Common errors"
@@ -142,10 +136,6 @@ curl -s --cacert "$CA" \
 unset NSX_PASS; rm -rf "$D"
 ```
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
@@ -191,10 +181,6 @@ curl -s --cacert "$CA" \
   "https://nsx-manager.example.local/api/v1/cluster/status"
 ```
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 REST API reference: https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
@@ -206,9 +192,7 @@ nsxcli
 set logging-server 10.0.0.100:6514 proto tls level info serverca <siem-ca-file>
 ```
 
-```text title="Expected output"
-Output varies by environment; see the NSX 9.1 CLI Guide: https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html
-```
+Official help: [all NSX commands](https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html).
 
 !!! warning "Common errors"
     | Error | Fix |

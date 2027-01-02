@@ -38,10 +38,7 @@ cd /usr/lib/vmware-TlsReconfigurator/VcTlsReconfigurator
 ./reconfigureVc update -p TLSv1.2
 ```
 
-
-```text title="Expected output"
-Output varies by environment and build; see https://knowledge.broadcom.com/external/article/313841/managing-tls-protocol-configuration-for.html (order of operations: vSphere Update Manager, vCenter Server, ESXi hosts; destroy/disable vCenter HA before running the utility).
-```
+Official help: [Broadcom KB 313841](https://knowledge.broadcom.com/external/article/313841/managing-tls-protocol-configuration-for.html). Order of operations: vSphere Update Manager, vCenter Server, ESXi hosts; destroy/disable vCenter HA before running the utility.
 
 !!! warning "Common errors"
     | Error | Fix |

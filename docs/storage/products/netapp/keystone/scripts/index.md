@@ -261,9 +261,7 @@ case "$code" in
 esac
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html
-```
+Official help: [NetApp Keystone, monitor health](https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html).
 
 Run it with `bash collector_health.sh`. Even if it says OK, it doesn't prove that uploads
 are working. Check the `ks-collector` log for `201 Created`. On the vSphere Collector,

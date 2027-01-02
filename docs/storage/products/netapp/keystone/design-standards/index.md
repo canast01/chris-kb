@@ -83,9 +83,7 @@ volume modify -vserver <svm> -volume <volume> -comment "app=<app> owner=<team>"
 volume show -vserver <svm> -volume <volume> -fields comment
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-modify.html
-```
+Official help: [NetApp, volume modify](https://docs.netapp.com/us-en/ontap-cli/volume-modify.html).
 
 ## Retire a volume
 

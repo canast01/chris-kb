@@ -59,9 +59,7 @@ storage aggregate show -fields node,availsize,percent-used,state
 system license show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/storage-aggregate-show.html
-```
+Official help: [NetApp, storage aggregate show](https://docs.netapp.com/us-en/ontap-cli/storage-aggregate-show.html).
 
 Every node must be healthy, and takeover must be possible. Check that there's enough free space, and that you have a license for NFS or iSCSI. Don't use the root aggregate (often named `aggr0`) for data.
 
@@ -85,9 +83,7 @@ vserver nfs create -vserver svm_nfs -access true -v3 enabled -v4.1 enabled
 vserver show -vserver svm_nfs
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/nfs-config/create-svms-data-access-task.html
-```
+Official help: [NetApp, create svms data access](https://docs.netapp.com/us-en/ontap/nfs-config/create-svms-data-access-task.html).
 
 Add an IP address (LIF). Add a route only if the servers are on another network:
 
@@ -96,9 +92,7 @@ network interface create -vserver svm_nfs -lif nfs_lif1 -service-policy default-
 network route create -vserver svm_nfs -destination 0.0.0.0/0 -gateway 192.0.2.1
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/network-interface-create.html
-```
+Official help: [NetApp, network interface create](https://docs.netapp.com/us-en/ontap-cli/network-interface-create.html).
 
 Say who can connect. A server needs access **twice**: read access to the SVM's root volume (the `default` policy), and access to its own volume. A new SVM has no rules, so **nobody can connect** until you add them:
 
@@ -108,9 +102,7 @@ vserver export-policy create -vserver svm_nfs -policyname app_servers
 vserver export-policy rule create -vserver svm_nfs -policyname app_servers -clientmatch 192.0.2.0/24 -protocol nfs -rorule sys -rwrule sys -superuser none
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/nfs-config/open-export-policy-svm-root-volume-task.html
-```
+Official help: [NetApp, open export policy svm root volume](https://docs.netapp.com/us-en/ontap/nfs-config/open-export-policy-svm-root-volume-task.html).
 
 NetApp's own example opens the root volume to **every** address. The rule above allows only your servers' network, and only to read.
 
@@ -123,9 +115,7 @@ volume create -vserver svm_nfs -volume app_data -aggregate aggr1_node1 -size 100
 vserver export-policy check-access -vserver svm_nfs -volume app_data -client-ip 192.0.2.50 -authentication-method sys -protocol nfs3 -access-type read-write
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/vserver-export-policy-check-access.html
-```
+Official help: [NetApp, vserver export policy check access](https://docs.netapp.com/us-en/ontap-cli/vserver-export-policy-check-access.html).
 
 The last line must show `read-write` for `app_data`. The line for `/` shows `read`, which is right.
 
@@ -137,9 +127,7 @@ sudo mount -t nfs -o vers=3 192.0.2.10:/app_data /mnt/app_data
 df -h /mnt/app_data
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/nfs-config/index.html
-```
+Official help: [NetApp, index](https://docs.netapp.com/us-en/ontap/nfs-config/index.html).
 
 ## Step 4: Make an iSCSI disk
 
@@ -155,9 +143,7 @@ network interface create -vserver svm_san -lif iscsi_n2_b -service-policy defaul
 vserver iscsi show -vserver svm_san
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/san-admin/configure-svm-iscsi-task.html
-```
+Official help: [NetApp, configure svm iscsi](https://docs.netapp.com/us-en/ontap/san-admin/configure-svm-iscsi-task.html).
 
 **New on AFF in 9.19.1:** paths that move to the other node by themselves. You can only turn this on [when you first create the SVM](https://docs.netapp.com/us-en/ontap/san-admin/configure-svm-iscsi-task.html), so decide now.
 
@@ -171,9 +157,7 @@ lun mapping create -vserver svm_san -path /vol/db_vol/lun1 -igroup dbserver1
 lun mapping show -vserver svm_san
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/san-admin/provision-storage.html
-```
+Official help: [NetApp, provision storage](https://docs.netapp.com/us-en/ontap/san-admin/provision-storage.html).
 
 !!! danger "One disk, one server"
     If two servers use the same LUN without a cluster file system, **they damage the data**. Give a LUN to several servers only for a real cluster, such as VMware ESXi hosts or a Windows failover cluster.
@@ -186,9 +170,7 @@ sudo iscsiadm -m node --login
 sudo multipath -ll
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-sanhost/
-```
+Official help: [NetApp, ontap sanhost](https://docs.netapp.com/us-en/ontap-sanhost/).
 
 !!! danger "Don't write to a disk to test it"
     `dd` can overwrite live data, including the partition table and file system. An old version of these pages had a write test on **`/dev/sdb`**, which may be a disk you already use. Don't use it.

@@ -56,9 +56,7 @@ snapmirror show -fields state,status,healthy,unhealthy-reason,lag-time
 snapmirror show -healthy false
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html
-```
+Official help: [NetApp, snapmirror show](https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html).
 
 `Get-SmJob` isn't in NetApp's command reference. If a check used it, that check **hasn't
 shown** that your backups are OK. An empty result doesn't mean everything is healthy.

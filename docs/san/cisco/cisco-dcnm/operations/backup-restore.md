@@ -54,9 +54,7 @@ appmgr backup
 appmgr backup schedule <hh>:<mm> destination <user>@<host>:<dir>
 ```
 
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html
-```
+Official help: [Cisco](https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html).
 
 - Copy each backup to another server, and check that the copy has the same checksum.
 - Keep a record of the DCNM version, the deployment type and each node's name.
@@ -87,10 +85,6 @@ Save the output on another server, and check that it's complete. `show running-c
 
 ```bash
 appmgr status all
-```
-
-```text title="Expected output"
-Output varies. See: https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html
 ```
 
 **Clusters:** install new nodes with the **same hostnames**, then restore each one from **its own backup** in Cisco's order: active, standby, then compute. Follow all of Cisco's [cluster steps](https://www.cisco.com/c/en/us/td/docs/dcn/dcnm/1154/installation/san/cisco-dcnm-san-install-upgrade-guide-1154/disaster_recovery.html). They use a special restore setting, and telemetry must be stopped first. Check each file name, because Cisco's example for the third compute node uses the standby node's backup. DCNM isn't supported any more, so **practice the restore first**.

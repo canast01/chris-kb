@@ -60,9 +60,7 @@ sudo journalctl -u ks-health --since "1 hour ago"
 sudo journalctl -u ks-autoupdate --since "1 day ago"
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html
-```
+Official help: [NetApp Keystone, monitor health](https://docs.netapp.com/us-en/keystone-staas/installation/monitor-health.html).
 
 | Result | Meaning |
 |---|---|
@@ -80,9 +78,7 @@ event log show -severity ALERT -time >24h
 event log show -severity ERROR -time >24h
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/event-log-show.html
-```
+Official help: [NetApp, event log show](https://docs.netapp.com/us-en/ontap-cli/event-log-show.html).
 
 Run all three event checks. `ERROR` alone doesn't include the more serious levels.
 

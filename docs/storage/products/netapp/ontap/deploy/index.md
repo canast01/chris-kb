@@ -77,9 +77,7 @@ cluster show
 storage failover show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/software_setup/setup-cluster.html
-```
+Official help: [NetApp, setup cluster](https://docs.netapp.com/us-en/ontap/software_setup/setup-cluster.html).
 
 Every node must show `true` for health and eligibility. For each pair, takeover must be possible, and the state must be `Connected to` the other node.
 
@@ -93,9 +91,7 @@ From ONTAP 9.10.1, licenses come as **files**. Add them in System Manager: **Clu
 system license show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/system-admin/install-license-task.html
-```
+Official help: [NetApp, install license](https://docs.netapp.com/us-en/ontap/system-admin/install-license-task.html).
 
 ### Time
 
@@ -112,9 +108,7 @@ cluster time-service ntp status show
 set -privilege admin
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/cluster-time-service-ntp-status-show.html
-```
+Official help: [NetApp, cluster time service ntp status show](https://docs.netapp.com/us-en/ontap-cli/cluster-time-service-ntp-status-show.html).
 
 Each node must reach the servers, and one of them must be `Currently Selected Server`.
 
@@ -129,9 +123,7 @@ system node autosupport history show
 system node autosupport check show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/system-admin/requirements-autosupport-reference.html
-```
+Official help: [NetApp, requirements autosupport](https://docs.netapp.com/us-en/ontap/system-admin/requirements-autosupport-reference.html).
 
 If you use a proxy, add `-proxy-url`. The history must show that the test was sent. Then find the cluster in [Digital Advisor](https://docs.netapp.com/us-en/active-iq/).
 
@@ -144,9 +136,7 @@ network interface show
 network interface show -is-home false
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/network-interface-show.html
-```
+Official help: [NetApp, network interface show](https://docs.netapp.com/us-en/ontap-cli/network-interface-show.html).
 
 - A **broadcast domain** is a group of ports on the same network. Check that every port is in the right one: ONTAP moves addresses only between ports that can reach each other
 - The MTU must be the same on ONTAP, the switches and the servers
@@ -161,9 +151,7 @@ cluster ping-cluster -node node1
 set -privilege admin
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/cluster-ping-cluster.html
-```
+Official help: [NetApp, cluster ping cluster](https://docs.netapp.com/us-en/ontap-cli/cluster-ping-cluster.html).
 
 ## Step 7: Set up the disks
 
@@ -182,9 +170,7 @@ storage aggregate show-spare-disks
 storage aggregate create -aggregate aggr1_node1 -node node1 -diskcount 12 -simulate true
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/storage-aggregate-create.html
-```
+Official help: [NetApp, storage aggregate create](https://docs.netapp.com/us-en/ontap-cli/storage-aggregate-create.html).
 
 `-simulate true` only shows the plan. If the plan is right, run the command again without it. Do the same for the other node.
 
@@ -204,9 +190,7 @@ network interface show -status-oper down
 event log show -severity ERROR -time >1d
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-health-status-show.html
-```
+Official help: [NetApp, system health status show](https://docs.netapp.com/us-en/ontap-cli/system-health-status-show.html).
 
 Run NetApp's [Active IQ Config Advisor](https://docs.netapp.com/us-en/ontap/software_setup/task_check_cluster_with_config_advisor.html). It finds wrong cables and settings.
 

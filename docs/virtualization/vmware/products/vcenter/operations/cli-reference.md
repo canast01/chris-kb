@@ -206,11 +206,7 @@ tail -f /var/log/vmware/vmdird/vmdird-syslog.log
 /usr/lib/vmware-vmafd/bin/vecs-cli entry list --store MACHINE_SSL_CERT
 ```
 
-
-```text title="Expected output"
-Output varies by environment and build; see https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html (service-control) and https://knowledge.broadcom.com/external/article/318946/using-vsphere-certificate-manager-to-rep.html (vmafd-cli / vecs-cli usage).
-```
-
+Official help: [Broadcom KB 344633](https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html), [Broadcom KB 318946](https://knowledge.broadcom.com/external/article/318946/using-vsphere-certificate-manager-to-rep.html). Service-control vmafd-cli / vecs-cli usage.
 
 !!! warning "Common errors"
     | Error | Fix |

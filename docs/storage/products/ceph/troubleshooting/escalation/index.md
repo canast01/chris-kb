@@ -216,10 +216,7 @@ ceph versions
 # Red Hat Ceph Storage: check the dates for your exact version at access.redhat.com
 ```
 
-
-```text title="Expected output"
-Output varies. See: https://docs.ceph.com/en/latest/rados/operations/monitoring/
-```
+Official help: [Ceph, monitoring](https://docs.ceph.com/en/latest/rados/operations/monitoring/).
 
 ## Information to Include in Every Case
 

@@ -42,9 +42,7 @@ cluster image show
 system health alert show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/cluster-image-show.html
-```
+Official help: [NetApp, cluster image show](https://docs.netapp.com/us-en/ontap-cli/cluster-image-show.html).
 
 ## Bugs that can stop a node
 

@@ -43,9 +43,7 @@ sync. Synchronous and storage VM (SVM) relationships have their own notes below.
 snapmirror show -fields state,status,healthy,unhealthy-reason,lag-time,policy-type
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html
-```
+Official help: [NetApp, snapmirror show](https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html).
 
 ## Create a SnapMirror Relationship
 
@@ -60,9 +58,7 @@ snapmirror update -destination-path svm2:vol1_dr
 snapmirror show -destination-path svm2:vol1_dr -fields state,status,healthy,lag-time,last-transfer-error
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-update.html
-```
+Official help: [NetApp, snapmirror update](https://docs.netapp.com/us-en/ontap-cli/snapmirror-update.html).
 
 Wait until the transfer finishes, and check it with `snapmirror show-history`. The `show`
 output can be out of date. Lag is the age of the **exported snapshot**, so a vault's lag
@@ -83,9 +79,7 @@ snapmirror resume -destination-path svm2:vol1_dr
 snapmirror update -destination-path svm2:vol1_dr
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-quiesce.html
-```
+Official help: [NetApp, snapmirror quiesce](https://docs.netapp.com/us-en/ontap-cli/snapmirror-quiesce.html).
 
 - **Synchronous:** quiescing stops synchronous replication, so you lose zero-RPO
   protection. The last `update` command above is for async relationships only.
@@ -101,9 +95,7 @@ snapmirror modify -destination-path svm2:vol1_dr -schedule hourly-sm
 snapmirror show -destination-path svm2:vol1_dr -fields schedule
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/create-replication-job-schedule-task.html
-```
+Official help: [NetApp, create replication job schedule](https://docs.netapp.com/us-en/ontap/data-protection/create-replication-job-schedule-task.html).
 
 `-hour 0 -minute 0` runs **once a day, at midnight**. If you copied our old example, which
 called that "hourly", check your schedules. For volume relationships, the shortest
@@ -177,9 +169,7 @@ snapmirror break -source-path svm1:vol1 -destination-path svm2:vol1_dr
 snapmirror show -destination-path svm2:vol1_dr -fields state,status
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/make-destination-volume-writeable-task.html
-```
+Official help: [NetApp, make destination volume writeable](https://docs.netapp.com/us-en/ontap/data-protection/make-destination-volume-writeable-task.html).
 
 The mirror state should now be `Broken-off`. Then
 [set up client access](https://docs.netapp.com/us-en/ontap/data-protection/configure-destination-volume-data-access-concept.html):
@@ -216,9 +206,7 @@ snapmirror resync -source-path svm2:vol1_dr -destination-path svm1:vol1
 snapmirror show -destination-path svm1:vol1 -fields state,status,healthy,lag-time
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/reactivate-original-source-volume-task.html
-```
+Official help: [NetApp, reactivate original source volume](https://docs.netapp.com/us-en/ontap/data-protection/reactivate-original-source-volume-task.html).
 
 ### Failback
 
@@ -268,10 +256,6 @@ snapmirror break -source-path svm2:vol1_dr -destination-path svm1:vol1
 snapmirror delete -source-path svm2:vol1_dr -destination-path svm1:vol1
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/reactivate-original-source-volume-task.html
-```
-
 ```bash
 # ORIGINAL DESTINATION cluster
 snapmirror release -source-path svm2:vol1_dr -destination-path svm1:vol1
@@ -279,10 +263,6 @@ snapmirror release -source-path svm2:vol1_dr -destination-path svm1:vol1
 # Replaces newer data on svm2:vol1_dr. Check step 5 first.
 snapmirror resync -source-path svm1:vol1 -destination-path svm2:vol1_dr
 snapmirror show -destination-path svm2:vol1_dr -fields state,status,healthy,lag-time
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/reactivate-original-source-volume-task.html
 ```
 
 If you stopped `svm2`, start it again if other volumes need it. Make sure clients can't
@@ -326,9 +306,7 @@ snapmirror delete -source-path svm1:vol1 -destination-path svm2:vol1_dr
 snapmirror release -source-path svm1:vol1 -destination-path svm2:vol1_dr -relationship-info-only true
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/delete-volume-replication-relationship-task.html
-```
+Official help: [NetApp, delete volume replication relationship](https://docs.netapp.com/us-en/ontap/data-protection/delete-volume-replication-relationship-task.html).
 
 Delete the destination volume only after you've confirmed that nobody needs its data.
 

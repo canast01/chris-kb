@@ -58,10 +58,7 @@ esxcli vsan health cluster list
 esxcli vsan health cluster get -t "<test name>"
 ```
 
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-```
+Official help: [Broadcom, esxcli vsan](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html).
 
 Check performance service status:
 
@@ -104,10 +101,6 @@ esxcli vsan debug resync summary get
 esxcli vsan debug object health summary get
 ```
 
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-```
 ---
 
 ## Disk Groups
@@ -135,11 +128,6 @@ esxcli vsan debug disk list
 esxcli vsan storage list | grep -E "naa\.|Health|State"
 ```
 
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-```
-
 ### Add Disks / Create Disk Group
 
 ```bash
@@ -163,10 +151,6 @@ This command only shows what moving the data would involve. It doesn't move any 
 esxcli vsan debug evacuation precheck -e <device_naa>
 ```
 
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-```
-
 ### Disk Group Health
 
 ```bash
@@ -178,11 +162,6 @@ esxcli vsan health cluster list | grep -i disk
 
 # Object health summary
 esxcli vsan debug object health summary get
-```
-
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
 
 ### Disk Group Best Practices
@@ -211,11 +190,6 @@ esxcli vsan network list
 esxcli vsan cluster unicastagent list
 ```
 
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-```
-
 !!! warning "Common errors"
     | Error | Fix |
     |---|---|
@@ -230,10 +204,7 @@ Output varies by release and cluster state; see https://developer.broadcom.com/x
 Test-VsanNetworkPerformance -Cluster <cluster>
 ```
 
-
-```text
-Output varies; see the cmdlet help in VMware.VimAutomation.Storage: https://www.powershellgallery.com/packages/VMware.VimAutomation.Storage/13.5.2.25952617
-```
+Official help: [PowerShell Gallery](https://www.powershellgallery.com/packages/VMware.VimAutomation.Storage/13.5.2.25952617).
 
 ### Verifying VMkernel Tagging
 
@@ -347,10 +318,7 @@ cd localhost/<datacenter>/computers/<cluster>/
 vsan.cluster_info <cluster_path>
 ```
 
-
-```text
-Output varies; see Broadcom KB 326527: https://knowledge.broadcom.com/external/article/326527
-```
+Official help: [Broadcom KB 326527](https://knowledge.broadcom.com/external/article/326527).
 
 ### Disk and Object Status
 
@@ -360,11 +328,6 @@ vsan.disks_stats <cluster_path>
 
 # Detail for a specific object UUID
 vsan.object_info <cluster_path> <object_uuid>
-```
-
-
-```text
-Output varies; see Broadcom KB 326527: https://knowledge.broadcom.com/external/article/326527
 ```
 
 !!! warning "Common errors"
@@ -377,11 +340,6 @@ Output varies; see Broadcom KB 326527: https://knowledge.broadcom.com/external/a
 ```bash
 # Active resync operations (rebuilds, migrations)
 vsan.resync_dashboard <cluster_path>
-```
-
-
-```text
-Output varies; see Broadcom KB 326527: https://knowledge.broadcom.com/external/article/326527
 ```
 
 !!! warning "Common errors"
@@ -434,11 +392,6 @@ Look for high `ReadLatency` or `WriteLatency` values (milliseconds). Sustained v
 ```bash
 # Per-disk vSAN detail (health, capacity, congestion)
 esxcli vsan debug disk list
-```
-
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
 
 !!! warning "Common errors"

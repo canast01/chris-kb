@@ -68,10 +68,7 @@ curl -s --cacert "$CA" -H "vmware-api-session-id: $TOKEN" \
   https://localhost/api/appliance/recovery/backup/schedules
 ```
 
-
-```text title="Expected output"
-Output varies by environment and build; see https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html (service-control) and https://developer.broadcom.com/xapis/vsphere-automation-api/latest/api/appliance/recovery/backup/schedules/get/ (backup schedules API).
-```
+Official help: [Broadcom KB 344633](https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html), [vCenter API](https://developer.broadcom.com/xapis/vsphere-automation-api/latest/api/appliance/recovery/backup/schedules/get/). Service-control backup schedules API.
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -89,11 +86,6 @@ Key partitions to monitor:
 service-control --status vmware-stsd
 service-control --status lookupsvc
 service-control --status vmware-eam
-```
-
-
-```text title="Expected output"
-Output varies by environment and build; see https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html (service names and service-control usage).
 ```
 
 !!! warning "Common errors"

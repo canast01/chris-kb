@@ -2061,6 +2061,15 @@ for _p in all_md():
         if _w and _f and _f[len(_f) // 2] * min(1, 366 / float(_w[1])) < 7:
             warn(issues, f'{os.path.relpath(_p, DOCS)}: {_n}')
 
+# ── Check 91: output boxes that say nothing ─────────────────────────────────
+# Found 2027-01-01: 400 black boxes said only "Output varies ... see <address>".
+# Write what a good answer looks like, or link to the official page.
+issues = check(91, 'Output boxes that only say that the output varies')
+for _p in all_md():
+    _t = open(_p, encoding='utf-8').read()
+    for _m in re.finditer(r'^[ \t]*```[^\n]*\n[ \t]*Output varies', _t, re.M):
+        warn(issues, f'{os.path.relpath(_p, DOCS)}:{_t.count(chr(10), 0, _m.start()) + 1}')
+
 # ── Report ────────────────────────────────────────────────────────────────────
 print('\n' + '='*70)
 print('KB SITE AUDIT REPORT')

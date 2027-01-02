@@ -259,10 +259,7 @@ shell.set --enabled true    # in the appliance shell, then type: shell
 # Log in with the generated temporary password and change it
 ```
 
-
-```text title="Expected output"
-Output varies by environment and build; see https://knowledge.broadcom.com/external/article/326186/resetting-forgotten-or-locked-vcenter-se.html (vdcadmintool shows a menu; option 3 prints a temporary password). In Enhanced Linked Mode the new password replicates to all linked vCenters.
-```
+Official help: [Broadcom KB 326186](https://knowledge.broadcom.com/external/article/326186/resetting-forgotten-or-locked-vcenter-se.html). Vdcadmintool shows a menu; option 3 prints a temporary password. In Enhanced Linked Mode the new password replicates to all linked vCenters.
 
 If the root password is unknown, use the VCSA VM console (via ESXi DCUI) to boot into single-user mode and reset it — documented in VMware KB 2069041.
 

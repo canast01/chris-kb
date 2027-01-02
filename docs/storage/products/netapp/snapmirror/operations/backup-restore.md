@@ -44,9 +44,7 @@ volume clone create -vserver svm_vault -flexclone vol1_recovery -type RW \
   -parent-volume vol1_vault -parent-snapshot <snapshot-name>
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-clone-create.html
-```
+Official help: [NetApp, volume clone create](https://docs.netapp.com/us-en/ontap-cli/volume-clone-create.html).
 
 Give only the recovery host access to the clone. Copy the files you need, and check them
 before you delete the clone. **Check the volume name twice** so you don't delete the vault.
@@ -76,9 +74,7 @@ snapmirror restore -source-path svm_vault:vol1_vault \
   -destination-path svm1:vol1 -source-snapshot <snapshot-name>
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/restore-volume-snapvault-backup-task.html
-```
+Official help: [NetApp, restore volume snapvault backup](https://docs.netapp.com/us-en/ontap/data-protection/restore-volume-snapvault-backup-task.html).
 
 After the restore succeeds, remount the volume. Turn its quota rules back on, because the
 restore turns them off. Check the data and start the applications, then check that SnapMirror

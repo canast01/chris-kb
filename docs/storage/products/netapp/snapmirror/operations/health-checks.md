@@ -40,9 +40,7 @@ snapmirror show -fields last-transfer-error,last-transfer-end-timestamp
 snapmirror show-history
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html
-```
+Official help: [NetApp, snapmirror show](https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html).
 
 1. **Compare the full list with your records.** A deleted relationship won't appear in
    any search for problems.
@@ -91,9 +89,7 @@ finished. Your RPO sets the limit, so this page doesn't give fixed limits.
 snapmirror mediator show
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-mediator-show.html
-```
+Official help: [NetApp, snapmirror mediator show](https://docs.netapp.com/us-en/ontap-cli/snapmirror-mediator-show.html).
 
 ---
 

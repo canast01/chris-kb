@@ -77,9 +77,7 @@ security login show -user-or-group-name admin
 security login publickey show -username admin
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
+**No output, or an error?** Then this check hasn't passed.
 
 ### Lock Diagnostic Accounts
 

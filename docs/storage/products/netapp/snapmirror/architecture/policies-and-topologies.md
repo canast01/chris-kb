@@ -73,9 +73,7 @@ snapmirror policy add-rule -vserver svm1_dr -policy my_vault -snapmirror-label b
 snapmirror policy show -policy my_vault -instance
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/define-rule-policy-task.html
-```
+Official help: [NetApp, define rule policy](https://docs.netapp.com/us-en/ontap/data-protection/define-rule-policy-task.html).
 
 The type `async-mirror` doesn't take extra rules. Source: [Rules](https://docs.netapp.com/us-en/ontap/data-protection/define-rule-policy-task.html)
 

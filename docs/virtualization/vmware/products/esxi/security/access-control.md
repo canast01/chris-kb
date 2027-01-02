@@ -104,9 +104,7 @@ esxcli system permission set -i "breakglass" -r Admin
 esxcli system account list
 ```
 
-```text title="Expected output"
-Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-```
+**No output, or an error?** Then this check hasn't passed.
 
 ### Set Root Password
 
@@ -125,10 +123,6 @@ Output varies by system. If it is blank, incomplete or shows an error, the check
 ```bash
 # Run on one approved host only. Type the password when asked
 passwd root
-```
-
-```text title="Expected output"
-Output varies by environment. If it is blank, incomplete or shows an error, the check failed.
 ```
 
 ---
@@ -237,11 +231,7 @@ esxcli network firewall ruleset rule list --ruleset-id sshServer
 esxcli network firewall ruleset allowedip list --ruleset-id sshServer
 ```
 
-
-```text title="Expected output"
-Output varies by host (one row per ruleset / rule / allowed IP). See the ESXCLI reference:
-https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_network.html
-```
+Official help: [Broadcom, esxcli network](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_network.html). One row per ruleset / rule / allowed IP.
 
 ### Minimum Required Rulesets (Production)
 

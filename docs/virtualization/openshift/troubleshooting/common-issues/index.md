@@ -49,19 +49,13 @@ oc describe pod <pod> -n <project>
 oc get clusteroperators
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting
-```
+Official help: [Red Hat, troubleshooting](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting).
 
 ## CrashLoopBackOff
 
 ```bash
 oc logs <pod> -n <project> -c <container> --previous
 oc get pod <pod> -n <project> -o yaml
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting
 ```
 
 Check the exit code, settings, probes, storage and dependencies. If the app needs a
@@ -83,10 +77,6 @@ oc get nodes
 oc get resourcequota,limitrange,pvc -n <project>
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting
-```
-
 Read the scheduler's events, then check capacity, node rules, taints, quotas and storage.
 Add capacity or fix the rule that's blocking the pod. Don't delete other pods to make room.
 
@@ -96,10 +86,6 @@ Add capacity or fix the rule that's blocking the pod. Don't delete other pods to
 oc describe pod <pod> -n <project>
 oc adm top pods -n <project>
 oc adm top nodes
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting
 ```
 
 Check for memory leaks and recent changes. Test a new memory limit, and make sure the node
@@ -112,10 +98,6 @@ another metrics server.**
 oc describe node <node>
 oc get events -A --field-selector involvedObject.name=<node>
 oc adm node-logs <node> -u kubelet
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting
 ```
 
 `oc adm node-logs` might not work if the node can't be reached. Check its power, network,
@@ -155,10 +137,6 @@ oc describe clusteroperator dns
 oc get networkpolicy -n <project>
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting
-```
-
 Compare DNS from an affected app pod with DNS from a pod in another project. Check whether
 a rule for outgoing traffic blocks DNS. Don't delete DNS pods before you save their logs.
 
@@ -168,10 +146,6 @@ a rule for outgoing traffic blocks DNS. Don't delete DNS pods before you save th
 oc describe clusteroperator <name>
 oc get clusteroperator <name> -o yaml
 oc adm inspect clusteroperator/<name> --dest-dir=./inspect
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting
 ```
 
 Find and fix the cause shown in the conditions. **Don't edit an operator's status**, and

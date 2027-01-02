@@ -122,10 +122,7 @@ vmkping -I vmk2 -d -s 8972 <peer_vmk_ip> -c 100
 esxcli network nic stats get -n vmnic2
 ```
 
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-```
+Official help: [Broadcom, esxcli vsan](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html).
 
 ### Identify noisy VMs
 
@@ -173,11 +170,6 @@ esxcli vsan debug object list | grep -i "inaccessible"
 esxcli vsan debug object list -u <object-uuid>
 ```
 
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-```
-
 This shows:
 - Object type (vmnamespace, vmswap, vdisk)
 - Component locations (which host/disk each component is on)
@@ -193,11 +185,6 @@ esxcli vsan debug object list --comp-owner <component-owner-uuid>
 
 # Objects with absent components
 esxcli vsan debug object list | grep -i "absent"
-```
-
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
 
 !!! warning "Common errors"
@@ -246,11 +233,6 @@ for p in $PEERS; do
     echo -n "Ping $p: "
     vmkping -I vmk2 -d -s 8972 $p -c 10 | grep -E "loss|received"
 done
-```
-
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
 
 ### Verify vSAN VMkernel configuration
@@ -369,10 +351,7 @@ vsan.resync_dashboard .
 vsan.check_state -re .
 ```
 
-
-```text
-Output varies; see Broadcom KB 326527: https://knowledge.broadcom.com/external/article/326527
-```
+Official help: [Broadcom KB 326527](https://knowledge.broadcom.com/external/article/326527).
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -435,11 +414,6 @@ Source: [Broadcom KB 327035](https://knowledge.broadcom.com/external/article/327
 ```bash
 # Show the vSAN trace configuration (trace file path, rotation, sizes)
 esxcli vsan trace get
-```
-
-
-```text
-Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
 ```
 
 !!! warning "Common errors"

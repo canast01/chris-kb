@@ -74,9 +74,7 @@ oc get nodes -o wide
 oc get clusteroperators network ingress
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure
-```
+Official help: [Red Hat, user provisioned infrastructure](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure).
 
 To test UDP 6081, test real pod traffic **between two nodes**. An `nc -u` command that
 doesn't show an error isn't proof that UDP works. Sources:

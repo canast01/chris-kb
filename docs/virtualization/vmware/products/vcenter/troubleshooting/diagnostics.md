@@ -73,10 +73,7 @@ find /storage/log -xdev -type f -name "*.tgz" -mtime +7 -exec ls -lh {} +
 !!! danger "Look before you delete"
     Broadcom warns that deleting the wrong files can stop vCenter from working, and that you need a good backup first ([KB 313077](https://knowledge.broadcom.com/external/article/313077)). Old log bundles (`*.tgz`) can go, once you've checked that nobody needs them ([KB 318953](https://knowledge.broadcom.com/external/article/318953)). Old logs may be the only trace of the cause, so copy them away first. **Never delete a log that is in use.**
 
-
-```text title="Expected output"
-Output varies by environment and build; see https://knowledge.broadcom.com/external/article/415673/checking-a-service-health-state-in-vcent.html (vmon-cli -l / -s output) and https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html (service-control).
-```
+Official help: [Broadcom KB 415673](https://knowledge.broadcom.com/external/article/415673/checking-a-service-health-state-in-vcent.html), [Broadcom KB 344633](https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html). Vmon-cli -l / -s output service-control.
 
 ---
 
@@ -102,11 +99,7 @@ tail -100 /var/log/vmware/vmcad/certificate-manager.log
 tail -100 /var/log/vmware/vsphere-ui/logs/vsphere_client_virgo.log | grep -i "error\|exception"
 ```
 
-
-```text title="Expected output"
-Output varies by environment and build; see https://knowledge.broadcom.com/external/article/310254/enabling-debug-logging-for-sso-and-authe.html (SSO log files under /var/log/vmware/sso/ for 7.0/8.0/9.0).
-```
-
+Official help: [Broadcom KB 310254](https://knowledge.broadcom.com/external/article/310254/enabling-debug-logging-for-sso-and-authe.html). SSO log files under /var/log/vmware/sso/ for 7.0/8.0/9.0.
 
 !!! warning "Common errors"
     | Error | Fix |
@@ -213,11 +206,7 @@ ldapsearch -x \
 /usr/lib/vmware-vmafd/bin/dir-cli ssogroup list --login administrator@vsphere.local
 ```
 
-
-```text title="Expected output"
-Output varies by environment and build; see https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html (service-control) and https://knowledge.broadcom.com/external/article/318946/using-vsphere-certificate-manager-to-rep.html (vmafd-cli get-domain-name).
-```
-
+Official help: [Broadcom KB 318946](https://knowledge.broadcom.com/external/article/318946/using-vsphere-certificate-manager-to-rep.html). Service-control vmafd-cli get-domain-name.
 
 !!! warning "Common errors"
     | Error | Fix |

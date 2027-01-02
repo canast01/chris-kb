@@ -53,19 +53,13 @@ echo "Result: $?"
 ls ./must-gather
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/gathering-cluster-data
-```
+Official help: [Red Hat, gathering cluster data](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/gathering-cluster-data).
 
 Audit logs aren't included by default. They can be large and sensitive, so collect them
 only if you need them:
 
 ```bash
 oc adm must-gather -- /usr/bin/gather_audit_logs
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/gathering-cluster-data
 ```
 
 For storage, networking or another product, use the image for **the version you have
@@ -79,9 +73,7 @@ oc adm inspect clusteroperator/<name> --dest-dir=./inspect
 oc adm inspect ns/<project> --dest-dir=./inspect
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
-```
+Official help: [Red Hat, openshift cli oc](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc).
 
 Check the files for private data. **Don't assume everything sensitive was removed.**
 
@@ -92,9 +84,7 @@ oc adm top nodes
 oc adm top pods -A
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/nodes/working-with-nodes
-```
+Official help: [Red Hat, working with nodes](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/nodes/working-with-nodes).
 
 In the console, go to **Observe** to check alerts and metrics. Choose a time range that
 covers the problem. These etcd queries use histogram buckets:
@@ -114,9 +104,7 @@ oc -n openshift-etcd get pods -l k8s-app=etcd -o wide
 oc rsh -n openshift-etcd <etcd-pod> etcdctl endpoint status --cluster -w table
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/etcd/etcd-performance
-```
+Official help: [Red Hat, etcd performance](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/etcd/etcd-performance).
 
 The last command doesn't change etcd, but it opens a connection to an etcd container. Take
 care, and don't run any other etcd commands there. Member database sizes can normally be
@@ -135,9 +123,7 @@ oc get pods -n openshift-ovn-kubernetes -o wide
 oc get clusteroperators network
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting
-```
+Official help: [Red Hat, troubleshooting](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting).
 
 ### Capture packets
 
@@ -147,10 +133,6 @@ example runs on one node for a short time. Change the filter to match your test:
 ```bash
 oc adm must-gather --dest-dir ./captures --source-dir '/tmp/tcpdump/' --image registry.redhat.io/openshift4/network-tools-rhel8:latest --node-name <node> --host-network=true --timeout 30s -- tcpdump -i any -w /tmp/tcpdump/%Y-%m-%dT%H:%M:%S.pcap -W 1 -G 300 host <address>
 ls -l ./captures
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/gathering-cluster-data
 ```
 
 Make sure the capture files were copied before you use them. Delete them securely when
@@ -164,10 +146,6 @@ oc logs <pod> -n <project> -c <container> --since=1h
 oc adm node-logs <node> -u kubelet
 oc adm node-logs <node> -u crio
 oc adm node-logs --role=master --path=kube-apiserver/
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting
 ```
 
 Events may be removed after a while, so save them early. If you use a logging system,
@@ -188,10 +166,6 @@ systemctl is-active crio
 df -h /var
 exit
 exit
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/support/troubleshooting
 ```
 
 If CRI-O isn't working, don't restart services or remove images as a quick fix. Red Hat's

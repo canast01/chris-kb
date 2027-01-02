@@ -44,9 +44,7 @@ vserver nfs show -vserver svm_vmware -fields vstorage
 vserver nfs modify -vserver svm_vmware -vstorage enabled
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/nfs-admin/enable-disable-vmware-vstorage-over-nfs-task.html
-```
+Official help: [NetApp, enable disable vmware vstorage over nfs](https://docs.netapp.com/us-en/ontap/nfs-admin/enable-disable-vmware-vstorage-over-nfs-task.html).
 
 !!! warning "Don't start with vVols"
     Broadcom says that vVols are [deprecated from VCF 9.0](https://knowledge.broadcom.com/external/article/401070/deprecation-of-vmware-vsphere-virtual-vo.html), and a later version will remove them. On vSphere 8, only critical bugs still get a fix. Use NFS or VMFS for new storage, and plan to move old vVols.
@@ -67,9 +65,7 @@ vserver cifs domain discovered-servers show -vserver svm1
 vserver cifs check -vserver svm1
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/smb-config/create-server-active-directory-domain-task.html
-```
+Official help: [NetApp, create server active directory domain](https://docs.netapp.com/us-en/ontap/smb-config/create-server-active-directory-domain-task.html).
 
 `vserver cifs create` asks for a domain account that may add computers to that OU. Type the password only when ONTAP asks.
 
@@ -93,9 +89,7 @@ curl -s --cacert "$CA" -u api_reader "https://$CLUSTER/api/cluster?fields=versio
 curl -s --cacert "$CA" -u api_reader "https://$CLUSTER/api/storage/volumes?fields=svm.name,space.used,space.size"
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap-automation/
-```
+Official help: [NetApp, ontap automation](https://docs.netapp.com/us-en/ontap-automation/).
 
 `curl` asks for the password, so it doesn't end up in your command history. **Never use `-k`.** It skips the certificate check. If the certificate fails, get the right CA certificate from the cluster's owner.
 

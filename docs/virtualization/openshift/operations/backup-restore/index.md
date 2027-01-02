@@ -70,9 +70,7 @@ oc get proxy cluster -o yaml
 oc debug --as-root node/<control-plane-node>
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/etcd/backing-up-and-restoring-etcd-data
-```
+Official help: [Red Hat, backing up and restoring etcd data](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/etcd/backing-up-and-restoring-etcd-data).
 
 In the debug session, run the commands below. If the cluster uses a proxy, set
 `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` first:
@@ -81,10 +79,6 @@ In the debug session, run the commands below. If the cluster uses a proxy, set
 chroot /host
 /usr/local/bin/cluster-backup.sh /home/core/assets/backup
 ls -l /home/core/assets/backup
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/etcd/backing-up-and-restoring-etcd-data
 ```
 
 Check that the script succeeded, and that there are **two new files with the same
@@ -140,10 +134,6 @@ member**. The etcd Operator syncs it automatically when it's healthy again.
 oc get etcd -o=jsonpath='{range .items[0].status.conditions[?(@.type=="EtcdMembersAvailable")]}{.message}{"\n"}{end}'
 oc get nodes -l node-role.kubernetes.io/master
 oc -n openshift-etcd get pods -l k8s-app=etcd -o wide
-```
-
-```text title="Expected output"
-Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/etcd/backing-up-and-restoring-etcd-data
 ```
 
 The right steps depend on whether the machine is stopped, the node is `NotReady`, the pod

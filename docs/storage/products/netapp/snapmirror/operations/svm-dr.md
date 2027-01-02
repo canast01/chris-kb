@@ -94,9 +94,7 @@ First connect the clusters: [peering](../deploy/index.md#configure-cluster-peeri
     snapmirror initialize -source-path svm1: -destination-path svm1_dr:
     ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/replicate-entire-svm-config-task.html
-```
+Official help: [NetApp, replicate entire svm config](https://docs.netapp.com/us-en/ontap/data-protection/replicate-entire-svm-config-task.html).
 
 **The shortest schedule** is 15 minutes for FlexVol volumes, and 30 minutes for FlexGroup volumes.
 
@@ -110,9 +108,7 @@ All writable volumes are copied, new ones too. To leave one out, on the **source
 volume modify -vserver svm1 -volume scratch -vserver-dr-protection unprotected
 ```
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/exclude-volumes-svm-replication-task.html
-```
+Official help: [NetApp, exclude volumes svm replication](https://docs.netapp.com/us-en/ontap/data-protection/exclude-volumes-svm-replication-task.html).
 
 **Write down why.** In a disaster, this volume is gone. Source: [Leave out volumes](https://docs.netapp.com/us-en/ontap/data-protection/exclude-volumes-svm-replication-task.html)
 
@@ -143,9 +139,7 @@ Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/exclude-
 4. Make what wasn't copied: interfaces, igroups and LUN maps. Then change DNS, if needed
 5. Test with one client before you tell everyone
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/make-svm-destination-volumes-writeable-task.html
-```
+Official help: [NetApp, make svm destination volumes writeable](https://docs.netapp.com/us-en/ontap/data-protection/make-svm-destination-volumes-writeable-task.html).
 
 !!! warning "You can't reach the old site?"
     Make sure that it can't come back by itself with the same addresses. For example, ask the network team to block it.
@@ -195,9 +189,7 @@ The data on `svm1_dr` is now the newest. **A resync overwrites the target,** so 
 
 8. Delete the relationship for the way back, as in NetApp's last two steps
 
-```text title="Expected output"
-Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/reactivate-original-source-svm-task.html
-```
+Official help: [NetApp, reactivate original source svm](https://docs.netapp.com/us-en/ontap/data-protection/reactivate-original-source-svm-task.html).
 
 **The resync fails?** Then the two sides have no common snapshot. You need a full transfer with `snapmirror initialize`. Plan the time.
 

@@ -118,9 +118,7 @@ echo "Encrypted: $BACKUP.gpg"
 )
 ```
 
-```text title="Expected output"
-Output varies. See: https://www.gnupg.org/documentation/manuals/gnupg/Operational-GPG-Commands.html
-```
+Official help: [GnuPG](https://www.gnupg.org/documentation/manuals/gnupg/Operational-GPG-Commands.html).
 
 Copy both new files to another server. On the system that has the private key, decrypt a copy and compare its checksum. Don't delete the original until that works. Don't pipe a backup straight into `gzip` or `gpg` without `pipefail`: a failed backup can look like it worked.
 
