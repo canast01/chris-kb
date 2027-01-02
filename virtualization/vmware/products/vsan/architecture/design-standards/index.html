@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Rules for vSAN: cluster, stretched cluster, storage policies, names, free space and how to plan the size.">
+        <meta name="description" content="Rules for vSAN: number of hosts, network, storage policies, free space and stretched clusters, with a worked example for the size.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Design Standards", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Rules for vSAN: cluster, stretched cluster, storage policies, names, free space and how to plan the size.", "dateModified": "2027-01-02", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Design Standards", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/design-standards/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Rules for vSAN: number of hosts, network, storage policies, free space and stretched clusters, with a worked example for the size.", "dateModified": "2027-01-02", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSAN — Design Standards - Chris KB" />
-<meta property="og:description" content="Rules for vSAN: cluster, stretched cluster, storage policies, names, free space and how to plan the size." />
+<meta property="og:description" content="Rules for vSAN: number of hosts, network, storage policies, free space and stretched clusters, with a worked example for the size." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/architecture/design-standards.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/design-standards/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSAN — Design Standards - Chris KB" />
-<meta property="twitter:description" content="Rules for vSAN: cluster, stretched cluster, storage policies, names, free space and how to plan the size." />
+<meta property="twitter:description" content="Rules for vSAN: number of hosts, network, storage policies, free space and stretched clusters, with a worked example for the size." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/architecture/design-standards.png" />
 </head>
   
@@ -2425,38 +2425,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#cluster-configuration" class="md-nav__link">
+  <a href="#the-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cluster Configuration
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Cluster Configuration">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#stretched-cluster-requirements" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Stretched Cluster Requirements
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#storage-policy-baseline" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Storage Policy Baseline
+        The Rules
       
     </span>
   </a>
@@ -2464,10 +2436,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#naming-conventions" class="md-nav__link">
+  <a href="#storage-policies" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Naming Conventions
+        Storage Policies
       
     </span>
   </a>
@@ -2475,10 +2447,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#capacity-management" class="md-nav__link">
+  <a href="#free-space" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Capacity Management
+        Free Space
       
     </span>
   </a>
@@ -2486,107 +2458,24 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sizing-guidance" class="md-nav__link">
+  <a href="#calculate-the-size" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sizing Guidance
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Sizing Guidance">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#input-variables" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Input Variables
+        Calculate the Size
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#cpu-sizing" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#stretched-cluster" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CPU Sizing
+        Stretched Cluster
       
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#ram-sizing" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        RAM Sizing
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#storage-capacity-sizing" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Storage Capacity Sizing
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#iops-and-throughput-sizing" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        IOPS and Throughput Sizing
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#reference-cluster-sizes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Reference Cluster Sizes
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#scaling-rules" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Scaling Rules
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#vsan-cluster-maximums-vsan-8x" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        vSAN Cluster Maximums (vSAN 8.x)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -9356,490 +9245,249 @@
 
 <h1 id="vsan-design-standards">vSAN — Design Standards<a class="headerlink" href="#vsan-design-standards" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Rules for vSAN: cluster, stretched cluster, storage policies, names, free space and how to plan the size.</p>
-<p><em>Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)</em></p>
+<p>How many hosts, which policy, and how much space? The rules, with one example to calculate along.</p>
+<p><em>Applies to: vSAN 9.x and vSAN 8.0 U3</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<h2 id="cluster-configuration">Cluster Configuration<a class="headerlink" href="#cluster-configuration" title="Permanent link">&para;</a></h2>
-<p>Apply the following configuration baseline to every vSAN cluster before placing it in production.</p>
-<p><strong>Host requirements:</strong></p>
+<p><img alt="vSAN — Design Standards diagram: What the VMs need, Add protection (policy), Keep 30 % free, Divide by the hosts, with one missing" src="kroki-generated-b362d58e-6f5a-301d-a1e6-0b7b610de5b3.svg" /></p>
+<h2 id="the-rules">The Rules<a class="headerlink" href="#the-rules" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Item</th>
-<th>Requirement</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Minimum nodes</td>
-<td>3 for RAID-1; 4 for RAID-5 (3 with ESA); 6 for RAID-6. Plan one more, so that vSAN can repair itself</td>
-</tr>
-<tr>
-<td>vSAN vmkernel adapter</td>
-<td>Dedicated vmk on each host (vmk2 by convention)</td>
-</tr>
-<tr>
-<td>Network speed</td>
-<td>OSA all-flash: 10 GbE. ESA: 25 GbE or more recommended, 10 GbE minimum</td>
-</tr>
-<tr>
-<td>MTU</td>
-<td>The same on every host and switch port. 1500 works. 9000 helps a little, if the whole path has it</td>
-</tr>
-<tr>
-<td>NIC allocation</td>
-<td>Dedicated NIC or NIC pair for vSAN traffic (separate from management and vMotion)</td>
-</tr>
-<tr>
-<td>RDMA</td>
-<td>Optional (RDMA over RoCE v2) for ESA ultra-low latency</td>
-</tr>
-<tr>
-<td>All hosts identical</td>
-<td>Identical CPU, RAM, and disk group configuration per cluster for balanced capacity</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Network validation before cluster creation:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Verify MTU 9000 end-to-end</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;remote-vsan-vmk-ip&gt;
-</code></pre></div>
-<h3 id="stretched-cluster-requirements">Stretched Cluster Requirements<a class="headerlink" href="#stretched-cluster-requirements" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Requirement</th>
+<th>Topic</th>
+<th>Rule</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Hosts</td>
-<td>2 or more per site + 1 witness</td>
+<td>one more than the policy needs. Otherwise vSAN can't repair itself after a failure</td>
 </tr>
 <tr>
-<td>Witness</td>
-<td>vSAN Witness Appliance (OVA) — not a full ESXi host</td>
+<td>All the same</td>
+<td>same CPU, memory and disks in every host</td>
 </tr>
 <tr>
-<td>Inter-site latency</td>
-<td>≤ 5 ms RTT for standard workloads; ≤ 1 ms for latency-sensitive</td>
+<td>Hardware</td>
+<td>only what's on <a href="https://compatibilityguide.broadcom.com/">Broadcom's list</a></td>
 </tr>
 <tr>
-<td>Inter-site bandwidth</td>
-<td>10 GbE minimum; size for full resync of one site's data</td>
+<td>Network</td>
+<td><strong>ESA:</strong> 25 GbE, at least 10. <strong>OSA</strong> with flash: 10 GbE. Two cards for each host</td>
 </tr>
 <tr>
-<td>Witness network</td>
-<td>Low-bandwidth sufficient (metadata only — no data I/O)</td>
+<td>MTU</td>
+<td>the same everywhere. 1500 works. 9000 helps a little</td>
 </tr>
 <tr>
-<td>vCenter</td>
-<td>Must be accessible from both sites (deploy on shared management cluster or separate)</td>
+<td>Memory</td>
+<td><strong>ESA:</strong> at least 128 GB in each host</td>
+</tr>
+<tr>
+<td>Free space</td>
+<td>plan with 30 %</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Failure domain behaviour:</strong></p>
-<ul>
-<li><strong>Site A failure:</strong> VMs restart on Site B; witness maintains quorum. RTO depends on HA admission control settings.</li>
-<li><strong>Site B failure:</strong> Same as above, reversed.</li>
-<li><strong>Witness failure:</strong> Cluster continues operating but loses quorum arbitration capability — fix immediately.</li>
-<li><strong>Split-brain (both sites lose connectivity to each other):</strong> vSAN pauses I/O on the site that cannot reach the witness. Preferred site takes precedence if configured.</li>
-</ul>
-<p><strong>VM affinity:</strong> Use VM-to-Host affinity groups to pin VMs to a preferred site. Without affinity, DRS may migrate VMs across sites, increasing cross-site I/O.</p>
-<hr />
-<h2 id="storage-policy-baseline">Storage Policy Baseline<a class="headerlink" href="#storage-policy-baseline" title="Permanent link">&para;</a></h2>
-<p>Define storage policies in vCenter before provisioning VMs. Assign policies by workload tier.</p>
+<p>ESA is the newer type of vSAN, with NVMe disks only. OSA is the older one, with disk groups.</p>
+<h2 id="storage-policies">Storage Policies<a class="headerlink" href="#storage-policies" title="Permanent link">&para;</a></h2>
+<p>FTT means how many failures the data survives.</p>
 <table>
 <thead>
 <tr>
-<th>Workload Tier</th>
-<th>Policy Name</th>
-<th>FTT</th>
-<th>RAID</th>
-<th>Checksum</th>
-<th>Notes</th>
+<th>Policy</th>
+<th>Hosts needed</th>
+<th>Better</th>
+<th>1 TB needs</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Tier-1 Databases</td>
-<td><code>VSAN-T1-FTT2-RAID6</code></td>
-<td>2</td>
-<td>RAID-6</td>
-<td>Enabled</td>
-<td>6+ node cluster required</td>
-</tr>
-<tr>
-<td>Tier-2 General</td>
-<td><code>VSAN-T2-FTT1-RAID5</code></td>
-<td>1</td>
-<td>RAID-5</td>
-<td>Enabled</td>
-<td>4 hosts with OSA, 3 with ESA</td>
-</tr>
-<tr>
-<td>Dev/Test</td>
-<td><code>VSAN-DEV-FTT1-RAID1</code></td>
-<td>1</td>
-<td>RAID-1</td>
-<td>Enabled</td>
-<td>3+ node cluster</td>
-</tr>
-<tr>
-<td>Stretched Cluster</td>
-<td><code>VSAN-STRETCH-FTT1-SITE</code></td>
-<td>1</td>
-<td>RAID-1 per site</td>
-<td>Enabled</td>
-<td>Affinity rule per site</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Object space reservation:</strong> Set to 0% unless workloads require thick provisioning. Thin provisioning is the default for vSAN.</p>
-<p><strong>Flash read cache reservation:</strong> Set to 0% for all-flash clusters (not applicable). OSA hybrid clusters may benefit from a non-zero value for latency-sensitive workloads.</p>
-<p><strong>Checksum:</strong> Enable object checksum on all production storage policies. Checksum detects silent data corruption at the component level and triggers resync automatically.</p>
-<p><strong>Capacity overhead by FTT and RAID method:</strong></p>
-<table>
-<thead>
-<tr>
-<th>FTT</th>
-<th>RAID Method</th>
-<th>Minimum Hosts</th>
-<th>Space Overhead</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>RAID-1 (Mirroring)</td>
+<td>FTT 1, mirror (RAID-1)</td>
 <td>3</td>
-<td>2×</td>
-</tr>
-<tr>
-<td>1</td>
-<td>RAID-5, OSA (3 data + 1 parity)</td>
 <td>4</td>
-<td>1.33×</td>
+<td>2 TB</td>
 </tr>
 <tr>
-<td>1</td>
-<td>RAID-5, ESA with 6 or more hosts (4 + 1)</td>
-<td>6</td>
-<td>1.25×</td>
-</tr>
-<tr>
-<td>1</td>
-<td>RAID-5, ESA with 3 to 5 hosts (2 + 1)</td>
-<td>3</td>
-<td>1.5×</td>
-</tr>
-<tr>
-<td>2</td>
-<td>RAID-6 (Erasure Coding)</td>
-<td>6</td>
-<td>1.5×</td>
-</tr>
-<tr>
-<td>2</td>
-<td>RAID-1 (Mirroring)</td>
+<td>FTT 1, RAID-5 with OSA</td>
+<td>4</td>
 <td>5</td>
-<td>3×</td>
+<td>1.33 TB</td>
 </tr>
 <tr>
+<td>FTT 1, RAID-5 with ESA</td>
 <td>3</td>
-<td>RAID-1 (Mirroring)</td>
+<td>4</td>
+<td>1.5 TB. From 6 hosts: 1.25 TB</td>
+</tr>
+<tr>
+<td>FTT 2, RAID-6</td>
+<td>6</td>
 <td>7</td>
-<td>4×</td>
+<td>1.5 TB</td>
+</tr>
+<tr>
+<td>FTT 2, mirror (RAID-1)</td>
+<td>5</td>
+<td>6</td>
+<td>3 TB</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="naming-conventions">Naming Conventions<a class="headerlink" href="#naming-conventions" title="Permanent link">&para;</a></h2>
-<p>Consistent naming makes multi-cluster environments manageable and aligns with vCenter inventory organisation.</p>
+<ul>
+<li><strong>With ESA,</strong> RAID-5 and RAID-6 are as fast as a mirror. Use RAID-6 from <strong>7 hosts</strong> on, and RAID-5 below that</li>
+<li><strong>vSAN 9.1</strong> with ESA can choose the best protection itself (<em>Auto-RAID</em>)</li>
+<li><strong>With OSA,</strong> a mirror is faster when much is written</li>
+<li>Give policies names that say what they do: <code>VSAN-T1-FTT2-RAID6</code></li>
+<li>Leave the checksum <strong>on</strong>. It finds damaged data</li>
+</ul>
+<h2 id="free-space">Free Space<a class="headerlink" href="#free-space" title="Permanent link">&para;</a></h2>
+<p>Under cluster → <strong>Configure → vSAN → Services → Reservations and Alerts</strong>, switch on <em>Operations reserve</em> and <em>Host rebuild reserve</em>. vCenter then works out how much must stay free.</p>
 <table>
 <thead>
 <tr>
-<th>Object</th>
-<th>Pattern</th>
-<th>Example</th>
+<th>Alarm</th>
+<th>Comes at</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vSAN Cluster</td>
-<td><code>VSAN-&lt;SITE&gt;-&lt;NN&gt;</code></td>
-<td><code>VSAN-LON-01</code></td>
+<td>Yellow</td>
+<td><strong>70 %</strong> full, or earlier</td>
 </tr>
 <tr>
-<td>Storage Policy (Tier-1)</td>
-<td><code>VSAN-T1-FTT&lt;n&gt;-RAID&lt;n&gt;</code></td>
-<td><code>VSAN-T1-FTT2-RAID6</code></td>
-</tr>
-<tr>
-<td>Storage Policy (Tier-2)</td>
-<td><code>VSAN-T2-FTT&lt;n&gt;-RAID&lt;n&gt;</code></td>
-<td><code>VSAN-T2-FTT1-RAID5</code></td>
-</tr>
-<tr>
-<td>Storage Policy (Dev)</td>
-<td><code>VSAN-DEV-FTT&lt;n&gt;-RAID&lt;n&gt;</code></td>
-<td><code>VSAN-DEV-FTT1-RAID1</code></td>
-</tr>
-<tr>
-<td>Stretched Cluster Policy</td>
-<td><code>VSAN-STRETCH-&lt;tag&gt;</code></td>
-<td><code>VSAN-STRETCH-FTT1-SITE</code></td>
-</tr>
-<tr>
-<td>Witness Appliance</td>
-<td><code>vsanwitness-&lt;site&gt;</code></td>
-<td><code>vsanwitness-lon</code></td>
+<td>Red</td>
+<td><strong>90 %</strong> full, or earlier</td>
 </tr>
 </tbody>
 </table>
-<p>Disk group components are not individually named in vSAN (managed at the host level). Document the physical disk-to-disk-group mapping in the host build record.</p>
-<hr />
-<h2 id="capacity-management">Capacity Management<a class="headerlink" href="#capacity-management" title="Permanent link">&para;</a></h2>
-<p>vSAN capacity management requires proactive monitoring. Resync operations during host failures or upgrades consume capacity above and beyond normal usage.</p>
-<p><strong>Alert thresholds:</strong></p>
+<p>"Earlier" depends on the two reserves (<a href="https://knowledge.broadcom.com/external/article/326889">KB 326889</a>). At yellow, order disks or hosts. Don't wait for red.</p>
+<h2 id="calculate-the-size">Calculate the Size<a class="headerlink" href="#calculate-the-size" title="Permanent link">&para;</a></h2>
+<p><strong>Example:</strong> 200 VMs, each with 4 vCPUs, 16 GB of memory and 200 GB of data. 6 hosts, OSA, RAID-5. <strong>One host may fail</strong>, so 5 must be enough.</p>
 <table>
 <thead>
 <tr>
-<th>Threshold</th>
-<th>Action</th>
+<th>What</th>
+<th>Calculation</th>
+<th>For each host</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>70% used capacity</td>
-<td>Alert — plan cluster expansion or data migration</td>
+<td>CPU</td>
+<td>800 vCPUs, 4 for each core = 200 cores, on 5 hosts</td>
+<td><strong>40 cores</strong></td>
 </tr>
 <tr>
-<td>80% used capacity</td>
-<td>Escalation alert — immediate action required; vSAN operations reserve is at risk</td>
+<td>Memory</td>
+<td>3,200 GB on 5 hosts = 640 GB, and some for ESXi and vSAN</td>
+<td><strong>768 GB</strong></td>
 </tr>
 <tr>
-<td>&gt; 80% used capacity</td>
-<td>vSAN may refuse new write operations or object provisioning</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Capacity reserve (slack):</strong></p>
-<p>vSAN needs free space to repair itself after a failure, and to move data. Turn on <em>Operations reserve</em> and <em>Host rebuild reserve</em> under <em>cluster → Configure → vSAN → Services</em>. vCenter then works out the right amount. They need at least four hosts, and don't work with stretched clusters, two-node clusters or fault domains.</p>
-<p>For a first plan, keep about 30% free.</p>
-<p><strong>Monitoring commands:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Check cluster capacity from any ESXi host</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># PowerCLI capacity overview</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Get-VsanSpaceUsage<span class="w"> </span>-Cluster<span class="w"> </span>&lt;clustername&gt;
-</code></pre></div>
-<p>Capacity monitoring should also be configured in VCF Operations (formerly Aria Operations) with an alert policy targeting the 70% threshold.</p>
-<hr />
-<h2 id="sizing-guidance">Sizing Guidance<a class="headerlink" href="#sizing-guidance" title="Permanent link">&para;</a></h2>
-<p>Use this section to size a new vSAN cluster or validate whether an existing cluster can absorb additional workload.</p>
-<h3 id="input-variables">Input Variables<a class="headerlink" href="#input-variables" title="Permanent link">&para;</a></h3>
-<p>Before sizing, collect the following from the workload team:</p>
-<table>
-<thead>
-<tr>
-<th>Variable</th>
-<th>Description</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VM count</td>
-<td>Total VMs to run on the cluster</td>
-<td>200 VMs</td>
-</tr>
-<tr>
-<td>vCPU per VM (average)</td>
-<td>Average virtual CPU count</td>
-<td>4 vCPUs</td>
-</tr>
-<tr>
-<td>RAM per VM (average)</td>
-<td>Average VM memory</td>
-<td>16 GB</td>
-</tr>
-<tr>
-<td>Storage per VM (average)</td>
-<td>Usable disk space needed per VM</td>
-<td>200 GB</td>
-</tr>
-<tr>
-<td>I/O profile</td>
-<td>Mostly read, mostly write, mixed</td>
-<td>70/30 read/write</td>
-</tr>
-<tr>
-<td>Peak IOPS per VM</td>
-<td>Maximum sustained IOPS for busy VMs</td>
-<td>500 IOPS</td>
-</tr>
-<tr>
-<td>FTT policy</td>
-<td>Failures to tolerate</td>
-<td>FTT=1 RAID-5</td>
+<td>Disks</td>
+<td>40 TB × 1.33 = 53 TB. With 30 % free: 76 TB, on 5 hosts</td>
+<td><strong>15.2 TB</strong>, so 2 × 7.68 TB</td>
 </tr>
 </tbody>
 </table>
-<h3 id="cpu-sizing">CPU Sizing<a class="headerlink" href="#cpu-sizing" title="Permanent link">&para;</a></h3>
-<p>vSAN has minimal CPU overhead on each host (typically &lt; 5%). CPU sizing is driven by VM workload, not vSAN itself.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Total vCPUs needed = VM count × average vCPUs per VM
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Target vCPU:pCPU ratio = 4:1 to 8:1 (compute-light) or 2:1 to 4:1 (compute-heavy)
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Physical cores per host = Total vCPUs / ratio / number of hosts
-</code></pre></div>
-<p><strong>Example:</strong> 200 VMs × 4 vCPUs = 800 vCPUs. At 4:1 ratio across 6 hosts = 34 physical cores per host. A dual-socket host with 18 cores per socket (36 pCPU) satisfies this.</p>
-<h3 id="ram-sizing">RAM Sizing<a class="headerlink" href="#ram-sizing" title="Permanent link">&para;</a></h3>
-<p>vSAN reserves memory for its own processes (~5–8 GB per host for OSA; ~8–12 GB for ESA). Account for this in host RAM sizing.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Total VM RAM = VM count × average RAM per VM
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>vSAN overhead per host = 8 GB (add to host RAM requirement)
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Target RAM per host = (Total VM RAM / hosts) + 8 GB vSAN overhead
-</code></pre></div>
-<p><strong>Example:</strong> 200 VMs × 16 GB = 3,200 GB total. Across 6 hosts = 534 GB per host + 8 GB overhead = 542 GB. Size to 512 GB or 768 GB DIMMs depending on available configurations.</p>
-<h3 id="storage-capacity-sizing">Storage Capacity Sizing<a class="headerlink" href="#storage-capacity-sizing" title="Permanent link">&para;</a></h3>
-<p>vSAN capacity is calculated after accounting for FTT overhead and the required 30% slack:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Raw storage per VM = usable storage × FTT overhead multiplier
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>FTT overhead:
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  RAID-1 (FTT=1): 2× (each object stored twice)
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  RAID-5 (FTT=1): OSA 1.33× (3 data + 1 parity); ESA 1.25× (4 + 1) or 1.5× (2 + 1)
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  RAID-6 (FTT=2): 1.5×  (4 data + 2 parity; 50% overhead)
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>Total raw storage = VM count × storage per VM × FTT multiplier
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>Add 30% slack: total_with_slack = total_raw / 0.70
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>Capacity per host = total_with_slack / host count
-</code></pre></div>
-<p><strong>Example (RAID-5, FTT=1):</strong>
-- 200 VMs × 200 GB = 40 TB usable
-- × 1.33 RAID-5 overhead = 53.2 TB raw
-- ÷ 0.70 (30% slack) = 76 TB total raw needed
-- ÷ 6 hosts = 12.7 TB raw capacity per host
-- Round up to 14 TB per host (e.g. 2× 7.68 TB NVMe SSDs per disk group)</p>
-<h3 id="iops-and-throughput-sizing">IOPS and Throughput Sizing<a class="headerlink" href="#iops-and-throughput-sizing" title="Permanent link">&para;</a></h3>
+<div class="admonition warning">
+<p class="admonition-title">The old example was too small</p>
+<p>It calculated 542 GB of memory and then recommended 512 GB. It also forgot that one host can fail. Did you order hosts with it? Calculate again.</p>
+</div>
+<p><strong>What fits, with 30 % free:</strong></p>
 <table>
 <thead>
 <tr>
-<th>Disk type</th>
-<th>Typical sustained IOPS per disk</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>NVMe SSD (capacity, ESA)</td>
-<td>200,000–500,000</td>
-<td>Depends on queue depth and I/O size</td>
-</tr>
-<tr>
-<td>SATA/SAS SSD (OSA capacity)</td>
-<td>50,000–100,000</td>
-<td>Lower throughput than NVMe</td>
-</tr>
-<tr>
-<td>NVMe SSD (OSA cache)</td>
-<td>300,000+</td>
-<td>Cache layer absorbs writes; capacity IOPS matter for reads</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Total IOPS needed = VM count × peak IOPS per VM × write amplification
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Write amplification (RAID-1 FTT=1) = 2× (write goes to 2 hosts)
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Write amplification (RAID-5 FTT=1, OSA) = 4× for small writes (read data and parity, write both)
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>IOPS per host = total IOPS / host count
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Disk groups per host = IOPS per host / per-disk IOPS
-</code></pre></div>
-<p>For most all-flash vSAN deployments, IOPS is not the bottleneck — latency and capacity are. Only size for IOPS if running extremely latency-sensitive workloads (OLTP databases, NVMe-backed VDI).</p>
-<h3 id="reference-cluster-sizes">Reference Cluster Sizes<a class="headerlink" href="#reference-cluster-sizes" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Use case</th>
 <th>Hosts</th>
-<th>Config per host</th>
-<th>Estimated usable capacity</th>
-<th>Notes</th>
+<th>Disks in each</th>
+<th>Policy</th>
+<th>Room for data</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Small production (FTT=1 RAID-5)</td>
-<td>4</td>
-<td>2× 7.68 TB NVMe, 256 GB RAM</td>
-<td>~46 TB usable</td>
-<td>Minimum for RAID-5</td>
+<td>2 and a witness</td>
+<td>2 × 3.84 TB</td>
+<td>RAID-1</td>
+<td>about 5 TB</td>
 </tr>
 <tr>
-<td>Medium production (FTT=1 RAID-5)</td>
-<td>6</td>
-<td>2× 7.68 TB NVMe, 512 GB RAM</td>
-<td>~70 TB usable</td>
-<td>Recommended starting point</td>
+<td>4, OSA</td>
+<td>2 × 7.68 TB</td>
+<td>RAID-5</td>
+<td>about 32 TB</td>
 </tr>
 <tr>
-<td>Large production (FTT=2 RAID-6)</td>
+<td>6, OSA</td>
+<td>2 × 7.68 TB</td>
+<td>RAID-5</td>
+<td>about 48 TB</td>
+</tr>
+<tr>
 <td>8</td>
-<td>4× 7.68 TB NVMe, 768 GB RAM</td>
-<td>~164 TB usable</td>
-<td>Tier-1 databases</td>
-</tr>
-<tr>
-<td>ROBO 2-node</td>
-<td>2 + witness</td>
-<td>2× 3.84 TB NVMe, 128 GB RAM</td>
-<td>~7.7 TB usable</td>
-<td>Branch office</td>
-</tr>
-<tr>
-<td>ESA cluster</td>
-<td>4–8</td>
-<td>4× 7.68 TB NVMe (no cache tier), 512 GB RAM</td>
-<td>Varies</td>
-<td>All-NVMe; simpler disk management</td>
+<td>4 × 7.68 TB</td>
+<td>RAID-6</td>
+<td>about 115 TB</td>
 </tr>
 </tbody>
 </table>
-<h3 id="scaling-rules">Scaling Rules<a class="headerlink" href="#scaling-rules" title="Permanent link">&para;</a></h3>
-<ul>
-<li><strong>Scale out (add hosts):</strong> preferred method. More hosts = more IOPS, more capacity, and better FTT coverage. Minimum increment: 1 host.</li>
-<li><strong>Scale up (add disks to existing hosts):</strong> adds capacity only, not IOPS headroom. Useful for capacity-bound clusters.</li>
-<li><strong>Never scale below minimum FTT host count:</strong> removing a host from a 4-node RAID-5 cluster breaks FTT=1 compliance for all objects.</li>
-<li><strong>Homogeneous hosts:</strong> all hosts in a cluster should have identical disk configurations. Heterogeneous disk groups cause uneven utilisation and complicate capacity planning.</li>
-</ul>
-<h3 id="vsan-cluster-maximums-vsan-8x">vSAN Cluster Maximums (vSAN 8.x)<a class="headerlink" href="#vsan-cluster-maximums-vsan-8x" title="Permanent link">&para;</a></h3>
+<p>Before you buy, use <a href="https://vcf.broadcom.com/tools/vsansizer/home">Broadcom's vSAN sizer</a>. It also knows your disks, and how busy the VMs are.</p>
+<h2 id="stretched-cluster">Stretched Cluster<a class="headerlink" href="#stretched-cluster" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Maximum</th>
+<th>Between</th>
+<th>Needs</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Hosts per cluster</td>
-<td>64</td>
+<td>The two sites</td>
+<td>10 Gbit/s or more, and <strong>less than 5 ms</strong> there and back</td>
 </tr>
 <tr>
-<td>Disk groups per host (OSA)</td>
-<td>5</td>
-</tr>
-<tr>
-<td>Capacity disks per disk group (OSA)</td>
-<td>7</td>
+<td>A site and the witness</td>
+<td>2 Mbit/s for every 1,000 components. 200 ms is fine with up to 10 hosts on each site</td>
 </tr>
 </tbody>
 </table>
-<p>For all other limits, choose your version in <a href="https://configmax.broadcom.com/">Broadcom's configuration maximums</a>.</p>
-<p>Do not size clusters close to these maximums — leave at least 20% headroom for growth and operational overhead.</p>
+<p>The witness needs a <strong>third</strong> place. It must not be in one of the two sites.</p>
+<table>
+<thead>
+<tr>
+<th>What fails</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One site</td>
+<td>HA starts its VMs on the other site</td>
+</tr>
+<tr>
+<td>The link between the sites</td>
+<td>The <strong>preferred</strong> site goes on. VMs of the other site start there again</td>
+</tr>
+<tr>
+<td>Only the witness</td>
+<td>The VMs go on running. Repair it soon</td>
+</tr>
+<tr>
+<td>A site, and then the witness</td>
+<td>since 7.0 U3 the data stays available, if there was some time in between</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Each site needs room for all VMs</strong> of both sites</li>
+<li>Use DRS rules with <em>should</em>, not <em>must</em>. Otherwise HA can't start the VMs on the other site</li>
+</ul>
+<p>Sources: <a href="https://www.vmware.com/docs/vsan-stretched-cluster-guide">Stretched cluster guide</a>, <a href="https://www.vmware.com/docs/vmw-vsan-stretched-cluster-bandwidth-sizing">Bandwidth</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/vsan-deployment-administration-and-monitoring/vsan-planning-and-deployment/designing-and-sizing-a-virtual-san-cluster/designing-and-sizing-virtual-san-hosts.html">Sizing hosts</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../how-it-works/">vSAN — How It Works</a></li>
 <li><a href="../../deploy/">vSAN — Deploy</a></li>
+<li><a href="https://configmax.broadcom.com/">Broadcom's limits for each version</a></li>
 </ul>
 
 
@@ -9863,7 +9511,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:54:02 UTC"><span class="timeago" datetime="2027-01-02T01:54:02+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:54:02 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 07:20:30 UTC"><span class="timeago" datetime="2027-01-02T07:20:30+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 07:20:30 UTC">2027-01-02</span>
   </span>
 
     

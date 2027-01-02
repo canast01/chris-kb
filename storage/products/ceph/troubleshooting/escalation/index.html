@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Ceph support escalation: Red Hat Ceph Storage support case process, community resources, severity levels, required diagnostic data, must-gather for ODF/OpenShift, and sanitisation before sharing logs.">
+        <meta name="description" content="How to get help for Ceph: what not to touch, what to collect, and where to ask, with a contract from Red Hat or IBM and without one.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Escalation", "url": "https://chrisanastasiadis.com/storage/products/ceph/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph support escalation: Red Hat Ceph Storage support case process, community resources, severity levels, required diagnostic data, must-gather for ODF/OpenShift, and sanitisation before sharing logs.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Escalation", "url": "https://chrisanastasiadis.com/storage/products/ceph/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to get help for Ceph: what not to touch, what to collect, and where to ask, with a contract from Red Hat or IBM and without one.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ceph — Escalation - Chris KB" />
-<meta property="og:description" content="Ceph support escalation: Red Hat Ceph Storage support case process, community resources, severity levels, required diagnostic data, must-gather for ODF/OpenShift, and sanitisation before sharing logs." />
+<meta property="og:description" content="How to get help for Ceph: what not to touch, what to collect, and where to ask, with a contract from Red Hat or IBM and without one." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/troubleshooting/escalation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/ceph/troubleshooting/escalation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ceph — Escalation - Chris KB" />
-<meta property="twitter:description" content="Ceph support escalation: Red Hat Ceph Storage support case process, community resources, severity levels, required diagnostic data, must-gather for ODF/OpenShift, and sanitisation before sharing logs." />
+<meta property="twitter:description" content="How to get help for Ceph: what not to touch, what to collect, and where to ask, with a contract from Red Hat or IBM and without one." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/troubleshooting/escalation/index.png" />
 </head>
   
@@ -7797,258 +7797,124 @@
 
 <h1 id="ceph-escalation">Ceph — Escalation<a class="headerlink" href="#ceph-escalation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Ceph support escalation: Red Hat Ceph Storage support case process, community resources, severity levels, required diagnostic data, must-gather for ODF/OpenShift, and sanitisation before sharing logs.</p>
-<p><em>Applies to: Ceph Reef / Squid</em></p>
+<p>What to leave alone, what to collect, and where to ask for help with Ceph.</p>
+<p><em>Applies to: Ceph Tentacle and Umbrella, Red Hat Ceph Storage, IBM Storage Ceph</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<p><img alt="Ceph — Escalation diagram: Collect: sos report, ceph -s, crash list, Search the Red Hat knowledge base, Apply the fix, check the health, Open a case" src="kroki-generated-e9df5207-e1cb-3351-ac82-b581121ca698.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">Check for secrets before you share anything with support</p>
-<p>Command output, logs, screenshots and support bundles can contain <strong>passwords, tokens, keys, customer data and details about your systems</strong>.</p>
-<ol>
-<li>Only collect what support asks for. Save it somewhere private, and check <strong>all</strong> of it before you share it.</li>
-<li>If you find a secret, <strong>don't send the file, or copy or share the secret. Contact the security team straight away.</strong> Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.</li>
-<li>Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain <strong>before</strong> you send one.</li>
-<li>Get approval to share it. Only use the vendor's <strong>official secure upload</strong>, and check that you have the right case. Don't use email, chat or public links.</li>
-<li><strong>Never put passwords or tokens in commands, cases or screenshots.</strong></li>
-</ol>
-<p><strong>If a secret has already been shared, contact the security team straight away.</strong> Ask them and the vendor to restrict or remove it. <strong>Deleting it doesn't make it safe again</strong>, so let the security team lead on replacing it. This is general safety guidance.</p>
-</div>
+<p><img alt="Ceph — Escalation diagram: 1. Stop changing things, 2. Collect, 3. Ask for help" src="kroki-generated-34c476a3-7d14-31f0-ac05-50e69a771268.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Storage admin credentials (cluster admin or equivalent)</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> a host with the admin key, and root</li>
+<li><strong>Which Ceph is it?</strong> From Red Hat, from IBM, a part of OpenShift, or free from ceph.io? That decides who can help</li>
+<li><strong>Which version?</strong> <code>ceph versions</code>. From ceph.io, <strong>Squid (19) got its last update on 28 December 2026</strong>. Plan the change to Tentacle (20) or Umbrella (21) (<a href="https://docs.ceph.com/en/latest/releases/">source</a>)</li>
 </ul>
-<hr />
-<h2 id="escalation-severity-table">Escalation Severity Table<a class="headerlink" href="#escalation-severity-table" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Logs can contain secrets</p>
+<p>Logs and reports can hold passwords, keys and customer data. Ask your security team what you may send. Use only the upload of the case, never email, chat or a public tracker. Was a key sent by mistake? Tell the security team at once, and replace the key.</p>
+</div>
+<h2 id="1-dont-make-it-worse">1. Don't Make It Worse<a class="headerlink" href="#1-dont-make-it-worse" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Don't</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Delete or rebuild a <strong>monitor</strong></td>
+<td>Save its data first. Most of the monitors must run, or nothing works</td>
+</tr>
+<tr>
+<td>Remove an OSD while data is missing</td>
+<td>Try to start it again. It may have the only copy</td>
+</tr>
+<tr>
+<td><code>ceph osd lost</code>, or <code>mark_unfound_lost</code></td>
+<td>Only with support. <strong>The data is then gone</strong></td>
+</tr>
+<tr>
+<td>Restart many hosts at once</td>
+<td>One at a time. Wait until the data is healthy again</td>
+</tr>
+<tr>
+<td><code>ceph osd set pause</code> just to look</td>
+<td>It stops <strong>all</strong> reading and writing</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Most monitors are down?</strong> Then <code>ceph -s</code> doesn't answer any more. On each monitor host, look at network, disk space and time. Then run <code>cephadm ls</code> and <code>cephadm logs --name mon.&lt;host&gt;</code>. If they don't come back, get help, and read <a href="https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/">Ceph's steps</a>.</p>
+<h2 id="2-collect">2. Collect<a class="headerlink" href="#2-collect" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span><span class="p">;</span><span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>~/case<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/case
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ceph<span class="w"> </span>versions<span class="w"> </span>&gt;<span class="w"> </span>versions.txt
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ceph<span class="w"> </span>-s<span class="w"> </span>&gt;<span class="w"> </span>status.txt
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail<span class="w"> </span>&gt;<span class="w"> </span>health.txt
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ceph<span class="w"> </span>osd<span class="w"> </span>tree<span class="w"> </span>&gt;<span class="w"> </span>osd-tree.txt
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w"> </span>&gt;<span class="w"> </span>stuck.txt
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>ceph<span class="w"> </span>crash<span class="w"> </span>ls<span class="w"> </span>&gt;<span class="w"> </span>crashes.txt
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># For each important crash in this list</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>ceph<span class="w"> </span>crash<span class="w"> </span>info<span class="w"> </span>&lt;id&gt;<span class="w"> </span>&gt;<span class="w"> </span>crash-1.txt
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># On the host where the service runs</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>cephadm<span class="w"> </span>logs<span class="w"> </span>--name<span class="w"> </span>osd.&lt;number&gt;<span class="w"> </span>--<span class="w"> </span>-n<span class="w"> </span><span class="m">2000</span><span class="w"> </span>&gt;<span class="w"> </span>osd.txt
+</code></pre></div>
+<p><strong>Red Hat and IBM also want an sos report</strong> from the hosts with problems:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sos<span class="w"> </span>report<span class="w"> </span>--all-logs<span class="w"> </span>--mask
+</code></pre></div>
+<p><code>--mask</code> hides names and addresses. It <strong>doesn't</strong> find every secret, so look yourself.</p>
+<p><strong>Ceph in OpenShift (ODF):</strong> use <code>oc adm must-gather</code> with the image for your version. Red Hat names it in <a href="https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/">its guide</a>.</p>
+<p><strong>Write down the story:</strong> since when, what was changed in the 24 hours before, what you tried, and who is affected.</p>
+<h2 id="3-ask-for-help">3. Ask for Help<a class="headerlink" href="#3-ask-for-help" title="Permanent link">&para;</a></h2>
+<p><strong>With a contract:</strong> <a href="https://access.redhat.com/support/cases/">Red Hat</a> or <a href="https://www.ibm.com/mysupport/">IBM</a>. Is production down? Open the case with severity 1, <strong>and also call</strong>.</p>
+<p>Red Hat's times for the first answer (<a href="https://access.redhat.com/support/offerings/production/sla">source</a>):</p>
 <table>
 <thead>
 <tr>
 <th>Severity</th>
-<th>Definition</th>
-<th>SLA</th>
-<th>Action</th>
+<th>Standard</th>
+<th>Premium</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Sev 1</td>
-<td>Cluster not writable or data loss imminent</td>
-<td>1 hour (24×7)</td>
-<td>Phone + case immediately</td>
+<td>1: production is down</td>
+<td>1 hour, in office hours</td>
+<td>1 hour, <strong>day and night</strong></td>
 </tr>
 <tr>
-<td>Sev 2</td>
-<td>Degraded performance, OSD failures, no data loss</td>
-<td>4 business hours</td>
-<td>Open case + attach bundle</td>
+<td>2: works badly</td>
+<td>4 office hours</td>
+<td>2 hours, day and night</td>
 </tr>
 <tr>
-<td>Sev 3</td>
-<td>HEALTH_WARN, minor issues, workaround available</td>
-<td>1 business day</td>
-<td>Online case</td>
+<td>3: small problem</td>
+<td>1 office day</td>
+<td>4 office hours</td>
 </tr>
 <tr>
-<td>Sev 4</td>
-<td>General question or planning guidance</td>
-<td>2 business days</td>
-<td>Online case</td>
+<td>4: question</td>
+<td>2 office days</td>
+<td>8 office hours</td>
 </tr>
 </tbody>
 </table>
-<h2 id="red-hat-ceph-storage-rhcs-support">Red Hat Ceph Storage (RHCS) Support<a class="headerlink" href="#red-hat-ceph-storage-rhcs-support" title="Permanent link">&para;</a></h2>
-<p><strong>Support portal</strong>: access.redhat.com → Create Case</p>
-<p>Set severity based on the impact table above. For Sev 1, call the Red Hat support phone number displayed on access.redhat.com immediately after opening the case.</p>
-<h3 id="required-information">Required information<a class="headerlink" href="#required-information" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Gather all of the following before opening the case:</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># 1. RHCS version</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>ceph<span class="w"> </span>version
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ceph<span class="w"> </span>versions<span class="w">       </span><span class="c1"># all daemon versions (useful if mixed during upgrade)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># 2. Cluster health snapshot</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>ceph<span class="w"> </span>-s<span class="w"> </span>&gt;<span class="w"> </span>/tmp/ceph-status.txt
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>ceph<span class="w"> </span>health<span class="w"> </span>detail<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/ceph-status.txt
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>ceph<span class="w"> </span>osd<span class="w"> </span>tree<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/ceph-status.txt
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/ceph-status.txt
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>ceph<span class="w"> </span>config<span class="w"> </span>dump<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/ceph-status.txt
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>ceph<span class="w"> </span>crash<span class="w"> </span>ls<span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/ceph-status.txt
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># 3. Crash dumps</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>ceph<span class="w"> </span>crash<span class="w"> </span>info<span class="w"> </span><span class="k">$(</span>ceph<span class="w"> </span>crash<span class="w"> </span>ls<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $1}'</span><span class="k">)</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/crash-dumps.txt
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># 4. Affected daemon logs (last 2000 lines per daemon)</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Run these on the server where the daemon runs</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>cephadm<span class="w"> </span>logs<span class="w"> </span>--name<span class="w"> </span>osd.5<span class="w"> </span>--<span class="w"> </span>-n<span class="w"> </span><span class="m">2000</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/osd5.log
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>cephadm<span class="w"> </span>logs<span class="w"> </span>--name<span class="w"> </span>mon.&lt;name&gt;<span class="w"> </span>--<span class="w"> </span>-n<span class="w"> </span><span class="m">2000</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/mon.log
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># 5. sos reports from ALL MON hosts and affected OSD hosts</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>sos<span class="w"> </span>report<span class="w"> </span>-e<span class="w"> </span>ceph<span class="w"> </span>-k<span class="w"> </span>ceph.all<span class="o">=</span><span class="nb">true</span><span class="w"> </span>--batch<span class="w"> </span>--label<span class="w"> </span>ceph
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="c1"># Compress everything for upload</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>tar<span class="w"> </span>czf<span class="w"> </span>ceph-case-data-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>.tar.gz<span class="w"> </span>/tmp/ceph-*.txt<span class="w"> </span>/tmp/osd*.log<span class="w"> </span>/tmp/mon.log
-</code></pre></div>
-<h2 id="must-gather-for-odf-openshift">Must-Gather for ODF / OpenShift<a class="headerlink" href="#must-gather-for-odf-openshift" title="Permanent link">&para;</a></h2>
-<p>If running Ceph via OpenShift Data Foundation (ODF), use must-gather instead of (or in addition to) sos report:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>oc<span class="w"> </span>adm<span class="w"> </span>must-gather<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--image<span class="o">=</span>registry.redhat.io/odf4/odf-must-gather-rhel9
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Output: must-gather.local.&lt;timestamp&gt;/ directory</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Includes: ODF operator logs, Rook-Ceph logs, Ceph health, PVC/PV state, storage class info</span>
-</code></pre></div>
-<h2 id="escalation-path-step-by-step">Escalation Path (Step-by-Step)<a class="headerlink" href="#escalation-path-step-by-step" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>1. Open case at access.redhat.com (RHCS subscription required)
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>   - Set severity based on impact table above
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>   - Attach ceph-case-data bundle + sos reports
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>   - Provide: Ceph version, cluster size (#nodes, #OSDs), symptoms, timeline
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>2. For Sev 1: call Red Hat support immediately after opening case
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>   - Phone number displayed on access.redhat.com
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>3. If no progress in 2–4 hours on Sev 1: request case escalation
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>   - Ask CEE (Customer Engagement Engineer) to escalate to the Ceph engineering team
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>4. If TAM assigned: contact TAM directly for critical situations
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>Community Ceph (upstream, no support contract):
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>  - ceph-users mailing list:  ceph-users@ceph.io
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>  - IRC:                      #ceph on OFTC
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>  - Slack:                    ceph.io/slack
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>  - GitHub (bugs):            https://github.com/ceph/ceph/issues
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>  - Forum:                    https://forum.ceph.io
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>  - Upstream tracker:         tracker.ceph.com
-</code></pre></div>
-<h2 id="upstream-bug-filing">Upstream Bug Filing<a class="headerlink" href="#upstream-bug-filing" title="Permanent link">&para;</a></h2>
-<p>When filing a bug at tracker.ceph.com:</p>
+<p><strong>Without a contract:</strong></p>
 <ul>
-<li>Include <code>ceph versions</code> output</li>
-<li>State cluster size: number of nodes, total OSDs, total capacity</li>
-<li>Include exact reproduction steps</li>
-<li>Attach sanitised logs (see below)</li>
-<li>Reference the Red Hat case number if one exists</li>
+<li>The mailing list and chat: <a href="https://ceph.io/en/community/connect/">ceph.io, community</a></li>
+<li>Bugs: <a href="https://tracker.ceph.com/">tracker.ceph.com</a>. Not GitHub</li>
+<li>Nobody has to answer. <strong>Everyone can read it</strong>, so no names, addresses or keys</li>
 </ul>
-<h2 id="sanitise-before-sharing">Sanitise Before Sharing<a class="headerlink" href="#sanitise-before-sharing" title="Permanent link">&para;</a></h2>
-<p>Remove auth keys and secrets from all log output before uploading to support portals or public trackers.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check sos report for secrets before sharing</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>grep<span class="w"> </span>-ri<span class="w"> </span><span class="s2">"password\|secret\|key\|token"</span><span class="w"> </span>/var/tmp/sosreport*/
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Remove or redact keyring content from log files</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/key = .*/key = [REDACTED]/g'</span><span class="w"> </span>/tmp/ceph-status.txt
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Use --mask option in newer sos versions to auto-redact</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>sos<span class="w"> </span>report<span class="w"> </span>-e<span class="w"> </span>ceph<span class="w"> </span>-k<span class="w"> </span>ceph.all<span class="o">=</span><span class="nb">true</span><span class="w"> </span>--mask
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Check exported ceph config for sensitive values</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>ceph<span class="w"> </span>config<span class="w"> </span>dump<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"pass|secret|key|token"</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Never share client.admin keyring content in support cases</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c1"># Strip key lines from any keyring file before attaching</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"^[[:space:]]*key"</span><span class="w"> </span>/etc/ceph/ceph.client.admin.keyring
-</code></pre></div>
-<h2 id="emergency-recovery-commands">Emergency Recovery Commands<a class="headerlink" href="#emergency-recovery-commands" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Keep every monitor's data</p>
-<p>If most monitors are down, normal <code>ceph</code> commands won't work. <strong>Don't delete or rebuild
-a monitor.</strong> Back up each monitor's data first, and get expert help if you can.</p>
-</div>
-<ol>
-<li>Check the power, network, disk space and clocks on <strong>every</strong> monitor host.</li>
-<li>Check each monitor's status and logs on its own host. With cephadm, run <code>cephadm ls</code> to find its service name, then <code>cephadm logs --name mon.&lt;id&gt;</code>.</li>
-<li>Try to bring the existing monitors back first. <strong>Most of them must be running</strong> for the cluster to work.</li>
-<li>If you can't, follow <a href="https://docs.ceph.com/en/latest/rados/operations/add-or-rm-mons/">Removing Monitors from an Unhealthy Cluster</a>. You must stop <strong>all</strong> monitors, then edit a copy of the monitor map taken from a surviving one. Those commands are for package installs, so ask for help if you use cephadm.</li>
-<li>If every monitor's data is lost, see <a href="https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/">Troubleshooting Monitors</a>. <strong>Stop and get expert help.</strong></li>
-</ol>
-<p>Don't use <code>ceph osd set pause</code> just to investigate. It <strong>stops all client reads and writes</strong>.</p>
-<h2 id="pre-case-self-service-checklist">Pre-Case Self-Service Checklist<a class="headerlink" href="#pre-case-self-service-checklist" title="Permanent link">&para;</a></h2>
-<p>Before opening a support case, check the Red Hat Knowledge Base for known solutions:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>1. Go to access.redhat.com/search
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>2. Search for the exact HEALTH code: e.g. "OSD_FULL" or "PG_INACTIVE"
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>3. Filter by product: Red Hat Ceph Storage
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>4. Check top solutions — most common issues have a KCS article
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>Common KCS articles:
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>  - "How to recover from a full Ceph cluster"
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  - "Ceph MON quorum lost recovery steps"
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>  - "AUTH_INSECURE_GLOBAL_ID_RECLAIM explained and remediation"
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>  - "Clock skew between Ceph Monitor nodes"
-</code></pre></div>
-<h2 id="ceph-version-and-support-lifecycle">Ceph Version and Support Lifecycle<a class="headerlink" href="#ceph-version-and-support-lifecycle" title="Permanent link">&para;</a></h2>
-<p>Check the RHCS support lifecycle before opening a case — running an end-of-life version may limit support options.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check running version</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ceph<span class="w"> </span>version
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># List all daemon versions (important during rolling upgrades)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>ceph<span class="w"> </span>versions
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># RHCS support lifecycle:</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># Red Hat Ceph Storage: check the dates for your exact version at access.redhat.com</span>
-</code></pre></div>
-<p>Official help: <a href="https://docs.ceph.com/en/latest/rados/operations/monitoring/">Ceph, monitoring</a>.</p>
-<h2 id="information-to-include-in-every-case">Information to Include in Every Case<a class="headerlink" href="#information-to-include-in-every-case" title="Permanent link">&para;</a></h2>
-<p>When filing any Ceph support case, always include the following regardless of severity. Missing information adds round-trip delay.</p>
-<table>
-<thead>
-<tr>
-<th>Required item</th>
-<th>How to collect</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>RHCS version</td>
-<td><code>ceph version</code></td>
-</tr>
-<tr>
-<td>All daemon versions</td>
-<td><code>ceph versions</code></td>
-</tr>
-<tr>
-<td>Cluster health output</td>
-<td><code>ceph -s &amp;&amp; ceph health detail</code></td>
-</tr>
-<tr>
-<td>OSD tree</td>
-<td><code>ceph osd tree</code></td>
-</tr>
-<tr>
-<td>PG dump (stuck PGs)</td>
-<td><code>ceph pg dump_stuck</code></td>
-</tr>
-<tr>
-<td>Cluster config</td>
-<td><code>ceph config dump</code></td>
-</tr>
-<tr>
-<td>Timeline of events</td>
-<td>Manual: when did the issue start, what changed</td>
-</tr>
-<tr>
-<td>sos reports</td>
-<td><code>sos report -e ceph -k ceph.all=true</code> from all MON hosts</td>
-</tr>
-<tr>
-<td>Crash dumps</td>
-<td><code>ceph crash ls &amp;&amp; ceph crash info &lt;id&gt;</code></td>
-</tr>
-<tr>
-<td>Affected daemon logs</td>
-<td><code>cephadm logs --name osd.&lt;id&gt;</code> on the server where it runs</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>ceph -s</code> shows <code>HEALTH_OK</code>, and all PGs are <code>active+clean</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All monitors and OSDs are back</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>ceph crash ls-new</code> shows nothing new</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The programs that use the storage work</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The cause is written down</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../diagnostics/">Ceph — Diagnostics</a></li>
 <li><a href="../common-issues/">Ceph — Common Issues</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Confirm the original symptom no longer occurs</li>
-<li>Check logs for any residual errors related to the issue</li>
-<li>Monitor for 10–15 minutes to confirm the fix is stable</li>
 </ul>
 
 
@@ -8072,7 +7938,7 @@ a monitor.</strong> Back up each monitor's data first, and get expert help if yo
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 07:20:30 UTC"><span class="timeago" datetime="2027-01-02T07:20:30+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 07:20:30 UTC">2027-01-02</span>
   </span>
 
     

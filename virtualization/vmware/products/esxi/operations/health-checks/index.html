@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Daily and weekly health runbook for ESXi hosts: hardware sensors, service status, storage paths, network uplinks, NTP sync, VIB compliance, and capacity thresholds.">
+        <meta name="description" content="Check all ESXi hosts in a few minutes with PowerCLI, and look deeper on one host: hardware, paths, network, time and versions.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Health Checks", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Daily and weekly health runbook for ESXi hosts: hardware sensors, service status, storage paths, network uplinks, NTP sync, VIB compliance, and capacity thresholds.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Health Checks", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Check all ESXi hosts in a few minutes with PowerCLI, and look deeper on one host: hardware, paths, network, time and versions.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ESXi — Health Checks - Chris KB" />
-<meta property="og:description" content="Daily and weekly health runbook for ESXi hosts: hardware sensors, service status, storage paths, network uplinks, NTP sync, VIB compliance, and capacity thresholds." />
+<meta property="og:description" content="Check all ESXi hosts in a few minutes with PowerCLI, and look deeper on one host: hardware, paths, network, time and versions." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/operations/health-checks.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/esxi/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ESXi — Health Checks - Chris KB" />
-<meta property="twitter:description" content="Daily and weekly health runbook for ESXi hosts: hardware sensors, service status, storage paths, network uplinks, NTP sync, VIB compliance, and capacity thresholds." />
+<meta property="twitter:description" content="Check all ESXi hosts in a few minutes with PowerCLI, and look deeper on one host: hardware, paths, network, time and versions." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/operations/health-checks.png" />
 </head>
   
@@ -2107,155 +2107,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#hardware-health" class="md-nav__link">
+  <a href="#look-deeper-on-one-host" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Hardware Health
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Hardware Health">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#sensor-status" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Sensor Status
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#host-connection-and-service-health" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Host Connection and Service Health
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#network-health" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Network Health
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Network Health">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#uplink-and-vmkernel" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Uplink and VMkernel
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#mtu-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        MTU Validation
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#storage-health" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Storage Health
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Storage Health">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#path-and-datastore-status" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Path and Datastore Status
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#apdpdl-detection" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        APD/PDL Detection
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#capacity-and-performance" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Capacity and Performance
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Capacity and Performance">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#cpu-and-memory" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        CPU and Memory
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#vib-and-patch-compliance" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        VIB and Patch Compliance
+        Look Deeper on One Host
       
     </span>
   </a>
@@ -2263,21 +2118,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#health-checklist" class="md-nav__link">
+  <a href="#every-month" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Health Checklist
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        See also
+        Every Month
       
     </span>
   </a>
@@ -2289,6 +2133,17 @@
     <span class="md-ellipsis">
       
         Verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -9496,304 +9351,89 @@
 
 <h1 id="esxi-health-checks">ESXi — Health Checks<a class="headerlink" href="#esxi-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Daily and weekly health runbook for ESXi hosts: hardware sensors, service status, storage paths, network uplinks, NTP sync, VIB compliance, and capacity thresholds — with a runnable command sequence and per-area deep-dive checks.</p>
-<p><em>Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)</em></p>
+<p>Check all hosts in a few minutes, then look deeper where something is wrong.</p>
+<p><em>Applies to: ESX 9.x and ESXi 8.0 U3</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
+<p><img alt="ESXi — Health Checks diagram: Every day: all hosts, All good?, Done, Look deeper on that host, yes" src="kroki-generated-b788c07e-e1f1-386f-9275-0f06b9680dc2.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> <em>Read-only</em> in vCenter is enough to look. <code>esxcli</code> needs SSH to the host</li>
-<li><strong>Timing:</strong> some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes</li>
-<li><strong>Not at the same time:</strong> no upgrade or data move is running on the same systems</li>
-<li><strong>Notes:</strong> save what you see before and after</li>
+<li><strong>Access:</strong> <em>Read-only</em> in vCenter is enough for the daily routine</li>
+<li><strong>Tool:</strong> PowerCLI, connected with <code>Connect-VIServer &lt;vcenter&gt;</code></li>
+<li><strong>It only reads.</strong> Nothing here changes a host</li>
 </ul>
-<hr />
 <h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<p>Run these commands in sequence for a complete ESXi health snapshot. Each block can be pasted directly into an SSH session on the host or run via PowerCLI.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. Verify ESXi version and build</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>vmware<span class="w"> </span>-vl
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># 2. Host hardware summary — vendor, model, serial</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>esxcli<span class="w"> </span>hardware<span class="w"> </span>platform<span class="w"> </span>get
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># 3. Network adapter (vmnic) status — check link state and speed</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># 4. VMkernel adapter list — IPs, MTU, enabled services</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># 5. Storage adapter health — HBAs, iSCSI, NVMe controllers</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>list
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># 6. Storage paths — look for 'dead' state</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>dead
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># 7. Datastore accessibility — mount state and capacity</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>filesystem<span class="w"> </span>list
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1"># 8. NTP sync status</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>esxcli<span class="w"> </span>system<span class="w"> </span><span class="nb">time</span><span class="w"> </span>get
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="c1"># 9. Host services — verify hostd, vpxa, fdm running</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>esxcli<span class="w"> </span>system<span class="w"> </span>process<span class="w"> </span>stats<span class="w"> </span>load<span class="w"> </span>get
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>/etc/init.d/hostd<span class="w"> </span>status
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>/etc/init.d/vpxa<span class="w"> </span>status
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>/etc/init.d/fdm<span class="w"> </span>status
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="c1"># 10. Recent syslog errors</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/syslog.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"error|critical|warning"</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="c1"># 11. Installed VIB count — baseline for patch drift detection</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>esxcli: command not found</code></td>
-<td>SSH into the ESXi host itself (enable SSH first under Host &gt; Configure &gt; System &gt; Services); <code>esxcli</code> only exists in the ESXi shell, not on vCenter or your workstation.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="hardware-health">Hardware Health<a class="headerlink" href="#hardware-health" title="Permanent link">&para;</a></h2>
-<h3 id="sensor-status">Sensor Status<a class="headerlink" href="#sensor-status" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Full hardware health summary (CPU, memory, fan, PSU, temperature)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>hardware<span class="w"> </span>ipmi<span class="w"> </span>sdr<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"critical|warning|nc"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Specific component checks</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>esxcli<span class="w"> </span>hardware<span class="w"> </span>cpu<span class="w"> </span>list<span class="w">          </span><span class="c1"># CPU package info</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>esxcli<span class="w"> </span>hardware<span class="w"> </span>memory<span class="w"> </span>get<span class="w">        </span><span class="c1"># RAM installed</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>esxcli<span class="w"> </span>hardware<span class="w"> </span>pci<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"hba\|nic\|nvme"</span><span class="w">   </span><span class="c1"># PCI devices</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Boot media S.M.A.R.T. check (USB/SD boot media or local SSD)</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>smart<span class="w"> </span>get<span class="w"> </span>-d<span class="w"> </span>&lt;device-name&gt;
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown command or namespace 'hardware ipmi sdr'</code></td>
-<td>Verify IPMI is enabled in BIOS and the ESXi host has IPMI hardware support; if IPMI is not available, check hardware health in vCenter or the server's BMC instead.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<table>
-<thead>
-<tr>
-<th>Sensor category</th>
-<th>Alert threshold</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>CPU temperature</td>
-<td>&gt; 80°C</td>
-<td>Check datacenter cooling, BIOS throttling</td>
-</tr>
-<tr>
-<td>Memory ECC errors</td>
-<td>Any correctable/uncorrectable</td>
-<td>Replace DIMM; plan maintenance</td>
-</tr>
-<tr>
-<td>Fan failure</td>
-<td>Any fan speed = 0 or critical</td>
-<td>Replace fan, monitor temperature</td>
-</tr>
-<tr>
-<td>PSU redundancy</td>
-<td>Redundancy lost</td>
-<td>Replace failed PSU before primary fails</td>
-</tr>
-<tr>
-<td>Boot media health</td>
-<td>S.M.A.R.T. reallocated sectors &gt; 0</td>
-<td>Schedule boot media replacement</td>
-</tr>
-</tbody>
-</table>
-<h3 id="host-connection-and-service-health">Host Connection and Service Health<a class="headerlink" href="#host-connection-and-service-health" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check hostd (management daemon) — restart if unresponsive</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>/etc/init.d/hostd<span class="w"> </span>status
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>/etc/init.d/hostd<span class="w"> </span>restart<span class="w">        </span><span class="c1"># only if genuinely unresponsive</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Check vpxa (vCenter agent) — needed for vCenter connectivity</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>/etc/init.d/vpxa<span class="w"> </span>status
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Check fdm (HA agent) — needed for vSphere HA</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>/etc/init.d/fdm<span class="w"> </span>status
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Confirm host is Connected in vCenter via PowerCLI</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>Get-VMHost<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select-Object<span class="w"> </span>Name,<span class="w"> </span>ConnectionState,<span class="w"> </span>PowerState
-</code></pre></div>
-<h2 id="network-health">Network Health<a class="headerlink" href="#network-health" title="Permanent link">&para;</a></h2>
-<h3 id="uplink-and-vmkernel">Uplink and VMkernel<a class="headerlink" href="#uplink-and-vmkernel" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check all vmnic uplinks — Speed/Duplex should show link speed, not 0/Half</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Check for packet errors and drops on each vmnic</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>stats<span class="w"> </span>get<span class="w"> </span>-n<span class="w"> </span>vmnic0
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>stats<span class="w"> </span>get<span class="w"> </span>-n<span class="w"> </span>vmnic1
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Look for: RX/TX errors &gt; 0 or drops incrementing under load</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># VMkernel adapter ping test — verify vMotion and vSAN vmk reachability</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk1<span class="w"> </span>&lt;vmotion-gateway&gt;
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;vsan-gateway&gt;<span class="w">   </span><span class="c1"># jumbo frame test for vSAN (MTU 9000)</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Check CDP/LLDP for physical switch confirmation</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vswitch<span class="w"> </span>dvs<span class="w"> </span>vmware<span class="w"> </span>list<span class="w">     </span><span class="c1"># DVS attached uplinks</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vswitch<span class="w"> </span>standard<span class="w"> </span>list<span class="w">       </span><span class="c1"># standard vSwitch uplinks</span>
-</code></pre></div>
-<h3 id="mtu-validation">MTU Validation<a class="headerlink" href="#mtu-validation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Test MTU end-to-end on vSAN VMkernel (9000 MTU required)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;peer-vsan-vmk-ip&gt;
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># -d = don't fragment; -s 8972 = payload (8972 + 28 bytes header = 9000 MTU)</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Failure = MTU mismatch somewhere in the path</span>
-</code></pre></div>
-<h2 id="storage-health">Storage Health<a class="headerlink" href="#storage-health" title="Permanent link">&para;</a></h2>
-<h3 id="path-and-datastore-status">Path and Datastore Status<a class="headerlink" href="#path-and-datastore-status" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># List all storage paths — dead paths require immediate attention</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"State|Name"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-B1<span class="w"> </span>-i<span class="w"> </span>dead
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Rescan storage adapters (if paths are stale)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--all
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># VMFS datastore health — check for ATS heartbeat errors</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>vmfs<span class="w"> </span>extent<span class="w"> </span>list
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Check datastore capacity (alert if &lt; 20% free)</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>filesystem<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $1, $4, $5}'</span>
-</code></pre></div>
-<h3 id="apdpdl-detection">APD/PDL Detection<a class="headerlink" href="#apdpdl-detection" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Check vmkernel log for APD/PDL events in last 24 hours</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"APD|PDL|LostDevice"</span><span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Check for SCSI sense codes (reservation conflicts, path errors)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"H:0x0 D:0x2\|reservation"</span><span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-</code></pre></div>
-<h2 id="capacity-and-performance">Capacity and Performance<a class="headerlink" href="#capacity-and-performance" title="Permanent link">&para;</a></h2>
-<h3 id="cpu-and-memory">CPU and Memory<a class="headerlink" href="#cpu-and-memory" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Host CPU and memory usage via esxtop (batch mode, 1 sample)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>esxtop<span class="w"> </span>-b<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-30
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Via PowerCLI — all hosts in cluster</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Get-VMHost<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select-Object<span class="w"> </span>Name,<span class="w"> </span>CpuUsageMhz,<span class="w"> </span>CpuTotalMhz,<span class="w"> </span>MemoryUsageGB,<span class="w"> </span>MemoryTotalGB<span class="w"> </span><span class="p">|</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>Format-Table<span class="w"> </span>-AutoSize
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># Check for balloon/swap activity across all VMs on host</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Get-VM<span class="w"> </span><span class="p">|</span><span class="w"> </span>Get-Stat<span class="w"> </span>-Stat<span class="w"> </span>mem.vmmemctl.average,mem.swapped.average<span class="w"> </span>-MaxSamples<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="p">|</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">  </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="nv">$_</span>.Value<span class="w"> </span>-gt<span class="w"> </span><span class="m">0</span><span class="o">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select-Object<span class="w"> </span>Entity,<span class="w"> </span>MetricId,<span class="w"> </span>Value
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># 1. Connected? Which version? How full?</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">Name</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">ConnectionState</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">Build</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'CPU%'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="n">100</span><span class="p">*</span><span class="nv">$_</span><span class="p">.</span><span class="n">CpuUsageMhz</span><span class="p">/</span><span class="nv">$_</span><span class="p">.</span><span class="n">CpuTotalMhz</span><span class="p">)}},</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'RAM%'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="n">100</span><span class="p">*</span><span class="nv">$_</span><span class="p">.</span><span class="n">MemoryUsageGB</span><span class="p">/</span><span class="nv">$_</span><span class="p">.</span><span class="n">MemoryTotalGB</span><span class="p">)}}</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># 2. Alarms on hosts</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nv">$h</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">;</span> <span class="nv">$h</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">TriggeredAlarmState</span> <span class="p">|</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="s1">'{0}: {1} {2}'</span> <span class="o">-f</span> <span class="nv">$h</span><span class="p">.</span><span class="n">Name</span><span class="p">,</span> <span class="p">(</span><span class="nb">Get-View</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Alarm</span><span class="p">).</span><span class="n">Info</span><span class="p">.</span><span class="n">Name</span><span class="p">,</span> <span class="nv">$_</span><span class="p">.</span><span class="n">OverallStatus</span> <span class="p">}</span> <span class="p">}</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c"># 3. Datastores with less than 20 % free</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">Get-Datastore</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">FreeSpaceGB</span> <span class="p">/</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CapacityGB</span> <span class="o">-lt</span> <span class="n">0</span><span class="p">.</span><span class="n">2</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">FreeSpaceGB</span><span class="p">,</span> <span class="n">CapacityGB</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c"># 4. Is the time service running?</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nb">Get-VMHost</span> <span class="p">|</span> <span class="nb">Get-VMHostService</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Key</span> <span class="o">-eq</span> <span class="s1">'ntpd'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">VMHost</span><span class="p">,</span> <span class="n">Running</span><span class="p">,</span> <span class="n">Policy</span>
 </code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Metric</th>
-<th>Alert threshold</th>
-<th>Action</th>
+<th>Good</th>
+<th>Otherwise</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Host CPU utilization</td>
-<td>&gt; 70% sustained (5 min avg)</td>
-<td>Migrate VMs via DRS, add capacity</td>
+<td>all hosts <code>Connected</code></td>
+<td><code>Maintenance</code>: who did it, and until when? <code>NotResponding</code>: <a href="../../troubleshooting/diagnostics/#5-not-connected-to-vcenter">look here</a></td>
 </tr>
 <tr>
-<td>Host memory utilization</td>
-<td>&gt; 80%</td>
-<td>Check balloon/swap; migrate or add RAM</td>
+<td>no alarms</td>
+<td>read the alarm. Don't just set it to green</td>
 </tr>
 <tr>
-<td>VM balloon &gt; 0</td>
-<td>Any VM ballooning</td>
-<td>Host under memory pressure; migrate VM</td>
+<td>the same version and build in a cluster</td>
+<td>plan the update</td>
 </tr>
 <tr>
-<td>VM swap &gt; 0</td>
-<td>Any VM swapping</td>
-<td>Critical — immediate VM migration needed</td>
+<td>room to lose one host</td>
+<td>look at CPU and RAM <strong>without</strong> the largest host</td>
 </tr>
 <tr>
-<td>Datastore free space</td>
-<td>&lt; 20%</td>
-<td>Extend datastore or migrate VMs</td>
+<td>more than 20 % free</td>
+<td>delete old snapshots, or add space</td>
 </tr>
 </tbody>
 </table>
-<h2 id="vib-and-patch-compliance">VIB and Patch Compliance<a class="headerlink" href="#vib-and-patch-compliance" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># List all installed VIBs with version</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Compare against baseline (requires vCenter with vLCM or VUM)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># vCenter → Lifecycle Manager → Hosts → select host → Check Compliance</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Check acceptance level (should be PartnerSupported or higher for production)</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>esxcli<span class="w"> </span>software<span class="w"> </span>acceptance<span class="w"> </span>get
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># Check for any VIBs installed outside of vLCM baseline</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"VMware\|Broadcom\|Dell\|HPE\|Cisco"</span>
+<p>With <strong>PTP</strong> instead of NTP, step 4 shows <code>False</code>. Then that's right.</p>
+<h2 id="look-deeper-on-one-host">Look Deeper on One Host<a class="headerlink" href="#look-deeper-on-one-host" title="Permanent link">&para;</a></h2>
+<p>In the vSphere Client: host → <strong>Monitor → Hardware Health</strong>. Or with SSH:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>hardware<span class="w"> </span>ipmi<span class="w"> </span>sdr<span class="w"> </span>list<span class="w">                           </span><span class="c1"># sensors</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"state: dead"</span><span class="w">   </span><span class="c1"># no answer is good</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>list<span class="w">                                 </span><span class="c1"># link and speed</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>esxcli<span class="w"> </span>network<span class="w"> </span>nic<span class="w"> </span>stats<span class="w"> </span>get<span class="w"> </span>-n<span class="w"> </span>vmnic0<span class="w">                  </span><span class="c1"># do errors grow?</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"APD|PDL"</span><span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unable to connect to the local hostd agent</code></td>
-<td><strong>Don't run <code>services.sh restart</code> or restart the host to fix this.</strong> That restarts every management service, and a host restart stops its VMs. If vSAN is involved, it could also make data unavailable. Check the host and its VMs in vCenter, and follow Broadcom's guide to restart <strong>one</strong> management agent, with approval. If it still fails, contact Broadcom support.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="health-checklist">Health Checklist<a class="headerlink" href="#health-checklist" title="Permanent link">&para;</a></h2>
+<p><strong>No sensors?</strong> Look in the management card of the server, such as iDRAC or iLO. It knows the hardware best.</p>
+<h2 id="every-month">Every Month<a class="headerlink" href="#every-month" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All hosts Connected and PoweredOn in vCenter</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No hardware health warnings or critical sensor alerts</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All storage paths active — no dead paths (<code>grep -i dead</code> returns empty)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All vmnic uplinks connected and running at expected speed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> NTP running and synchronized (<code>esxcli system ntp get</code> shows enabled=true, server reachable)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No APD/PDL events in vmkernel.log in past 24 hours</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> hostd, vpxa, fdm services all running</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Host CPU utilization &lt; 70% sustained</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Host memory utilization &lt; 80%; no VM balloon or swap</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All datastores &gt; 20% free space</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No unexpected maintenance mode hosts</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> VIB compliance matches vLCM baseline (no patch drift)</li>
-</ul>
-<hr />
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../../troubleshooting/common-issues/">ESXi — Common Issues</a></li>
-<li><a href="../procedures/">ESXi — Procedures</a></li>
-<li><a href="../cli-reference/">ESXi CLI Reference</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Cluster → <strong>Updates</strong>: does every host match the image?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Are there <a href="https://www.broadcom.com/support/vmware-security-advisories">new security advisories</a> for your version?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Is SSH off on all hosts?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Do certificates, licenses or passwords end soon?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Is there a saved <a href="../backup-restore/">configuration of each host</a>?</li>
 </ul>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Alarms:</strong> vSphere Client → Home → Alarms — no new critical alarms after the operation</li>
-<li><strong>Events:</strong> monitor the vCenter Events view for the affected object for 5 minutes</li>
-<li><strong>Health check:</strong> run the morning health-check sequence for the affected product tier</li>
+<li>Every host was in the list. None was left out because it was not connected</li>
+<li>Everything that isn't good has a ticket and a name</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../troubleshooting/diagnostics/">ESXi — Diagnostics</a></li>
+<li><a href="../procedures/">ESXi — Procedures</a></li>
+<li><a href="../cli-reference/">ESXi — CLI Reference</a></li>
 </ul>
 
 
@@ -9817,7 +9457,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 07:20:30 UTC"><span class="timeago" datetime="2027-01-02T07:20:30+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 07:20:30 UTC">2027-01-02</span>
   </span>
 
     
