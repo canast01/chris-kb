@@ -40,10 +40,10 @@ A: In the vSphere Client: *Administration → Certificates → Certificate Manag
 ## Troubleshooting
 
 **Q: vCenter shows 'SSL certificate will expire in 30 days'. What does it mean?**
-A: The machine SSL certificate (used for vCenter API/HTTPS) is nearing expiry. Renew via VCSA VAMI → Certificate Management → Machine SSL Certificate → Renew. Schedule renewal during a maintenance window — vCenter services restart.
+A: The machine SSL certificate (used for vCenter API/HTTPS) is nearing expiry. Renew it in the vSphere Client: *Administration → Certificates → Certificate Management → Machine SSL*. Take a backup first, and do it in a maintenance window, because services can restart.
 
 **Q: vCenter is slow and the vSphere Client takes a long time to load — where do I start?**
-A: SSH to VCSA and check `top` for CPU/memory. Check disk space: `df -h`. Review vpxd logs: `tail -f /var/log/vmware/vpx/vpxd.log`. Check database health: `service-control --status vmware-vpostgres`. Large inventories may require VCSA large/xlarge sizing.
+A: SSH to VCSA and check `top` for CPU/memory. Check disk space: `df -h`. Review vpxd logs: `tail -f /var/log/vmware/vpxd/vpxd.log`. Check database health: `service-control --status vmware-vpostgres`. Large inventories may require VCSA large/xlarge sizing.
 
 ## Backup and Recovery
 

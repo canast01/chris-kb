@@ -18,6 +18,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — Find the cause faster in vCenter and NSX
+
+- [vCenter — Diagnostics](virtualization/vmware/products/vcenter/troubleshooting/diagnostics.md): six steps in the right order, with commands that only read
+- [NSX — Diagnostics](virtualization/vmware/products/nsx/troubleshooting/diagnostics.md): start with Traceflow. It shows which part to look at
+- **Corrected on all vCenter pages:** you renew vCenter certificates in the **vSphere Client**, not on port 5480
+- **Corrected:** `/storage/core` holds memory dumps of crashes, not settings. For NSX, Broadcom recommends an MTU of 1700, and 1600 is only the minimum
+
 ### 2027-01-01 — vCenter and ESXi problems, and Linux support, easier to use
 
 - [vCenter — Common Issues](virtualization/vmware/products/vcenter/troubleshooting/common-issues.md): starts with a table, so you find your problem at once. New: expired certificates with the tool **vCert**

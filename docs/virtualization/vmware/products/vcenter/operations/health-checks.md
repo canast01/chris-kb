@@ -133,7 +133,7 @@ curl -s --cacert "$CA" -H "vmware-api-session-id: <session-id>" https://<vcenter
 | Hosts connected | `Get-VMHost \| Where-Object {$_.ConnectionState -ne "Connected"}` | Result should be empty |
 | Unexpected powered-off VMs | `Get-VM \| Where-Object {$_.PowerState -eq "PoweredOff"}` | Flag unexpected powered-off VMs |
 | Snapshots older than 3 days | `Get-VM \| Get-Snapshot \| Where-Object {$_.Created -lt (Get-Date).AddDays(-3)}` | Flag old snapshots |
-| Certificate expiry | VAMI → Certificate Management | Flag any expiring within 60 days |
+| Certificate expiry | vSphere Client → Administration → Certificates → Certificate Management | Flag any expiring within 60 days |
 | Recent task failures | vCenter Monitor → Tasks | Review error-level tasks |
 
 ## Change Readiness Checklist
