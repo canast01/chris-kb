@@ -18,6 +18,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — vSphere monitoring, permissions and storage are easier to read
+
+- [Monitoring](virtualization/vmware/internals/vsphere-monitoring/index.md): one table with all numbers that are bad, and one that tells you which log to open
+- [Permissions](virtualization/vmware/internals/vsphere-permissions/index.md): which permission wins, now near the top. Plus a check for every three months
+- [Storage](virtualization/vmware/internals/vsphere-storage/index.md): starts with what Broadcom is removing, so that you don't build on it
+- **Corrected:** version 9.0 has removed Storage I/O Control (SIOC), and Storage DRS no longer balances by speed
+- From 1,306 lines to about 640. Scripts are still there: tap a blue line to open them
+
 ### 2027-01-01 — ONTAP security, shorter and safer
 
 - [Hardening](storage/products/netapp/ontap/security/hardening.md), [Encryption](storage/products/netapp/ontap/security/encryption.md) and [Authentication](storage/products/netapp/ontap/security/authentication.md): from 1,350 lines to about 550

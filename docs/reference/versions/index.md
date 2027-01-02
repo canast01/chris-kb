@@ -55,7 +55,7 @@ Minimum **ESXi** and **vCenter** version required. Both must meet the minimum un
 | vSAN D@RE Encryption | 6.6 | 6.6 | 6.6 | Data-at-rest encryption; needs a key provider; works with dedup and compression |
 | VMFS 6 (auto-UNMAP) | 6.5 | 6.5 | — | Automatic space reclamation on thin-provisioned VMFS volumes |
 | First Class Disk (FCD) | 6.5 | 6.5 | — | Managed disk object for K8s PV backing via vSphere CSI |
-| Storage I/O Control (SIOC) | 4.1 | 4.1 | — | Per-VM I/O shares on shared VMFS/NFS datastores during congestion |
+| Storage I/O Control (SIOC) | 4.1 | 4.1 | — | Fair shares on a slow datastore. Removed in 9.0; IOPS limits stay |
 | vSAN File Service (NFS/SMB) | 7.0 | 7.0 | 7.0 | File shares from vSAN; backs K8s ReadWriteMany PVCs |
 | NVMe/TCP datastore | 7.0 | 7.0 | — | NVMe over TCP fabric datastores; near-local NVMe latency |
 | vSAN HCI Mesh | 7.0 U1 | 7.0 U1 | 7.0 U1 | Cross-cluster vSAN iSCSI; compute cluster mounts remote vSAN |

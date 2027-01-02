@@ -44,9 +44,9 @@ a -> b -> c -> e -> f -> g
 |---|---|
 | [ESXi](../../../virtualization/vmware/products/esxi/architecture/index.md) | Name the hardware it needs, UEFI or BIOS, and what the VMkernel does |
 | [vCenter](../../../virtualization/vmware/products/vcenter/architecture/how-it-works.md) | Explain the appliance, sign-in (SSO), linked mode, and the page on port 5480. The separate PSC is gone since version 7 |
-| [Storage types](../../../virtualization/vmware/internals/vsphere-storage/index.md#storage-protocol-overview) | Compare NFS, iSCSI and Fibre Channel, and datastore clusters |
-| [VAAI, VASA, SPBM](../../../virtualization/vmware/internals/vsphere-storage/index.md#vaai-and-vasa) | Tell the three apart. See the note below |
-| [RDM, SIOC, vVols](../../../virtualization/vmware/internals/vsphere-storage/index.md#raw-device-mapping-rdm) | Know what they are. vVols and SIOC are deprecated: learn them, but don't start new projects with them |
+| [Storage types](../../../virtualization/vmware/internals/vsphere-storage/index.md#protocols) | Compare NFS, iSCSI and Fibre Channel, and datastore clusters |
+| [VAAI, VASA, SPBM](../../../virtualization/vmware/internals/vsphere-storage/index.md#the-array-helps-vaai) | Tell the three apart. See the note below |
+| [RDM, SIOC, vVols](../../../virtualization/vmware/internals/vsphere-storage/index.md#a-whole-lun-for-one-machine-rdm) | Know what they are. vVols are deprecated, and version 9.0 removed SIOC. Learn them for the exam, but don't start new projects with them |
 | [HA, DRS, FT](../../../virtualization/vmware/internals/cluster-services/index.md) | Explain admission control, load balancing, and the limits of FT |
 | [Networks](../../../virtualization/vmware/internals/vsphere-networking/index.md) | Compare VSS and VDS, and explain VMkernel types, NIOC, private VLANs and several TCP/IP stacks |
 | [Lifecycle Manager](../../../virtualization/vmware/internals/vsphere-lifecycle/index.md#vsphere-lifecycle-manager-vlcm) | Tell images from baselines, and explain Quick Boot |
@@ -96,18 +96,18 @@ a -> b -> c -> e -> f -> g
 |---|---|
 | [Resource pools](../../../virtualization/vmware/internals/cluster-services/index.md#resource-pools-detailed-reference) | Explain shares, reservations, limits, and *expandable* |
 | [NIOC and SIOC](../../../virtualization/vmware/internals/vsphere-networking/index.md#network-io-control-nioc) | Give traffic types their share when the line is full |
-| [Performance charts](../../../virtualization/vmware/internals/vsphere-monitoring/index.md#performance-charts) | Read CPU, memory, disk and network values |
+| [Performance charts](../../../virtualization/vmware/internals/vsphere-monitoring/index.md#which-numbers-are-bad) | Read CPU, memory, disk and network values |
 | [Snapshots](../../../virtualization/vmware/products/vcenter/operations/virtual-machines.md) | Explain why old snapshots make a VM slow |
 | [Updates](../../../virtualization/vmware/internals/vsphere-lifecycle/index.md#update-planner) | Plan a vCenter update, and update hosts one after the other |
-| [Skyline](../../../virtualization/vmware/internals/vsphere-monitoring/index.md#vmware-skyline-has-ended) | Know that it has ended. Old questions may still ask about it |
+| [Skyline](../../../virtualization/vmware/internals/vsphere-monitoring/index.md#skyline-has-ended) | Know that it has ended. Old questions may still ask about it |
 
 ## Section 6: Find the Fault
 
 | Topic | You should be able to |
 |---|---|
-| [vCLS retreat mode](../../../virtualization/vmware/internals/vsphere-monitoring/index.md#vsphere-cluster-services-vcls-retreat-mode) | Know when to use it, and that DRS stops meanwhile |
-| [Log files](../../../virtualization/vmware/internals/vsphere-monitoring/index.md#log-files) | Say what is in vmkernel, hostd, vpxa, fdm and vpxd |
-| [Logs for support](../../../virtualization/vmware/internals/vsphere-monitoring/index.md#log-bundle-generation) | Collect them with `vm-support`, and from vCenter |
+| [vCLS retreat mode](../../../virtualization/vmware/internals/vsphere-monitoring/index.md#the-small-vcls-machines) | Know when to use it, and that DRS stops meanwhile |
+| [Log files](../../../virtualization/vmware/internals/vsphere-monitoring/index.md#which-log) | Say what is in vmkernel, hostd, vpxa, fdm and vpxd |
+| [Logs for support](../../../virtualization/vmware/internals/vsphere-monitoring/index.md#logs-for-support) | Collect them with `vm-support`, and from vCenter |
 
 ## Section 7: Daily Tasks
 
@@ -115,7 +115,7 @@ a -> b -> c -> e -> f -> g
 |---|---|
 | [Snapshots](../../../virtualization/vmware/products/vcenter/operations/virtual-machines.md) | Make, go back, delete and consolidate |
 | [Move VMs](../../../virtualization/vmware/products/vcenter/operations/virtual-machines.md) | Use vMotion and Storage vMotion, and change VM hardware |
-| [Datastores](../../../virtualization/vmware/internals/vsphere-storage/index.md#datastore-types) | Make and grow VMFS and NFS, and choose path settings |
+| [Datastores](../../../virtualization/vmware/internals/vsphere-storage/index.md#datastores) | Make and grow VMFS and NFS, and choose path settings |
 | [DRS rules](../../../virtualization/vmware/internals/cluster-services/index.md#vsphere-drs) | Tell *must* rules from *should* rules |
 
 ## Learn These by Heart
