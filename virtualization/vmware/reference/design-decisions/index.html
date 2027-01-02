@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Common VMware design choices on one page: storage, network, recovery, sizing, vCenter and encryption. What to choose, why, and when to choose something else.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware Platform Design Decisions", "url": "https://chrisanastasiadis.com/virtualization/vmware/reference/design-decisions/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-31", "datePublished": "2026-06-11"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware Platform Design Decisions", "url": "https://chrisanastasiadis.com/virtualization/vmware/reference/design-decisions/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common VMware design choices on one page: storage, network, recovery, sizing, vCenter and encryption. What to choose, why, and when to choose something else.", "dateModified": "2027-01-02", "datePublished": "2026-06-11"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="VMware Platform Design Decisions - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Common VMware design choices on one page: storage, network, recovery, sizing, vCenter and encryption. What to choose, why, and when to choose something else." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/reference/design-decisions/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/reference/design-decisions/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="VMware Platform Design Decisions - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Common VMware design choices on one page: storage, network, recovery, sizing, vCenter and encryption. What to choose, why, and when to choose something else." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/reference/design-decisions/index.png" />
 </head>
   
@@ -8004,6 +8004,13 @@
         <span class="md-tag">reference</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">vmware</span>
+      
+    
   </nav>
 
 
@@ -8012,216 +8019,218 @@
 
 
 <h1 id="vmware-platform-design-decisions">VMware Platform Design Decisions<a class="headerlink" href="#vmware-platform-design-decisions" title="Permanent link">&para;</a></h1>
-<p>This page documents key architectural design decisions made for the VMware platform environment. Each entry captures what was chosen, why it was chosen over the alternatives, and what trade-offs were accepted. This serves as institutional memory — a record of intent that should inform future changes and prevent decisions from being revisited without cause.</p>
-<hr />
+<div class="kb-summary">
+<p>The usual choice for each question, why it is usual, and when something else is better.</p>
+<p><em>Applies to: vSphere 8.0 U3 · vSphere 9.x / VCF 9</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
+</div>
 <p><img alt="VMware Platform Design Decisions diagram: Which storage for this VM?, Needs array features or very steady speed?, Storage array, vSAN, yes" src="kroki-generated-ace4b01a-757a-301d-b35a-1b3878c740ec.svg" /></p>
-<h2 id="storage-decisions">Storage Decisions<a class="headerlink" href="#storage-decisions" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="decision-vsan-as-primary-vm-storage">Decision: vSAN as Primary VM Storage<a class="headerlink" href="#decision-vsan-as-primary-vm-storage" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> Use vSAN for VM workload storage on HCI nodes rather than presenting external SAN LUNs to ESXi hosts.</p>
-<p><strong>Rationale:</strong> vSAN eliminates the SAN fabric dependency for the VM storage tier entirely. Storage policy-based management (SPBM) allows per-VM data services (mirroring, erasure coding, encryption, compression) without SAN administrator involvement. The hyperconverged model reduces the operational boundary between compute and storage teams, and the management plane is integrated directly into vCenter.</p>
-<p><strong>Alternatives considered:</strong></p>
+<p>These are <strong>starting points</strong>, not rules. Write down your own choice, the reason, and what would make you change it.</p>
+<h2 id="all-choices">All Choices<a class="headerlink" href="#all-choices" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Usual choice</th>
+<th>Choose something else when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#storage">Storage</a></td>
+<td>vSAN</td>
+<td>a database needs array features</td>
+</tr>
+<tr>
+<td><a href="#network">Network</a></td>
+<td>Distributed Switch</td>
+<td>a host runs without vCenter</td>
+</tr>
+<tr>
+<td><a href="#network">Firewall between VMs</a></td>
+<td>NSX</td>
+<td>you only need a few VLANs</td>
+</tr>
+<tr>
+<td><a href="#recovery">Recovery site</a></td>
+<td>vSphere Replication with SRM</td>
+<td>no data may be lost</td>
+</tr>
+<tr>
+<td><a href="#new-platform-and-updates">New platform</a></td>
+<td>VCF</td>
+<td>the site is very small</td>
+</tr>
+<tr>
+<td><a href="#new-platform-and-updates">Updates</a></td>
+<td>one image per cluster</td>
+<td>no reason in version 9</td>
+</tr>
+<tr>
+<td><a href="#cpu-and-memory">CPU sharing</a></td>
+<td>4 vCPUs per core, then measure</td>
+<td>the numbers say so</td>
+</tr>
+<tr>
+<td><a href="#vcenter">vCenter size</a></td>
+<td>from the size table</td>
+<td>you will grow soon</td>
+</tr>
+<tr>
+<td><a href="#encryption">Encryption</a></td>
+<td>vSAN encryption, native keys</td>
+<td>an auditor wants a key server</td>
+</tr>
+</tbody>
+</table>
+<h2 id="storage">Storage<a class="headerlink" href="#storage" title="Permanent link">&para;</a></h2>
+<p><strong>vSAN</strong> for most machines: no storage network, and each machine gets its own rules in a policy.</p>
 <ul>
-<li>NFS datastore from NetApp ONTAP</li>
-<li>iSCSI LUNs from Dell PowerMax</li>
-<li>Fibre Channel from Brocade fabric connected to existing arrays</li>
+<li>You grow by adding hosts or disks. Keep enough free space for a failed host</li>
+<li>It needs its own fast network</li>
 </ul>
-<p><strong>Trade-offs:</strong> Capacity scales with compute nodes — you cannot add storage without also adding compute (and vice versa), which creates overprovisioning risk in unbalanced workloads. vSAN requires dedicated SSD disk groups; those drives cannot be repurposed without removing the host from the cluster. During a host failure, rebuild window is longer than traditional RAID rebuild on an array.</p>
-<p><strong>Review trigger:</strong> When VM density requires more storage capacity than the corresponding compute headroom supports; when latency SLAs tighten below what vSAN ESA NVMe-based architecture can consistently deliver.</p>
-<hr />
-<h2 id="decision-powermax-pure-storage-for-mission-critical-workloads">Decision: PowerMax / Pure Storage for Mission-Critical Workloads<a class="headerlink" href="#decision-powermax-pure-storage-for-mission-critical-workloads" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> Retain array-based storage (Dell PowerMax, Pure Storage) for tier-1 databases and applications that require consistent sub-millisecond latency or RDM block access.</p>
-<p><strong>Rationale:</strong> Dedicated arrays provide guaranteed sub-millisecond latency that is independent of hypervisor scheduling, vSAN rebuild activity, or cluster rebalancing. PowerMax SRDF enables near-zero RPO replication natively at the array level without VM-level agents. Proven workload isolation ensures that a noisy-neighbour VM workload on vSAN cannot affect a production database LUN.</p>
-<p><strong>Alternatives considered:</strong> Moving all workloads, including tier-1 databases, onto vSAN and relying on SPBM policies for performance isolation.</p>
-<p><strong>Trade-offs:</strong> Higher cost per TB compared to vSAN capacity. Requires a dedicated SAN team with array-specific expertise. A separate management plane (PowerMax Unisphere, Pure1) must be maintained independently of vCenter.</p>
-<p><strong>Review trigger:</strong> When vSAN ESA NVMe latency profiles are validated to match dedicated array latency for specific database workloads under production load patterns.</p>
-<hr />
-<h2 id="networking-decisions">Networking Decisions<a class="headerlink" href="#networking-decisions" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="decision-nsx-t-as-the-overlay-network">Decision: NSX-T as the Overlay Network<a class="headerlink" href="#decision-nsx-t-as-the-overlay-network" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> All VM networking runs over NSX-T logical segments. Physical VLANs are used only for the underlay transport network (TEP, management, uplinks). No VM is placed directly on a physical VLAN segment.</p>
-<p><strong>Rationale:</strong> NSX-T Distributed Firewall (DFW) enforces microsegmentation at the vNIC level without requiring changes to physical ACLs or upstream switch configuration. Workloads are portable across physical racks and even sites without IP address changes because routing is handled at the Tier-0/Tier-1 logical level. Security policy follows the workload identity, not the physical port.</p>
-<p><strong>Alternatives considered:</strong></p>
+<p><strong>A storage array</strong> for large databases: steady speed, array snapshots, and replication without data loss. It costs more, and needs people who know it.</p>
+<p>More: <a href="../../products/vsan/architecture/design-standards/">vSAN design</a>.</p>
+<h2 id="network">Network<a class="headerlink" href="#network" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Pure VLAN-based segmentation managed through vSphere Distributed Switch port groups</li>
-<li>Cisco ACI fabric as the overlay and policy enforcement plane</li>
+<li><strong>Distributed Switch (VDS)</strong> for all production hosts. You set it once in vCenter, for all hosts. Is vCenter down? Traffic goes on, but you can't change the switch</li>
+<li><strong>NSX</strong> when you want firewall rules on each machine, or networks that don't depend on VLANs. It's a product of its own: three managers, backups, updates, and people who know it</li>
+<li><strong>Keep the firewall rules tidy.</strong> Use groups and tags, not single addresses, and give each rule an owner</li>
 </ul>
-<p><strong>Trade-offs:</strong> NSX-T introduces significant operational complexity. Staff require NSX-specific expertise beyond vSphere administration. The NSX Manager cluster (three appliances) is an additional infrastructure dependency that must be maintained, patched, and backed up. DFW rule sprawl requires governance to remain manageable.</p>
-<p><strong>Review trigger:</strong> When DFW rule count approaches documented performance thresholds for the platform version in use; when NSX-T transitions to NSX 4.x architectural changes that alter the management or data plane model.</p>
-<hr />
-<h2 id="decision-vsphere-distributed-switch-vds-over-standard-switch-vss">Decision: vSphere Distributed Switch (VDS) over Standard Switch (VSS)<a class="headerlink" href="#decision-vsphere-distributed-switch-vds-over-standard-switch-vss" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> All production ESXi hosts use a vSphere Distributed Switch. VSS is used only on the management physical NIC during initial host bootstrap before the host joins vCenter.</p>
-<p><strong>Rationale:</strong> VDS enables centralised network policy management from vCenter. Features that are exclusively available on VDS and are required in this environment include: Network I/O Control (NIOC) for traffic class bandwidth guarantees, LACP-based NIC teaming, NetFlow export for traffic visibility, and port mirroring for security monitoring.</p>
-<p><strong>Alternatives considered:</strong> Retaining VSS on all hosts with consistent per-host configuration enforced through scripts or host profiles.</p>
-<p><strong>Trade-offs:</strong> VDS configuration changes require vCenter to be operational. If vCenter is unavailable, no VDS port group or uplink changes can be made. Hosts retain their existing VDS configuration and continue to forward traffic, but administrative changes are blocked until vCenter is restored.</p>
-<p><strong>Review trigger:</strong> If ESXi hosts are ever deployed into an environment outside vCenter management (standalone ESXi, edge deployments), VDS is not applicable and VSS design is required for that deployment class.</p>
-<hr />
-<h2 id="dr-and-replication-decisions">DR and Replication Decisions<a class="headerlink" href="#dr-and-replication-decisions" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="decision-srm-vsphere-replication-as-primary-dr-orchestration">Decision: SRM + vSphere Replication as Primary DR Orchestration<a class="headerlink" href="#decision-srm-vsphere-replication-as-primary-dr-orchestration" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> VMware Site Recovery Manager (SRM) is used as the DR orchestration layer for non-tier-1 workloads. vSphere Replication provides the host-based asynchronous replication transport for those VMs.</p>
-<p><strong>Rationale:</strong> SRM provides automated, policy-driven recovery plan execution including VM boot order, IP remapping, and pre/post-recovery scripts. <strong>Custom steps can change production during a recovery plan test</strong>, so follow the <a href="../../products/srm/operations/procedures/#safe-recovery-test">safe test steps</a>. Protection groups allow workload-level RPO assignment via vSphere Replication policies, but the lowest RPO depends on your version and replication type.</p>
-<p><strong>Alternatives considered:</strong></p>
+<h2 id="recovery">Recovery<a class="headerlink" href="#recovery" title="Permanent link">&para;</a></h2>
+<p>How much data may you lose?</p>
+<table>
+<thead>
+<tr>
+<th>You may lose</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nothing</td>
+<td><strong>synchronous</strong> replication: SRDF/<strong>S</strong>, or a stretched cluster</td>
+</tr>
+<tr>
+<td>Seconds</td>
+<td>SRDF/<strong>A</strong></td>
+</tr>
+<tr>
+<td>1 or 5 minutes, or more</td>
+<td>vSphere Replication</td>
+</tr>
+<tr>
+<td>A day</td>
+<td>backup</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">S and A are easy to mix up</p>
+<p>SRDF/<strong>S</strong> = synchronous. Every write waits for the other site, so nothing is lost. Dell recommends 200 km at most.
+SRDF/<strong>A</strong> = <strong>a</strong>synchronous. Any distance, but the other site is some seconds behind.
+An older version of this page had them the wrong way round.</p>
+</div>
 <ul>
-<li>Script-based manual failover procedures</li>
-<li>Veeam replication with manual orchestration</li>
-<li>Extending SRDF/A to all VM tiers (cost-prohibitive at scale)</li>
+<li><strong>vSphere Replication:</strong> 5 minutes is the normal minimum. <strong>1 minute</strong> needs <em>enhanced replication</em> and the right subscription (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/live-site-recovery/9-0/how-the-recovery-point-objective-affects-replication-scheduling.html">Broadcom</a>)</li>
+<li><strong>SRM</strong> (now <em>Live Site Recovery</em>) starts the machines in the right order, and lets you test. Follow the <a href="../../products/srm/operations/procedures/#safe-recovery-test">safe test steps</a>: your own scripts can change production during a test</li>
 </ul>
-<p><strong>Trade-offs:</strong> vSphere Replication agent runs within each replicated VM's host, consuming CPU and memory resources proportional to the change rate. Pre-8.x SRM required a Windows Server VM; while the OVA-based deployment resolves this, it introduces an additional appliance to manage. Recovery plans must be maintained as workloads change.</p>
-<p><strong>Review trigger:</strong> When RPO requirements for a protected workload drop below 5 minutes — at that point, array-based replication (SRDF/A) must be used instead of vSphere Replication.</p>
-<hr />
-<h2 id="decision-srdfa-for-tier-1-database-replication">Decision: SRDF/A for Tier-1 Database Replication<a class="headerlink" href="#decision-srdfa-for-tier-1-database-replication" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> PowerMax SRDF/A (synchronous mode) is used for all databases with an RPO=0 requirement. No data loss is tolerable for this workload class.</p>
-<p><strong>Rationale:</strong> SRDF/A provides zero data loss replication that is completely transparent to the guest OS and application. No in-guest agent is required. Array-level consistency groups ensure that multi-LUN databases (data, log, temp) are replicated and can be recovered to a consistent point. The write acknowledgement is not returned to the host until the write has been confirmed at the DR array.</p>
-<p><strong>Alternatives considered:</strong> Relying on application-level replication (SQL Always On, Oracle Data Guard) in place of array-level replication for the same tier.</p>
-<p><strong>Trade-offs:</strong> Every write I/O incurs the latency of a round-trip to the DR site before the acknowledgement is returned to the application. This makes SRDF/A sensitive to WAN round-trip time. Dedicated dark fibre or a reserved WAN circuit is required to keep latency within the acceptable window. For write-intensive databases, this can reduce throughput.</p>
-<p><strong>Review trigger:</strong> When WAN round-trip latency to the DR site exceeds 10ms. Beyond that threshold, SRDF synchronous mode cannot maintain the required I/O performance and the design must be re-evaluated — either by improving the WAN link or accepting an RPO &gt; 0 with SRDF/S (asynchronous).</p>
-<hr />
-<h2 id="virtualisation-decisions">Virtualisation Decisions<a class="headerlink" href="#virtualisation-decisions" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="decision-vcf-for-new-platform-deployments">Decision: VCF for New Platform Deployments<a class="headerlink" href="#decision-vcf-for-new-platform-deployments" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> All new data centre buildouts use VMware Cloud Foundation (VCF) as the deployment and lifecycle framework. Standalone vSphere deployments are not created for new workload domains.</p>
-<p><strong>Rationale:</strong> VCF automated bring-up eliminates the manual sequencing of NSX, vSAN, vCenter, and ESXi installation. The SDDC Manager maintains a validated Bill of Materials (BOM) and enforces version alignment across all components. Workload domain provisioning ensures consistent cluster configuration. Unified lifecycle management reduces the risk of component version drift that creates upgrade complications over time.</p>
-<p><strong>Alternatives considered:</strong> Standalone vSphere with independently managed NSX and vSAN deployments, using custom scripts and host profiles to enforce consistency.</p>
-<p><strong>Trade-offs:</strong> VCF carries a licensing cost premium over standalone vSphere licensing. SDDC Manager is an additional management appliance that must be operated, backed up, and patched. Workload domain provisioning introduces additional lead time compared to manually building a cluster. Not all third-party integrations are validated in the VCF BOM.</p>
-<p><strong>Review trigger:</strong> If Broadcom licensing changes materially alter the cost or entitlement structure of VCF relative to standalone vSphere + NSX + vSAN, the economic rationale for VCF should be reassessed.</p>
-<hr />
-<h2 id="decision-instant-clone-for-horizon-desktop-pools">Decision: Instant Clone for Horizon Desktop Pools<a class="headerlink" href="#decision-instant-clone-for-horizon-desktop-pools" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> All non-persistent Horizon desktop pools use instant clones. Persistent desktop pools use full clones. Linked clones are not used.</p>
-<p><strong>Rationale:</strong> Instant clone provisioning completes in under 30 seconds by forking a running parent VM's memory and disk state. This eliminates the snapshot chain overhead of linked clones and the storage growth associated with full clones for non-persistent use cases. There is no redirect-on-write penalty after boot because the instant clone is an independent VM from the moment it is forked.</p>
-<p><strong>Alternatives considered:</strong></p>
+<p>Replication isn't a backup. A deleted file is deleted on both sides.</p>
+<h2 id="new-platform-and-updates">New Platform and Updates<a class="headerlink" href="#new-platform-and-updates" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Linked clones (now deprecated in current Horizon versions)</li>
-<li>Full clones for all pool types regardless of persistence requirement</li>
+<li><strong>VCF</strong> for new, larger sites: it installs vSphere, vSAN and NSX together, in versions that fit. It adds its own machines to run, and the license costs more than vSphere alone. Compare the prices before each renewal</li>
+<li><strong>One image per cluster</strong> (vSphere Lifecycle Manager). Every host gets exactly the same software and drivers. The way back to baselines is closed, and in <strong>version 9 there are no baselines</strong> any more</li>
+<li>Check first that your server vendor offers an add-on for your version</li>
 </ul>
-<p><strong>Trade-offs:</strong> Instant clone requires a parent VM to be running at all times for each pool; that parent VM consumes compute and memory resources continuously. Desktop customisation is performed by ClonePrep (Horizon's customisation mechanism) rather than sysprep, which has compatibility differences with some applications. Parent VM updates require a push operation that causes active sessions to log off.</p>
-<p><strong>Review trigger:</strong> If App Volumes or Dynamic Environment Manager compatibility issues arise that require sysprep-based customisation, full clone pools should be evaluated for the affected application sets.</p>
-<hr />
-<h2 id="decision-native-key-provider-for-vm-encryption">Decision: Native Key Provider for VM Encryption<a class="headerlink" href="#decision-native-key-provider-for-vm-encryption" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> vSphere Native Key Provider (NKP) is used for VM encryption and vSAN data-at-rest encryption rather than an external KMS appliance.</p>
-<p><strong>Rationale:</strong> NKP has no external dependency — it does not require a separate KMS appliance to be reachable at host boot time or during vCenter restart. Keys are distributed from vCenter and cached on ESXi hosts, meaning encrypted VMs can power on even if the VCSA is temporarily unavailable. NKP is backed up with the vCenter file-based backup, simplifying key lifecycle. It meets encryption compliance requirements for most regulatory frameworks without additional infrastructure.</p>
-<p><strong>Alternatives considered:</strong></p>
+<h2 id="cpu-and-memory">CPU and Memory<a class="headerlink" href="#cpu-and-memory" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Thales CipherTrust (formerly SafeNet) as external KMS</li>
-<li>Entrust nShield as external KMS</li>
-<li>HashiCorp Vault with KMIP interface</li>
+<li><strong>Sharing CPUs:</strong> start with about <strong>4 vCPUs per core</strong>. This is a rule of thumb, not a limit from VMware. What counts is <strong>CPU ready</strong>: up to 5% for each vCPU is fine, and above 10% people notice it</li>
+<li><strong>Large machines:</strong> keep a machine inside one NUMA node (the cores and memory of one processor) if you can. Larger is allowed. Then use an even number, and divide it equally over the nodes</li>
+<li><strong>Cores per socket:</strong> leave it at <em>Assigned at power on</em> (hardware version 20 and later)</li>
+<li><strong>No limits.</strong> A limit makes a machine slow, even when the host has nothing to do</li>
+<li><strong>Reservations</strong> only where the vendor asks for them, such as NSX Edge nodes</li>
+<li><strong>EVC:</strong> choose the highest level that all hosts support. Lower it only for an older host. Running machines must be switched off for that</li>
 </ul>
-<p><strong>Trade-offs:</strong> NKP key material is ultimately backed by the vCenter backup. If the VCSA is lost without a restorable backup, the encryption keys are lost and encrypted VMs cannot be recovered. External KMS solutions provide an independent key lifecycle and custody chain that is outside vCenter. NKP does not meet FIPS 140-2 Level 3 requirements, which some regulatory audits mandate.</p>
-<p><strong>Review trigger:</strong> If a regulatory audit or compliance framework requires FIPS 140-2 Level 3 hardware security module protection or mandates independent key custody outside the virtualisation management plane.</p>
-<hr />
-<h2 id="lifecycle-decisions">Lifecycle Decisions<a class="headerlink" href="#lifecycle-decisions" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="decision-image-based-lifecycle-management-vlcm-for-all-clusters">Decision: Image-Based Lifecycle Management (vLCM) for All Clusters<a class="headerlink" href="#decision-image-based-lifecycle-management-vlcm-for-all-clusters" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> All ESXi clusters are managed using vSphere Lifecycle Manager (vLCM) image-based management. Baseline-based remediation is retired and not used for any cluster that has been migrated to image management.</p>
-<p><strong>Rationale:</strong> vLCM image-based management enforces a desired-state model: a single image manifest defines the exact ESXi build, version, and vendor add-on set for every host in a cluster. This eliminates the per-host configuration drift that baselines allowed. Vendor add-ons (drivers, agents) are included in the image and validated together, reducing the risk of post-upgrade driver incompatibility. Hosts managed by vLCM image are eligible for Quick Boot, which reduces remediation downtime.</p>
-<p><strong>Alternatives considered:</strong> Continuing to use vLCM baseline-based remediation with extension and patch baselines per cluster.</p>
-<p><strong>Trade-offs:</strong> Image-based management and baseline-based management are mutually exclusive for a given cluster — once a cluster is migrated to an image, it cannot be reverted to baselines without destroying and rebuilding the cluster configuration. The migration is therefore a one-way operation. Not all vendor add-ons are available in the VMware or partner depots; missing add-ons block image composition until the vendor publishes a depot-compatible package.</p>
-<p><strong>Review trigger:</strong> If a required vendor add-on or driver is not available in the vLCM depot for image composition and there is no vendor roadmap commitment to publish it, the cluster must remain on baseline management until the gap is resolved.</p>
-<hr />
-<h2 id="compute-decisions">Compute Decisions<a class="headerlink" href="#compute-decisions" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="decision-41-cpu-overcommit-ratio-as-default-81-maximum-permitted">Decision: 4:1 CPU Overcommit Ratio as Default; 8:1 Maximum Permitted<a class="headerlink" href="#decision-41-cpu-overcommit-ratio-as-default-81-maximum-permitted" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> The default CPU overcommit ratio for general workload clusters is 4 vCPUs per physical core (4:1). No cluster is permitted to exceed 8:1 without an explicit architectural exception and documented workload characterisation.</p>
-<p><strong>Rationale:</strong> A 4:1 ratio balances density with scheduling headroom. At this ratio, CPU ready time on typical mixed workloads remains below 5% — the threshold above which application response time degradation becomes measurable. An 8:1 ceiling provides a hard guard against the runaway overcommit that builds silently when VM deployments are not regularly reviewed against actual utilisation.</p>
-<p><strong>Alternatives considered:</strong></p>
+<p>Sources: <a href="https://knowledge.broadcom.com/external/article/438023">Rightsizing, KB 438023</a>, <a href="../../internals/vsphere-resource-management/">vSphere resource management</a>.</p>
+<h2 id="vcenter">vCenter<a class="headerlink" href="#vcenter" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Hosts</th>
+<th>Machines</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Small</td>
+<td>100</td>
+<td>1,000</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>400</td>
+<td>4,000</td>
+</tr>
+<tr>
+<td>Large</td>
+<td>1,000</td>
+<td>10,000</td>
+</tr>
+<tr>
+<td>X-Large</td>
+<td>2,000</td>
+<td>35,000</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li>Fixed 10:1 ratio across all clusters as per some vendor reference architectures</li>
-<li>Unlimited overcommit with reactive remediation based on performance alerts</li>
+<li><strong>Size:</strong> take the one that fits, with room to grow. You can make it larger later: switch vCenter off, and give it more CPU and memory</li>
+<li><strong>Several vCenters:</strong> in version 9, use <strong>vCenter linking</strong> in VCF Operations. <em>Enhanced Linked Mode</em> still works, but Broadcom will <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/release-notes/vmware-cloud-foundation-90-release-notes/platform-product-support-notes.html">remove it</a></li>
+<li><strong>Protection:</strong> a <strong>daily backup</strong> always. vSphere HA restarts vCenter on another host in some minutes, and that's enough for most sites. <em>vCenter HA</em> is faster, but it means three machines and more care</li>
 </ul>
-<p><strong>Trade-offs:</strong> A conservative overcommit ratio leaves physical CPU capacity underutilised during off-peak periods. The 4:1 default increases per-VM cost compared to a 10:1 reference design. Workload-specific clusters (Horizon VDI, Tanzu Supervisor) require tuned ratios that differ from the general default and must be documented separately.</p>
-<p><strong>Review trigger:</strong> When average cluster-wide CPU utilisation sustained over a 30-day period exceeds 60%, the overcommit ceiling for that cluster should be reviewed against its workload profile. When a new workload class with a validated low vCPU utilisation pattern (e.g., test/dev or batch) is introduced, a higher ratio may be justified.</p>
-<hr />
-<h2 id="decision-numa-boundary-crossing-is-prohibited-for-production-vms-above-8-vcpus">Decision: NUMA Boundary Crossing Is Prohibited for Production VMs Above 8 vCPUs<a class="headerlink" href="#decision-numa-boundary-crossing-is-prohibited-for-production-vms-above-8-vcpus" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> VMs with more than 8 vCPUs are sized to fit within a single NUMA node. A VM that would require vNUMA spanning is resized, the host is right-sized to a larger NUMA topology, or the workload is distributed across multiple smaller VMs.</p>
-<p><strong>Rationale:</strong> When a VM's vCPU count exceeds the number of physical cores in a single NUMA node, the hypervisor must schedule vCPUs across two NUMA nodes. Memory accesses from vCPUs on one node to memory allocated on the other incur a NUMA remote access penalty — typically 20–40 ns additional latency per access on current hardware. For memory-intensive workloads (databases, in-memory caches), this penalty has a measurable impact on throughput.</p>
-<p><strong>Alternatives considered:</strong> Allowing unrestricted NUMA spanning and relying on the ESXi NUMA scheduler to minimise cross-node scheduling where possible.</p>
-<p><strong>Trade-offs:</strong> This policy constrains maximum VM size to the per-socket core count of the physical hosts in the cluster. On a dual-socket host with 32 cores per socket, this limits single VMs to 32 vCPUs. Workloads that genuinely require more vCPUs must either be split or hosted on purpose-built large-NUMA hardware.</p>
-<p><strong>Review trigger:</strong> When new host hardware with a different NUMA topology (e.g., 4-socket systems, AMD EPYC with multiple CCX groups, or Intel Sapphire Rapids SNC-4 mode) is introduced, the vCPU boundary thresholds must be recalculated against the new physical NUMA layout.</p>
-<hr />
-<h2 id="decision-evc-baseline-set-to-highest-common-feature-set-across-all-cluster-members">Decision: EVC Baseline Set to Highest Common Feature Set Across All Cluster Members<a class="headerlink" href="#decision-evc-baseline-set-to-highest-common-feature-set-across-all-cluster-members" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> Each cluster's Enhanced vMotion Compatibility (EVC) baseline is set to the highest CPU feature set that all current cluster members support. The baseline is not set below the common denominator unnecessarily, and it is not set above what all hosts support.</p>
-<p><strong>Rationale:</strong> Setting EVC to the true common denominator preserves access to the maximum available instruction set for running VMs (including AVX-512, SHA-NI, and other acceleration instructions used by databases and encryption workloads). Setting it lower than necessary to "future-proof" for unknown hardware additions masks CPU features and degrades application performance without benefit.</p>
-<p><strong>Alternatives considered:</strong></p>
+<p><strong>Your machines go on running</strong> while vCenter is down.</p>
+<h2 id="encryption">Encryption<a class="headerlink" href="#encryption" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Setting EVC to a deliberately conservative baseline (e.g., two generations behind) to make future host additions trivially compatible</li>
-<li>Disabling EVC entirely on homogeneous clusters</li>
+<li><strong>vSAN encryption</strong> protects the whole datastore with one switch. Single machines only when one customer or team needs its own key</li>
+<li><strong>Native Key Provider</strong> when nobody asks for more. No extra server, and the hosts keep the key, so machines start even without vCenter</li>
+<li><strong>A key server (KMS)</strong> when an auditor wants certified hardware, or keys that are kept outside of VMware</li>
 </ul>
-<p><strong>Trade-offs:</strong> Setting EVC to the highest common baseline means that adding a host with a lower CPU feature set requires either lowering the baseline (which requires powering off all running VMs before the change takes effect) or rejecting the new host from the cluster. This creates a hardware procurement constraint — new servers must match or exceed the existing EVC baseline.</p>
-<p><strong>Review trigger:</strong> When new ESXi hosts with a different CPU generation are to be added to an existing cluster, the EVC baseline compatibility must be verified before host addition is attempted. If the new hosts cannot meet the existing baseline, an architectural decision is required.</p>
-<hr />
-<h2 id="decision-no-cpu-or-memory-reservations-on-general-workload-vms-hard-limits-prohibited">Decision: No CPU or Memory Reservations on General Workload VMs; Hard Limits Prohibited<a class="headerlink" href="#decision-no-cpu-or-memory-reservations-on-general-workload-vms-hard-limits-prohibited" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> General workload VMs are deployed without CPU or memory reservations and without CPU or memory hard limits. Reservations are used only for infrastructure VMs (NSX Edge, vCLS, SRM appliances) that require guaranteed resources. Limits are never applied.</p>
-<p><strong>Rationale:</strong> Reservations reduce the effective overcommit headroom of a cluster by locking physical resources to a VM regardless of whether the VM is actively using them. Limits are more dangerous — a VM with a CPU limit below its actual vCPU allocation will suffer artificial CPU ready time even when the host has idle capacity, leading to performance problems that are invisible in standard capacity reports. The operational cost of managing per-VM reservations across a large fleet outweighs the benefit for workloads that are not latency-critical.</p>
-<p><strong>Alternatives considered:</strong> Using memory reservations as a default to prevent balloon driver and swap activity; using CPU limits as a cost-showback mechanism.</p>
-<p><strong>Trade-offs:</strong> Without reservations, infrastructure VMs compete with workload VMs during resource contention events. This is mitigated by placing infrastructure VMs in resource pools with guaranteed shares and by the conservative overcommit policy above. The absence of limits means a runaway VM can consume disproportionate host resources if vCPU hotplug is enabled and is abused.</p>
-<p><strong>Review trigger:</strong> If a regulatory or chargeback requirement mandates per-VM resource accountability, a resource pool structure with shares-based entitlement is the preferred approach over per-VM limits.</p>
-<hr />
-<h2 id="management-decisions">Management Decisions<a class="headerlink" href="#management-decisions" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="decision-vcenter-linked-mode-with-a-single-sso-domain-across-all-vcenters">Decision: vCenter Linked Mode with a Single SSO Domain Across All vCenters<a class="headerlink" href="#decision-vcenter-linked-mode-with-a-single-sso-domain-across-all-vcenters" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> All vCenter Server instances in the environment are joined to a single vSphere SSO domain (<code>vsphere.local</code>) and configured in Enhanced Linked Mode (ELM). No standalone vCenter deployments exist, and no secondary SSO domains are created.</p>
-<p><strong>Rationale:</strong> Enhanced Linked Mode provides a single-pane-of-glass view across all vCenter instances. A single SSO domain means a single set of identity sources (AD), a single set of vSphere permissions, and a single certificate trust root. Administrators do not need multiple logins or separate browser sessions to manage different vCenters. Global Permissions applied at the SSO domain level propagate to all linked vCenters, simplifying RBAC maintenance.</p>
-<p><strong>Alternatives considered:</strong></p>
+<div class="admonition danger">
+<p class="admonition-title">Back up the key before you use it</p>
+<p>Without the key, the data is gone. The daily vCenter backup holds the key too. But also <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/configuring-and-managing-vsphere-native-key-provider/back-up-a-vsphere-native-key-provider.html">save the key itself</a>, and keep the file and its password in <strong>two different places</strong> outside this platform.</p>
+</div>
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Multiple independent SSO domains per data centre or per business unit, federated via identity provider</li>
-<li>Standalone vCenter per workload domain with separate AD authentication</li>
+<li>Send the logs of vCenter, NSX and all hosts to another server, straight away</li>
+<li><strong>How long?</strong> Ask your auditor. 12 months is common, with the last 3 months quick to search</li>
+<li>vCenter itself only needs its 30 days</li>
 </ul>
-<p><strong>Trade-offs:</strong> ELM creates an operational dependency between vCenter instances via the SSO replication ring. If the primary vCenter in the SSO domain experiences certificate or lookup service issues, it can affect authentication for all linked vCenters. SSO domain topology must be carefully planned — vCenters in different physical sites joined to the same SSO domain require reliable network connectivity between them for replication.</p>
-<p><strong>Review trigger:</strong> If a business unit acquisition introduces a separate Active Directory forest that cannot be federated into the existing SSO domain, a separate SSO domain with cross-domain trust may need to be evaluated.</p>
-<hr />
-<h2 id="decision-vcsa-sized-at-large-deployment-for-all-production-vcenters">Decision: VCSA Sized at Large Deployment for All Production vCenters<a class="headerlink" href="#decision-vcsa-sized-at-large-deployment-for-all-production-vcenters" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> All production vCenter Server Appliances are deployed at the <strong>Large</strong> deployment size (16 vCPU, 32 GB RAM) regardless of the initial managed object count. The <strong>Small</strong> or <strong>Medium</strong> sizes are used only for isolated lab or development vCenters with no production workloads.</p>
-<p><strong>Rationale:</strong> vCenter appliance sizing based on current VM count is a common mistake that defers pain — as the managed object count grows, vCenter services begin to exhibit latency before the formal threshold for the next size tier is crossed. Deploying at Large from the start eliminates reactive resizing operations, which require a maintenance window and VCSA reconfiguration. Large-size vCenter also provides headroom for the inventory spike that occurs during VCF workload domain provisioning operations.</p>
-<p><strong>Alternatives considered:</strong> Starting with Medium and resizing when vCenter performance degrades; using the VMware sizing tool output directly as the deployment size target.</p>
-<p><strong>Trade-offs:</strong> Over-provisioning VCSA by one size tier consumes approximately 8 additional vCPUs and 16 GB of RAM relative to a Medium deployment. On a dedicated management cluster this resource cost is acceptable; on a stretched resource-constrained cluster it may not be.</p>
-<p><strong>Review trigger:</strong> If the environment grows to more than 2,000 VMs or 200 ESXi hosts under a single vCenter, the X-Large tier must be evaluated. At that scale, the vPostgres database growth rate and task scheduler load can exceed Large-tier capacity.</p>
-<hr />
-<h2 id="decision-vcenter-ha-deployed-for-all-production-vcenter-instances">Decision: vCenter HA Deployed for All Production vCenter Instances<a class="headerlink" href="#decision-vcenter-ha-deployed-for-all-production-vcenter-instances" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> vCenter High Availability (vCenter HA) is configured for every production VCSA. The Active, Passive, and Witness nodes are placed on separate ESXi hosts in the management cluster using VM-to-host anti-affinity rules.</p>
-<p><strong>Rationale:</strong> vCenter HA provides an automatic failover path that reduces vCenter downtime from hours (restore from backup) to under 5 minutes (passive node promotion). The passive node is a continuously updated hot standby that requires no restore operation. In an environment where vCenter manages the DRS and HA behaviour of workload clusters, vCenter downtime is not a benign event — it prevents VM migrations, disables automated HA responses, and blocks all management plane operations.</p>
-<p><strong>Alternatives considered:</strong></p>
+<details class="info">
+<summary>Horizon desktops</summary>
 <ul>
-<li>File-based backup with recovery to a new OVA deployment (no HA)</li>
-<li>vSphere HA restart of a standalone VCSA on host failure</li>
+<li><strong>Instant clones</strong> for desktops that are reset after use. They're ready in seconds</li>
+<li><strong>Full clones</strong> for desktops that belong to one person</li>
+<li><strong>Linked clones</strong> (View Composer) no longer exist in Horizon 8</li>
 </ul>
-<p><strong>Trade-offs:</strong> vCenter HA requires three VCSA instances (active, passive, witness) where the passive is a full-resource replica of the active. The resource footprint is approximately 3x a standalone deployment. The vCenter HA network is an additional management network segment that must be provisioned and maintained. Failover is automatic but monitoring is required to confirm the passive node is in sync.</p>
-<p><strong>Review trigger:</strong> If the management cluster does not have sufficient capacity to host all three vCenter HA nodes with anti-affinity rules respected, the vCenter HA topology must be re-evaluated or the management cluster capacity must be expanded.</p>
-<hr />
-<h2 id="security-decisions">Security Decisions<a class="headerlink" href="#security-decisions" title="Permanent link">&para;</a></h2>
-<hr />
-<h2 id="decision-vm-encryption-via-vsan-data-at-rest-encryption-not-per-vm-encryption">Decision: VM Encryption via vSAN Data-at-Rest Encryption; Not Per-VM Encryption<a class="headerlink" href="#decision-vm-encryption-via-vsan-data-at-rest-encryption-not-per-vm-encryption" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> Data-at-rest encryption is enforced at the vSAN datastore level using vSAN Encryption. Per-VM encryption via SPBM VM Encryption policy is not applied to general workload VMs.</p>
-<p><strong>Rationale:</strong> vSAN datastore encryption encrypts all data written to the storage tier at the disk group level, covering all VMs on the datastore with a single policy. It requires no per-VM reconfiguration and has no per-VM CPU overhead beyond the storage I/O path. Per-VM encryption, while more granular, adds encryption overhead to every individual VM's storage I/O and multiplies the key management complexity proportionally with the number of encrypted VMs. For a compliance posture that requires "all data at rest is encrypted," datastore-level encryption is operationally simpler and achieves the requirement.</p>
-<p><strong>Alternatives considered:</strong></p>
+</details>
+<details class="info">
+<summary>How to write down your own decision</summary>
+<ol>
+<li><strong>Decision:</strong> one sentence</li>
+<li><strong>Why:</strong> the two or three reasons that counted</li>
+<li><strong>What else we looked at</strong></li>
+<li><strong>What it costs us</strong></li>
+<li><strong>We look again when:</strong> a number or an event, such as "more than 400 hosts"</li>
+</ol>
+<p>Add the date and the names. In three years, nobody remembers.</p>
+</details>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Per-VM encryption using SPBM VM Encryption storage policy applied selectively</li>
-<li>Combined approach: vSAN Encryption for the datastore plus per-VM encryption for a highest-sensitivity subset</li>
+<li><a href="../../products/vsan/architecture/design-standards/">vSAN — Design Standards</a></li>
+<li><a href="../../products/vcenter/security/hardening/">vCenter — Hardening</a></li>
+<li><a href="../../../../storage/storage-design/">Storage Design</a></li>
 </ul>
-<p><strong>Trade-offs:</strong> vSAN datastore encryption encrypts every VM on the datastore without distinction — there is no way to decrypt a single VM's data while leaving others encrypted. If a workload specifically requires its encryption keys to be separately managed from all other workloads (e.g., a regulated business unit with independent key custody requirements), per-VM encryption with its own KMS is the only option. vSAN Encryption also requires the full datastore to be decrypted before changing the key provider.</p>
-<p><strong>Review trigger:</strong> If a regulated workload with an independent key custody requirement is onboarded, per-VM encryption must be evaluated for that workload tier. If a compliance audit requires demonstrable separation of encryption keys between workload classes, the shared-key vSAN encryption model must be revisited.</p>
-<hr />
-<h2 id="decision-vsphere-native-key-provider-for-all-encryption-external-kms-deferred">Decision: vSphere Native Key Provider for All Encryption; External KMS Deferred<a class="headerlink" href="#decision-vsphere-native-key-provider-for-all-encryption-external-kms-deferred" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> vSphere Native Key Provider (NKP) is the sole key provider for vSAN encryption and any per-VM encryption in use. External KMS integration (Thales, Entrust, HashiCorp Vault) is not deployed until a regulatory requirement mandates it.</p>
-<p><strong>Rationale:</strong> NKP eliminates the operational dependency on an external KMS appliance at host boot time. Keys are cached on ESXi hosts and distributed from vCenter, meaning encrypted datastores mount and encrypted VMs power on without a network call to an external system. NKP key material is protected by vCenter backup, which is already within the backup and recovery SLA. This satisfies encryption-at-rest requirements for most internal compliance frameworks without additional infrastructure cost or operational complexity.</p>
-<p><strong>Alternatives considered:</strong></p>
-<ul>
-<li>Thales CipherTrust as external KMS with KMIP interface</li>
-<li>HashiCorp Vault with the VMware KMIP Secrets Engine</li>
-<li>Entrust nShield HSM-backed KMS</li>
-</ul>
-<p><strong>Trade-offs:</strong> NKP key material is tied to the vCenter instance. Loss of vCenter without a restorable backup is a total loss of encryption keys and renders all encrypted VMs irrecoverable. NKP does not provide FIPS 140-2 Level 3 hardware security module protection. Regulatory frameworks that mandate independent key custody, HSM-backed key storage, or key rotation auditing at the HSM level cannot be satisfied by NKP alone.</p>
-<p><strong>Review trigger:</strong> If any regulatory audit, framework, or contractual obligation requires FIPS 140-2 Level 3 HSM protection, independent key custody outside the virtualisation management plane, or integration with an enterprise key management system that has its own audit trail, external KMS must be implemented.</p>
-<hr />
-<h2 id="decision-audit-log-retention-at-90-days-online-1-year-archived-to-siem">Decision: Audit Log Retention at 90 Days Online; 1 Year Archived to SIEM<a class="headerlink" href="#decision-audit-log-retention-at-90-days-online-1-year-archived-to-siem" title="Permanent link">&para;</a></h2>
-<p><strong>Decision:</strong> vCenter, NSX Manager, and ESXi audit and event logs are retained for 90 days in the local log store and streamed in real time to the enterprise SIEM (Aria Operations for Logs) where they are retained for 12 months.</p>
-<p><strong>Rationale:</strong> A 90-day local retention window covers the investigative window for most operational incidents without exhausting VCSA or NSX Manager disk capacity. SIEM retention to 12 months satisfies the most common regulatory audit requirements (ISO 27001, PCI-DSS, SOC 2) that mandate event log availability for a full year. Streaming to SIEM in real time ensures that log data is preserved even if a vCenter or NSX Manager appliance is lost or must be rebuilt.</p>
-<p><strong>Alternatives considered:</strong></p>
-<ul>
-<li>Log retention entirely within vCenter and NSX Manager local stores (no SIEM forwarding)</li>
-<li>30-day local retention with indefinite SIEM archival</li>
-</ul>
-<p><strong>Trade-offs:</strong> Real-time log streaming to the SIEM adds a persistent network flow from every managed appliance and ESXi host to the SIEM collector endpoints. If the SIEM collector is unavailable, events buffer locally and may be dropped if the buffer fills before the collector is restored. SIEM storage costs scale with log volume — high-change-rate environments (large DFW rulesets, frequent VM provisioning) generate significantly more log data than steady-state clusters.</p>
-<p><strong>Review trigger:</strong> If a regulatory framework or contractual obligation requires log retention beyond 12 months, the SIEM archival policy must be extended. If a security incident reveals that 90 days of local log history was insufficient for a forensic investigation, the local retention window should be increased.</p>
 
 
 
@@ -8244,7 +8253,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 05:39:37 UTC"><span class="timeago" datetime="2027-01-02T05:39:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 05:39:37 UTC">2027-01-02</span>
   </span>
 
     

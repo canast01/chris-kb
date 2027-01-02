@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Enterprise storage design: classifying workloads, choosing a tier, redundancy, data protection and capacity.">
+        <meta name="description" content="Storage design step by step: know the workload, choose the type of storage and the connection, work out the space, and protect the data.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Storage Design", "url": "https://chrisanastasiadis.com/storage/storage-design/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Enterprise storage design: classifying workloads, choosing a tier, redundancy, data protection and capacity.", "dateModified": "2027-01-02", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Storage Design", "url": "https://chrisanastasiadis.com/storage/storage-design/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Storage design step by step: know the workload, choose the type of storage and the connection, work out the space, and protect the data.", "dateModified": "2027-01-02", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Storage Design - Chris KB" />
-<meta property="og:description" content="Enterprise storage design: classifying workloads, choosing a tier, redundancy, data protection and capacity." />
+<meta property="og:description" content="Storage design step by step: know the workload, choose the type of storage and the connection, work out the space, and protect the data." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/storage-design/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/storage-design/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Storage Design - Chris KB" />
-<meta property="twitter:description" content="Enterprise storage design: classifying workloads, choosing a tier, redundancy, data protection and capacity." />
+<meta property="twitter:description" content="Storage design step by step: know the workload, choose the type of storage and the connection, work out the space, and protect the data." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/storage-design/index.png" />
 </head>
   
@@ -6732,691 +6732,310 @@
 
 <h1 id="storage-design">Storage Design<a class="headerlink" href="#storage-design" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Enterprise storage design: classifying workloads, choosing a tier, redundancy, data protection and capacity.</p>
+<p>Five questions to answer before you buy or build storage, with the numbers worked out.</p>
+<p><em>Applies to: Storage of any vendor</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Storage design determines how enterprise data is stored, protected, accessed, and managed across its entire lifecycle. Poor storage design is one of the most common root causes of performance bottlenecks, outages, and cost overruns in data centre infrastructure. A rigorous approach classifies workloads by I/O profile and criticality, selects the appropriate technology tier, designs for redundancy and data protection at every level, and validates capacity and performance assumptions before production deployment.</p>
-<p>This guide covers storage tier models, workload classification, protocol selection, storage network architecture, capacity planning, data protection design, storage array placement guidance, and cloud integration.</p>
-<hr />
-<h2 id="storage-tier-model">Storage Tier Model<a class="headerlink" href="#storage-tier-model" title="Permanent link">&para;</a></h2>
-<p>Not all data has the same performance, availability, or cost requirements. A tiered storage model matches the cost of storage to the value and access frequency of the data it holds.</p>
+<p><img alt="Storage Design diagram: 1. Who uses it, and how?, 2. Which type of storage?, 3. Which connection?, 4. How much space?, 5. How is it protected?" src="kroki-generated-3bdab1dd-f1e3-3e65-89c3-0b4132b11bb7.svg" /></p>
+<h2 id="1-who-uses-it-and-how">1. Who Uses It, and How?<a class="headerlink" href="#1-who-uses-it-and-how" title="Permanent link">&para;</a></h2>
+<p><strong>Measure first.</strong> Ask for the numbers of a busy day, not the average.</p>
 <table>
 <thead>
 <tr>
-<th>Tier</th>
-<th>Technology</th>
-<th>Latency (read)</th>
-<th>IOPS (per drive/node)</th>
-<th>Cost (relative)</th>
-<th>Use Case</th>
+<th>Workload</th>
+<th>Reads and writes</th>
+<th>Needs most</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>0 — NVMe All-Flash</td>
-<td>NVMe SSD (PCIe Gen4/5)</td>
-<td>50–150 µs</td>
-<td>500K–2M IOPS/array</td>
-<td>Very High</td>
-<td>Tier 0 databases, latency-sensitive OLTP, trading platforms</td>
+<td>Databases</td>
+<td>many small ones, mixed</td>
+<td>short waiting time</td>
 </tr>
 <tr>
-<td>1 — All-Flash SAS/SATA</td>
-<td>SAS/SATA SSD</td>
-<td>200–500 µs</td>
-<td>100K–500K IOPS/array</td>
-<td>High</td>
-<td>General OLTP, VDI, Tier 1 workloads</td>
+<td>Virtual desktops</td>
+<td>small, and all at once in the morning</td>
+<td>power for the peak</td>
 </tr>
 <tr>
-<td>2 — Hybrid Flash/Spinning</td>
-<td>SSD cache + spinning NL-SAS</td>
-<td>1–10 ms (cache hit)</td>
-<td>10K–50K IOPS (cache dependent)</td>
-<td>Moderate</td>
-<td>Mixed workloads, dev/test, secondary databases</td>
+<td>File shares</td>
+<td>mixed sizes</td>
+<td>space</td>
 </tr>
 <tr>
-<td>3 — Spinning Disk (NL-SAS)</td>
-<td>7.2K rpm NL-SAS</td>
-<td>5–20 ms</td>
-<td>100–200 IOPS/drive</td>
-<td>Low</td>
-<td>Backup target, sequential data, large file shares</td>
-</tr>
-<tr>
-<td>4 — Archive / Object</td>
-<td>Tape, cloud object (S3/Blob)</td>
-<td>Seconds–minutes</td>
-<td>N/A</td>
-<td>Very Low</td>
-<td>Long-term retention, compliance archiving, cold data</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Design principle:</strong> Tier selection is driven by workload I/O profile (latency sensitivity, IOPS requirement, sequential vs. random), not by storage team preference or vendor defaults. Run a workload assessment before finalising tier placement.</p>
-<hr />
-<h2 id="workload-classification">Workload Classification<a class="headerlink" href="#workload-classification" title="Permanent link">&para;</a></h2>
-<p>Classify every workload before assigning storage tier. The four dominant workload classes in enterprise infrastructure each have distinct I/O signatures.</p>
-<table>
-<thead>
-<tr>
-<th>Workload Class</th>
-<th>I/O Pattern</th>
-<th>Block Size</th>
-<th>Queue Depth</th>
-<th>Latency Sensitivity</th>
-<th>Recommended Tier</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>OLTP (databases)</td>
-<td>Random read/write, 60–70% read</td>
-<td>4–16 KB</td>
-<td>High (32–256)</td>
-<td>Very high (&lt;1 ms)</td>
-<td>0 or 1</td>
-<td>SQL Server, Oracle, MySQL; size for peak IOPS not average</td>
-</tr>
-<tr>
-<td>VDI (virtual desktops)</td>
-<td>Random read (boot storm), random write (persistent)</td>
-<td>4–8 KB</td>
-<td>Medium</td>
-<td>High (&lt;5 ms)</td>
-<td>1</td>
-<td>Boot storms can 10× average IOPS; size for peak</td>
-</tr>
-<tr>
-<td>File / NAS</td>
-<td>Mixed sequential + random</td>
-<td>64 KB–1 MB</td>
-<td>Low</td>
-<td>Moderate</td>
-<td>1 or 2</td>
-<td>SharePoint, home drives, NFS workloads</td>
-</tr>
-<tr>
-<td>Backup (source)</td>
-<td>Sequential write</td>
-<td>256 KB–1 MB</td>
-<td>Low</td>
-<td>Low</td>
-<td>2 or 3</td>
-<td>Throughput-sensitive; not latency-sensitive</td>
-</tr>
-<tr>
-<td>Backup (target / repository)</td>
-<td>Sequential write / dedup</td>
-<td>64 KB–512 KB</td>
-<td>Low</td>
-<td>Very low</td>
-<td>3</td>
-<td>Veeam repositories, Data Domain, Dell PowerProtect</td>
+<td>Backup</td>
+<td>large, one after another</td>
+<td>throughput</td>
 </tr>
 <tr>
 <td>Archive</td>
-<td>Sequential write, infrequent read</td>
-<td>1 MB+</td>
-<td>Very low</td>
-<td>Very low</td>
-<td>4</td>
-<td>Compliance retention; immutability required</td>
+<td>written once, rarely read</td>
+<td>a low price</td>
 </tr>
 <tr>
-<td>Analytics / DWH</td>
-<td>Sequential read (large scans)</td>
-<td>512 KB–4 MB</td>
-<td>Medium</td>
-<td>Moderate</td>
-<td>2</td>
-<td>Spark, Hadoop, data warehouse batch queries</td>
+<td>Reports, analytics</td>
+<td>large reads</td>
+<td>throughput</td>
 </tr>
 </tbody>
 </table>
-<p><strong>VDI boot storm example:</strong> A 1,000-seat VDI environment may sustain 2,000–5,000 IOPS at steady state. At 8:00 AM when 80% of users log in within 20 minutes, the boot storm can reach 50,000–80,000 IOPS. The storage tier must be sized for the boot storm, not the steady state. All-flash (Tier 1) is typically required.</p>
-<hr />
-<h2 id="protocol-selection">Protocol Selection<a class="headerlink" href="#protocol-selection" title="Permanent link">&para;</a></h2>
-<p>The storage access protocol determines how hosts communicate with the storage array. Protocol selection is driven by workload type, existing infrastructure, latency requirements, and operational preference.</p>
+<p><strong>Virtual desktops:</strong> in the morning, when everyone signs in, the load can be many times higher than at noon. Build for the morning.</p>
+<h2 id="2-which-type-of-storage">2. Which Type of Storage?<a class="headerlink" href="#2-which-type-of-storage" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Protocol</th>
-<th>Transport</th>
-<th>Block/File</th>
-<th>Latency</th>
-<th>Throughput</th>
-<th>Typical Use</th>
-<th>Considerations</th>
+<th>Type</th>
+<th>Waiting time, roughly</th>
+<th>Good for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Fibre Channel (FC)</td>
-<td>Dedicated FC SAN (8/16/32 GbFC)</td>
-<td>Block</td>
-<td>Lowest (&lt;500 µs)</td>
-<td>8–32 Gbps/link</td>
-<td>Tier 0/1 OLTP, Oracle, SQL Server</td>
-<td>Requires FC HBAs and FC switches (Brocade/Cisco MDS); separate fabric from Ethernet</td>
+<td>NVMe flash</td>
+<td>well under 1 ms</td>
+<td>databases, most machines</td>
+</tr>
+<tr>
+<td>SAS or SATA flash</td>
+<td>under 1 ms</td>
+<td>general use</td>
+</tr>
+<tr>
+<td>Flash and disks mixed</td>
+<td>1 to 10 ms</td>
+<td>test, file shares</td>
+</tr>
+<tr>
+<td>Disks</td>
+<td>5 to 20 ms</td>
+<td>backup</td>
+</tr>
+<tr>
+<td>Object storage, tape</td>
+<td>slow</td>
+<td>archive</td>
+</tr>
+</tbody>
+</table>
+<p>These are rough numbers. Your vendor's sizing tool gives the real ones for your workload.</p>
+<details class="info">
+<summary>Where the Dell products fit</summary>
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PowerMax</td>
+<td>the most important databases, with SRDF to a second site</td>
+</tr>
+<tr>
+<td>PowerStore</td>
+<td>most machines and databases, block and file</td>
+</tr>
+<tr>
+<td>Unity XT</td>
+<td>older mixed systems. PowerStore is the usual next step</td>
+</tr>
+<tr>
+<td>PowerScale</td>
+<td>very many files</td>
+</tr>
+<tr>
+<td>ECS / ObjectScale</td>
+<td>object storage</td>
+</tr>
+<tr>
+<td>Data Domain</td>
+<td>backup copies, saved without duplicates</td>
+</tr>
+</tbody>
+</table>
+<p>Pages: <a href="../products/">Storage products</a>.</p>
+</details>
+<h2 id="3-which-connection">3. Which Connection?<a class="headerlink" href="#3-which-connection" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Connection</th>
+<th>Type</th>
+<th>Choose it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fibre Channel</td>
+<td>block</td>
+<td>databases, when you have or want a separate network</td>
 </tr>
 <tr>
 <td>iSCSI</td>
-<td>Ethernet (10/25 GbE)</td>
-<td>Block</td>
-<td>Low (&lt;1 ms)</td>
-<td>10–100 Gbps</td>
-<td>Tier 1/2 on Ethernet-only environments</td>
-<td>Simpler than FC; requires dedicated storage VLANs and jumbo frames</td>
+<td>block</td>
+<td>block storage over normal Ethernet</td>
 </tr>
 <tr>
-<td>NFS v3/v4</td>
-<td>Ethernet (10/25 GbE)</td>
-<td>File (NAS)</td>
-<td>Low–Moderate</td>
-<td>10–100 Gbps</td>
-<td>VMware datastores, file shares, analytics</td>
-<td>Stateless (NFSv3) or stateful (NFSv4.1 with pNFS); VMware supports NFSv3/v4.1</td>
+<td>NVMe over Fabrics</td>
+<td>block</td>
+<td>the shortest waiting time. Check that hosts and array both support it</td>
 </tr>
 <tr>
-<td>SMB 3.x</td>
-<td>Ethernet (10/25 GbE)</td>
-<td>File (NAS)</td>
-<td>Low</td>
-<td>10–100 Gbps</td>
-<td>Windows file shares, SQL Server on SMB</td>
-<td>SMB Multichannel provides NIC bonding natively; Hyper-V over SMB 3.0</td>
+<td>NFS</td>
+<td>files</td>
+<td>VMware and Linux</td>
 </tr>
 <tr>
-<td>NVMe-oF (FC-NVMe / NVMe-RoCE)</td>
-<td>FC or RDMA Ethernet</td>
-<td>Block</td>
-<td>Lowest (50–200 µs)</td>
-<td>100+ Gbps</td>
-<td>Tier 0 NVMe arrays</td>
-<td>Emerging; requires NVMe-capable HBAs and arrays (Dell PowerMax, Pure FlashArray//XL)</td>
+<td>SMB</td>
+<td>files</td>
+<td>Windows</td>
 </tr>
 <tr>
-<td>S3 (Object)</td>
-<td>HTTP/HTTPS</td>
-<td>Object</td>
-<td>High (ms–seconds)</td>
-<td>Variable</td>
-<td>Archive, cloud tiering, backup target</td>
-<td>Not suitable for structured workloads; excellent for unstructured/archive</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Protocol selection decision guide:</strong></p>
-<ul>
-<li><strong>The most speed for databases:</strong> Fibre Channel or NVMe over Fabrics</li>
-<li><strong>Block storage without a separate network:</strong> iSCSI</li>
-<li><strong>Files for VMware or Linux:</strong> NFS</li>
-<li><strong>Files for Windows:</strong> SMB</li>
-<li><strong>Archive and backup copies:</strong> S3 (object)</li>
-</ul>
-<p><strong>How much can I use?</strong></p>
-<p><code>Usable = raw capacity × RAID efficiency × (1 − overhead)</code></p>
-<p>Where:
-- <strong>RAID Efficiency</strong>: RAID-1 = 50%; RAID-5 (4+1) = 80%; RAID-6 (4+2) = 67%; RAID-10 = 50%
-- <strong>Overhead</strong>: Snapshots (10–20%), metadata (2–5%), reserve/headroom (20% minimum)</p>
-<h3 id="worked-example-vsan-cluster">Worked Example: vSAN Cluster<a class="headerlink" href="#worked-example-vsan-cluster" title="Permanent link">&para;</a></h3>
-<p><strong>Given:</strong>
-- 6 ESXi hosts, each with 4 × 3.84 TB NVMe drives
-- vSAN policy: FTT=1 (RAID-1), minimum 2 copies
-- Target: leave 20% free space for performance and snapshots</p>
-<p><strong>Calculation:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Raw<span class="w"> </span>capacity:<span class="w">      </span><span class="m">6</span><span class="w"> </span>hosts<span class="w"> </span>×<span class="w"> </span><span class="m">4</span><span class="w"> </span>drives<span class="w"> </span>×<span class="w"> </span><span class="m">3</span>.84<span class="w"> </span><span class="nv">TB</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="m">92</span>.16<span class="w"> </span>TB<span class="w"> </span>raw
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>RAID-1<span class="w"> </span>efficiency:<span class="w"> </span><span class="m">92</span>.16<span class="w"> </span>TB<span class="w"> </span>×<span class="w"> </span><span class="m">50</span>%<span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="m">46</span>.08<span class="w"> </span>TB<span class="w"> </span>usable<span class="w"> </span><span class="o">(</span>before<span class="w"> </span>overhead<span class="o">)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Snapshot<span class="w"> </span>+<span class="w"> </span>meta:<span class="w">   </span><span class="m">46</span>.08<span class="w"> </span>TB<span class="w"> </span>×<span class="w"> </span><span class="o">(</span><span class="m">1</span><span class="w"> </span>-<span class="w"> </span><span class="m">0</span>.15<span class="o">)</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="m">39</span>.17<span class="w"> </span>TB<span class="w"> </span>after<span class="w"> </span><span class="m">15</span>%<span class="w"> </span>overhead
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Free<span class="w"> </span>space<span class="w"> </span>reserve:<span class="w"> </span><span class="m">39</span>.17<span class="w"> </span>TB<span class="w"> </span>×<span class="w"> </span><span class="o">(</span><span class="m">1</span><span class="w"> </span>-<span class="w"> </span><span class="m">0</span>.20<span class="o">)</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="m">31</span>.34<span class="w"> </span>TB<span class="w"> </span>available<span class="w"> </span><span class="k">for</span><span class="w"> </span>VMs
-</code></pre></div></p>
-<p>Effective usable capacity: approximately <strong>31 TB</strong> from a 92 TB raw cluster.</p>
-<p><strong>Rule of thumb:</strong> For vSAN RAID-1 clusters, expect ~32–35% of raw capacity to be usable for VM data. For RAID-5 (FTT=1, Erasure Coding), expect ~55–60%.</p>
-<h3 id="worked-example-traditional-san-dell-powermax">Worked Example: Traditional SAN (Dell PowerMax)<a class="headerlink" href="#worked-example-traditional-san-dell-powermax" title="Permanent link">&para;</a></h3>
-<p><strong>Given:</strong>
-- Dell PowerMax 2500 with 24 × 3.84 TB NVMe drives
-- RAID-5 (3+1 or 7+1 — varies by PowerMax generation and workload)
-- 15% reserved for TDEV thin provisioning over-subscription headroom</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Raw capacity:  24 × 3.84 TB  = 92.16 TB raw
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>RAID-5 (7+1): 92.16 × 87.5% = 80.64 TB usable
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Reserve 15%:  80.64 × 0.85  = 68.54 TB allocatable
-</code></pre></div>
-<p>Over-subscription ratio (thin provisioning): PowerMax supports up to 3:1 over-subscription. Allocatable capacity of 68.54 TB can present up to ~205 TB of thin-provisioned LUNs — but actual written data must not exceed 68.54 TB.</p>
-<hr />
-<h2 id="data-protection-levels">Data Protection Levels<a class="headerlink" href="#data-protection-levels" title="Permanent link">&para;</a></h2>
-<p>Data protection is layered. Each layer addresses a different failure mode; none of the layers alone is sufficient.</p>
-<p><img alt="Data Protection Levels diagram: RAID: a disk fails, Snapshots: someone deletes a file, Replication: the site is gone, Backup: attack, or damage seen late" src="kroki-generated-543cdb54-b425-381f-8569-00121aca0d32.svg" /></p>
-<table>
-<thead>
-<tr>
-<th>Layer</th>
-<th>Technology Examples</th>
-<th>Protects Against</th>
-<th>Limitations</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>RAID / Erasure Coding</td>
-<td>RAID-1/5/6, vSAN policies, NetApp RAID-DP</td>
-<td>Single/dual drive failure</td>
-<td>Does not protect against array failure, accidental deletion, ransomware</td>
-</tr>
-<tr>
-<td>Snapshots</td>
-<td>NetApp ONTAP snapshots, Dell PowerMax TimeFinder, vSphere snapshots</td>
-<td>Accidental deletion, application rollback</td>
-<td>Stored on same array; does not protect against array failure</td>
-</tr>
-<tr>
-<td>Synchronous Replication</td>
-<td>SRDF/S, RecoverPoint (CDP mode), vSAN Stretched</td>
-<td>Site failure with RPO=0</td>
-<td>High cost; requires low-latency inter-site links</td>
-</tr>
-<tr>
-<td>Asynchronous Replication</td>
-<td>SRDF/A, vSphere Replication, Veeam Replication</td>
-<td>Site failure with RPO=minutes</td>
-<td>Data loss window equal to replication lag</td>
-</tr>
-<tr>
-<td>Backup (disk-to-disk)</td>
-<td>Veeam, Commvault, Dell PowerProtect</td>
-<td>Ransomware, corruption, long-term recovery</td>
-<td>Recovery time depends on backup window and restore speed</td>
-</tr>
-<tr>
-<td>Immutable Backup (WORM)</td>
-<td>Veeam Hardened Repository, AWS S3 Object Lock, Dell PowerProtect CyberSense</td>
-<td>Ransomware encryption of backup data</td>
-<td>Requires dedicated immutable storage; cannot be deleted or modified</td>
-</tr>
-</tbody>
-</table>
-<p><strong>3-2-1 rule (minimum standard):</strong>
-- <strong>3</strong> copies of data
-- <strong>2</strong> different storage media types
-- <strong>1</strong> copy off-site (DR site or cloud)</p>
-<p>For ransomware protection, extend to <strong>3-2-1-1</strong>: one of the copies must be <strong>immutable</strong> (WORM), and optionally one copy must be <strong>air-gapped</strong> (offline or logically isolated).</p>
-<hr />
-<h2 id="storage-architecture-diagram">Storage Architecture Diagram<a class="headerlink" href="#storage-architecture-diagram" title="Permanent link">&para;</a></h2>
-<p><img alt="Storage Architecture Diagram diagram: ESXi hosts, FC switch, fabric A, FC switch, fabric B, Storage network (Ethernet), Block storage, tier 0 and 1" src="kroki-generated-89e565dd-13bb-3911-997a-4d333dacaea2.svg" /></p>
-<hr />
-<h2 id="dell-storage-platform-placement-guidance">Dell Storage Platform Placement Guidance<a class="headerlink" href="#dell-storage-platform-placement-guidance" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Platform</th>
-<th>Category</th>
-<th>Tier</th>
-<th>Best Fit</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Dell PowerMax 2500 / 8500</td>
-<td>Block (FC/NVMe-oF)</td>
-<td>0</td>
-<td>Mission-critical databases, core banking, trading; requires SRDF for DR</td>
-</tr>
-<tr>
-<td>Dell PowerStore 1200T / 9200T</td>
-<td>Block + File (FC/iSCSI/NFS)</td>
-<td>1</td>
-<td>Mid-range OLTP, VDI, converged block+file; modern replacement for VNX/Unity in new deployments</td>
-</tr>
-<tr>
-<td>Dell Unity XT 480F / 880F</td>
-<td>Block + File (iSCSI/FC/NFS/SMB)</td>
-<td>1/2</td>
-<td>SMB-enterprise; cost-effective all-flash for mid-tier workloads</td>
-</tr>
-<tr>
-<td>Dell PowerScale F200 / F900</td>
-<td>Scale-out NAS (NFS/SMB/S3)</td>
-<td>1/2</td>
-<td>Unstructured data, analytics, AI/ML data lakes, home directories</td>
-</tr>
-<tr>
-<td>Dell ECS (Elastic Cloud Storage)</td>
-<td>Object (S3-compatible)</td>
-<td>4</td>
-<td>Long-term archive, cloud-tier, backup target; S3 API compatibility for modern apps</td>
-</tr>
-<tr>
-<td>Dell PowerProtect DD9900</td>
-<td>Backup target (dedup)</td>
-<td>N/A</td>
-<td>Backup-to-disk repository for Veeam, Commvault, NetBackup; Boost integration</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="cloud-storage-integration">Cloud Storage Integration<a class="headerlink" href="#cloud-storage-integration" title="Permanent link">&para;</a></h2>
-<h3 id="tiering-and-archiving-to-cloud">Tiering and Archiving to Cloud<a class="headerlink" href="#tiering-and-archiving-to-cloud" title="Permanent link">&para;</a></h3>
-<p>Configure automatic data tiering to cloud object storage for cold data. This reduces on-premises capacity costs without changing the access interface for applications.</p>
-<table>
-<thead>
-<tr>
-<th>On-Premises Platform</th>
-<th>Cloud Target</th>
-<th>Protocol</th>
-<th>Tiering Mechanism</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Dell PowerScale (OneFS)</td>
-<td>AWS S3, Azure Blob</td>
-<td>S3-compatible</td>
-<td>SmartPools CloudPools — automatic tier based on last-access time</td>
-</tr>
-<tr>
-<td>NetApp ONTAP</td>
-<td>AWS S3, Azure Blob, StorageGRID</td>
 <td>S3</td>
-<td>FabricPool — tiering of cold blocks to cloud object tier</td>
-</tr>
-<tr>
-<td>Veeam B&amp;R</td>
-<td>AWS S3, Azure Blob, Wasabi</td>
-<td>S3-compatible</td>
-<td>Scale-out Backup Repository with capacity tier offload</td>
-</tr>
-<tr>
-<td>Dell PowerStore</td>
-<td>AWS S3 (via CloudIQ)</td>
-<td>API-based</td>
-<td>Manual archive; no native auto-tiering</td>
+<td>objects</td>
+<td>backup copies and archive</td>
 </tr>
 </tbody>
 </table>
-<h3 id="cloud-native-storage-for-hybrid-workloads">Cloud-Native Storage (for Hybrid Workloads)<a class="headerlink" href="#cloud-native-storage-for-hybrid-workloads" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Service</th>
-<th>Provider</th>
-<th>Use Case</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Amazon EBS (gp3/io2)</td>
-<td>AWS</td>
-<td>Block for EC2</td>
-<td>io2 Block Express: 256K IOPS, 4 GB/s per volume</td>
-</tr>
-<tr>
-<td>Amazon EFS</td>
-<td>AWS</td>
-<td>NFS for EC2/Lambda</td>
-<td>Multi-AZ, elastic; higher latency than EBS</td>
-</tr>
-<tr>
-<td>Amazon S3</td>
-<td>AWS</td>
-<td>Object storage</td>
-<td>Unlimited scale; S3 Intelligent-Tiering for cost optimisation</td>
-</tr>
-<tr>
-<td>Amazon FSx for NetApp ONTAP</td>
-<td>AWS</td>
-<td>Managed ONTAP</td>
-<td>Full ONTAP API; SnapMirror to on-premises</td>
-</tr>
-<tr>
-<td>Azure Managed Disks (Ultra)</td>
-<td>Azure</td>
-<td>Block for VMs</td>
-<td>Sub-millisecond latency; 160K IOPS per disk</td>
-</tr>
-<tr>
-<td>Azure NetApp Files</td>
-<td>Azure</td>
-<td>NFS/SMB</td>
-<td>Enterprise NAS in Azure; low latency; SnapMirror support</td>
-</tr>
-<tr>
-<td>Azure Blob Storage</td>
-<td>Azure</td>
-<td>Object</td>
-<td>Hot/Cool/Archive tiers; immutability via WORM policies</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="storage-design-validation-checklist">Storage Design Validation Checklist<a class="headerlink" href="#storage-design-validation-checklist" title="Permanent link">&para;</a></h2>
-<h3 id="capacity">Capacity<a class="headerlink" href="#capacity" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Raw capacity calculated per platform; usable capacity calculated after RAID and overhead</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Thin provisioning over-subscription ratio documented and monitored (alert at 75% of physical capacity)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Snapshot space reserved and capped (maximum 20% of datastore/volume size)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Growth projection documented for 12 and 36 months; procurement lead time factored in</li>
-</ul>
-<h3 id="performance">Performance<a class="headerlink" href="#performance" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> IOPS requirement calculated for each workload at peak (not average)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> VDI boot storm analysis completed; peak IOPS sized for 80% concurrent login in 20 minutes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Latency requirement documented per workload; storage tier validated against latency spec</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Storage array performance counters baselined; alerts configured for latency threshold breaches</li>
-</ul>
-<h3 id="protocol-and-network">Protocol and Network<a class="headerlink" href="#protocol-and-network" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Fibre Channel: dual-fabric zoning configured; each host HBA on independent fabric</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> iSCSI / NFS: dedicated storage VLANs with jumbo frames (MTU 9000) enabled end-to-end</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> MTU validated with DF-bit ping test from each ESXi host to each storage target</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> MPIO configured on all hosts; path selection policy set (Round Robin or vendor plugin)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No storage traffic transiting firewall or production uplinks</li>
-</ul>
-<h3 id="data-protection">Data Protection<a class="headerlink" href="#data-protection" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> RAID policy documented and validated per workload tier</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Snapshots scheduled and retention policy configured (minimum: daily snap, 7-day retention for Tier 1)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Replication configured and lag monitored for all Tier 0/1 volumes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backup jobs configured, tested, and completing within backup window</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backup restore validated within the last 90 days (restore to isolated environment)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Immutable backup copy enabled (WORM) for all Tier 0/1 backup data</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> 3-2-1 rule verified: off-site copy confirmed and accessible</li>
-</ul>
-<h3 id="monitoring-and-operations">Monitoring and Operations<a class="headerlink" href="#monitoring-and-operations" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Storage array health monitoring integrated with SNMP/syslog into monitoring platform</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Capacity utilisation alerts set (warn at 70%, critical at 85% of usable capacity)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Performance alerts set for latency and IOPS thresholds by workload tier</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Array firmware within supported range; firmware update process documented</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Support contracts active for all storage hardware; vendor contact and case numbers documented</li>
-</ul>
-<hr />
-<h2 id="lun-naming-convention">LUN Naming Convention<a class="headerlink" href="#lun-naming-convention" title="Permanent link">&para;</a></h2>
-<p>LUN names must be unique across the array and encode enough context to identify the host, application, purpose, and sequence number without consulting a spreadsheet.</p>
-<p>Pattern: <code>{host}_{app}_{purpose}_{num}</code></p>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Description</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>host</code></td>
-<td>Short hostname (without env/site prefix)</td>
-<td><code>wsql01</code></td>
-</tr>
-<tr>
-<td><code>app</code></td>
-<td>Application or workload abbreviation</td>
-<td><code>mssql</code></td>
-</tr>
-<tr>
-<td><code>purpose</code></td>
-<td><code>data</code>, <code>log</code>, <code>temp</code>, <code>os</code>, <code>backup</code></td>
-<td><code>data</code></td>
-</tr>
-<tr>
-<td><code>num</code></td>
-<td>Two-digit sequence</td>
-<td><code>01</code></td>
-</tr>
-</tbody>
-</table>
-<p>Examples:</p>
+<p><strong>For all of them:</strong></p>
 <ul>
-<li><code>wsql01_mssql_data_01</code> — first SQL data LUN on wsql01</li>
-<li><code>wsql01_mssql_log_01</code> — SQL transaction log LUN</li>
-<li><code>wapp02_tomcat_data_01</code> — application data LUN on a Tomcat host</li>
+<li><strong>Two separate ways</strong> to the storage: two cards, two switches. One can fail, or be updated</li>
+<li>iSCSI and NFS get their <strong>own VLAN</strong></li>
+<li>Large packets (MTU 9000) only if <strong>every</strong> device on the way has them. Test it: one device in between with 1500 causes strange hanging</li>
 </ul>
-<p>LUN names are set at array provisioning time and must not be renamed after host mapping. Renaming requires a change record and re-validation of multipath.</p>
-<h2 id="multipath-configuration">Multipath Configuration<a class="headerlink" href="#multipath-configuration" title="Permanent link">&para;</a></h2>
-<p>All Linux hosts connected to SAN storage must use device-mapper multipath (<code>multipathd</code>). Default policy is <code>service-time 0</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># /etc/multipath.conf (key sections)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="na">defaults {</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="na">user_friendly_names  yes</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="na">find_multipaths      yes</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="na">path_grouping_policy multibus</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="na">path_selector        "service-time 0"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="na">failback             immediate</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="na">no_path_retry        fail</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="na">}</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="na">blacklist {</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">    </span><span class="na">devnode "^sda$"   # local OS disk — never multipath</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="na">}</span>
-</code></pre></div>
-<p>Verify after mapping a new LUN:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>multipath<span class="w"> </span>-ll
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>multipath<span class="w"> </span>-v3<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"wsql01"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>lsblk<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>dm-
-</code></pre></div>
-<p>Expected output: all paths <code>active ready</code>, queue depth per path as configured, DM device visible under <code>/dev/mapper/</code>.</p>
-<h2 id="filesystem-layout-and-mount-points">Filesystem Layout and Mount Points<a class="headerlink" href="#filesystem-layout-and-mount-points" title="Permanent link">&para;</a></h2>
-<p>Standard mount point layout for application servers:</p>
+<p>More: <a href="../../san/">Fibre Channel design</a>.</p>
+<h2 id="4-how-much-space">4. How Much Space?<a class="headerlink" href="#4-how-much-space" title="Permanent link">&para;</a></h2>
+<p><code>usable = raw × protection × (1 − what you keep free)</code></p>
 <table>
 <thead>
 <tr>
-<th>Mount Point</th>
-<th>Purpose</th>
-<th>Filesystem</th>
-<th>Mount Options</th>
+<th>Protection</th>
+<th>You can use</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>/</code></td>
-<td>OS root</td>
-<td>xfs</td>
-<td>defaults</td>
+<td>RAID 1 or 10</td>
+<td>50%</td>
 </tr>
 <tr>
-<td><code>/boot</code></td>
-<td>Kernel/initrd</td>
-<td>xfs</td>
-<td>defaults</td>
+<td>RAID 5 (4+1)</td>
+<td>80%</td>
 </tr>
 <tr>
-<td><code>/var</code></td>
-<td>Variable data</td>
-<td>xfs</td>
-<td>defaults,nodev</td>
+<td>RAID 6 (4+2)</td>
+<td>67%</td>
 </tr>
 <tr>
-<td><code>/tmp</code></td>
-<td>Temporary files</td>
-<td>xfs</td>
-<td>defaults,nodev,nosuid,noexec</td>
-</tr>
-<tr>
-<td><code>/data</code></td>
-<td>Application data</td>
-<td>xfs</td>
-<td>defaults,nodev,nosuid</td>
-</tr>
-<tr>
-<td><code>/logs</code></td>
-<td>Application logs</td>
-<td>xfs</td>
-<td>defaults,nodev,nosuid</td>
-</tr>
-<tr>
-<td><code>/backup</code></td>
-<td>Local backup staging</td>
-<td>xfs</td>
-<td>defaults,nodev,nosuid</td>
+<td>RAID 6 (6+2)</td>
+<td>75%</td>
 </tr>
 </tbody>
 </table>
-<p>SQL Server additional mounts: <code>/mssql/data</code>, <code>/mssql/log</code>, <code>/mssql/temp</code> — each on a dedicated LUN.</p>
-<p>XFS is the standard filesystem for all data and log volumes. ext4 is acceptable for OS volumes on older builds. ZFS is not in standard use.</p>
-<h2 id="disk-labelling-and-fstab">Disk Labelling and fstab<a class="headerlink" href="#disk-labelling-and-fstab" title="Permanent link">&para;</a></h2>
-<p>All non-OS disks must be mounted by label or UUID — never by device name (<code>/dev/sdb</code>). Device names change when new disks are added.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Set filesystem label at mkfs time</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>mkfs.xfs<span class="w"> </span>-L<span class="w"> </span>mssql_data_01<span class="w"> </span>/dev/mapper/wsql01_mssql_data_01
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Mount by label</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"LABEL=mssql_data_01  /mssql/data  xfs  defaults,nodev,nosuid  0 0"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/etc/fstab
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Verify</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>mount<span class="w"> </span>-a<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>df<span class="w"> </span>-hT<span class="w"> </span>/mssql/data
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><strong>Example, vSAN:</strong> 6 hosts, 4 drives of 3.84 TB each, two copies of everything.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Step</th>
+<th>Space</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>mkfs.xfs: /dev/mapper/wsql01_mssql_data_01 appears to contain an existing filesystem</code></td>
-<td><strong>Stop. Don't use <code>-f</code>.</strong> It can overwrite a file system that holds live data. Check its size, WWN or serial number, mounts, LVM and multipath, and ask its owner. Only go on if the owner confirms that all its data can be lost.</td>
+<td>Raw: 6 × 4 × 3.84</td>
+<td>92 TB</td>
+</tr>
+<tr>
+<td>Two copies: × 50%</td>
+<td>46 TB</td>
+</tr>
+<tr>
+<td>Less 15% for snapshots and vSAN itself</td>
+<td>39 TB</td>
+</tr>
+<tr>
+<td>Less 20% free space</td>
+<td><strong>31 TB</strong></td>
 </tr>
 </tbody>
 </table>
-</div>
-<p>For multipath devices, use the DM persistent name (<code>/dev/mapper/{alias}</code>) in fstab, not the dm-N path.</p>
-<h2 id="snapshot-and-backup-standards">Snapshot and Backup Standards<a class="headerlink" href="#snapshot-and-backup-standards" title="Permanent link">&para;</a></h2>
-<p>Array-level snapshots supplement but do not replace backup. Snapshot policy per tier:</p>
+<p>So you can use about <strong>one third</strong> of what you buy. With RAID 5 it's about half.</p>
+<ul>
+<li><strong>Saving space</strong> (compression, deduplication) depends on your data. Encrypted data and video hardly shrink. Ask the vendor for a guarantee in writing</li>
+<li><strong>Thin volumes</strong> promise more space than there is. If the real space runs out, <strong>writing stops for everyone</strong>. Set a warning at 75% of the <strong>real</strong> space</li>
+<li><strong>Growth:</strong> plan for 3 years, and remember how long an order takes</li>
+</ul>
+<h2 id="5-how-is-it-protected">5. How Is It Protected?<a class="headerlink" href="#5-how-is-it-protected" title="Permanent link">&para;</a></h2>
+<p>Each layer helps against something else. You need several.</p>
+<p><img alt="5. How Is It Protected? diagram: RAID: a disk fails, Snapshots: someone deletes a file, Replication: the site is gone, Backup: attack, or damage seen late" src="kroki-generated-67d76887-61a5-30cb-abbd-dbaac30ce432.svg" /></p>
+<ul>
+<li><strong>Snapshots</strong> are on the same storage. If the array is gone, they're gone</li>
+<li><strong>Synchronous replication</strong> loses nothing, but needs a short distance. <strong>Asynchronous</strong> loses seconds to minutes, at any distance</li>
+<li><strong>Replication copies mistakes too.</strong> It isn't a backup</li>
+<li><strong>3-2-1-1:</strong> three copies, on two kinds of storage, one in another place, and one that <strong>nobody can change</strong></li>
+</ul>
 <table>
 <thead>
 <tr>
-<th>Tier</th>
-<th>Snapshot Frequency</th>
-<th>Retention</th>
-<th>Notes</th>
+<th>Data</th>
+<th>Snapshots, as a start</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Production</td>
-<td>Every 4 hours</td>
-<td>48 hours</td>
-<td>Plus daily for 7 days</td>
+<td>every 4 hours for 2 days, and daily for 7 days</td>
 </tr>
 <tr>
-<td>Staging</td>
-<td>Daily</td>
-<td>3 days</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Dev</td>
-<td>None by default</td>
-<td>—</td>
-<td>Enable on request</td>
+<td>Test</td>
+<td>daily, for 3 days</td>
 </tr>
 </tbody>
 </table>
-<p>Snapshots must not be used for production data recovery without testing consistency. SQL and Oracle volumes require application-consistent snapshots using VSS (Windows) or the array's application-aware plugin.</p>
-<p>All new storage builds must have a backup job configured and a successful test restore completed before going live.</p>
+<p>For SQL Server and Oracle, use snapshots that the database knows about. Otherwise the copy may not start cleanly.</p>
+<h2 id="on-linux-servers">On Linux Servers<a class="headerlink" href="#on-linux-servers" title="Permanent link">&para;</a></h2>
+<p><strong>Several paths to one disk</strong> need <code>multipath</code>. It already knows the right settings for most arrays.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Switch it on with the normal settings (Red Hat and similar)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>mpathconf<span class="w"> </span>--enable<span class="w"> </span>--with_multipathd<span class="w"> </span>y
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Every disk should show all its paths as "active ready"</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>multipath<span class="w"> </span>-ll
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Don't copy settings from another array</p>
+<p>An older version of this page set all paths to <em>multibus</em>, which treats them as equal. Many arrays have better and worse paths, so that makes them slow. It also left out <code>sda</code> by name, but that name can change after a restart. Use your vendor's host guide.</p>
+</div>
+<p><strong>Mount by label or UUID,</strong> never by a name like <code>/dev/sdb</code>. Those names change.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Show labels and UUIDs. Only reading</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>lsblk<span class="w"> </span>-f
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># After you changed /etc/fstab: check it BEFORE you restart</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>findmnt<span class="w"> </span>--verify
+</code></pre></div>
+<p>For network storage, add <code>_netdev</code> in <code>/etc/fstab</code>, so Linux waits for the network.</p>
+<div class="admonition danger">
+<p class="admonition-title">mkfs deletes everything on the disk</p>
+<p>It says that there's already a file system? <strong>Stop.</strong> Never add <code>-f</code>. Check the size and serial number, and ask the owner.</p>
+</div>
+<h2 id="names">Names<a class="headerlink" href="#names" title="Permanent link">&para;</a></h2>
+<p>A name should tell you whose it is: <code>host_app_use_number</code>, for example <code>wsql01_mssql_log_01</code>.</p>
+<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Peak load measured, not guessed</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Usable space worked out, with growth for 3 years</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Two separate ways from every host, and one was switched off as a test</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Warnings at 75% full, and for slow answers</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Snapshots, replication and backup each have an owner</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> One backup copy can't be changed</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>A restore was tested</strong> before the system went live</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Versions checked in the vendor's support list</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../products/">Storage products</a></li>
+<li><a href="../../virtualization/vmware/reference/design-decisions/">VMware Platform Design Decisions</a></li>
+<li><a href="../../backup/">Backup</a></li>
+</ul>
 
 
 
@@ -7439,7 +7058,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 00:12:21 UTC"><span class="timeago" datetime="2027-01-02T00:12:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 00:12:21 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 05:39:37 UTC"><span class="timeago" datetime="2027-01-02T05:39:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 05:39:37 UTC">2027-01-02</span>
   </span>
 
     
