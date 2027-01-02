@@ -3,250 +3,139 @@ tags:
   - troubleshooting
   - windows
   - active-directory
-search:
-  boost: 1.5
-description: "Active Directory diagnostic commands: run dcdiag tests on domain controllers, check replication health with repadmin, find FSMO role holders, test secure channels."
+description: "Active Directory has a problem? Check the domain controllers, replication, DNS, sign-in and SYSVOL in this order, and know what the errors mean."
 ---
 # Active Directory — Diagnostics
 
 <div class="kb-summary">
-Active Directory diagnostic commands: run dcdiag tests on domain controllers, check replication health with repadmin, find FSMO role holders, test secure channels, review Directory Services and Security event logs, and collect netlogon debug logs for Microsoft support.
+Something is wrong with the domain? Five checks, in this order. They only read.
 
-*Applies to: Windows Server 2019 / 2022 AD DS*
+*Applies to: Windows Server 2019, 2022 and 2025*
 </div>
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "1. The domain\ncontrollers"
+b: "2. Replication"
+c: "3. DNS and time"
+d: "4. Sign-in"
+e: "5. Group Policy\nand SYSVOL"
+a -> b -> c -> d -> e
+```
+DC means domain controller.
 
 ## Before you begin
 
-- **Access:** Domain Admin credentials (or delegated AD Diagnostic rights); RDP or console access to a domain controller; Remote Server Administration Tools (RSAT) installed on your workstation
-- **Gather first:** the specific symptom (login failure, GPO not applying, replication error event ID), the affected DC name and site name, and approximate time the issue started
-- **Scope:** confirm whether the issue affects one DC, one site, or the entire domain
+- **Access:** an administrator of the domain, on a DC or a PC with the admin tools (RSAT)
+- **Ask:** is it one person, one place or everybody? Since when? What was changed?
+- **Names:** replace anything in `<angle brackets>` with your own value
 
----
+!!! danger "Don't restore or remove a DC just to try something"
+    The change goes to all other DCs. First find out which DCs are healthy.
 
-## Step 1 — Run dcdiag on the affected DC
-
-```cmd
-:: Run ALL dcdiag tests — always start here
-dcdiag /c /v /s:<dc-fqdn> /f:C:\Logs\dcdiag.log
-:: Review output: look for "FAILED" lines
-
-:: Quick focused run: most common failure sources
-dcdiag /test:connectivity /test:dns /test:replications /test:services /test:netlogons /v
-
-:: DNS-specific test suite
-dcdiag /test:DNS /DnsBasic /DnsForwarders /DnsDelegation /DnsRecordRegistration /v
-
-:: Run against a remote DC from your workstation (requires RSAT)
-dcdiag /s:<remote-dc-fqdn> /c /v
-```
-
-Common dcdiag failures:
-
-| Test | FAILED means |
-|---|---|
-| Connectivity | DC unreachable on port 389/88/135 |
-| Replications | AD replication errors between DC pairs |
-| Services | NTDS, KDC, or netlogon service not running |
-| Netlogons | Netlogon service not authenticating machines |
-| DNS | SRV records missing or DC cannot register DNS |
-| FSMOCheck | FSMO role holder unreachable |
-
----
-
-## Step 2 — Check replication health
+## 1. The Domain Controllers
 
 ```cmd
-:: Quick replication health overview
-repadmin /replsummary
-:: Columns: Source DC, Largest Delta, Fails, Total
-
-:: Detailed per-partner replication status
-repadmin /showrepl
-:: Look for: FAILED lines with error codes
-
-:: Force sync of all naming contexts from all partners
-repadmin /syncall /Ade
-:: Flags: A=all partitions, d=DN format, e=enterprise
-:: WARNING: adding P pushes this DC's changes OUT. Never push from a DC that may have bad data.
-
-:: Show failed replication operations stuck in cache
-repadmin /failcache
-```
-
-Common replication error codes:
-
-| Error | Meaning |
-|---|---|
-| 8453 | Replication access denied — check SPN / dcdiag /test:CheckSDRefDom |
-| 1256 | Remote DC unreachable — check network and firewall port 135/389 |
-| 8606 | Lingering objects — use repadmin /removelingeringobjects |
-| 8614 | DC offline longer than tombstone lifetime — demote and re-promote |
-
----
-
-## Step 3 — Find FSMO role holders and verify DNS SRV records
-
-```powershell
-# FSMO role holder inventory
+:: Shows only errors. No output is good
+dcdiag /s:<dc> /q
+:: All DCs of the forest. This can take long
+dcdiag /e /q
+:: Who has the five special roles?
 netdom query fsmo
-# Expected: all 5 roles assigned to reachable DCs
+```
 
-# List all DCs with site, IP, and role info
-Get-ADDomainController -Filter * |
-  Select Name, IPv4Address, Site, IsGlobalCatalog, OperationMasterRoles |
-  Format-Table -AutoSize
+## 2. Replication
 
-# DNS DC locator SRV records — clients use these to find DCs
+```cmd
+repadmin /replsummary
+repadmin /showrepl * /errorsonly
+```
+
+- **Everything fails to one DC:** look at that DC, its network and its DNS
+- **The error number** tells you what to do: [the list](common-issues.md#replication-fails)
+- Between two places, changes can take as long as the site link says. By default that's **180 minutes**
+
+## 3. DNS and Time
+
+```cmd
 nslookup -type=SRV _ldap._tcp.dc._msdcs.<domain>
-nslookup -type=SRV _kerberos._tcp.dc._msdcs.<domain>
-# Expected: one or more DC IPs returned
-
-# Re-register DC DNS records if missing (run on the DC itself)
-nltest /dsregdns
-ipconfig /registerdns
-
-# Site-specific DC locator SRV records
-nslookup -type=SRV _ldap._tcp.<site-name>._sites.dc._msdcs.<domain>
+dcdiag /s:<dc> /test:dns
+w32tm /monitor
 ```
 
----
+Every DC must be in the list, and no old one. The time may be wrong by **5 minutes at most**. Otherwise Kerberos fails.
 
-## Step 4 — Test secure channel and Kerberos
+## 4. Sign-In
 
-```powershell
-# Test secure channel from a member server
-nltest /sc_query:<domain>
-# Expected: Status = 0 0x0 NERR_Success
+**On the computer with the problem:**
 
-# Test and optionally repair secure channel
-Test-ComputerSecureChannel -Server <dc-fqdn>
-Test-ComputerSecureChannel -Repair -Credential (Get-Credential)
-
-# Reset machine account password via netdom (alternative repair)
-netdom resetpwd /s:<dc-hostname> /ud:<domain>\<admin-user> /pd:*
-
-# List cached Kerberos tickets
+```cmd
+:: Does it still trust the domain?
+nltest /sc_verify:<domain>
+:: Which DC does it use?
+nltest /dsgetdc:<domain>
+:: Its Kerberos tickets
 klist
-# Expired tickets cause auth failures — purge and re-auth
-klist purge
-
-# Verify all required DC ports are reachable
-Test-NetConnection -ComputerName <dc-fqdn> -Port 389    # LDAP
-Test-NetConnection -ComputerName <dc-fqdn> -Port 636    # LDAPS
-Test-NetConnection -ComputerName <dc-fqdn> -Port 3268   # Global Catalog
-Test-NetConnection -ComputerName <dc-fqdn> -Port 88     # Kerberos
-Test-NetConnection -ComputerName <dc-fqdn> -Port 135    # RPC endpoint mapper
 ```
 
----
+**On the DC,** in the Security log:
 
-## Step 5 — Review Directory Services and Security event logs
+| Event | Means |
+|---|---|
+| 4771 | wrong password or wrong time, with Kerberos |
+| 4776 | check of a password with NTLM. Look at the error code |
+| 4740 | an account was locked. It shows **from which computer** |
+| 4625 | a failed sign-in. It's in the log of the computer where it happened, **with any method** |
 
 ```powershell
-# Directory Services log — primary AD error source
-Get-WinEvent -FilterHashtable @{ LogName = 'Directory Service'; Level = 1, 2, 3 } -MaxEvents 100 |
-  Select-Object TimeCreated, Id, ProviderName, Message |
-  Format-List
-
-# Key replication event IDs
-Get-WinEvent -FilterHashtable @{ LogName = 'Directory Service'; Id = 1311, 1388, 1864, 2042, 1925 } -MaxEvents 200 |
-  Select-Object TimeCreated, Id, Message
-
-# Auth failures in Security log
-Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4625, 4771, 4769, 4768 } -MaxEvents 100 |
-  Select-Object TimeCreated, Id, Message
+Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4740, 4771 } -MaxEvents 30 |
+  Format-List TimeCreated, Id, Message
 ```
 
-Key event IDs:
-
-| Event ID | Source | Meaning |
-|---|---|---|
-| 1311 | Directory Services | Replication configuration error |
-| 1388 / 1988 | Directory Services | Lingering object conflict |
-| 1864 | Directory Services | No replication in 24 hours |
-| 2042 | Directory Services | DC offline past tombstone lifetime |
-| 4625 | Security | NTLM logon failure |
-| 4771 | Security | Kerberos pre-auth failure |
-
----
-
-## Step 6 — Check Group Policy and SYSVOL replication
+## 5. Group Policy and SYSVOL
 
 ```cmd
-:: GPO result for current user/computer
-gpresult /h C:\Logs\gpresult.html /f
-:: Open HTML report: see Applied and Denied GPOs with failure reason
-
-:: SYSVOL replication health (DFS-R)
-dfsrdiag ReplicationState
-
-:: Check DFS-R service
-Get-Service -Name DFSR
-
-:: Confirm SYSVOL share exists on this DC
-net share | findstr SYSVOL
-
-:: Force GPO refresh
-gpupdate /force
+:: On the PC: which policies were used, and why not the others?
+gpresult /h %TEMP%\gp.html /f
+:: On each DC: SYSVOL and NETLOGON must both be there
+net share
+:: Files that still wait, from one DC to the other
+dfsrdiag backlog /rgname:"Domain System Volume" /rfname:"SYSVOL Share" /smem:<dc1> /rmem:<dc2>
 ```
 
----
+In the log **DFS Replication** on each DC:
 
-## Step 7 — Collect support data for Microsoft case
+- **2213:** it stopped after a crash. The text of the event says how to go on
+- **4012:** it was away for too long, more than 60 days by default. Follow [Microsoft's steps](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/troubleshoot-missing-sysvol-and-netlogon-shares)
 
-```cmd
-:: Enable verbose netlogon debug logging on the affected DC
-nltest /dbflag:0x2080FFFF
-:: Reproduce the issue, then collect: C:\Windows\debug\netlogon.log
+!!! danger "Don't reset SYSVOL without a copy"
+    Copy the folder SYSVOL from **every** DC first. With the wrong DC as the source, all policies can be lost.
 
-:: Disable logging after capture
-nltest /dbflag:0x0
+??? info "Events in the log "Directory Service""
 
-:: Export Directory Services event log
-wevtutil epl "Directory Service" C:\Logs\DirectoryServices.evtx
-wevtutil epl Security C:\Logs\Security.evtx
+    You find it under **Applications and Services Logs**, not under Windows Logs.
 
-:: Full dcdiag to file
-dcdiag /c /v /s:<dc-fqdn> /f:C:\Logs\dcdiag-full.log
-
-:: Replication state
-repadmin /replsummary > C:\Logs\replsummary.txt
-repadmin /showrepl >> C:\Logs\replication.txt
-repadmin /failcache >> C:\Logs\replication.txt
-
-:: System and network state
-systeminfo > C:\Logs\systeminfo.txt
-ipconfig /all > C:\Logs\ipconfig.txt
-netstat -an > C:\Logs\netstat.txt
-```
-
----
-
-## Log locations
-
-| Source | Path / Command | What to look for |
-|---|---|---|
-| DC health | `dcdiag /c /v` | FAILED test entries |
-| Replication | `repadmin /replsummary` | Failure count and largest delta |
-| Netlogon | `C:\Windows\debug\netlogon.log` | Secure channel, auth, password errors |
-| Directory Services | Event Viewer → Windows Logs → Directory Services | Event IDs 1311, 1388, 1864, 2042 |
-| Security | Event Viewer → Windows Logs → Security | Event IDs 4625, 4771, 4769 |
-| SYSVOL | `dfsrdiag ReplicationState` | DFS-R sync errors and backlog count |
-
----
-
-## See also
-
-- [Active Directory — Common Issues](../common-issues/)
-- [Active Directory — Escalation](../escalation/)
+    | Event | Means |
+    |---|---|
+    | 1311 | sites or links don't fit together, or a DC is missing |
+    | 1925 | no connection to another DC, often DNS |
+    | 1988 | the other DC still has an object that was deleted here |
+    | 1864 | other DCs haven't been heard from. The text says for how long |
+    | 2042 | too long without replication. Don't force it. See [8614](common-issues.md#replication-fails) |
 
 ## Verify resolution
 
-- `dcdiag /c /v /s:<dc-fqdn>` returns no FAILED tests
-- `repadmin /replsummary` shows 0 failures. Between sites, the delta may be as long as the interval of the site link (180 minutes by default)
-- `nltest /sc_query:<domain>` returns `Status = 0 0x0 NERR_Success`
-- `klist purge` then re-authenticate the affected user — login succeeds
-- `Get-WinEvent -LogName 'Directory Service' -MaxEvents 20` shows no new Error events
+- `dcdiag /e /q` shows nothing that matters
+- `repadmin /replsummary` shows no fails
+- The person can sign in, **also after a restart of the PC**
+
+Sources: [Error 8453](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/replication-error-8453), [SYSVOL](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/troubleshoot-missing-sysvol-and-netlogon-shares).
+
+## See also
+
+- [Active Directory — Common Issues](common-issues.md)
+- [Active Directory — Escalation](escalation.md): what to collect

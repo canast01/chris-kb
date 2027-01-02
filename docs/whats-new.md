@@ -18,6 +18,15 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — A script fails, or Windows needs help
+
+- [Active Directory](compute/windows-server/active-directory/troubleshooting/diagnostics.md): five checks that only read, and what the events mean
+- [Windows Server support](compute/windows-server/troubleshooting/escalation/index.md): what not to touch, and what Microsoft needs
+- PowerShell: [find the error](automation/powershell/troubleshooting/diagnostics/index.md) and [who can help](automation/powershell/troubleshooting/escalation/index.md)
+- Python: [find the error](automation/python/troubleshooting/diagnostics/index.md) and [who can help](automation/python/troubleshooting/escalation/index.md)
+- **Corrected:** after a blue screen, let the server restart. Windows only makes the dump file during the next start
+- **Corrected:** debug logs of web requests can contain keys and passwords. The old Python page switched them on without saying so
+
 ### 2027-01-02 — Databases that are slow, stuck or full
 
 - [SQL Server](compute/windows-server/sql-server/troubleshooting/diagnostics.md), [MySQL](compute/linux/mysql/troubleshooting/diagnostics.md) and [PostgreSQL](compute/linux/postgresql/troubleshooting/diagnostics.md): five checks, in the same order on each page

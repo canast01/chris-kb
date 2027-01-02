@@ -2,303 +2,123 @@
 tags:
   - powershell
   - troubleshooting
-search:
-  boost: 1.5
-description: "PowerShell diagnostic techniques: inspect the $Error automatic variable for exception type and stack trace."
+description: "A PowerShell script fails? Read the whole error, compare the environment, find the line, and test the connection to the other server."
 ---
 # PowerShell — Diagnostics
 
 <div class="kb-summary">
-PowerShell diagnostic techniques: inspect the $Error automatic variable for exception type and stack trace, enable Set-PSDebug -Trace 2 or Trace-Command for targeted subsystem tracing, capture a full transcript log to reproduce failures, diagnose WinRM connectivity issues with Test-WSMan and winrm enumerate, check execution policy at every scope, and collect a PS environment diagnostic snapshot for escalation.
+A script fails? Four steps, from the error to the line that causes it.
 
-*Applies to: PowerShell 7.6 (LTS) and 7.7 · Windows PowerShell 5.1*
+*Applies to: PowerShell 7.6 (LTS) and 7.7, and Windows PowerShell 5.1*
 </div>
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "1. Read the\nwhole error"
+b: "2. Compare the\nenvironment"
+c: "3. Find the line"
+d: "4. Test the\nconnection"
+a -> b -> c -> d
+```
 ## Before you begin
 
-- **Access:** Terminal on the affected workstation or automation server; admin rights for execution policy changes and module installation; target system credentials for WinRM issues
-- **Gather first:** the exact error message (`$Error[0].Exception.Message`), the script name and line number (`$Error[0].InvocationInfo`), and whether the issue occurs on a specific system only or all targets
-- **Scope:** confirm whether the error occurs locally or only during remoting — `Test-WSMan -ComputerName <target>` confirms basic WinRM connectivity without triggering auth
+- **Access:** the **same account** and the same computer as the script that fails
+- **Ask:** did it ever work? What was changed? A module, an update, a password?
+- **Does the script change things?** Then don't just run it again. Use a test system, or `-WhatIf` if it has that
 
----
-
-## Step 1 — Inspect the error object
+## 1. Read the Whole Error
 
 ```powershell
-# Most recent error — full detail
-$Error[0] | Format-List *
-
-# Inner exception (for wrapped .NET exceptions) — ErrorRecord has no InnerException;
-# it lives on the Exception object
-$Error[0].Exception.InnerException
-$Error[0].Exception.InnerException.Message
-
-# Stack trace at the point of error
-$Error[0].ScriptStackTrace
-
-# Call info — which script, line number, and command
-$Error[0].InvocationInfo | Format-List *
-
-# All recent errors (last 5)
-$Error[0..4] | ForEach-Object { $_.Exception.Message }
-
-# Modern PowerShell 7+ — formatted error with hints
+# PowerShell 7
 Get-Error
+# Windows PowerShell 5.1
+$Error[0] | Format-List * -Force
+$Error[0].Exception.InnerException
+# Which lines led there
+$Error[0].ScriptStackTrace
 ```
 
----
-
-## Step 2 — Enable trace logging
+**No error, but the result is wrong?** Many errors don't stop a script. For a test, put this at the top:
 
 ```powershell
-# Trace script execution (Trace 1 = each line as it runs; Trace 2 = lines plus
-# variable assignments, function calls, and script calls)
-Set-PSDebug -Trace 2
-.\MyScript.ps1
-Set-PSDebug -Off   # disable when done
-
-# Redirect trace output to a file (useful for large scripts)
-Set-PSDebug -Trace 2; .\MyScript.ps1 *>&1 | Out-File C:\Logs\trace.txt
-
-# Enable verbose output for all commands in the session
-$VerbosePreference = "Continue"
-.\MyScript.ps1
-$VerbosePreference = "SilentlyContinue"
-
-# Catch undefined variables and property access errors (good for debugging)
+$ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 ```
 
-### Trace-Command for targeted subsystem tracing
+## 2. Compare the Environment
 
-`Trace-Command` provides targeted tracing of specific PowerShell subsystems without the full overhead of `Set-PSDebug`.
-
-```powershell
-# Trace command discovery (why is a cmdlet not found?)
-Trace-Command -Name CommandDiscovery -Expression {
-    Get-Widget -Name 'widget-01'
-} -PSHost
-
-# Trace parameter binding (diagnose binding failures)
-Trace-Command -Name ParameterBinding -Expression {
-    Get-Widget -Name 'widget-01' -State Active
-} -PSHost
-
-# Trace module loading
-Trace-Command -Name Modules -Expression {
-    Import-Module MyModule
-} -PSHost
-
-# Write trace to file
-Trace-Command -Name ParameterBinding -Expression {
-    Set-Widget -Name 'widget-01' -Priority 5
-} -FilePath C:\Logs\trace.log
-```
-
-Available trace sources:
-
-| Trace Source | What it traces |
-|---|---|
-| `CommandDiscovery` | How commands are resolved |
-| `ParameterBinding` | Parameter matching and conversion |
-| `Modules` | Module load, import, export |
-| `TypeConversion` | .NET type coercion |
-| `ETS` | Extended Type System operations |
-
----
-
-## Step 3 — Transcript logging
-
-Transcripts capture all input and output in a session — the most complete debugging tool available.
+It works for you, but not as a scheduled task? Compare these in both places:
 
 ```powershell
-# Start transcript
-Start-Transcript -Path C:\Logs\ps-transcript-$(Get-Date -Format yyyyMMdd-HHmmss).txt -Append
-
-# Run the failing operation
-.\MyScript.ps1
-
-# Stop transcript
-Stop-Transcript
-```
-
-### Automatic transcripts via Group Policy
-
-For production environments, enforce transcript logging centrally:
-
-```text
-Computer Configuration → Administrative Templates → PowerShell Core →
-Turn on PowerShell Transcription
-  (Windows PowerShell 5.1: Administrative Templates → Windows Components →
-   Windows PowerShell → Turn on PowerShell Transcription)
-  → Enable: Yes
-  → Output Directory: \\fileserver\logs\pstranscripts\%COMPUTERNAME%
-  → Include invocation headers: Yes
-```
-
-### Script block logging (security and deobfuscation)
-
-```powershell
-# Enable script block logging — captures deobfuscated code before execution
-# PowerShell 7 policy key (Windows PowerShell 5.1 uses ...\Microsoft\Windows\PowerShell\ScriptBlockLogging)
-$path = 'HKLM:\SOFTWARE\Policies\Microsoft\PowerShellCore\ScriptBlockLogging'
-New-Item $path -Force | Out-Null
-Set-ItemProperty $path -Name EnableScriptBlockLogging -Value 1
-# Logged to: PowerShellCore/Operational (Event ID 4104) for PowerShell 7;
-# Microsoft-Windows-PowerShell/Operational for Windows PowerShell 5.1
-```
-
----
-
-## Step 4 — WinRM connectivity diagnostics
-
-```powershell
-# Basic WinRM test (unauthenticated — verifies WinRM is listening)
-Test-WSMan -ComputerName srv-prod-01
-
-# Authenticated test
-Test-WSMan -ComputerName srv-prod-01 -Authentication Kerberos -Credential (Get-Credential)
-
-# Check WinRM service state on local machine
-Get-Service WinRM | Select-Object Name, Status, StartType
-
-# View WinRM listener configuration
-winrm enumerate winrm/config/listener
-
-# Check firewall rule
-Get-NetFirewallRule -DisplayName '*Windows Remote Management*' |
-    Select-Object DisplayName, Enabled, Direction, Profile
-
-# Verify trusted hosts (workgroup environments)
-Get-Item WSMan:\localhost\Client\TrustedHosts
-
-# This list should be empty. For servers outside the domain, use HTTPS
-
-# Full WinRM configuration dump
-winrm get winrm/config
-```
-
-### Common WinRM errors
-
-| Error | Likely cause | Fix |
-|---|---|---|
-| `Access is denied` | No rights on the server, or a second hop | Check the account. For a second server, see [The Second Hop](../../security/authentication/index.md#the-second-hop) |
-| `The WS-Management service cannot complete the operation` | WinRM not started | `Start-Service WinRM` on target |
-| `No such host is known` | DNS resolution failure | Fix DNS |
-| `The connection attempt failed` | Firewall blocking 5985/5986 | Open port on host and network firewall |
-| `The server certificate on the destination computer has the following errors` | HTTPS cert mismatch | Fix the certificate, or install the CA certificate |
-
----
-
-## Step 5 — Execution policy and module diagnostics
-
-### Execution policy
-
-```powershell
-# View effective policy at each scope
+$PSVersionTable
+whoami
+Get-Location
 Get-ExecutionPolicy -List
-
-# Check why a script is blocked
-Get-Item .\MyScript.ps1 | Get-AuthenticodeSignature
-Get-Item .\MyScript.ps1 -Stream Zone.Identifier   # present = file is marked as downloaded
-
-# Unblock a downloaded script (removes Zone.Identifier ADS)
-Unblock-File -Path .\MyScript.ps1
-
-# Bypass for a single invocation (test/CI use)
-PowerShell.exe -ExecutionPolicy Bypass -File .\MyScript.ps1
+Get-Module -ListAvailable <module> | Select-Object Name, Version, Path
 ```
 
-### Module import failures
+- **Another version:** `powershell.exe` is 5.1, `pwsh.exe` is 7. They don't share all modules
+- **Scheduled tasks** have no network drives such as `X:`. Use `\\server\share`
+- **The file was downloaded:** read it first. Then `Unblock-File <script>`
+
+## 3. Find the Line
 
 ```powershell
-# Verbose module loading — see exact search paths tried
-Import-Module MyModule -Verbose
-
-# Check module paths
-$env:PSModulePath -split [IO.Path]::PathSeparator
-
-# Inspect module manifest for errors
-Test-ModuleManifest -Path .\MyModule\MyModule.psd1
-
-# List available versions of a module
-Get-Module -Name MyModule -ListAvailable | Select-Object Name, Version, Path
-
-# Force reimport (clears cached version)
-Remove-Module MyModule -Force -ErrorAction SilentlyContinue
-Import-Module MyModule -Force
-
-# Check for .NET assembly load failures
-[System.AppDomain]::CurrentDomain.GetAssemblies() |
-    Where-Object Location -like '*MyModule*'
+# Stop at a line, and look around. F10 or "s" goes on, "q" stops
+Set-PSBreakpoint -Script .\script.ps1 -Line 42
+.\script.ps1
+Get-PSBreakpoint | Remove-PSBreakpoint
 ```
 
----
+In VS Code it's easier: click next to the line number, and press F5.
 
-## Step 6 — Collect diagnostic bundle
+??? info "A command takes the wrong values, or is not found"
 
-Use this as a first-response function when a production failure is reported.
+    ```powershell
+    Trace-Command -Name ParameterBinding -PSHost -Expression { <command> }
+    Trace-Command -Name CommandDiscovery -PSHost -Expression { <command> }
+    ```
+
+    `Trace-Command` **really runs** the command.
+??? info "Record everything"
+
+    ```powershell
+    Start-Transcript -Path C:\temp\run.txt
+    .\script.ps1
+    Stop-Transcript
+    ```
+
+    **The file shows everything on the screen, passwords too.** Save it where only you can read it, and delete it afterwards.
+
+## 4. Test the Connection
 
 ```powershell
-function Get-PSEnvironmentDiagnostics {
-    [CmdletBinding()]
-    param([string]$OutputPath = "$env:TEMP\ps-diag-$(Get-Date -Format yyyyMMdd-HHmmss).txt")
-
-    $data = [ordered]@{
-        Timestamp       = Get-Date -Format 'o'
-        ComputerName    = $env:COMPUTERNAME
-        PSVersion       = $PSVersionTable
-        PSEdition       = $PSVersionTable.PSEdition
-        ExecutionPolicy = Get-ExecutionPolicy -List
-        PSModulePath    = $env:PSModulePath -split [IO.Path]::PathSeparator
-        LoadedModules   = Get-Module | Select-Object Name, Version
-        RecentErrors    = $Error[0..4] | ForEach-Object {
-            [ordered]@{
-                Message    = $_.Exception.Message
-                Type       = $_.Exception.GetType().FullName
-                Script     = $_.InvocationInfo.ScriptName
-                Line       = $_.InvocationInfo.ScriptLineNumber
-                StackTrace = $_.ScriptStackTrace
-            }
-        }
-        WinRMStatus     = (Get-Service WinRM -ErrorAction SilentlyContinue).Status
-    }
-
-    $data | ConvertTo-Json -Depth 5 | Tee-Object -FilePath $OutputPath
-    Write-Host "Diagnostics written to: $OutputPath" -ForegroundColor Green
-}
-
-Get-PSEnvironmentDiagnostics
+Test-NetConnection <server> -Port 5985      # 5986 with HTTPS
+Test-WSMan -ComputerName <server>
+# The real test: with your account
+Invoke-Command -ComputerName <server> { hostname }
 ```
 
----
-
-## Log locations
-
-| Source | Path / Command | What to look for |
-|---|---|---|
-| Transcript | `C:\Logs\ps-transcript-*.txt` | Full session I/O including silent errors |
-| Script block log | PowerShellCore/Operational (PS 7) or Microsoft-Windows-PowerShell/Operational (PS 5.1), Event 4104 | Deobfuscated script content before execution |
-| WinRM event log | Windows Event Log → Microsoft-Windows-WinRM/Operational | Auth failures, listener errors |
-| Trace output | `C:\Logs\trace.log` (Trace-Command -FilePath) | Per-line subsystem trace |
-| Diagnostic bundle | `$env:TEMP\ps-diag-*.txt` | PS version, modules, errors, WinRM status |
-
----
-
-## See also
-
-- [PowerShell — Common Issues](../common-issues/)
-- [PowerShell — Escalation](../escalation/)
-- [PowerShell — Health Checks](../../operations/health-checks/)
+| Result | Means |
+|---|---|
+| The port is closed | firewall, or the service WinRM doesn't run there |
+| `Test-WSMan` works, `Invoke-Command` doesn't | the network is fine. Your account has no rights |
+| `Access is denied` only from there to a **third** server | [the second hop](../../security/authentication/index.md#the-second-hop) |
+| Certificate error | the name or the CA is wrong. Repair it, don't switch off the check |
 
 ## Verify resolution
 
-- The failing command now completes without error: `$Error.Count` does not increase after re-running
-- `$Error[0]` is null or unrelated to the original failure
-- `Test-WSMan -ComputerName <target>` returns the server's WinRM configuration (for remoting issues)
-- `Get-ExecutionPolicy -List` shows the appropriate policy for the environment (for execution policy issues)
-- `Import-Module <ModuleName>` completes without error and `Get-Module <ModuleName>` lists the module (for module issues)
-- The original script or automation runs end-to-end without throwing exceptions
+- The script runs to the end, **started the same way as normally**
+- The result is right, not only without an error
+- Breakpoints and transcripts are removed
+
+Source: [Microsoft, Get-Error](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-error).
+
+## See also
+
+- [PowerShell — Common Issues](../common-issues/index.md)
+- [PowerShell — Escalation](../escalation/index.md)

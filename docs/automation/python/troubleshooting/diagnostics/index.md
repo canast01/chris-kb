@@ -2,286 +2,102 @@
 tags:
   - python
   - troubleshooting
-search:
-  boost: 1.5
-description: "Python diagnostic commands: read the full traceback, trace imports with python3 -v, step through code with pdb, enable DEBUG logging, profile CPU with py-spy."
+description: "A Python script fails? Read the traceback, check which Python runs, find the line with the debugger, and see why it is slow or stuck."
 ---
-# Python Automation — Diagnostics
+# Python — Diagnostics
 
 <div class="kb-summary">
-Python diagnostic commands: read the full traceback, trace imports with python3 -v, step through code with pdb, enable DEBUG logging, profile CPU with py-spy, and isolate environment issues with pip and venv inspection.
+A script fails? Four steps, from the error to the line that causes it.
 
-*Applies to: Python 3.x*
+*Applies to: Python 3.10 and later*
 </div>
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "1. Read the\ntraceback"
+b: "2. Which Python\nruns?"
+c: "3. Find the line"
+d: "4. Slow or stuck?"
+a -> b -> c -> d
+```
 ## Before you begin
 
-- **Access:** the same user / environment that runs the failing script; do not debug as root if the script runs as a service user
-- **Gather first:** the full traceback (copy from stderr, not just the last line), the Python version (`python3 --version`), and whether the issue is in a venv or system Python
-- **Scope:** confirm whether the issue is reproducible on demand, intermittent, or environment-specific (only on a specific server / venv)
-- **Do not guess:** the last line of a traceback is the exception and message; the second-to-last frame is where in your code it originated — read both before changing anything
+- **Access:** the **same user** and the same computer as the script that fails
+- **Ask:** did it ever work? What was changed? A package, a certificate, a password?
+- **Does the script change things?** Then don't just run it again. Use a test system
 
----
+## 1. Read the Traceback
 
-## Step 1 — Read and capture the full traceback
+```text
+Traceback (most recent call last):
+  File "/opt/app/sync.py", line 87, in main      <- your code
+    data = load(url)
+  File ".../site-packages/x/api.py", line 12     <- a package
+KeyError: 'name'                                 <- what went wrong
+```
+
+1. Read the **last line** first: what went wrong.
+2. Go up to the **last line that is your own file**. Start there.
+3. Is there *During handling of the above exception*? Then the **first** error, at the top, is often the real one.
+
+## 2. Which Python Runs?
+
+It works for you, but not in cron or as a service? Compare these in both places:
 
 ```bash
-# Run the failing script and capture both stdout and stderr
-python3 script.py 2>&1 | tee /tmp/python-error-$(date +%F-%H%M).txt
-
-# If the script is already logging, find the log file
-grep -n "Traceback\|Error\|Exception" /var/log/myapp/app.log | tail -50
+python3 -c "import sys; print(sys.executable, sys.version); print(*sys.path, sep='\n')"
+python3 -m pip check
+python3 -m pip show <package>
 ```
+
+- **`ModuleNotFoundError`:** usually another Python runs. In cron and services, write the full path: `/opt/app/venv/bin/python`
+- **Your file has the name of a package,** such as `requests.py`? Python then takes your file. Give it another name
+
+## 3. Find the Line
 
 ```python
-# In your except block — log the full traceback including cause chain
-import logging
-import sys
-import traceback
-
-try:
-    risky_operation()
-except Exception as exc:
-    logging.exception("risky_operation failed: %s", exc)
-    # logging.exception automatically appends the traceback
-    # Alternative: explicit traceback capture
-    tb = traceback.format_exc()
-    print(tb, file=sys.stderr)
+breakpoint()      # Put this before the line. The script stops there
 ```
 
-**Reading a traceback:**
-- The **bottom line** is the exception type and message (what failed)
-- The frame **just above** it is the exact file and line number in your code where the exception originated
-- Work **upward** through the frames to see the call chain that led there
+| Key | Does |
+|---|---|
+| `p name` | shows a value |
+| `n` / `s` | next line / go into the function |
+| `w` | where am I? |
+| `c` / `q` | go on / stop |
 
----
+Without changing the script: `python3 -m pdb script.py`. After an error, it stays at the line that failed.
 
-## Step 2 — Check the Python environment
+!!! warning "Debug logging can show secrets"
+    `http.client.HTTPConnection.debuglevel = 1` and the debug log of boto3 write **keys and passwords** too. Use them only for a short test, and never in a log that others read.
+
+## 4. Slow or Stuck?
 
 ```bash
-# Confirm which Python interpreter is active
-which python3
-python3 --version
-# Expected: the interpreter in your venv, not /usr/bin/python3
-
-# Check if a venv is activated
-echo $VIRTUAL_ENV
-# Expected: path to your venv directory; empty = not in a venv
-
-# List installed packages and versions
-pip list
-pip list --outdated
-
-# Check for dependency conflicts
-pip check
-# Expected: No broken requirements
-# Problem: "package X has requirement Y>=Z, but you have Y W"
-
-# Show where a specific package is installed
-pip show requests
-# Shows: Name, Version, Location, Requires, Required-by
+# What does it do right now? It doesn't stop the script
+sudo py-spy dump --pid <pid>
+# Which part takes the time?
+python3 -m cProfile -s cumulative script.py | head -40
 ```
 
+- **Stuck at a web request:** `requests` waits **for ever** if you don't give it a `timeout`
+- **Needs more and more memory:** [tracemalloc](https://docs.python.org/3/library/tracemalloc.html) is part of Python, and shows where
 
-```text title="Expected output"
-Output depends on the host and installed packages; see https://pip.pypa.io/en/stable/cli/pip_list/
-```
-
----
-
-## Step 3 — Trace import failures
-
-```bash
-# Verbose import tracing — shows every module load attempt
-python3 -v script.py 2>&1 | grep -i "import\|error\|not found" | head -100
-
-# Check the module search path (where Python looks for modules)
-python3 -c "import sys; print('\n'.join(sys.path))"
-# Expected: venv site-packages first; then system site-packages
-
-# Test if a specific module can be imported
-python3 -c "import requests; print('requests', requests.__version__)"
-# Problem: ModuleNotFoundError → not installed in this interpreter/venv
-
-# Find where a module is installed
-python3 -c "import requests; print(requests.__file__)"
-```
-
-```python
-# Programmatically diagnose a missing module at runtime
-import importlib.util
-
-def check_module(name):
-    spec = importlib.util.find_spec(name)
-    if spec:
-        print(f"{name}: found at {spec.origin}")
-    else:
-        print(f"{name}: NOT FOUND in sys.path")
-
-check_module("requests")
-check_module("netapp_ontap")
-```
-
----
-
-## Step 4 — Interactive debugging with pdb
-
-```bash
-# Launch script under pdb (stops at first line)
-python3 -m pdb script.py
-
-# Key pdb commands:
-#   n         — execute next line (step over)
-#   s         — step into function call
-#   c         — continue until next breakpoint or error
-#   p <expr>  — print value of expression (e.g., p my_dict)
-#   pp <expr> — pretty-print (for dicts/lists)
-#   l         — list 11 lines around current position
-#   where     — print full call stack
-#   q         — quit pdb
-
-# Post-mortem debugging — inspect state at crash without re-running
-python3 -c "
-import pdb, traceback
-try:
-    import script   # replace with your module
-except Exception:
-    traceback.print_exc()
-    pdb.post_mortem()
-"
-```
-
-```python
-# Drop a breakpoint at a specific line in your code (3.7+)
-def process_item(item):
-    result = transform(item)
-    breakpoint()   # execution stops here; drops into pdb
-    return result
-```
-
----
-
-## Step 5 — Enable structured DEBUG logging
-
-```python
-import logging
-
-# Enable DEBUG logging for the current session
-logging.basicConfig(
-    level=logging.DEBUG,
-    format="%(asctime)s %(levelname)s %(name)s %(message)s",
-    datefmt="%Y-%m-%dT%H:%M:%S"
-)
-
-# Log at each severity level
-logging.debug("variable value: %s", my_var)
-logging.info("operation started")
-logging.warning("unexpected state: %s", state)
-logging.error("operation failed: %s", exc)
-logging.exception("full traceback logged automatically above this line")
-```
-
-```bash
-# CPython has no environment variable that sets the logging level; read one
-# yourself (see the DEBUG pattern in the CLI Reference) and run:
-DEBUG=1 python3 script.py 2>&1 | tee /tmp/debug.log
-
-# Enable development mode (ResourceWarning, asyncio debug, malloc debug)
-python3 -X dev script.py
-
-# Treat all warnings as errors (catches deprecation before it becomes a break)
-python3 -W error script.py
-```
-
-
-```text title="Expected output"
-Output depends on the script; see https://docs.python.org/3/using/cmdline.html
-```
-
----
-
-## Step 6 — Profile CPU and memory
-
-```bash
-# Install py-spy (system-wide or in venv)
-pip install py-spy
-
-# Attach to a running Python process and show live CPU profile
-py-spy top --pid <pid>
-# Shows: function name, file, line, % CPU — updates every second
-
-# Record a flamegraph of a script run
-py-spy record -o /tmp/profile.svg -- python3 script.py
-# Open profile.svg in a browser — wide bars = hot paths
-
-# Memory profiling (line-by-line)
-pip install memory_profiler
-python3 -m memory_profiler script.py
-# Shows: memory used per line; look for lines with large increments
-```
-
-
-```text title="Expected output"
-Output depends on the profiled program; see https://github.com/benfred/py-spy
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ModuleNotFoundError: No module named 'memory_profiler'` | Install it with `pip install memory_profiler` in the same environment that runs the script. |
-
----
-
-## Step 7 — Collect diagnostics for escalation
-
-```bash
-# All-in-one diagnostic snapshot
-{
-  echo "=== Python version ==="
-  python3 --version
-  echo "=== Virtual env ==="
-  echo "VIRTUAL_ENV=$VIRTUAL_ENV"
-  echo "=== Installed packages ==="
-  pip list
-  echo "=== Dependency check ==="
-  pip check
-  echo "=== sys.path ==="
-  python3 -c "import sys; print('\n'.join(sys.path))"
-  echo "=== Error output ==="
-  python3 script.py 2>&1 || true
-} > /tmp/python-diag-$(date +%F-%H%M).txt
-```
-
-
-```text title="Expected output"
-(little or no terminal output: stdout of every command, and stderr of the script run, is redirected into /tmp/python-diag-<date>.txt)
-```
-
----
-
-## Log locations
-
-| Source | Location | What to look for |
-|---|---|---|
-| Script stderr | `python3 script.py 2>&1 \| tee /tmp/err.txt` | Traceback, exception type |
-| App log file | `/var/log/<appname>/<appname>.log` | logging.error/exception output |
-| systemd journal | `journalctl -u <service> --since "1 hour ago"` | Service crash events |
-| pdb session | Interactive terminal | Variable state at error line |
-
----
-
-## See also
-
-- [Python — Common Issues](../common-issues/)
-- [Python — Escalation](../escalation/)
-- [Python — Health Checks](../../operations/health-checks/)
+`py-spy` is an extra package: `pip install py-spy`.
 
 ## Verify resolution
 
-- The original exception no longer occurs when running the same input
-- `pip check` shows no broken requirements
-- DEBUG logging shows expected state at each step without errors
-- If the fix was environment-related: confirm the venv is activated in the service unit or cron job that runs the script in production
+- The script runs to the end, **started the same way as normally**
+- The result is right, not only without an error
+- No `breakpoint()` and no debug logging is left
+
+Sources: [pdb](https://docs.python.org/3/library/pdb.html), [requests](https://requests.readthedocs.io/en/latest/user/quickstart/#timeouts).
+
+## See also
+
+- [Python — Common Issues](../common-issues/index.md)
+- [Python — Escalation](../escalation/index.md)
