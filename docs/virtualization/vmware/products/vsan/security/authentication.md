@@ -174,16 +174,11 @@ Host → Configure → Services → SSH → Start / Stop
 ESXi hosts can be joined to Active Directory, allowing domain users to authenticate to the ESXi shell and DCUI.
 
 ```bash
-# Join ESXi host to AD from ESXi shell
-esxcli system settings advanced set \
-    -o /Config/HostAgent/plugins/hostsvc/esxAdminsGroup \
-    -s "vSphere Admins"
-
-# Join host to domain via vCenter
+# There is no esxcli command for this. Use vCenter:
 # vSphere Client → Host → Configure → System → Authentication Services → Join Domain
 ```
 
-When joined to AD, members of the `ESX Admins` group (or the configured group) receive Administrator access to the ESXi host.
+**Before 8.0 U3, members of a group called `ESX Admins` become administrator on the host by themselves.** Attackers can create that group. First read [ESX Admins](../../esxi/security/authentication.md#esx-admins-group-security-note).
 
 **Post-join verification:**
 

@@ -119,23 +119,24 @@ There is no ESXCLI command for joining a domain. Join the host from the vSphere 
 
 Via vSphere Client: **Host → Configure → System → Authentication Services → Change**
 
-After joining, AD users can be assigned roles in vCenter on this host. AD group `ESX Admins` is automatically granted administrator access — rename or disable this group if it exists in AD but should not have host access.
+After joining, AD users can be assigned roles in vCenter on this host. Before 8.0 U3, the AD group `ESX Admins` gets administrator access by itself. See below.
 
 ### ESX Admins Group (Security Note)
 
-When an ESXi host is joined to AD, the AD group `ESX Admins` is granted full administrator access by default. This is a significant risk if the group exists in AD:
+Before 8.0 U3, every member of an AD group called `ESX Admins` is administrator on each joined host.
 
-```bash
-# Rename or disable the automatic ESX Admins privilege
-esxcli system settings advanced set \
-  -o /Config/HostAgent/plugins/hostsvc/esxAdminsGroupAutoAdd \
-  -i 0
+!!! danger "It's also a risk if the group doesn't exist"
+    Anyone who may create groups in AD can then **make** this group, join it, and control all hosts. Attackers did this (CVE-2024-37085). Deleting or renaming the group doesn't help.
 
-# Or change which AD group gets auto-admin rights
-esxcli system settings advanced set \
-  -o /Config/HostAgent/plugins/hostsvc/esxAdminsGroup \
-  -s "ESX-Controlled-Access-Group"
-```
+**What to do:** update to 8.0 U3 or newer. For 7.0 there's no patch. Until then, change these three settings on each host, as in [KB 369707](https://knowledge.broadcom.com/external/article/369707):
+
+| Advanced setting | Change it to |
+|---|---|
+| `Config.HostAgent.plugins.hostsvc.esxAdminsGroupAutoAdd` | `false` |
+| `Config.HostAgent.plugins.hostsvc.esxAdminsGroup` | empty |
+| `Config.HostAgent.plugins.vimsvc.authValidateInterval` | `90` |
+
+Host → Configure → System → **Advanced System Settings → Edit**. Do your own admins use this group? Then give another group a role first.
 
 ---
 

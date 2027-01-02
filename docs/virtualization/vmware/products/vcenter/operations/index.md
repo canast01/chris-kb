@@ -16,7 +16,9 @@ Daily work with vCenter: check it, back it up, update it, and manage hosts and m
 
 <div class="kb-grid kb-grid-3">
 <a class="kb-card" href="health-checks/"><strong>Health Checks</strong><span>Services, sign-in, disk space, DNS and time.</span></a>
-<a class="kb-card" href="procedures/"><strong>Procedures</strong><span>Hosts, moving machines, snapshots and tags.</span></a>
+<a class="kb-card" href="procedures/"><strong>Procedures</strong><span>Find your task. Hosts, access, alarms.</span></a>
+<a class="kb-card" href="virtual-machines/"><strong>Virtual Machines</strong><span>Move, snapshots, tags, templates.</span></a>
+<a class="kb-card" href="clusters-and-network/"><strong>Clusters and Network</strong><span>HA, DRS, EVC, distributed switch.</span></a>
 <a class="kb-card" href="cli-reference/"><strong>CLI Reference</strong><span>PowerCLI and appliance commands.</span></a>
 <a class="kb-card" href="install-upgrade/"><strong>Install &amp; Upgrade</strong><span>The right order, the steps, and how to go back.</span></a>
 <a class="kb-card" href="backup-restore/"><strong>Backup &amp; Restore</strong><span>Restore it from its file backup.</span></a>

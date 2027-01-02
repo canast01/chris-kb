@@ -36,7 +36,7 @@ e -> l: "logs"
 | Type | Good to know |
 |---|---|
 | Fibre Channel | Zones on the switch, then rescan the host |
-| iSCSI | Two VMkernel adapters, bound to the iSCSI adapter |
+| iSCSI | Two VMkernel adapters. Bind them only if everything is in **one** subnet: [iSCSI](../operations/storage.md#set-up-software-iscsi) |
 | NFS | The export must allow the address of the VMkernel adapter |
 | NVMe over FC or TCP | Host and array must support it. Commands start with `esxcli nvme` |
 
@@ -106,4 +106,4 @@ esxcli system snmp get
 
 - [ESXi — How It Works](how-it-works.md)
 - [ESXi — Ports](ports.md)
-- [Send logs to a central server](../operations/procedures.md)
+- [Send logs to a central server](../operations/host-settings.md#send-logs-to-a-server)

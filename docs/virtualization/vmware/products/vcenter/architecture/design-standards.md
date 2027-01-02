@@ -42,7 +42,7 @@ n -> h -> d -> v -> s
 | Distributed switch | `VDS-<site>-<nn>` | `VDS-LON-01` |
 | Port group | `PG-<vlan>-<use>` | `PG-200-VMOTION` |
 
-Use [tags](../operations/procedures.md#managing-vsphere-tags) for things that change, such as the owner. Don't put them in the name.
+Use [tags](../operations/virtual-machines.md#tags) for things that change, such as the owner. Don't put them in the name.
 
 ## Cluster: HA
 

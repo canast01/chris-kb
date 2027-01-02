@@ -298,7 +298,7 @@ Get-Cluster "cluster-name" | Get-VIEvent -MaxSamples 50 | Where-Object {$_.FullF
 ### Resolution
 
 Most HA config warnings are resolved by:
-1. Reconfiguring HA on the cluster: right-click cluster → Reconfigure for vSphere HA
+1. Reconfiguring HA on the affected host: right-click **the host** → Reconfigure for vSphere HA
 2. Checking management network redundancy: each host should have at least two vmknics in the management portgroup
 
 ---

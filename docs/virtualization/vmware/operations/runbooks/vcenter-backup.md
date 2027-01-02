@@ -46,7 +46,7 @@ i -> n: "deploys, then copies\nthe data"
 5. Choose whether to include **Stats, Events, and Tasks**. This makes the backup larger.
 6. Start it, and wait until **Activity** shows that it's complete.
 
-For automation, use [the API example](../../products/vcenter/operations/procedures.md).
+For automation, use [the API example](../../products/vcenter/operations/procedures.md#back-up-vcenter).
 
 ## Set a schedule
 

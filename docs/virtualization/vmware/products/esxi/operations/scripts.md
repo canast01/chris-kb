@@ -175,7 +175,7 @@ To look at **one** host with a fault, use the [ESXi command line](cli-reference.
 
 ## Change Settings
 
-This script never changes a host. To set time servers or logging, follow the [ESXi procedures](procedures.md). For many hosts, use vSphere Configuration Profiles or host profiles.
+This script never changes a host. To set time servers or logging, follow [Host Settings](host-settings.md). For many hosts, use vSphere Configuration Profiles or host profiles.
 
 ## Verify
 

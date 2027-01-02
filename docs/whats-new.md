@@ -18,6 +18,15 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — ESXi and vCenter tasks are now on short pages
+
+- **ESXi:** 867 lines became a page to pick your task, plus [network](virtualization/vmware/products/esxi/operations/network.md), [storage](virtualization/vmware/products/esxi/operations/storage.md) and [host settings](virtualization/vmware/products/esxi/operations/host-settings.md)
+- **vCenter:** 682 lines became a page to pick your task, plus [virtual machines](virtualization/vmware/products/vcenter/operations/virtual-machines.md) and [clusters and network](virtualization/vmware/products/vcenter/operations/clusters-and-network.md)
+- **Security, corrected:** the group *ESX Admins* is also a risk if it **does not exist**, because an attacker can create it. [What to do](virtualization/vmware/products/esxi/security/authentication.md#esx-admins-group-security-note)
+- **Corrected:** how to turn on Quick Boot, when to use iSCSI port binding, the port for SNMP alarms, and where to find *Reconfigure for vSphere HA*
+- **Removed:** steps called *Wipe the Host* that did not erase anything
+- **New:** the safe order to remove a datastore, and how to move hosts to a distributed switch
+
 ### 2027-01-01 — vSAN tasks: one long page became five short ones
 
 - The vSAN procedures page had 1,730 lines. Now you pick your task on a short page, and find it on one of four others: [disks and hosts](virtualization/vmware/products/vsan/operations/disks-and-hosts.md), [storage policies](virtualization/vmware/products/vsan/operations/storage-policies.md), [stretched and two-node](virtualization/vmware/products/vsan/operations/stretched-and-two-node.md), [cluster services](virtualization/vmware/products/vsan/operations/cluster-services.md)
