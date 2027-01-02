@@ -66,6 +66,6 @@ On ESA, vSAN chooses between 2+1 and 4+1 itself. In VCF 9.1 with *Auto-RAID*, RA
 
 ## See also
 
-- [Create and apply a policy](../../virtualization/vmware/products/vsan/operations/procedures.md)
+- [Create and apply a policy](../../virtualization/vmware/products/vsan/operations/storage-policies.md)
 - [vSAN capacity check](../../virtualization/vmware/operations/runbooks/vsan-capacity-check.md)
 - [Decision trees](index.md)

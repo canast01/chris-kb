@@ -97,7 +97,7 @@ The **Express Storage Architecture** (ESA) has no disk groups and no cache disk.
 2. **Configure → vSAN → Disk Management**, select the host and the disk or disk group. Run **Go To Pre-Check** to see what the removal would do.
 3. **Remove** it from vSAN **before** you pull it out. If the disk still works, choose *Full data migration*.
 4. Replace the disk. Check the slot twice.
-5. Add the new disk to vSAN: [step by step](../../products/vsan/operations/procedures.md#replace-a-failed-capacity-disk).
+5. Add the new disk to vSAN: [step by step](../../products/vsan/operations/disks-and-hosts.md#5-put-in-the-new-disk).
 
 !!! danger "Removing the wrong disk can lose data"
     Broadcom warns about this for the `esxcli vsan storage remove` command. With `-m noAction`, vSAN deletes the disk group **without** moving its data first. Use it only with support.

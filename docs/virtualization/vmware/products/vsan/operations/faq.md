@@ -48,7 +48,7 @@ Use Lifecycle Manager, one host at a time. Wait until the resync is finished bef
 
 **Q: How do I add a disk?**
 
-*Cluster → Configure → vSAN → Disk Management*. With OSA you make a disk group, or add to one. With ESA you just claim the disk. See [Procedures](procedures.md).
+*Cluster → Configure → vSAN → Disk Management*. With OSA you make a disk group, or add to one. With ESA you just claim the disk. See [Disks and Hosts](disks-and-hosts.md).
 
 **Q: A disk failed. What now?**
 

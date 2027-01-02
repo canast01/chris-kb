@@ -143,7 +143,7 @@ Result: 2
 
 ## Repair a Storage Policy
 
-A VM or disk that is `nonCompliant` often lacks something: a host, a disk or space. **Fix that first.** Then follow [Remediate Non-Compliant Objects](procedures.md#remediate-non-compliant-objects). Don't do it for all VMs at once, because each one can start a lot of copying.
+A VM or disk that is `nonCompliant` often lacks something: a host, a disk or space. **Fix that first.** Then follow [Remediate Non-Compliant Objects](storage-policies.md#remediate-non-compliant-objects). Don't do it for all VMs at once, because each one can start a lot of copying.
 
 ## See the Growth
 

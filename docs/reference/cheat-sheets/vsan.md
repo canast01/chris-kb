@@ -38,7 +38,7 @@ Run these on one host in the cluster.
 | `esxcli vsan debug disk list` | Health and use of each disk |
 
 !!! danger "Removing a disk"
-    `esxcli vsan storage remove` doesn't move data away unless you ask for it: the default is `noAction`. Use the vSphere Client, or follow the [disk steps](../../virtualization/vmware/products/vsan/operations/procedures.md).
+    `esxcli vsan storage remove` doesn't move data away unless you ask for it: the default is `noAction`. Use the vSphere Client, or follow the [disk steps](../../virtualization/vmware/products/vsan/operations/disks-and-hosts.md).
 
 ## Network
 

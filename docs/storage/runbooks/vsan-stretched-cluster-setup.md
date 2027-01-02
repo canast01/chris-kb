@@ -239,6 +239,6 @@ A stretched cluster and SRM solve different problems. The stretched cluster keep
 ## See also
 
 - [vSAN Ports](../../virtualization/vmware/products/vsan/architecture/ports.md)
-- [vSAN Procedures](../../virtualization/vmware/products/vsan/operations/procedures.md)
+- [Stretched and two-node tasks](../../virtualization/vmware/products/vsan/operations/stretched-and-two-node.md)
 - [vSAN Common Issues](../../virtualization/vmware/products/vsan/troubleshooting/common-issues.md)
 - [Storage Runbooks](index.md)

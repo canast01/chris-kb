@@ -90,7 +90,7 @@ If nothing moves, check two things. Is there enough [free capacity](vsan-capacit
 
 ## Step 4: Repair
 
-- **Disk:** [replace a failed capacity disk](../../products/vsan/operations/procedures.md#replace-a-failed-capacity-disk)
+- **Disk:** [replace a failed capacity disk](../../products/vsan/operations/disks-and-hosts.md#replace-a-failed-disk)
 - **Host:** [ESXi Host Failure](host-failure.md)
 - **Still degraded after the rebuild time:** collect logs, and open a case
 

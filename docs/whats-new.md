@@ -18,6 +18,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — vSAN tasks: one long page became five short ones
+
+- The vSAN procedures page had 1,730 lines. Now you pick your task on a short page, and find it on one of four others: [disks and hosts](virtualization/vmware/products/vsan/operations/disks-and-hosts.md), [storage policies](virtualization/vmware/products/vsan/operations/storage-policies.md), [stretched and two-node](virtualization/vmware/products/vsan/operations/stretched-and-two-node.md), [cluster services](virtualization/vmware/products/vsan/operations/cluster-services.md)
+- **New:** safe steps to replace a disk and to remove a host, from the Broadcom manual. Also how to shut down a whole cluster
+- **Corrected:** the witness sizes and delays, how to work on a whole site, and that encryption and deduplication **do** work together
+- **Corrected:** a broken disk is repaired at once. Only a missing host or disk waits 60 minutes
+- **Removed:** the advice to limit resync speed every day. Broadcom recommends no limit
+
 ### 2027-01-01 — Old pictures with tiny text replaced
 
 - **About 110 old pictures are gone.** On a phone their text was too small to read. Where one said something useful, there's now a list or a diagram you can read.
