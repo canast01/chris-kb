@@ -159,7 +159,7 @@ m -> 2
 dnf install device-mapper-multipath
 systemctl enable --now multipathd
 
-# Generate a default config (do not use defaults for production — review vendor recommendations)
+# Switch it on. Linux has the right settings for most arrays
 mpathconf --enable --with_multipathd y
 
 # Check multipath device map
@@ -172,19 +172,14 @@ multipath -v3 2>&1 | grep -E "checker|faulty|active"
 # Don't flush or reload maps on a live host. Follow your vendor's steps.
 ```
 
-Key `/etc/multipath.conf` settings for Dell/EMC and Pure Storage:
+**Don't set path rules for all disks at once.** Linux already knows the right settings for most arrays, and they differ. An older version of this page set every path to *multibus*, which treats good and bad paths as equal. That makes many arrays slow.
 
-```text
-defaults {
-    polling_interval     5
-    path_selector        "round-robin 0"
-    path_grouping_policy multibus
-    failback             immediate
-    no_path_retry        fail
-}
+```bash
+# Show the settings that are really in use. Only reading
+multipathd show config local
 ```
 
-Consult the vendor's Linux Multipath Guide (Dell PowerMax, Pure Storage) for device-specific settings.
+If your vendor asks for other settings, put them in a `device` section for **that array only**, as its host guide says.
 
 ---
 

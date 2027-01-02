@@ -18,6 +18,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — Storage and VMware design, in clear choices
+
+- [VMware Platform Design Decisions](virtualization/vmware/reference/design-decisions/index.md): one table with the usual choice, and when to choose something else
+- [Storage Design](storage/storage-design/index.md): five questions, with the space worked out
+- **Corrected:** SRDF/**S** is the one that loses no data. SRDF/**A** is some seconds behind. The page had them the wrong way round
+- **Corrected:** do not set *multibus* for all disks on Linux. It makes many arrays slow. Also fixed on the [Linux page](compute/linux/architecture/integrations/index.md)
+- **New in version 9:** use vCenter linking instead of Enhanced Linked Mode, and images instead of baselines
+
 ### 2027-01-02 — Safer ESXi, vCenter and vSAN, with the values from Broadcom
 
 - [vCenter — Hardening](virtualization/vmware/products/vcenter/security/hardening.md): each setting with its normal value, the recommended value, and what it can break
