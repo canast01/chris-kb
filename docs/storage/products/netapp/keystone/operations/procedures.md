@@ -48,7 +48,7 @@ Use [Health Checks](../health-checks/).
 - [ ] NetApp knows about any work that could stop usage collection
 
 Before you remove a volume, use the
-[safety checklist](../../design-standards/). **Don't delete snapshots just to reduce your
+[safety checklist](../architecture/design-standards.md). **Don't delete snapshots just to reduce your
 bill.**
 
 ## Maintenance Window

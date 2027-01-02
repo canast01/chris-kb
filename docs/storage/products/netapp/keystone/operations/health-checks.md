@@ -102,7 +102,7 @@ Use these to find large volumes and low free space. **They don't calculate your 
 | The invoice looks wrong | Save the report for the same dates, then contact your KSM |
 | The subscription ends soon | Check the end date and auto-renewal status |
 
-For automated checks, see [Scripts](../../scripts/). Sources:
+For automated checks, see [Scripts](scripts.md). Sources:
 [usage trends](https://docs.netapp.com/us-en/keystone-staas/integrations/consumption-tab.html),
 [known issues](https://docs.netapp.com/us-en/keystone-staas/release-notes/known-issues.html)
 

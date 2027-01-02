@@ -56,6 +56,18 @@ MERGED = {
     "storage/products/netapp/insightiq/integration/": "storage/products/netapp/insightiq/architecture/integrations/",
     "storage/products/pure/evergreen/integration/": "storage/products/pure/evergreen/architecture/integrations/",
     "storage/products/pure/evergreen-one/integration/": "storage/products/pure/evergreen-one/architecture/integrations/",
+    "storage/products/pure/evergreen/evergreen-one/": "storage/products/pure/evergreen-one/",
+    "virtualization/vmware/products/vxrail/design-standards/": "virtualization/vmware/products/vxrail/architecture/design-standards/",
+    "virtualization/vmware/products/vxrail/integration/": "virtualization/vmware/products/vxrail/architecture/integrations/",
+    "storage/products/netapp/keystone/design-standards/": "storage/products/netapp/keystone/architecture/design-standards/",
+    "storage/products/netapp/keystone/integration/": "storage/products/netapp/keystone/architecture/integrations/",
+    "virtualization/vmware/products/vxrail/cli-reference/": "virtualization/vmware/products/vxrail/operations/cli-reference/",
+    "virtualization/vmware/products/vxrail/scripts/": "virtualization/vmware/products/vxrail/operations/scripts/",
+    "storage/products/netapp/keystone/cli-reference/": "storage/products/netapp/keystone/operations/cli-reference/",
+    "storage/products/netapp/keystone/scripts/": "storage/products/netapp/keystone/operations/scripts/",
+    "storage/products/pure/evergreen/cli-reference/": "storage/products/pure/evergreen/operations/cli-reference/",
+    "storage/products/pure/evergreen/scripts/": "storage/products/pure/evergreen/operations/scripts/",
+    "virtualization/vmware/products/vxrail/health-checks/": "virtualization/vmware/products/vxrail/operations/health-checks/",
 }
 REDIRECTS = {OLD + old: NEW + new for old, new in CLOUDIQ.items()}
 REDIRECTS.update(MERGED)

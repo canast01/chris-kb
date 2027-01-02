@@ -1,44 +1,55 @@
 ---
-description: "VxRail 8.0.x integrations: external storage, Dell connectivity, SaaS multicluster management and the API, from Dell's documentation."
 tags:
   - architecture
   - vmware
   - vxrail
-
+description: "What VxRail connects to: vCenter, Dell support, external storage for dynamic nodes, Dell AIOps, NSX, backup tools and the VxRail API."
 ---
 # VxRail — Integrations
 
 <div class="kb-summary">
-What VxRail integrates with: external storage for dynamic nodes (PowerStore, PowerMax, Unity, PowerFlex, FC, vSAN HCI Mesh), NFS and iSCSI datastores, Dell service connectivity (direct or secure connect gateway), SaaS multicluster management, Dell AIOps, and the VxRail REST API.
+What VxRail connects to, and what you must look after yourself.
 
-*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
+*Applies to: Dell VxRail 8.0.x*
 </div>
 
-## Integrations
-
-<!-- b1-vx -->
-Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system.
-
-```mermaid
-flowchart LR
-    V["VxRail Manager"] --> S["Dell support:<br/>direct or secure<br/>connect gateway"]
-    V --> E["External storage"]
-    V --> A["VxRail API"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+v: "VxRail Manager"
+c: "vCenter:\nVxRail is a plug-in"
+s: "Dell support"
+a: "Dell AIOps,\ncentral updates"
+x: "External storage"
+c -> v
+v -> s
+v -> a
+v -> x
 ```
+## Connections
 
-| Integration | Detail |
+| What | How |
 |---|---|
-| External storage (dynamic nodes) | PowerStore, PowerMax, Unity, PowerFlex, FC, another vSAN cluster through HCI Mesh |
-| Extra datastores | NFS, or VMFS over iSCSI (with multipathing) |
-| Service connectivity | Direct to Dell, or through secure connect gateway; heartbeat shown in VxRail Manager |
-| SaaS multicluster management | Central data collection, monitoring and upgrades across clusters |
-| Dell AIOps | Infrastructure Observability information shown in VxRail |
-| VxRail API | `https://<vxrail-manager>/rest/vxm/v1/...` |
-| RecoverPoint for VMs | Supported among other applications |
+| vCenter | VxRail Manager is a plug-in. You see VxRail below the cluster and the hosts |
+| Dell support | directly, or through the **secure connect gateway**. See **VxRail > Support** for the last contact |
+| Many clusters | Dell's cloud service (*SaaS multicluster management*) shows and updates them together |
+| Dell AIOps | shows its health information in VxRail |
+| External storage | for dynamic nodes: PowerStore, PowerMax, Unity, PowerFlex, FC, or another vSAN |
+| Extra datastores | NFS, or iSCSI with more than one path |
+| API | `https://<vxrail-manager>/rest/vxm/v1/`. See [CLI reference](../operations/cli-reference.md) |
 
----
+## Look After These Yourself
+
+- **NSX** isn't part of a VxRail update. Check Broadcom's list of versions that work together **before** each VxRail update
+- **Backup:** your backup tool saves the VMs through vCenter. VxRail Manager and vCenter need their **own** backup: [Backup and Restore](../operations/backup-restore.md)
+
+Sources: Dell *VxRail 8.0.x Administration Guide* (Rev. 15, June 2026), *Release Notes* (to 8.0.390) and *RESTful API Cookbook* (August 2020). Nothing was run on a real system.
 
 ## See also
 
-- [VxRail — How It Works (VMware Platform)](../how-it-works/)
-- [VxRail — Deploy](../../deploy/)
+- [How It Works](how-it-works.md)
+- [Design Standards](design-standards.md)
+- [Ports](ports.md)

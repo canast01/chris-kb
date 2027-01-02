@@ -1,22 +1,16 @@
 ---
-description: "Evergreen script pointers."
 tags:
   - operations
   - pure
-
+description: "List Evergreen contracts that end within 180 days, and the renewals that Pure1 recommends, with the Python client of Everpure."
 ---
-# Evergreen — Script Reference
+# Evergreen — Scripts
 
 <div class="kb-summary">
-Where Evergreen scripts live: subscription and contract scripts are on the Scripts page; array scripts are on the FlashArray and FlashBlade pages.
+Which contracts end soon? Ask Pure1 with a short script.
 
-*Applies to: Everpure (formerly Pure Storage) Evergreen//Forever, Evergreen//Foundation and Evergreen//Flex subscriptions (program terms as published in 2026)*
+*Applies to: Everpure (formerly Pure Storage) Evergreen//Forever, Foundation and Flex*
 </div>
-
-## Before you begin
-
-<!-- b1-eg -->
-Facts come from Everpure's (formerly Pure Storage) public Evergreen pages: the [Evergreen Program Description](https://www.everpuredata.com/legal/evergreen-program-description.html), the [Evergreen//Forever subscription page](https://www.everpuredata.com/products/evergreen-staas/forever/subscriptions.html), Everpure's Evergreen//Flex FAQ, and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence. Nothing was run on a real system.
 
 ```d2
 vars: {d2-config: {pad: 12}}
@@ -24,28 +18,69 @@ direction: down
 *.style.font-size: 26
 (* -> *)[*].style.font-size: 24
 (* <-> *)[*].style.font-size: 24
-n_s: "Subscription scripts"
-n_e: "Evergreen Scripts"
-n_a: "Array scripts"
-n_f: "FlashArray, FlashBlade"
-n_s -> n_e
-n_a -> n_f
+k: "Your private key"
+p: "Pure1"
+l: "List of contracts"
+r: "Ends within\n180 days:\nRENEW SOON"
+k -> p -> l -> r
+```
+## Before you begin
+
+- Register an application in Pure1, and install the client: [Setup](../../pure1/deploy/index.md)
+- The script only **reads**
+- It asks for the password of your private key, so the password isn't saved
+
+## Contracts Ending Soon
+
+```bash
+read -rs PURE1_PRIVATE_KEY_PASSWORD
+export PURE1_PRIVATE_KEY_PASSWORD PURE1_APP_ID=YOUR_APPLICATION_ID PURE1_PRIVATE_KEY_FILE=pure1-private.pem
+python3 - <<'EOF'
+from pypureclient import pure1
+c = pure1.Client()  # reads PURE1_APP_ID, PURE1_PRIVATE_KEY_FILE, PURE1_PRIVATE_KEY_PASSWORD
+import time
+now = int(time.time() * 1000); soon = now + 180 * 24 * 3600 * 1000
+r = c.get_arrays_support_contracts()
+if r.status_code != 200:
+    raise SystemExit('UNKNOWN: API call failed')
+for x in r.items:
+    flag = 'RENEW SOON' if x.end_date and x.end_date < soon else ''
+    print(x.resource.name if x.resource else '', x.end_date, flag)
+EOF
 ```
 
-- Earlier versions of this page had array scripts with fields that don't exist.
+```text title="What to look for"
+Arrays with RENEW SOON. An array without an end date isn't marked: check it by hand.
+```
 
-## Where to Go
+Plan the renewal early: a new controller (*Ever Modern*) belongs to it.
 
-| Script | Page |
-|---|---|
-| Contracts and renewals | [Evergreen Scripts](../scripts/index.md) |
-| FlashArray checks | [FlashArray Scripts](../../flasharray/operations/scripts.md) |
-| FlashBlade checks | [FlashBlade Scripts](../../flashblade/operations/scripts.md) |
+## Renewal Recommendations
 
----
+```bash
+read -rs PURE1_PRIVATE_KEY_PASSWORD
+export PURE1_PRIVATE_KEY_PASSWORD PURE1_APP_ID=YOUR_APPLICATION_ID PURE1_PRIVATE_KEY_FILE=pure1-private.pem
+python3 - <<'EOF'
+from pypureclient import pure1
+c = pure1.Client()  # reads PURE1_APP_ID, PURE1_PRIVATE_KEY_FILE, PURE1_PRIVATE_KEY_PASSWORD
+r = c.get_recommendations_support_contract_renewal()
+if r.status_code != 200:
+    raise SystemExit('UNKNOWN: API call failed')
+for x in r.items:
+    print(x.name)
+EOF
+```
+
+```text title="What to look for"
+The names of the renewals that Pure1 recommends. Nothing listed means no advice, not "no contract ends".
+```
+
+Scripts for the arrays: [FlashArray](../../flasharray/operations/scripts.md), [FlashBlade](../../flashblade/operations/scripts.md).
+
+Sources: [Evergreen Program Description](https://www.everpuredata.com/legal/evergreen-program-description.html), Pure1 REST API 1.7. Your own contract counts first. Nothing was run on a real system.
 
 ## See also
 
-- [Evergreen — Procedures](../procedures/)
-- [Evergreen — CLI Reference](../cli-reference/)
-- [Evergreen — Health Checks](../health-checks/)
+- [CLI Reference](cli-reference.md)
+- [Health Checks](health-checks.md)
+- [Procedures](procedures.md)

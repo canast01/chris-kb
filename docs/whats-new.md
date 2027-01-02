@@ -18,6 +18,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — VxRail, Keystone and Evergreen got shorter menus too
+
+- [VxRail](virtualization/vmware/products/vxrail/index.md) had 19 entries in its menu. Now it has seven. [Keystone](storage/products/netapp/keystone/index.md) and [Evergreen](storage/products/pure/evergreen/index.md) are shorter too
+- Eleven pages existed **twice**. Now there is one of each. Old links still work
+- VxRail: the calls that **change** the cluster are marked, and the checks before an update are on one page
+
 ### 2027-01-02 — Shorter menus for four products
 
 - The menus of [Dell AIOps](storage/products/dell/dell-aiops/index.md), [Pure1](storage/products/pure/pure1/index.md), [InsightIQ](storage/products/netapp/insightiq/index.md) and [Evergreen//One](storage/products/pure/evergreen-one/index.md) have about half as many entries

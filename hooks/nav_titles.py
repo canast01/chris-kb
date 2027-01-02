@@ -223,15 +223,19 @@ def _fix(item) -> None:
 GROUPED_PRODUCTS = [
     "storage/products/dell/dell-aiops",
     "storage/products/netapp/insightiq",
+    "storage/products/netapp/keystone",
+    "storage/products/pure/evergreen",
     "storage/products/pure/evergreen-one",
     "storage/products/pure/pure1",
+    "virtualization/vmware/products/vxrail",
 ]
 MENU_GROUPS = {
     "Alerts and Reports": {"alerts", "capacity", "health", "insights", "performance", "recommendations",
                            "reporting", "reports", "usage-reporting", "workloads"},
-    "architecture": {"design-standards", "service-levels", "standards"},
-    "operations": {"cli-reference", "lifecycle", "scripts"},
-    "troubleshooting": {"support", "vendor-support"},
+    "architecture": {"design-standards", "field-reference", "hardware", "service-levels", "standards",
+                     "technical-deep-dive"},
+    "operations": {"cli-reference", "controller-upgrades", "lifecycle", "rasr", "scripts", "vxrail-manager"},
+    "troubleshooting": {"support", "support-notes", "vendor-support"},
 }
 
 

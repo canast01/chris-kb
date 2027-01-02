@@ -68,14 +68,14 @@ Each array's contract end date.
 ## See also
 
 - [Architecture](../architecture/)
-- [Cli Reference](../cli-reference/)
+- [Cli Reference](../operations/cli-reference.md)
 - [Controller Upgrades](../controller-upgrades/)
-- [Evergreen One](../evergreen-one/)
+- [Evergreen One](../../evergreen-one/index.md)
 - [Integration](../architecture/integrations.md)
 - [Learning Path](../learning-path/)
 - [Lifecycle](../lifecycle/)
 - [Operations](../operations/)
-- [Scripts](../scripts/)
+- [Scripts](../operations/scripts.md)
 - [Security](../security/)
 - [Standards](../standards/)
 - [Vendor Support](../vendor-support/)

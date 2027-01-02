@@ -1,52 +1,58 @@
 ---
-description: "VxRail 8.0.x design: cluster types, vSAN OSA and ESA, and vCenter management options, from Dell's documentation."
 tags:
   - architecture
   - vmware
   - vxrail
-
+description: "Choose a VxRail cluster type and a vCenter option, and plan the network, jumbo frames, updates and failures before you order."
 ---
 # VxRail — Design Standards
 
 <div class="kb-summary">
-VxRail cluster types from Dell's guide: standard vSAN clusters (3 to 64 nodes), dynamic node clusters (2 to 64 nodes, external storage), stretched clusters and 2-node clusters (both with a witness), and satellite nodes; vCenter can be VxRail-managed or customer-managed.
+Choose the cluster type and the vCenter option, and plan the network before you order.
 
-*Applies to: Dell VxRail 8.0.x (documentation through 8.0.390)*
+*Applies to: Dell VxRail 8.0.x*
 </div>
 
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "1. Cluster type"
+b: "2. Who runs\nvCenter?"
+c: "3. Network plan"
+e: "4. Updates only\nwith VxRail LCM"
+a -> b -> c -> e
+```
 ## Cluster Types
 
-<!-- b1-vx -->
-Facts come from Dell's **VxRail 8.0.x Administration Guide** (Rev. 15, June 2026), **VxRail 8.0.x Release Notes** (through 8.0.390, August 2026), **VxRail Security Configuration Guide** (Rev. 15, July 2025) and **VxRail RESTful API Cookbook** (August 2020), all from Dell Support. Nothing was run on a real system.
+| Type | Size | Good to know |
+|---|---|---|
+| **Standard** with vSAN | 3 to 64 nodes | vSAN OSA, or ESA (not on 8.0.010) |
+| **Dynamic nodes** | 2 to 64 nodes | no local disks. Storage from PowerStore, PowerMax, Unity, PowerFlex, FC or another vSAN |
+| **Stretched** | two sites | needs a **witness** and a very good network |
+| **2 nodes** | small sites | needs a **witness**. Not on 8.0.010. Can grow to 3 nodes |
+| **Satellite node** | one node | managed by a central VxRail cluster |
 
-```mermaid
-flowchart LR
-    S["Standard vSAN<br/>3-64 nodes"]
-    D["Dynamic nodes<br/>2-64, external storage"]
-    X["Stretched / 2-node<br/>+ witness"]
-    T["Satellite nodes"]
-```
+## Who Runs vCenter?
 
-| Type | Detail |
+- **VxRail-managed:** the normal choice. Not for stretched clusters, and not for an external vCenter
+- **Customer-managed:** your own vCenter, for one or more clusters. Use it for stretched clusters
+
+## Plan
+
+| What | Know this |
 |---|---|
-| Standard (vSAN) | 3 to 64 nodes; vSAN OSA, or ESA on 8.0.x (not 8.0.010) |
-| Dynamic node | 2 to 64 nodes with no local drives; PowerStore, PowerMax, Unity, PowerFlex, FC or vSAN HCI Mesh |
-| Stretched | Two sites with synchronous vSAN; needs a witness and strict networking |
-| 2-node | Small sites; needs a witness; not on 8.0.010; can convert to a 3-node cluster |
-| Satellite node | Single node managed by a central VxRail cluster; needs one IP address |
+| Network | VxRail finds new nodes with **IPv6 multicast** on the management VLAN. Ask the network team early. Plan it with Dell's *VxRail Network Planning Guide* |
+| Jumbo frames | possible, not needed. Dell's guide has the steps |
+| Updates | always with **VxRail LCM**. Don't patch ESXi or vSAN alone |
+| Failures | the normal vSAN policy survives **one** failure. Is that enough for you? |
 
-## vCenter Options
-
-| Type | Use |
-|---|---|
-| VxRail-managed | Default for internal clusters; not for stretched or external clusters |
-| Customer-managed | Regular, stretched and 2-node clusters; preferred for stretched clusters; one vCenter can manage several clusters |
-
-See Dell's **VxRail Network Planning Guide** for network design.
-
----
+Sources: Dell *VxRail 8.0.x Administration Guide* (Rev. 15, June 2026), *Release Notes* (to 8.0.390) and *RESTful API Cookbook* (August 2020). Nothing was run on a real system.
 
 ## See also
 
-- [VxRail — How It Works (VMware Platform)](../how-it-works/)
-- [VxRail — Deploy](../../deploy/)
+- [How It Works](how-it-works.md)
+- [Integrations](integrations.md)
+- [Deploy](../deploy/index.md)

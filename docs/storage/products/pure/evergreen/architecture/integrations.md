@@ -30,7 +30,7 @@ In **Pure1 Manage**, you see arrays, subscriptions and advice about renewals. Fo
 
 1. Register an application in Pure1: [Setup](../../pure1/deploy/index.md)
 2. Install the client: `pip3 install py-pure-client`
-3. Run the contract report every month: [Scripts](../scripts/index.md)
+3. Run the contract report every month: [Scripts](../operations/scripts.md)
 
 ## What the API Can Tell You
 

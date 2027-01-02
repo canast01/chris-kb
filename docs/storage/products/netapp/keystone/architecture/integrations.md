@@ -2,16 +2,33 @@
 tags:
   - architecture
   - netapp
-description: "How Keystone works with dashboards, its API, ITSM tools and cloud storage."
+description: "See Keystone usage in NetApp Console and Digital Advisor, read it with the API, and send it to ServiceNow or another tool."
 ---
-# Keystone — Integrations
+# NetApp Keystone — Integrations
 
 <div class="kb-summary">
-How Keystone works with dashboards, its API, ITSM tools and cloud storage.
+See your usage, and send it to other tools.
 
-*Applies to: Keystone STaaS*
+*Applies to: NetApp Keystone STaaS*
 </div>
 
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+k: "Keystone"
+c: "People: NetApp Console,\nDigital Advisor"
+a: "API"
+q: "Data complete?" {shape: diamond}
+i: "ServiceNow\nor a report"
+e: "Error.\nNot zero usage"
+k -> c
+k -> a -> q
+q -> i: "yes"
+q -> e: "no"
+```
 ## Dashboards
 
 Use **Storage > Keystone** in NetApp Console, or **General > Keystone Subscriptions** in
@@ -50,9 +67,8 @@ Cloud. Your cloud provider bills you separately for compute, storage and network
 AFX subscription can't include unified, block-optimized or object storage. Source:
 [storage services](https://docs.netapp.com/us-en/keystone-staas/concepts/supported-storage-services.html)
 
----
-
 ## See also
 
-- [Keystone — How It Works](../how-it-works/)
-- [Keystone — Design Standards](../design-standards/)
+- [How It Works](how-it-works.md)
+- [Design Standards](design-standards.md)
+- [Scripts](../operations/scripts.md)

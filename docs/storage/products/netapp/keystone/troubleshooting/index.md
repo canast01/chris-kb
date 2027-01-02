@@ -107,13 +107,13 @@ you send.
 ## See also
 
 - [Architecture](../architecture/)
-- [Cli Reference](../cli-reference/)
-- [Design Standards](../design-standards/)
-- [Integration](../integration/)
+- [Cli Reference](../operations/cli-reference.md)
+- [Design Standards](../architecture/design-standards.md)
+- [Integration](../architecture/integrations.md)
 - [Learning Path](../learning-path/)
 - [Lifecycle](../lifecycle/)
 - [Operations](../operations/)
-- [Scripts](../scripts/)
+- [Scripts](../operations/scripts.md)
 - [Security](../security/)
 - [Service Levels](../service-levels/)
 - [Usage Reporting](../usage-reporting/)
