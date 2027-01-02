@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Active Directory serves as the central identity provider for the enterprise. Integrations span VMware infrastructure, Linux systems, network devices, security tooling, and SIEM platforms.">
+        <meta name="description" content="Connect other systems to Active Directory: Entra ID, vCenter, NSX, Linux, network devices, CyberArk and a SIEM, with LDAPS and safe accounts.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory Integration", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Active Directory serves as the central identity provider for the enterprise. Integrations span VMware infrastructure, Linux systems, network devices, security tooling, and SIEM platforms.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory Integration", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Connect other systems to Active Directory: Entra ID, vCenter, NSX, Linux, network devices, CyberArk and a SIEM, with LDAPS and safe accounts.", "dateModified": "2027-01-02", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Active Directory Integration - Chris KB" />
-<meta property="og:description" content="Active Directory serves as the central identity provider for the enterprise. Integrations span VMware infrastructure, Linux systems, network devices, security tooling, and SIEM platforms." />
+<meta property="og:description" content="Connect other systems to Active Directory: Entra ID, vCenter, NSX, Linux, network devices, CyberArk and a SIEM, with LDAPS and safe accounts." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/architecture/integrations.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/active-directory/architecture/integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Active Directory Integration - Chris KB" />
-<meta property="twitter:description" content="Active Directory serves as the central identity provider for the enterprise. Integrations span VMware infrastructure, Linux systems, network devices, security tooling, and SIEM platforms." />
+<meta property="twitter:description" content="Connect other systems to Active Directory: Entra ID, vCenter, NSX, Linux, network devices, CyberArk and a SIEM, with LDAPS and safe accounts." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/architecture/integrations.png" />
 </head>
   
@@ -2438,10 +2438,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#integration-overview" class="md-nav__link">
+  <a href="#which-way-for-which-system" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Integration Overview
+        Which Way for Which System?
       
     </span>
   </a>
@@ -2449,10 +2449,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ad-integration-hub" class="md-nav__link">
+  <a href="#three-rules-for-all" class="md-nav__link">
     <span class="md-ellipsis">
       
-        AD Integration Hub
+        Three Rules for All
       
     </span>
   </a>
@@ -2460,10 +2460,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#service-account-standards" class="md-nav__link">
+  <a href="#test-ldaps-first" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Service Account Standards
+        Test LDAPS First
       
     </span>
   </a>
@@ -2471,10 +2471,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vmware-vcenter-ldap-ad-sso-integration" class="md-nav__link">
+  <a href="#microsoft-entra-id" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VMware vCenter LDAP / AD SSO Integration
+        Microsoft Entra ID
       
     </span>
   </a>
@@ -2482,10 +2482,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#nsx-t-ldap-integration" class="md-nav__link">
+  <a href="#vcenter" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NSX-T LDAP Integration
+        vCenter
       
     </span>
   </a>
@@ -2493,10 +2493,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#linux-sssd-pam-integration" class="md-nav__link">
+  <a href="#nsx" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Linux SSSD / PAM Integration
+        NSX
       
     </span>
   </a>
@@ -2504,10 +2504,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ldaps-certificate-requirements" class="md-nav__link">
+  <a href="#linux" class="md-nav__link">
     <span class="md-ellipsis">
       
-        LDAPS Certificate Requirements
+        Linux
       
     </span>
   </a>
@@ -2515,10 +2515,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#splunk-universal-forwarder-on-domain-controllers" class="md-nav__link">
+  <a href="#siem" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Splunk Universal Forwarder on Domain Controllers
+        SIEM
       
     </span>
   </a>
@@ -8071,186 +8071,174 @@
 
 <h1 id="active-directory-integration">Active Directory Integration<a class="headerlink" href="#active-directory-integration" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Active Directory serves as the central identity provider for the enterprise. Integrations span VMware infrastructure, Linux systems, network devices, security tooling, and SIEM platforms.</p>
-<p><em>Applies to: Active Directory (Windows Server 2019 / 2022)</em></p>
+<p>Connect other systems to Active Directory, safely.</p>
+<p><em>Applies to: Active Directory on Windows Server 2019, 2022 and 2025</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<hr />
-<h2 id="integration-overview">Integration Overview<a class="headerlink" href="#integration-overview" title="Permanent link">&para;</a></h2>
+<p><img alt="Active Directory Integration diagram: Active Directory, Microsoft Entra ID, vCenter, NSX, CyberArk, Linux, sync, LDAPS 636, Kerberos" src="kroki-generated-28f9ae99-d95d-3498-9008-55cb70382576.svg" /></p>
+<h2 id="which-way-for-which-system">Which Way for Which System?<a class="headerlink" href="#which-way-for-which-system" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Integration</th>
-<th>Method</th>
-<th>Notes</th>
+<th>System</th>
+<th>Way</th>
+<th>More</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Azure AD Connect (Entra ID)</td>
-<td>LDAP sync + writeback</td>
-<td>Password hash sync or PTA; staged rollout supported</td>
+<td>Microsoft Entra ID</td>
+<td>Cloud Sync or Connect Sync</td>
+<td><a href="#microsoft-entra-id">below</a></td>
 </tr>
 <tr>
-<td>Linux (SSSD/PAM)</td>
-<td>SSSD <code>ad</code> provider</td>
-<td><code>realm join</code> for domain join; <code>/etc/sssd/sssd.conf</code> for config</td>
+<td>vCenter</td>
+<td>a login service (preferred in 9.x), or AD over LDAPS</td>
+<td><a href="#vcenter">below</a></td>
 </tr>
 <tr>
-<td>Cisco switches / MDS</td>
-<td>RADIUS via NPS (NPS does not support TACACS+)</td>
-<td>NPS Network Policy maps AD groups to privilege levels</td>
+<td>NSX</td>
+<td>AD over LDAPS</td>
+<td><a href="#nsx">below</a></td>
 </tr>
 <tr>
-<td>VMware vCenter</td>
-<td>AD SSO integration</td>
-<td>vCenter joined to AD domain; AD groups mapped to vCenter roles</td>
+<td>Linux</td>
+<td>SSSD and <code>realm join</code></td>
+<td><a href="#linux">below</a></td>
 </tr>
 <tr>
-<td>VxRail / HCI</td>
-<td>AD via vCenter SSO</td>
-<td>Inherits vCenter AD integration; no separate join required</td>
+<td>Switches</td>
+<td>RADIUS with Windows NPS. NPS can't do TACACS+</td>
+<td></td>
 </tr>
 <tr>
-<td>NSX-T</td>
-<td>AD via LDAP</td>
-<td>NSX Manager integrates directly via LDAPS for role assignment</td>
+<td>CyberArk, Venafi and others</td>
+<td>LDAPS, and groups for the rights</td>
+<td><a href="../../../../../security/ldap-integration/">LDAP Integration</a></td>
 </tr>
 <tr>
-<td>SRM</td>
-<td>AD via vCenter SSO</td>
-<td>SRM uses vCenter SSO; no additional AD configuration required</td>
-</tr>
-<tr>
-<td>CyberArk</td>
-<td>LDAP bind from PVWA</td>
-<td>Users authenticate via AD; safe access driven by AD group membership</td>
-</tr>
-<tr>
-<td>Venafi TPP</td>
-<td>LDAP / AD group membership</td>
-<td>AD groups mapped to Venafi RBAC roles</td>
-</tr>
-<tr>
-<td>Splunk (SIEM)</td>
-<td>Windows Event Log forwarding</td>
-<td>UF on DCs ships Security log; audit events 4624/4625/4740 indexed</td>
+<td>SIEM such as Splunk</td>
+<td>an agent on each domain controller</td>
+<td><a href="#siem">below</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="ad-integration-hub">AD Integration Hub<a class="headerlink" href="#ad-integration-hub" title="Permanent link">&para;</a></h2>
-<p><img alt="AD Integration Hub diagram: Active Directory, Microsoft Entra ID, Linux servers, Network devices, vCenter and NSX, CyberArk and Venafi, Splunk" src="kroki-generated-17f3d6a6-8217-35c2-b035-371a6324a1c4.svg" /></p>
-<hr />
-<h2 id="service-account-standards">Service Account Standards<a class="headerlink" href="#service-account-standards" title="Permanent link">&para;</a></h2>
-<p>All service accounts must follow these standards before being integrated with any platform:</p>
+<h2 id="three-rules-for-all">Three Rules for All<a class="headerlink" href="#three-rules-for-all" title="Permanent link">&para;</a></h2>
+<p><strong>1. LDAPS, not plain LDAP.</strong> Plain LDAP on port 389 can send passwords in clear text. And new domains on Windows Server 2025 refuse unsigned LDAP.</p>
+<p><strong>2. The account can only read.</strong> It doesn't need to be an admin. One account per system, with a long password from the password safe. Never <em>Domain Admins</em>.</p>
+<p><strong>3. Two domain controllers.</strong> With only one address, nobody can sign in while it restarts.</p>
+<p><strong>And always keep a local emergency account</strong> on the other system. AD can be down too.</p>
+<h2 id="test-ldaps-first">Test LDAPS First<a class="headerlink" href="#test-ldaps-first" title="Permanent link">&para;</a></h2>
+<p>From the system that wants to connect:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dc01.corp.example.com:636<span class="w"> </span>-CAfile<span class="w"> </span>corp-ca.crt<span class="w"> </span>-verify_return_error<span class="w"> </span>&lt;/dev/null
+</code></pre></div>
+<p><code>Verify return code: 0 (ok)</code> is what you want. If not:</p>
 <ul>
-<li><strong>Naming:</strong> <code>svc-&lt;appname&gt;</code> (e.g., <code>svc-vcenter</code>, <code>svc-cyberark-ldap</code>)</li>
-<li><strong>OU placement:</strong> <code>OU=Service Accounts,OU=Managed,DC=corp,DC=example,DC=com</code></li>
-<li><strong>Password:</strong> Minimum 30 characters; managed by CyberArk or a Fine-Grained Password Policy (PSO)</li>
-<li><strong>Kerberos delegation:</strong> Disabled unless explicitly required; use constrained delegation only</li>
-<li><strong>SPNs:</strong> Set explicitly with <code>setspn</code>; never use <code>setspn -A</code> without checking for conflicts</li>
+<li>The system needs the certificate of your <strong>CA</strong>, not the one of the domain controller. That one changes each year</li>
+<li>The name must be the same as in the certificate. <strong>Don't use an IP address</strong></li>
+<li>Certificate expired? See <a href="../../security/encryption/#ldaps-certificates">LDAPS certificates</a></li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Create a service account with a strong random password</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$pwd</span> <span class="p">=</span> <span class="nb">ConvertTo-SecureString</span> <span class="p">(</span><span class="nb">New-Guid</span><span class="p">).</span><span class="n">Guid</span> <span class="n">-AsPlainText</span> <span class="n">-Force</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">New-ADUser</span> <span class="n">-Name</span> <span class="s2">"svc-vcenter"</span> <span class="p">`</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="n">-SamAccountName</span> <span class="s2">"svc-vcenter"</span> <span class="p">`</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  <span class="n">-UserPrincipalName</span> <span class="s2">"svc-vcenter@corp.example.com"</span> <span class="p">`</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  <span class="n">-Path</span> <span class="s2">"OU=Service Accounts,OU=Managed,DC=corp,DC=example,DC=com"</span> <span class="p">`</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  <span class="n">-AccountPassword</span> <span class="nv">$pwd</span> <span class="p">`</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  <span class="n">-Enabled</span> <span class="nv">$true</span> <span class="p">`</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  <span class="n">-PasswordNeverExpires</span> <span class="nv">$false</span> <span class="p">`</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  <span class="n">-CannotChangePassword</span> <span class="nv">$true</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c"># Check for duplicate SPNs before setting</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">setspn</span> <span class="n">-Q</span> <span class="s2">"ldap/vcenter.corp.example.com"</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">setspn</span> <span class="n">-S</span> <span class="s2">"ldap/vcenter.corp.example.com"</span> <span class="n">svc-vcenter</span>
-</code></pre></div>
-<hr />
-<h2 id="vmware-vcenter-ldap-ad-sso-integration">VMware vCenter LDAP / AD SSO Integration<a class="headerlink" href="#vmware-vcenter-ldap-ad-sso-integration" title="Permanent link">&para;</a></h2>
-<p>vCenter uses the vSphere SSO domain (<code>vsphere.local</code>) as its primary identity source; AD is added as an additional identity source.</p>
-<ol>
-<li>Navigate to <strong>Administration &gt; Single Sign On &gt; Configuration &gt; Identity Sources</strong>.</li>
-<li>Add source type: <strong>Active Directory (Integrated Windows Authentication)</strong> or <strong>LDAP</strong>.</li>
-<li>For LDAPS, import the AD Domain Controller certificate into the vCenter trusted certificate store first.</li>
-<li>Map AD groups to vCenter roles:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Verify LDAP connectivity from vCenter to AD (run on vCenter appliance)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ldapsearch<span class="w"> </span>-H<span class="w"> </span>ldaps://dc01.corp.example.com:636<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>-D<span class="w"> </span><span class="s2">"svc-vcenter@corp.example.com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>-W<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>-b<span class="w"> </span><span class="s2">"DC=corp,DC=example,DC=com"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="s2">"(sAMAccountName=testuser)"</span><span class="w"> </span>cn
-</code></pre></div>
-<hr />
-<h2 id="nsx-t-ldap-integration">NSX-T LDAP Integration<a class="headerlink" href="#nsx-t-ldap-integration" title="Permanent link">&para;</a></h2>
-<p>NSX Manager connects to AD via LDAPS for user authentication and role mapping.</p>
-<ol>
-<li>In NSX Manager, go to <strong>System &gt; User Management &gt; LDAP</strong>.</li>
-<li>Add LDAP server with LDAPS (port 636); provide bind DN as <code>svc-nsx@corp.example.com</code>.</li>
-<li>Test connection before saving.</li>
-<li>Assign AD groups to NSX roles under <strong>Role Assignments</strong>.</li>
-</ol>
-<p>Ensure the NSX service account has <code>Read</code> access to the domain and is placed in the service accounts OU.</p>
-<hr />
-<h2 id="linux-sssd-pam-integration">Linux SSSD / PAM Integration<a class="headerlink" href="#linux-sssd-pam-integration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Install required packages (RHEL/CentOS)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>yum<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>sssd<span class="w"> </span>sssd-ad<span class="w"> </span>realmd<span class="w"> </span>adcli<span class="w"> </span>oddjob<span class="w"> </span>oddjob-mkhomedir
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Join the domain (prompts for AD credentials with domain join rights)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>realm<span class="w"> </span>join<span class="w"> </span>-U<span class="w"> </span>svc-linux-join<span class="w"> </span>corp.example.com
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Verify join</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>realm<span class="w"> </span>list
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Restrict login to a specific AD group</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>realm<span class="w"> </span>permit<span class="w"> </span>-g<span class="w"> </span><span class="s2">"Linux_Admins@corp.example.com"</span>
-</code></pre></div>
-<p>Key <code>/etc/sssd/sssd.conf</code> settings:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">[domain/corp.example.com]</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="na">id_provider</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s">ad</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="na">auth_provider</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s">ad</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="na">access_provider</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s">ad</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="na">ad_domain</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="s">corp.example.com</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="na">ad_server</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="s">dc01.corp.example.com, dc02.corp.example.com</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="na">ad_access_filter</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s">memberOf=CN=Linux_Admins,OU=Groups,DC=corp,DC=example,DC=com</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="na">fallback_homedir</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s">/home/%u</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="na">use_fully_qualified_names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">False</span>
-</code></pre></div>
-<hr />
-<h2 id="ldaps-certificate-requirements">LDAPS Certificate Requirements<a class="headerlink" href="#ldaps-certificate-requirements" title="Permanent link">&para;</a></h2>
-<p>All integrations using LDAPS (port 636) require the following:</p>
+<p><strong>Don't switch off the certificate check</strong> to make it work. Then somebody else can pretend to be your AD, and collect passwords.</p>
+<h2 id="microsoft-entra-id">Microsoft Entra ID<a class="headerlink" href="#microsoft-entra-id" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Before 7 April 2027: update Connect Sync</p>
+<p>Versions older than <strong>2.6.84.0</strong> stop synchronizing on that day. It must also use application-based sign-in. See <a href="../../../../../cloud/azure/identity/entra-id/">Entra ID</a>.</p>
+</div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Cloud Sync</th>
+<th>Connect Sync</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where it runs</td>
+<td>small agents, several at once</td>
+<td>one server, and one in reserve</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>up to 150,000 objects per domain</td>
+<td>larger</td>
+</tr>
+<tr>
+<td>Special sync rules</td>
+<td>only simple ones</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<p>New, and nothing special? Take Cloud Sync. Compare first: <a href="https://learn.microsoft.com/en-us/entra/identity/hybrid/cloud-sync/connect-to-cloud-sync-decision-guide">Microsoft's guide</a>.</p>
+<p><strong>The sync server is Tier 0.</strong> Protect it like a domain controller.</p>
+<h2 id="vcenter">vCenter<a class="headerlink" href="#vcenter" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title"><em>Integrated Windows Authentication</em> is gone in vCenter 9.0</p>
+<p>Older versions of this page still suggested it. Do you use it in 8.0? Change <strong>before</strong> the upgrade, or nobody from AD can sign in. Source: <a href="https://knowledge.broadcom.com/external/article/314324">KB 314324</a>.</p>
+</div>
 <ul>
-<li>The DC certificate must be issued by an internal CA trusted by the connecting system.</li>
-<li>The certificate Subject or SAN must match the DC hostname used in the LDAPS URI.</li>
-<li>Export the issuing CA certificate and import it into the trust store of each platform:</li>
+<li><strong>AD over LDAPS:</strong> steps on <a href="../../../../../virtualization/vmware/products/vcenter/operations/procedures/">vCenter — Procedures</a></li>
+<li><strong>A login service</strong> (Entra ID, Okta, AD FS, PingFederate): with a second factor. Broadcom prefers this in 9.x</li>
+<li>Give rights to <strong>groups</strong>, not to people</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Import CA cert into system trust store (RHEL/CentOS)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>cp<span class="w"> </span>corp-issuing-ca.crt<span class="w"> </span>/etc/pki/ca-trust/source/anchors/
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>update-ca-trust
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Test LDAPS connectivity</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>dc01.corp.example.com:636<span class="w"> </span>-showcerts
+<h2 id="nsx">NSX<a class="headerlink" href="#nsx" title="Permanent link">&para;</a></h2>
+<p><strong>System → User Management → LDAP</strong>. Add the server with LDAPS and port 636, press <em>Check Status</em>, and then give roles to groups. See <a href="../../../../../virtualization/vmware/products/nsx/security/authentication/">NSX — Authentication</a>.</p>
+<h2 id="linux">Linux<a class="headerlink" href="#linux" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Red Hat, Rocky, Alma</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>sssd-ad<span class="w"> </span>realmd<span class="w"> </span>adcli<span class="w"> </span>oddjob-mkhomedir
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># What does the domain look like from here?</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>realm<span class="w"> </span>discover<span class="w"> </span>corp.example.com
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Asks for the password</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>sudo<span class="w"> </span>realm<span class="w"> </span>join<span class="w"> </span>-U<span class="w"> </span>&lt;join-account&gt;<span class="w"> </span>corp.example.com
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Only this group may sign in</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>sudo<span class="w"> </span>realm<span class="w"> </span>permit<span class="w"> </span>-g<span class="w"> </span><span class="s1">'Linux_Admins@corp.example.com'</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>realm<span class="w"> </span>list
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>id<span class="w"> </span><span class="s1">'&lt;username&gt;@corp.example.com'</span>
 </code></pre></div>
-<hr />
-<h2 id="splunk-universal-forwarder-on-domain-controllers">Splunk Universal Forwarder on Domain Controllers<a class="headerlink" href="#splunk-universal-forwarder-on-domain-controllers" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># inputs.conf snippet for Security event log collection</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">[WinEventLog://Security]</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="na">disabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="na">index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">wineventlog</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="na">renderXml</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Recommended event IDs to index for AD monitoring:</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># 4624 - Successful logon</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># 4625 - Failed logon</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># 4740 - Account lockout</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1"># 4720 - User account created</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1"># 4726 - User account deleted</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1"># 4728/4732/4756 - Member added to security group</span>
-</code></pre></div>
-<hr />
+<ul>
+<li><strong>Without <code>realm permit</code></strong>, maybe everybody in the domain can sign in</li>
+<li>Time and DNS must come from the domain. Most join errors come from there</li>
+<li>After a join, keep one <code>root</code> session open until a domain user has signed in</li>
+</ul>
+<h2 id="siem">SIEM<a class="headerlink" href="#siem" title="Permanent link">&para;</a></h2>
+<p>Collect the <em>Security</em> log of <strong>every</strong> domain controller. A sign-in is only logged on the one that answered.</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4625, 4771</td>
+<td>wrong sign-in</td>
+</tr>
+<tr>
+<td>4740</td>
+<td>account locked</td>
+</tr>
+<tr>
+<td>4720, 4726</td>
+<td>account created, deleted</td>
+</tr>
+<tr>
+<td>4728, 4732, 4756</td>
+<td>somebody was added to a group</td>
+</tr>
+<tr>
+<td>1102</td>
+<td><strong>somebody cleared the log</strong></td>
+</tr>
+</tbody>
+</table>
+<p>What to alarm on: <a href="../../security/hardening/#alert-on-these-events">Alert on these events</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../how-it-works/">Active Directory — How It Works</a></li>
 <li><a href="../design-standards/">Active Directory — Design Standards</a></li>
+<li><a href="../ports/">Active Directory — Ports</a></li>
 </ul>
 
 
@@ -8274,7 +8262,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 01:51:19 UTC"><span class="timeago" datetime="2027-01-01T01:51:19+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 01:51:19 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 09:04:49 UTC"><span class="timeago" datetime="2027-01-02T09:04:49+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 09:04:49 UTC">2027-01-02</span>
   </span>
 
     
