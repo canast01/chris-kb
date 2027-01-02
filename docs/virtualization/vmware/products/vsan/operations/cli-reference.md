@@ -178,7 +178,7 @@ esxcli vsan debug object health summary get
 
 ## Networking (vSAN VMkernel)
 
-vSAN requires a dedicated VMkernel adapter tagged for vSAN traffic. All hosts in the cluster communicate via this interface using unicast (since vSAN 6.6). MTU should be 9000 (jumbo frames) end-to-end for best performance.
+vSAN requires a dedicated VMkernel adapter tagged for vSAN traffic. All hosts in the cluster communicate via this interface using unicast (since vSAN 6.6). Every host and switch port needs the same MTU. 9000 is optional.
 
 ### vSAN VMkernel Adapters
 

@@ -5,40 +5,33 @@ tags:
   - vmware
   - vsphere-8
 search:
-  boost: 2
-description: "End-to-end deployment guide for VMware vCenter Server Appliance (VCSA)."
+  boost: 1.5
+description: "Install the vCenter appliance step by step: DNS and time, the two stages of the installer, sign-in, clusters, backup and logs."
 ---
-# vCenter — Deploy
+# vCenter Deployment
 
 <div class="kb-summary">
-End-to-end deployment guide for VMware vCenter Server Appliance (VCSA). Covers pre-deployment DNS/NTP checks, Stage 1 OVA deployment, Stage 2 SSO and network configuration, Active Directory integration, host inventory build, and post-deployment hardening.
+Prepare DNS and time, run the two stages of the installer, then set up access, hosts and backup.
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
-
----
-
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-s0: "Before you begin" {shape: rectangle}
-s1: "Phase 1 — Pre-Deployment Checks" {shape: rectangle}
-s2: "Phase 2 — VCSA Deployment: Stage 1" {shape: rectangle}
-s3: "Phase 3 — VCSA Configuration: Stage 2" {shape: rectangle}
-s4: "Phase 4 — Active Directory Integration" {shape: rectangle}
-s5: "Phase 5 — Inventory Build" {shape: rectangle}
-s6: "Phase 6 — Post-Deployment Hardening and Va..." {shape: rectangle}
-s7: "✓ Verify" {shape: oval}
-
-s0 -> s1
-s1 -> s2
-s2 -> s3
-s3 -> s4
-s4 -> s5
-s5 -> s6
-s6 -> s7
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+p: "1. DNS, time, size"
+a: "2. Stage 1:\nmakes the machine"
+b: "3. Stage 2:\nsets it up"
+c: "4. Backup"
+e: "5. Sign-in and access"
+h: "6. Clusters and hosts"
+p -> a -> b -> c -> e -> h
 ```
+
+**With VCF 9,** the VCF installer makes vCenter for you. Use this page for a single vCenter.
 
 ## Before you begin
 
@@ -47,424 +40,107 @@ s6 -> s7
     [:fontawesome-brands-youtube: How to Install VMware vCenter Server | Full Tutorial](https://www.youtube.com/watch?v=jrJnPkotRYI){ .md-button }
 <!-- /video-link -->
 
+- **Access:** the root password of an ESXi host, and a computer with Windows, Linux or macOS
+- **The host:** not in maintenance mode, not in lockdown mode, and **not in a cluster with fully automatic DRS.** Otherwise the new machine may move during the installation
+- **Ready:** a name, a fixed address, and two long passwords (root, and the SSO administrator)
+- **Nothing to go back to:** if it fails, delete the new machine and start again
 
-- **Access:** vCenter Administrator role and SSH access to VCSA/ESXi hosts
-- **Environment:** DNS, NTP, and network connectivity verified before starting
-- **Change management:** change request approved; maintenance window scheduled
-- **Rollback:** snapshot or backup taken immediately before deployment begins
-- **Time estimate:** 30–90 minutes — do not start if less than 2 hours are available
+!!! warning "Three things are hard or impossible to change later"
+    The **name** of vCenter, the **SSO domain,** and the **size** downwards. Decide them first.
 
----
+## 1. DNS, Time and Size
 
-## Phase 1 — Pre-Deployment Checks
-
-**Exit criterion:** DNS, NTP, datastore space, and credentials verified. No blockers outstanding.
-
-### DNS Validation
+**DNS in both directions.** Without the reverse entry, the installation fails.
 
 ```bash
-# Forward lookup — VCSA FQDN must resolve before deployment
-nslookup vcenter.example.local
-# Expected: returns planned VCSA IP
-
-# Reverse lookup — PTR record required for SSO certificate issuance
-nslookup <planned-VCSA-IP>
-# Expected: returns vcenter.example.local
-
-# Verify from target ESXi host
-ssh root@esxi-01.example.local
-nslookup vcenter.example.local
-# Must resolve from every ESXi host that will be managed
+nslookup vcenter.example.com
+nslookup 10.0.10.20
 ```
 
-### NTP Validation
+**Time:** the host and vCenter must use the same time servers. A wrong clock also makes it fail.
 
-```bash
-# Verify NTP on the target ESXi host
-esxcli system ntp get
-esxcli system ntp stats get
-# Both NTP sources should show synchronized
-```
+**Size:**
 
-### Datastore Space Check
-
-| VCSA Size | Max Hosts | Max VMs | Disk, version 8 | Disk, version 9 |
+| Size | Hosts | Machines | Disk, version 8 | Disk, version 9 |
 |---|---|---|---|---|
-| Tiny (lab) | 10 | 100 | 579 GB | 619 GB |
+| Tiny | 10 | 100 | 579 GB | 619 GB |
 | Small | 100 | 1,000 | 694 GB | 734 GB |
 | Medium | 400 | 4,000 | 908 GB | 933 GB |
 | Large | 1,000 | 10,000 | 1,358 GB | 1,383 GB |
 | X-Large | 2,000 | 35,000 | 2,283 GB | 2,308 GB |
 
-### AD Service Account
+Think of the next three years. You can go up later, but not down.
 
-Confirm the AD bind account is available before Stage 2:
-- CN: `svc-vcenter` (example)
-- Permissions: read access to Users and Groups OUs (no write needed)
-- Password: meets complexity requirements (8+ chars, upper, lower, digit, special)
+**SSO domain:** `vsphere.local` is fine. Use small letters, and **not** the name of your Active Directory domain.
 
----
+Source: [Broadcom, before you start](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-installation-and-setup/deploying-the-vcenter-server-appliance/prerequisites-for-deploying-the-vcsa.html), [DNS](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-installation-and-setup/deploying-the-vcenter-server-appliance/vcenter-server-appliance-requirements/dns-requirements-for-vcsa.html).
 
-## Phase 2 — VCSA Deployment: Stage 1
+## 2. Stage 1: Make the Machine
 
-**Exit criterion:** VCSA VM powered on, OS booted, and Stage 2 web wizard accessible at `https://<VCSA-IP>:5480`.
+1. Open the ISO file, and start the installer in the folder `vcsa-ui-installer`.
+2. **Install**, then accept the license.
+3. Enter the ESXi host, `root` and its password. Compare the thumbprint.
+4. Enter the name of the machine and a new root password.
+5. Choose the size and the datastore. *Thin disk mode* saves space, but then watch the datastore.
+6. **Network:** static address, and the **full name** in *FQDN*. Check both twice.
+7. *Finish*, and wait. Don't close the window.
 
-### Mount ISO and Run Installer
+**Did you close it?** Open `https://<vcenter>:5480`, and go on with stage 2.
 
-```bash
-# On a Windows/Linux/macOS jump host:
-# Mount the VCSA ISO
+## 3. Stage 2: Set It Up
 
-# Launch the UI installer:
-# Windows: <ISO>\vcsa-ui-installer\win32\installer.exe
-# Linux:   <ISO>/vcsa-ui-installer/lin64/installer
-# macOS:   <ISO>/vcsa-ui-installer/mac/installer.app
-```
+1. **Time:** *Synchronize with NTP servers*, and enter yours.
+2. **SSH:** leave it off. You can turn it on when you need it.
+3. **SSO:** *Create a new domain*, and enter the password for `administrator@vsphere.local`.
+4. *Finish*. **You can't stop it now.**
 
-### Stage 1 Deployment Steps
+Then open `https://<vcenter>/ui`, and sign in as `administrator@vsphere.local`. Save both passwords in the password safe.
 
-```text
-Select: Deploy vCenter Server
+**It failed?** Look at DNS and time first. Then delete the machine, and start again with stage 1.
 
-  Step 1: Select deployment type
-    → vCenter Server with Embedded PSC (standard for new deployments)
+Source: [Broadcom, stage 2](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-installation-and-setup/deploying-the-vcenter-server-appliance/gui-deployment-of-the-vcsa-and-psc-appliance/deploy-the-vcsa-embedded-architecture/stage-2-set-up-the-vcsa-with-an-embedded-psc.html).
 
-  Step 2: Appliance deployment target
-    ESXi host/cluster: esxi-01.example.local
-    HTTPS port: 443
-    Username: root  /  Password: <ESXi root password>
-    Accept host thumbprint: Yes
+## 4. Backup, Before Anything Else
 
-  Step 3: VM configuration
-    VM name: vcenter-prod
-    Set root password: <strong password>
+Open `https://<vcenter>:5480` as root:
 
-  Step 4: Deployment size
-    Select size: Medium (for 400 hosts / 4,000 VMs)
-    Storage size: Default (expand later if needed)
+1. **Backup → Configure:** every day, to another system, with encryption. Then run the first one now: [runbook](../../../operations/runbooks/vcenter-backup.md).
+2. **Syslog → Configure:** send the logs to your log server.
+3. **Administration → Password:** check when the root password ends, and who gets the warning.
 
-  Step 5: Select datastore
-    Datastore: <management datastore>
-    Enable thin disk mode: Yes (recommended for lab/dev; No for production)
+## 5. Sign-In and Access
 
-  Step 6: Network settings
-    Network: VM Network (management portgroup)
-    IP version: IPv4
-    IP assignment: Static
-    IP address: <planned VCSA IP>
-    Subnet mask: 255.255.255.0
-    Default gateway: <gateway>
-    DNS servers: <DNS1>, <DNS2>
-    Common gateway: <gateway>
-    FQDN: vcenter.example.local
-    HTTP port: 80
-    HTTPS port: 443
+1. Add [Active Directory with LDAPS](../operations/procedures.md#sign-in-with-active-directory).
+2. [Give your admin group access](../operations/procedures.md#give-a-group-access), and test it.
+3. Keep `administrator@vsphere.local` for emergencies. **Don't remove its rights.**
+4. Add the license: vSphere Client → **Administration → Licensing**. The trial ends after 60 days.
 
-  Step 7: Review and finish → Stage 1 deploys (~15 minutes)
-```
+Use a certificate of your own company? See [Certificates](../security/encryption.md).
 
-### Verify Stage 1 Complete
+## 6. Clusters and Hosts
 
-```bash
-CA=/path/to/vcsa-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# Wait for VCSA VM to appear in target ESXi host inventory
-# Power state should be: Powered On
-
-# Test VAMI reachability (Stage 2 wizard)
-curl -s --cacert "$CA" https://<VCSA-IP>:5480 | grep -i "getting started"
-# Or open https://<VCSA-IP>:5480 in a browser
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
----
-
-## Phase 3 — VCSA Configuration: Stage 2
-
-**Exit criterion:** vCenter services started; vSphere Client accessible at `https://<VCSA-FQDN>/ui`.
-
-### Stage 2 Configuration Wizard
-
-```text
-Open browser: https://vcenter.example.local:5480
-  Login: root / <password from Stage 1>
-  Click: Set Up
-
-  Step 1: Appliance configuration
-    NTP server 1: ntp1.example.local
-    NTP server 2: ntp2.example.local
-    Enable SSH: Yes (disable after deployment; needed for initial setup)
-
-  Step 2: SSO configuration
-    SSO domain name: vsphere.local  (or use custom domain; cannot be changed post-deploy)
-    SSO site name: Default-First-Site
-    SSO password: <strong password — 8+ chars, upper, lower, digit, special>
-
-  Step 3: CEIP participation
-    → Deselect (or as per org policy)
-
-  Step 4: Review and complete
-    → Finish — Stage 2 takes ~10 minutes; services start automatically
-```
-
-### Verify vCenter Services
-
-```bash
-CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# SSH to VCSA (as root)
-ssh root@vcenter.example.local
-
-# Verify all core services running
-service-control --status --all | grep -E "STOPPED|FAILED"
-# Expected: no output (all services running)
-
-# Confirm vpxd is healthy
-service-control --status vmware-vpxd
-# Expected: Running
-
-# Check disk usage
-df -h
-# No partition should be > 80%
-
-# Verify vSphere Client reachable
-curl -s --cacert "$CA" https://vcenter.example.local/ui | grep -i "vsphere"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
----
-
-## Phase 4 — Active Directory Integration
-
-**Exit criterion:** AD identity source added; AD groups mapped to vCenter roles; AD user login verified.
-
-### Add AD Identity Source
-
-```text
-vSphere Client → Administration → Single Sign On → Configuration → Identity Sources
-  → Add
-
-  Type: Active Directory over LDAP
-  Name: example.local
-  Base DN for users: CN=Users,DC=example,DC=local
-  Base DN for groups: CN=Users,DC=example,DC=local
-  Domain name: example.local
-  Domain alias: EXAMPLE
-  Primary URL: ldap://ad1.example.local:389  (or ldaps://ad1.example.local:636)
-  Username: EXAMPLE\svc-vcenter  (bind account)
-  Password: <svc-vcenter password>
-  → Add
-```
-
-### Assign AD Groups to vCenter Roles
-
-```text
-vSphere Client → Administration → Access Control → Global Permissions
-  → Add
-
-  Permission 1 (vSphere admins):
-    User/Group: EXAMPLE\vSphere-Admins
-    Role: Administrator
-    Propagate to children: Yes
-
-  Permission 2 (read-only):
-    User/Group: EXAMPLE\vSphere-ReadOnly
-    Role: Read-Only
-    Propagate to children: Yes
-```
-
-### Verify AD Authentication
-
-```bash
-# Test AD login by opening vSphere Client in an incognito window:
-# https://vcenter.example.local/ui
-# Login: EXAMPLE\<your-AD-account>@example.local / <AD password>
-# Should land in vSphere Client successfully
-
-# Remove default Administrator@vsphere.local global permissions
-# after confirming AD admin group has access
-```
-
----
-
-## Phase 5 — Inventory Build
-
-**Exit criterion:** Datacenter, cluster, and dvSwitch created; all ESXi hosts added and connected; licences assigned.
-
-### Create Datacenter and Cluster
-
-```text
-vSphere Client → right-click vCenter root → New Datacenter
-  Name: DC-London (or per site naming)
-
-Right-click Datacenter → New Cluster
-  Name: Cluster-01
-  DRS: Enable (Fully Automated)
-  vSphere HA: Enable
-  vSAN: Do not enable here (enable via vSAN workflow)
-```
-
-### Add ESXi Hosts
-
-```text
-Right-click Cluster-01 → Add Hosts
-  For each host:
-    Hostname/IP: esxi-01.example.local
-    Username: root
-    Password: <ESXi root password>
-    Accept thumbprint: Yes
-  → Add all hosts in one operation
-```
-
-### Create Distributed Switch
-
-```bash
-# vSphere Client → Datacenter → Actions → Distributed Switch → New Distributed Switch
-# Name: vDS-Prod
-# Version: match ESXi version
-# Uplinks: 2
-# Default port group: uncheck (create named groups)
-```
-
-### Add Hosts to dvSwitch and Create Port Groups
-
-```text
-dvSwitch → Actions → Add and Manage Hosts
-  → Add hosts → assign vmnic uplinks
-
-Create port groups:
-  PG-Management:  VLAN 10
-  PG-vMotion:     VLAN 20
-  PG-vSAN:        VLAN 30 (if vSAN in scope)
-  PG-VM-Prod:     VLAN 100
-```
-
-### Assign Licences
-
-```text
-vSphere Client → Administration → Licensing → Licenses
-  → Add licence keys (vSphere, vSAN, NSX as applicable)
-
-  Assign vSphere licence to cluster
-  Assign vSphere licence to each host
-```
-
----
-
-## Phase 6 — Post-Deployment Hardening and Validation
-
-**Exit criterion:** Backup scheduled, certificates valid, Skyline Health green, alarms configured, syslog forwarding active.
-
-### Configure File-Based Backup
-
-```text
-VAMI: https://vcenter.example.local:5480
-  → Backup → Configure
-    Protocol: SFTP (or FTP / FTPS / HTTP / HTTPS / NFS / SMB — KB 322371; SCP was 6.5/6.7 only)
-    Server: backup.example.local
-    Port: 22
-    Directory: /vcenter-backups
-    Username: vcenter-backup
-    Password: <password>
-    Schedule: Daily at 02:00
-    Retain: 7 backups
-    → Save
-```
-
-### Replace MACHINE_SSL_CERT (If Required)
-
-```bash
-# SSH to VCSA as root
-ssh root@vcenter.example.local
-
-# Check current certificate expiry and issuer
-/usr/lib/vmware-vmafd/bin/vecs-cli entry list --store MACHINE_SSL_CERT --text \
-  | grep -E "Alias|Issuer|Not After"
-
-# If CA-signed cert required, use vSphere Certificate Manager (KB 318946):
-/usr/lib/vmware-vmca/bin/certificate-manager
-# Option 1: Replace the Machine SSL certificate with a Custom CA Certificate
-# Follow prompts; provide signed cert, private key, and CA chain
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vecs-cli: command not found` | Run it as root with the full path `/usr/lib/vmware-vmafd/bin/vecs-cli`; check the authentication framework service with `service-control --status vmafdd` (KB 344633). |
-    | `certificate-manager: command not found` | Use the full path `/usr/lib/vmware-vmca/bin/certificate-manager` as root (KB 318946). |
-
-### Configure Alarm Definitions
-
-```text
-vSphere Client → [cluster] → Configure → Alarm Definitions
-  Add alarms:
-    - Host connection failure  → email + trigger HA
-    - Datastore usage > 80%   → email
-    - vSAN health degraded     → email (if vSAN deployed)
-    - VCSA certificate expiry  → email at 60-day mark
-```
-
-### Verify Skyline Health
-
-```bash
-# SSH to VCSA
-ssh root@vcenter.example.local
-
-# Run health check
-/usr/lib/vmware-vmafd/bin/vmafd-cli get-ls-location --server-name localhost
-service-control --status --all
-# These are normally stopped if you don't use them: vmcam, vmware-imagebuilder, vmware-netdumper, vmware-rbd-watchdog, vmware-vcha
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `service-control: command not found` | Run it from the VCSA Bash shell as root (SSH, then `shell`) — see KB 344633. |
-    | `"CN=localhost,CN=Services,CN=Configuration,DC=vsphere,DC=local" not found` | Verify VCSA is fully initialized and the VMware Authentication Framework (`vmafdd`) is running with `service-control --status vmafdd`. |
-
-### Configure Syslog Forwarding
-
-```text
-vSphere Client → [vCenter] → Configure → Advanced Settings
-  config.log.outputToSyslog: true
-  config.log.syslog.address: udp://syslog.example.local:514
-```
-
-### Post-Deployment Checklist
-
-| Item | Check |
-|---|---|
-| DNS | VCSA FQDN resolves forward and reverse |
-| NTP | VCSA time drift < 500 ms from ESXi hosts |
-| SSO domain | vsphere.local (or custom) configured and login working |
-| AD identity source | AD groups log in via vSphere Client |
-| ESXi hosts | All hosts Connected in cluster |
-| Distributed switch | All hosts migrated to dvSwitch |
-| Licences | No licence warnings in vCenter |
-| File-based backup | Backup job created and first backup completed |
-| MACHINE_SSL_CERT | Valid CA-signed or VMCA cert; not expiring within 30 days |
-| Skyline Health | All categories green |
-| Alarms | Host disconnect, datastore full, cert expiry alarms active |
-| Syslog | vCenter events forwarding to syslog server |
-| SSH | SSH disabled on VCSA after setup complete |
-
----
-
-## See also
-
-- [vCenter — How It Works](../architecture/how-it-works.md)
-- [vCenter — Health Checks](../operations/health-checks.md)
-- [vCenter Troubleshooting — Common Issues](../troubleshooting/common-issues.md)
+1. Right-click vCenter → **New Datacenter**.
+2. [Make a cluster](../operations/clusters-and-network.md#make-a-cluster), with HA and DRS.
+3. [Add the hosts](../../../topics/scenarios/add-esxi-host-to-cluster.md).
+4. [Make a distributed switch](../operations/clusters-and-network.md#make-a-distributed-switch).
+5. Set up the [mail server and alarms](../operations/procedures.md#make-an-alarm).
 
 ## Verify
 
-- **vSphere Client:** log in at `https://<vcenter-fqdn>/ui` — inventory loads and all hosts show Connected
-- **Alarms:** Home → Alarms — no critical alarms present after deployment
-- **Services:** `service-control --status --all` — all services show RUNNING
-- **Backup:** VAMI → Backup — schedule active, first backup completes successfully
+```bash
+# On the appliance. Some services are stopped on purpose, such as vmcam and vmware-vcha
+service-control --status --all
+```
+
+- [ ] The vSphere Client opens, and all hosts are connected
+- [ ] The first backup is complete, and you know its password
+- [ ] A person from the admin group can sign in, and others can't
+- [ ] The time is the same as on the hosts
+- [ ] A test alarm arrives by email
+- [ ] SSH is off, and the license is entered
+
+## See also
+
+- [vCenter — Design Standards](../architecture/design-standards.md)
+- [vCenter — Procedures](../operations/procedures.md)
+- [vCenter — Common Issues](../troubleshooting/common-issues.md)

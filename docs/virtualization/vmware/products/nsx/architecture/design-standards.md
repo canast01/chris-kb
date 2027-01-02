@@ -22,13 +22,11 @@ Rules for NSX: topology, transport zones, Tier-0 and Tier-1 gateways, Edge clust
 Format: tz-<type>-<scope>
 Example: tz-overlay-compute
          tz-vlan-edge
-         tz-overlay-edge
 ```
 
 | Transport Zone | Type | Purpose |
 |---|---|---|
-| tz-overlay-compute | OVERLAY | All ESXi compute hosts — VM workload segments |
-| tz-overlay-edge | OVERLAY | Edge nodes — carries T0/T1 overlay traffic |
+| tz-overlay-compute | OVERLAY | All ESXi hosts **and all Edge nodes**. With different zones, VMs can't reach the Edge nodes |
 | tz-vlan-edge | VLAN | Edge uplinks to physical routers |
 
 ### Tier-0 Gateways
@@ -93,11 +91,11 @@ Example: Allow-Web-to-App-HTTPS
 
 1. **Dedicated TEP VLAN**: All ESXi hosts and Edge nodes must use a dedicated VLAN for TEP traffic. Never share the TEP VLAN with management or VM traffic.
 
-2. **MTU**: TEP VLAN must carry MTU 9000 (jumbo frames) end-to-end. Verify from host to physical switch upstream. Minimum viable MTU is 1600 for Geneve overhead, but 9000 is required for vSAN on the same hosts.
+2. **MTU**: at least 1600 on every switch port of the tunnel network. Broadcom recommends 1700 or more, and 9000 for the best speed if the whole network has it ([MTU guidance](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/advanced-network-management/administration-guide/transport-zones-and-transport-nodes/mtu-guidance.html)).
 
 3. **BFD**: Enable BFD on T0 uplinks to detect physical path failures within seconds. BFD minimum timers: 500ms interval, 3 multiplier.
 
-4. **Route advertisement**: T1 gateways advertise `TIER1_CONNECTED` and `TIER1_STATIC` routes upward to T0. T0 redistributes these into BGP as type-2 EVPN or connected routes depending on underlay design.
+4. **Route advertisement**: T1 gateways advertise `TIER1_CONNECTED` and `TIER1_STATIC` routes upward to T0. The T0 sends them on with BGP only if you turn on route redistribution.
 
 5. **IP pools**: Use separate IP pools for ESXi host TEPs and Edge TEPs. Edge TEPs may need to be in a different subnet if on separate physical switches.
 
@@ -153,8 +151,7 @@ Edge VMs must be on hosts that are **not** in the compute cluster — deploy on 
 
 | Zone | Hosts Included | Segments Hosted |
 |---|---|---|
-| tz-overlay-compute | All vSphere cluster hosts | All VM workload segments |
-| tz-overlay-edge | Edge nodes + compute hosts (same overlay) | Same as above |
+| tz-overlay-compute | All vSphere cluster hosts, and all Edge nodes | All VM workload segments |
 | tz-vlan-edge | Edge nodes only | Uplink portgroups (physical router-facing) |
 
 ### IP Pool Assignments

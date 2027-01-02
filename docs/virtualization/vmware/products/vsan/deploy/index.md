@@ -1,44 +1,37 @@
 ---
 tags:
   - deployment
-  - vmware
   - vsan
+  - vmware
   - vsphere-8
 search:
-  boost: 2
-description: "End-to-end deployment guide from bare metal to a validated vSAN cluster."
+  boost: 1.5
+description: "Build a vSAN cluster step by step: hardware check, hosts, network, turning on vSAN, storage policies, and a real failure test."
 ---
-# vSAN — Deploy
+# vSAN Deployment
 
 <div class="kb-summary">
-End-to-end deployment guide from bare metal to a validated vSAN cluster. Phases 1–3 cover the physical and hypervisor foundation; Phases 4–7 cover vSAN-specific enablement, policy configuration, and end-to-end validation.
+Check the hardware, prepare hosts and network, turn on vSAN, then test what happens when a host fails.
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
-
----
-
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-plan: "Plan" {shape: oval}
-phase_1_physical_layer: "Phase 1 — Physical Layer" {shape: rectangle}
-phase_2_esxi_installation_and_firstb: "Phase 2 — ESXi Installation and First-Boot Config" {shape: rectangle}
-phase_3_vcenter_deployment_and_initi: "Phase 3 — vCenter Deployment and Initial Configuration" {shape: rectangle}
-phase_4_dvswitch_and_vsan_network_se: "Phase 4 — dvSwitch and vSAN Network Setup" {shape: rectangle}
-phase_5_vsan_cluster_enablement: "Phase 5 — vSAN Cluster Enablement" {shape: rectangle}
-phase_6_aria_suite_lifecycle_and_mon: "Phase 6 — Aria Suite Lifecycle and Monitoring\n(Optional)" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> phase_1_physical_layer
-phase_1_physical_layer -> phase_2_esxi_installation_and_firstb
-phase_2_esxi_installation_and_firstb -> phase_3_vcenter_deployment_and_initi
-phase_3_vcenter_deployment_and_initi -> phase_4_dvswitch_and_vsan_network_se
-phase_4_dvswitch_and_vsan_network_se -> phase_5_vsan_cluster_enablement
-phase_5_vsan_cluster_enablement -> phase_6_aria_suite_lifecycle_and_mon
-phase_6_aria_suite_lifecycle_and_mon -> validate
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+h: "1. Check hardware,\nESA or OSA"
+e: "2. Hosts and vCenter"
+n: "3. vSAN network"
+v: "4. Turn on vSAN"
+p: "5. Policy and services"
+t: "6. Test a failure,\nthen use it"
+h -> e -> n -> v -> p -> t
 ```
+
+**With VCF,** the installer does most of this. **With VxRail,** use its own wizard.
 
 ## Before you begin
 
@@ -47,497 +40,110 @@ phase_6_aria_suite_lifecycle_and_mon -> validate
     [:fontawesome-brands-youtube: How to Build a VMware vSAN Express Storage Architecture Cluster — Step by Step](https://www.youtube.com/watch?v=RDauebK14Nw){ .md-button }
 <!-- /video-link -->
 
+- **Access:** *Administrator* in vCenter, and the root password of the hosts
+- **Hosts:** at least three. **Four are better,** because vSAN can then repair itself after a failure
+- **Two hosts, or two sites?** You also need a [witness](../operations/stretched-and-two-node.md)
+- **Ready:** addresses and a VLAN for vSAN, and a license
 
-- **Access:** vCenter Administrator role and SSH access to VCSA/ESXi hosts
-- **Environment:** DNS, NTP, and network connectivity verified before starting
-- **Change management:** change request approved; maintenance window scheduled
-- **Rollback:** snapshot or backup taken immediately before deployment begins
-- **Time estimate:** 30–90 minutes — do not start if less than 2 hours are available
+!!! danger "vSAN erases the disks that you claim"
+    Compare the serial numbers first. You can't undo it.
 
----
+## 1. Check the Hardware
 
-!!! warning "Disk claim is destructive"
-    Claiming disks for vSAN **erases all existing data** on those disks. Confirm disk selection before proceeding — this action cannot be undone.
+**Choose the type first.** You can't change a cluster from OSA to ESA later. You [build a new one](../operations/install-upgrade.md#move-from-osa-to-esa).
 
-## Phase 1 — Physical Layer
-
-**Exit criterion:** All hosts powered on, reachable via OOB management, cabling verified, and HCL compliance confirmed.
-
-### BIOS / UEFI Settings
-
-Configure on every host before ESXi installation:
-
-| Setting | Required Value | Reason |
+| | ESA | OSA |
 |---|---|---|
-| Boot mode | UEFI (preferred) or Legacy BIOS | UEFI required for Secure Boot and TPM 2.0 |
-| Hyperthreading | Enabled | Required for ESXi CPU scheduling |
-| Virtualisation extensions | Intel VT-x / AMD-V: Enabled | Required for VM execution |
-| Power management | Maximum Performance (disable C-states) | Avoids latency spikes from CPU power state transitions |
-| NUMA nodes | Match physical topology | Do not interleave NUMA nodes across CPU sockets |
-| Turbo boost | Enabled | Improves burst throughput |
-| SR-IOV | Enabled if using SR-IOV NICs | Required for direct-pass NIC features |
+| Disks | Only NVMe, certified for ESA | Cache disk + capacity disks |
+| Network | 25 Gbps or more. 10 is the minimum | 10 Gbps for all-flash |
+| Choose it for | New servers | Older servers |
 
-### Network Cabling
+- [ ] Server, **controller, each disk model and its firmware** are in the [vSAN compatibility guide](https://compatibilityguide.broadcom.com/)
+- [ ] All hosts are the same
+- [ ] ESXi has its **own** start disk. Not a vSAN disk, a USB stick or an SD card
+- [ ] Every host has two network cards for vSAN, on two switches
 
-- Connect all hosts to ToR switches with the correct port profile (trunk/access, VLAN tags).
-- Verify 25 GbE (minimum) for vSAN traffic. 10 GbE is supported but not recommended for new deployments.
-- Confirm jumbo frames (MTU 9000) are configured on every switch port, trunk, and uplink the vSAN traffic traverses.
-- Connect OOB management (iDRAC/iLO) to a separate management switch or VLAN.
+A part that isn't in the guide is the most common reason for trouble later. Replace it now.
 
-### OOB Management Configuration (iDRAC / iLO)
+Source: [Broadcom, network requirements](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/requirements-for-creating-a-virtual-san-cluster/network-requirements.html).
 
-Configure on each host:
-1. Assign a static IP to iDRAC or iLO.
-2. Create a dedicated admin user (do not use the default `root`/`admin` credentials).
-3. Enable remote console (HTML5 or Java) — needed for ESXi installation.
-4. Set hostname in iDRAC/iLO to match the planned ESXi hostname.
+## 2. Hosts and vCenter
 
-### HCL Verification
+1. [Install ESXi](../../esxi/deploy/index.md) on each host.
+2. [Install vCenter](../../vcenter/deploy/index.md), if you don't have one. **No other storage yet?** The installer of vCenter can make a small vSAN datastore on the first host.
+3. Make a cluster with DRS. **Leave HA off for now.**
+4. Add the hosts, and check that all have the same [time servers](../../esxi/operations/host-settings.md#set-the-time). vSAN warns if a host is more than 60 seconds away from vCenter ([KB 326424](https://knowledge.broadcom.com/external/article/326424)).
 
-Before installation, verify every component against the [VMware Compatibility Guide](https://www.vmware.com/resources/compatibility/search.php):
+**Quickstart** (cluster → Configure → Quickstart) can do steps 2 to 4 of this page for you. Then always use Quickstart for new hosts too. It stops working if you change its network by hand.
 
-- Server model and BIOS version
-- NIC model and firmware
-- HBA model and firmware (if used)
-- Cache SSD model and firmware (must be exact match)
-- Capacity disk model and firmware (must be exact match)
+## 3. The vSAN Network
 
-**HCL failures at this stage are cheaper to fix than after cluster deployment.**
-
----
-
-## Phase 2 — ESXi Installation and First-Boot Config
-
-**Exit criterion:** All hosts running ESXi with correct IP, hostname, NTP, DNS, and SSH accessible.
-
-### Install ESXi
-
-Install ESXi from bootable ISO (USB, iDRAC virtual media, or PXE):
-
-1. Boot from ESXi ISO.
-2. Accept EULA, select install disk (use a dedicated boot device — not a vSAN disk).
-3. Set root password.
-4. Complete installation and reboot.
-
-Recommended boot device: dedicated M.2 SSD, SD card (with a 2-card redundant BOSS card), or USB (not recommended for production).
-
-### First-Boot Configuration (DCUI)
-
-Immediately after first boot, via the Direct Console User Interface (F2 → System Customization):
-
-```text
-Configure Management Network:
-  → Network Adapters: select the correct management NIC (vmnic0 or vmnic1)
-  → IP Configuration: set static IP, subnet, gateway
-  → DNS Configuration: set DNS servers and hostname (FQDN)
-  → Custom DNS Suffixes: add your domain
-
-Test Management Network → confirm all tests pass
-Restart Management Network → apply changes
-```
-
-### ESXi Shell and SSH Configuration
+1. [Make a distributed switch](../../vcenter/operations/clusters-and-network.md#make-a-distributed-switch), and a port group with the VLAN for vSAN.
+2. On **each** host, [add a VMkernel adapter](../../esxi/operations/network.md#add-a-vmkernel-adapter) with the service **vSAN**.
+3. Do other things use the same cards? Turn on **Network I/O Control** on the switch, and give vSAN *High* shares.
+4. Test from each host to every other one:
 
 ```bash
-# Enable SSH from DCUI: Troubleshooting Options → Enable SSH
-# Or via vSphere Client after adding to vCenter
-
-# Test SSH access
-ssh root@esxi-01.example.com
-
-# Set NTP (from ESXi shell)
-esxcli system ntp set -s ntp1.example.com -s ntp2.example.com
-esxcli system ntp set -e yes
-
-# Verify NTP
-esxcli system ntp get
-esxcli system ntp stats get
-
-# Confirm hostname
-esxcli system hostname get
+vmkping -I vmk2 <vsan-address-of-other-host>
+# Only with MTU 9000
+vmkping -I vmk2 -d -s 8972 <vsan-address-of-other-host>
 ```
 
-### Verify Connectivity
+**MTU 9000 is optional.** It helps a little, but only if **every** switch port on the way has it. If you aren't sure, use 1500.
 
-From a management workstation:
-```bash
-ping esxi-01.example.com
-nslookup esxi-01.example.com    # Forward DNS
-nslookup <esxi-management-ip>   # Reverse DNS
-ssh root@esxi-01.example.com
-```
+## 4. Turn On vSAN
 
-Repeat for every host. All must have working forward and reverse DNS before vCenter deployment.
-
----
-
-## Phase 3 — vCenter Deployment and Initial Configuration
-
-**Exit criterion:** vCenter running, all ESXi hosts added to a cluster object, and basic vCenter services configured.
-
-### Deploy the VCSA
-
-1. Mount the VCSA ISO on a workstation.
-2. Run the installer: `vcsa-ui-installer/<platform>/installer`.
-3. **Stage 1 — Deploy:** select deployment target (an ESXi host), provide VCSA IP and sizing, set SSO password.
-4. **Stage 2 — Setup:** configure NTP, SSH, SSO domain (default: `vsphere.local`), enable CEIP (optional).
-5. Wait for deployment to complete (~30 minutes).
-
-### Post-Deployment vCenter Configuration
-
-**From vSphere Client (browser to VCSA IP):**
-
-1. Create a **Datacenter** object.
-2. Create a **Cluster** object inside the Datacenter. Do NOT enable vSAN, DRS, or HA at this stage.
-3. Add all ESXi hosts to the cluster: right-click cluster → Add Hosts.
-4. Accept host thumbprints, enter root credentials for each host.
-
-### License Assignment
-
-```text
-vSphere Client → Administration → Licenses → Add License Key
-→ assign vSphere + vSAN licenses to cluster and hosts
-```
-
-### Configure vCenter NTP
-
-vCenter and all ESXi hosts must be synchronised to the same NTP source. vSAN raises a health alarm when a host and vCenter differ by more than 60 seconds ([KB 326424](https://knowledge.broadcom.com/external/article/326424)).
+1. **HA must be off:** cluster → Configure → vSphere Availability ([KB 327002](https://knowledge.broadcom.com/external/article/327002)).
+2. Cluster → **Configure → vSAN → Services**. Choose the type: *Single site*, *Two node* or *Stretched*.
+3. Choose **vSAN ESA**, if your hosts can do it.
+4. **Encryption:** if you need it, turn it on now. With data in the cluster, it takes much longer. It needs a [key provider](../security/encryption.md).
+5. **Claim the disks.** Look at each one. With OSA, the fast disk is for the cache.
+6. *Finish*, and wait.
+7. Turn **HA** back on.
 
 ```bash
-# Verify vCenter NTP from VCSA shell (SSH as root)
-ntpq -pn
-# One line must start with *. The servers must be the same as on the ESXi hosts
-```
-
----
-
-## Phase 4 — dvSwitch and vSAN Network Setup
-
-**Exit criterion:** All hosts have a vSAN vmkernel with MTU 9000 confirmed end-to-end to all peers.
-
-### Create the Distributed Virtual Switch
-
-```text
-vSphere Client → Datacenter → Actions → Distributed Switch → New Distributed Switch
-→ Name: vDS-Prod
-→ Version: match ESXi version
-→ Uplinks: 2 (one per physical NIC used for vSAN/vMotion)
-→ Default port group: delete (create named groups below)
-```
-
-Add all hosts to the dvSwitch and assign physical uplinks:
-
-```text
-dvSwitch → Actions → Add and Manage Hosts
-→ Add hosts → assign vmnic2 to Uplink 1, vmnic3 to Uplink 2 (adjust for your hardware)
-```
-
-### Create Port Groups
-
-| Port Group Name | VLAN | Traffic Type |
-|---|---|---|
-| PG-vSAN | 100 (example) | vSAN VMkernel |
-| PG-vMotion | 200 (example) | vMotion VMkernel |
-| PG-Management | 10 (example) | Management (if moving vmk0) |
-| PG-VM-Production | 300+ | Virtual machine traffic |
-
-### Create the vSAN VMkernel on Each Host
-
-**From vSphere Client:**
-
-For each host: Host → Configure → Networking → VMkernel adapters → Add Networking
-
-```text
-→ Select: Existing distributed port group → PG-vSAN
-→ Enable: vSAN traffic service tag
-→ IP: static, e.g. 192.168.100.1x/24 (per host)
-→ MTU: 9000
-```
-
-Or via PowerCLI:
-
-```powershell
-$hosts = Get-VMHost -Location (Get-Cluster "VSAN-LON-01")
-$dvs = Get-VDSwitch "vDS-Prod"
-$pg = Get-VDPortgroup "PG-vSAN"
-
-foreach ($h in $hosts) {
-    $hostNum = [int]($h.Name -replace ".*-0*","")
-    New-VMHostNetworkAdapter -VMHost $h -VirtualSwitch $dvs `
-        -PortGroup $pg -IP "192.168.100.$hostNum" -SubnetMask "255.255.255.0" `
-        -Mtu 9000 -VsanTrafficEnabled $true
-}
-```
-
-### Verify MTU End-to-End
-
-```bash
-# From each host — test to every other vSAN vmk IP in the cluster
-# Replace IPs with your vSAN VMkernel addresses
-vmkping -I vmk2 -d -s 8972 192.168.100.12
-vmkping -I vmk2 -d -s 8972 192.168.100.13
-vmkping -I vmk2 -d -s 8972 192.168.100.14
-# 0% packet loss on all tests = MTU correct end-to-end
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `4 packets transmitted, 0 packets received, 100% packet loss` | Check that the vSAN network MTU is set to 9000 on all physical switches and VMkernel interfaces with `esxcli network ip interface list`, then retest with `vmkping -I vmk<n> -d -s 8972 <peer-ip>`. |
-
-Any packet loss means MTU 9000 is not configured somewhere in the path (switch port, trunk, uplink). Fix before enabling vSAN.
-
-### Configure NIOC (If Sharing NICs)
-
-If vSAN, vMotion, and VM traffic share the same uplinks, configure Network I/O Control:
-
-```text
-dvSwitch → Configure → Network I/O Control → Enable
-→ System Traffic → vSAN: set reservation to 50% (minimum)
-→ System Traffic → vMotion: set reservation to 25%
-```
-
----
-
-## Phase 5 — vSAN Cluster Enablement
-
-**Exit criterion:** vSAN enabled, disk groups claimed on all hosts, storage policies created, and Skyline Health showing all green.
-
-### Enable vSAN on the Cluster
-
-**From vSphere Client:**
-
-```text
-Cluster → Configure → vSAN → Services → Configure
-→ Select: Single site cluster (or 2-node / Stretched)
-→ Deduplication and Compression: disable for now (enable after validation)
-→ Encryption: disable for now (enable after validation)
-→ Allow reduced redundancy: leave unchecked
-→ Next → claim disks
-```
-
-### Claim Disks (OSA)
-
-On the Disk Claim screen, vSAN presents eligible disks per host:
-
-- **Cache tier:** assign the fastest device (NVMe SSD, or SATA SSD for cache). One per disk group.
-- **Capacity tier:** assign remaining eligible devices. Up to 7 per disk group.
-
-Best practice: one disk group per host with all eligible disks. Multiple disk groups per host are supported but add management complexity.
-
-```bash
-# Verify disk groups created on each host
-esxcli vsan storage list | grep -E "Disk Group UUID|Is SSD|Health"
-```
-
-### Verify vSAN Cluster Formation
-
-```bash
-# Confirm all hosts are cluster members
+# On any host. All hosts must be in the list
 esxcli vsan cluster get
-# All hosts should appear in the member list; one is Master
-
-# Run initial health check
-esxcli vsan health cluster list
-# All tests should be green
 ```
 
-Official help: [Broadcom, esxcli vsan](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html).
+**Is a host missing from the list?** It's almost always the network. Repeat the test from step 3.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Cluster Health Status: DEGRADED` | Check individual health checks with `esxcli vsan health cluster list` and verify network connectivity between cluster members. |
+Source: [Broadcom, turn on vSAN](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/creating-a-virtual-san-cluster/enabling-virtual-san/enable-virtual-san.html).
 
-**From vSphere Client:**
-Cluster → Monitor → vSAN → Skyline Health — resolve any warnings before proceeding.
+## 5. Policy and Services
 
-### Create Storage Policies
+1. Open **Monitor → vSAN → Skyline Health**. Fix every red and yellow line now.
+2. Make the [storage policies](../operations/storage-policies.md). The page shows how many hosts each one needs.
+3. Turn on the [performance service](../operations/cluster-services.md#performance-service).
+4. With four hosts or more: *Configure → vSAN → Services → Reservations and Alerts*, turn on both reserves. vSAN then keeps space free for repairs.
+5. Set up an alarm for 70% full.
 
-Create the standard policy set before provisioning any VMs:
+## 6. Test a Failure
 
-```powershell
-Connect-VIServer <vcenter>
+**Only while the cluster has no real machines.** Maintenance mode isn't a failure test, because it moves everything away first.
 
-# FTT=1 RAID-5 (4+ nodes) — general workloads
-New-SpbmStoragePolicy -Name "VSAN-T2-FTT1-RAID5" `
-    -AnyOfRuleSets (New-SpbmRuleSet -AllOfRules @(
-    (New-SpbmRule -Capability (Get-SpbmCapability -Name "VSAN.hostFailuresToTolerate") -Value 1),
-    (New-SpbmRule -Capability (Get-SpbmCapability -Name "VSAN.replicaPreference") -Value "RAID-5/6 (Erasure Coding) - Capacity")
-))
+1. **Monitor → vSAN → Proactive Tests:** run the *VM creation* test and the *network* test.
+2. Put a test machine on the cluster, and start a long copy in it.
+3. **Turn off one host hard,** with its iDRAC or iLO.
+4. HA restarts the machines of this host on another one. The copy on the other hosts goes on.
+5. *Monitor → vSAN → Virtual Objects* shows *Reduced availability*. That's right.
+6. Start the host again, and [watch the resync](../operations/procedures.md#watch-a-resync) until it reaches zero.
 
-# FTT=2 RAID-6 (6+ nodes) — Tier-1 databases
-New-SpbmStoragePolicy -Name "VSAN-T1-FTT2-RAID6" `
-    -AnyOfRuleSets (New-SpbmRuleSet -AllOfRules @(
-    (New-SpbmRule -Capability (Get-SpbmCapability -Name "VSAN.hostFailuresToTolerate") -Value 2),
-    (New-SpbmRule -Capability (Get-SpbmCapability -Name "VSAN.replicaPreference") -Value "RAID-5/6 (Erasure Coding) - Capacity")
-))
+Write down the response time and speed now. Later you can compare.
 
-# FTT=1 RAID-1 (3 nodes minimum) — dev/test
-New-SpbmStoragePolicy -Name "VSAN-DEV-FTT1-RAID1" `
-    -AnyOfRuleSets (New-SpbmRuleSet -AllOfRules @(
-    (New-SpbmRule -Capability (Get-SpbmCapability -Name "VSAN.hostFailuresToTolerate") -Value 1),
-    (New-SpbmRule -Capability (Get-SpbmCapability -Name "VSAN.replicaPreference") -Value "RAID-1 (Mirroring) - Performance")
-))
-```
-
-### Enable vSAN Performance Service
-
-```text
-Cluster → Configure → vSAN → Services → Performance Service → Enable
-```
-
-Without this, performance metrics are not collected and the Performance view in Monitor is empty.
-
----
-
-## Phase 6 — Aria Suite Lifecycle and Monitoring (Optional)
-
-**Exit criterion:** If VCF Operations (formerly Aria Operations) is in scope, vSAN adapter configured and dashboards showing cluster data.
-
-This phase is optional — skip if not deploying it.
-
-!!! note "VCF/VVF 9.x naming"
-    In VCF 9.x the product is VCF Operations (formerly Aria Operations; [Broadcom KB 438533](https://knowledge.broadcom.com/external/article/438533)). The Aria Suite Lifecycle steps below describe the 8.x (Aria Operations 8.x) path; Aria Operations 8.x can be upgraded to VCF Operations 9.0 through Aria Suite Lifecycle ([Broadcom KB 433805](https://knowledge.broadcom.com/external/article/433805)).
-
-### Deploy Aria Suite Lifecycle Manager
-
-Aria Suite Lifecycle (previously vRealize Suite Lifecycle Manager) is the deployment orchestrator for Aria Operations, Aria Log Insight, and Aria Automation.
-
-1. Deploy Aria Suite Lifecycle OVA to the vSAN datastore.
-2. Configure with vCenter credentials.
-3. Use Lifecycle Manager to deploy Aria Operations with the appropriate T-shirt size.
-
-### Configure vSAN Adapter in Aria Operations
-
-1. Aria Operations → Administration → Solutions → VMware vSAN → Configure.
-2. Add vCenter as a data source — the vSAN adapter pulls metrics automatically.
-3. Import the vSAN management pack if not bundled.
-
-### Configure Alert Thresholds
-
-| Metric | Warning | Critical |
-|---|---|---|
-| vSAN capacity used | 65% | 75% |
-| Resync queue (bytes) | > 0 for 2h | > 0 for 8h |
-| Object health (non-healthy) | > 0 | > 0 for 30 min |
-| Read latency | > 5 ms | > 10 ms |
-| Write latency | > 10 ms | > 20 ms |
-| Disk SMART errors | Any | Any |
-
----
-
-## Phase 7 — End-to-End Validation
-
-**Exit criterion:** All checks in this phase pass. Sign off on the deployment and hand to operations.
-
-### Skyline Health — All Green
-
-```text
-Cluster → Monitor → vSAN → Skyline Health
-→ All categories must show green
-→ Resolve every warning before sign-off
-```
-
-```bash
-# CLI equivalent
-esxcli vsan health cluster list
-# Expected: no output (all tests pass)
-```
-
-### Storage Policy Compliance
-
-```powershell
-# No VMs should be non-compliant
-Get-SpbmEntityConfiguration | Where-Object { $_.ComplianceStatus -ne "compliant" }
-# Expected: no output
-```
-
-### Disk Group Verification
-
-```bash
-# All disk groups healthy, all hosts member of cluster
-esxcli vsan cluster get
-esxcli vsan storage list | grep -E "Disk Group|Health|State"
-```
-
-### MTU Verification (Final Check)
-
-```bash
-# From every host to every other host
-vmkping -I vmk2 -d -s 8972 <all-other-vsan-vmk-ips>
-# 0% loss on all tests
-```
-
-### Deploy a Test VM
-
-Provision a test VM on the vSAN datastore using the standard storage policy:
-
-1. Deploy from template or create new VM.
-2. Select storage policy `VSAN-T2-FTT1-RAID5`.
-3. Power on the VM.
-4. Verify storage policy compliance: VM → Monitor → Policies.
-
-### Simulate a Host Failure (Confidence Test)
-
-> **Warning:** Only run on a cluster with no production workloads.
-
-1. Confirm cluster health is green and all objects compliant.
-2. Put one host into maintenance mode with **Ensure Accessibility** (simulates an unplanned failure).
-3. Verify VMs on that host migrate or remain accessible.
-4. Confirm objects show ABSENT but NOT inaccessible.
-5. Exit maintenance mode.
-6. Confirm resync completes and all objects return to Healthy.
-
-```bash
-# Monitor during simulated failure
-watch -n 10 "esxcli vsan debug object health summary get"
-# After the host exits maintenance, every row except healthy should return to 0
-```
-
-### Performance Baseline
-
-Run a baseline I/O test to capture initial performance figures:
-
-```powershell
-# Enable performance service (if not already)
-# Run from vCenter → Cluster → Monitor → vSAN → Performance
-# Record: read latency, write latency, IOPS at idle
-
-# Optional: run HCIBench for a full load test
-# Deploy HCIBench OVA → configure test profile → run → export report
-```
-
-Store the baseline numbers in a runbook. They become the reference for future troubleshooting.
-
-### Final Sign-Off Checklist
-
-- [ ] All Skyline Health checks green
-- [ ] All objects compliant with storage policy
-- [ ] MTU 9000 confirmed end-to-end on all hosts
-- [ ] NTP synchronised on all hosts and vCenter (< 500 ms drift)
-- [ ] DNS forward and reverse resolution working for all hosts
-- [ ] Storage policies created: T1-FTT2-RAID6, T2-FTT1-RAID5, DEV-FTT1-RAID1
-- [ ] Performance service enabled and collecting metrics
-- [ ] Test VM deployed and policy-compliant
-- [ ] Simulated failure test passed
-- [ ] Performance baseline recorded
-- [ ] vSAN HCL compliance confirmed for all disks
-- [ ] Capacity headroom > 30% confirmed
-- [ ] Monitoring alerts configured (if VCF Operations / Aria Operations deployed)
-- [ ] Runbook updated with cluster-specific IPs, VLANs, and disk NAAs
-
----
-
-## See also
-
-- [vSAN — How It Works](../architecture/how-it-works.md)
-- [vSAN — Health Checks](../operations/health-checks.md)
-- [vSAN — Common Issues](../troubleshooting/common-issues.md)
+Source: [Broadcom, proactive tests](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-monitoring/monitoring-vsan-skyline-health/proactive-tests-on-vsan-cluster.html).
 
 ## Verify
 
-- **Skyline Health:** Cluster → Monitor → vSAN → Skyline Health — all checks green
-- **Disk groups:** Cluster → Configure → vSAN → Disk Management — all disk groups Healthy
-- **Object compliance:** Cluster → Monitor → vSAN → Virtual Objects — all Compliant
-- **Performance service:** Cluster → Monitor → vSAN → Performance — graphs populating within 5 min
+- [ ] Skyline Health is green, with the hardware checks
+- [ ] All hosts are in the list of `esxcli vsan cluster get`
+- [ ] The test machine is *Compliant*
+- [ ] The failure test worked, and HA is on
+- [ ] At least 30% is free
+- [ ] The [backup](../operations/backup-restore.md) includes the new machines. vSAN isn't a backup
+
+## See also
+
+- [vSAN — Design Standards](../architecture/design-standards.md)
+- [vSAN — Procedures](../operations/procedures.md)
+- [vSAN — Common Issues](../troubleshooting/common-issues.md)

@@ -24,8 +24,8 @@ Apply the following configuration baseline to every vSAN cluster before placing 
 |---|---|
 | Minimum nodes | 3 for RAID-1; 4 for RAID-5 (3 with ESA); 6 for RAID-6. Plan one more, so that vSAN can repair itself |
 | vSAN vmkernel adapter | Dedicated vmk on each host (vmk2 by convention) |
-| Network speed | 10 GbE minimum; 25 GbE recommended for ESA or high-density |
-| MTU | 9000 (jumbo frames) end-to-end on vSAN network |
+| Network speed | OSA all-flash: 10 GbE. ESA: 25 GbE or more recommended, 10 GbE minimum |
+| MTU | The same on every host and switch port. 1500 works. 9000 helps a little, if the whole path has it |
 | NIC allocation | Dedicated NIC or NIC pair for vSAN traffic (separate from management and vMotion) |
 | RDMA | Optional (RDMA over RoCE v2) for ESA ultra-low latency |
 | All hosts identical | Identical CPU, RAM, and disk group configuration per cluster for balanced capacity |

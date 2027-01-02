@@ -2,43 +2,37 @@
 tags:
   - deployment
   - nsx
-  - nsx-4
   - vmware
+  - networking
 search:
-  boost: 2
-description: "End-to-end deployment guide for VMware NSX network virtualisation."
+  boost: 1.5
+description: "Build NSX step by step: three managers, hosts, Edge nodes, the connection to your network, the first segment and the firewall."
 ---
-# NSX — Deploy
+# NSX Deployment
 
 <div class="kb-summary">
-End-to-end deployment guide for VMware NSX network virtualisation. Phases 1–2 establish prerequisites and the NSX Manager cluster; Phases 3–4 prepare transport zones, TEP profiles, and ESXi host transport nodes; Phases 5–6 deploy Edge nodes, configure T0/T1 gateways and overlay segments, then validate the full data path.
+Three managers first, then the hosts, then the Edge nodes and the way out. Test after each step.
 
 *Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
 </div>
 
-
----
-
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-plan: "Plan" {shape: oval}
-phase_1_prerequisites: "Phase 1 — Prerequisites" {shape: rectangle}
-phase_2_nsx_manager_cluster: "Phase 2 — NSX Manager Cluster" {shape: rectangle}
-phase_3_transport_zones_and_profiles: "Phase 3 — Transport Zones and Profiles" {shape: rectangle}
-phase_4_host_transport_node_preparat: "Phase 4 — Host Transport Node Preparation" {shape: rectangle}
-phase_5_edge_cluster_and_t0_gateway: "Phase 5 — Edge Cluster and T0 Gateway" {shape: rectangle}
-phase_6_logical_networking_and_valid: "Phase 6 — Logical Networking and Validation" {shape: rectangle}
-validate: "Validate" {shape: oval}
-
-plan -> phase_1_prerequisites
-phase_1_prerequisites -> phase_2_nsx_manager_cluster
-phase_2_nsx_manager_cluster -> phase_3_transport_zones_and_profiles
-phase_3_transport_zones_and_profiles -> phase_4_host_transport_node_preparat
-phase_4_host_transport_node_preparat -> phase_5_edge_cluster_and_t0_gateway
-phase_5_edge_cluster_and_t0_gateway -> phase_6_logical_networking_and_valid
-phase_6_logical_networking_and_valid -> validate
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+p: "1. Addresses, MTU"
+m: "2. Three managers"
+h: "3. Hosts"
+e: "4. Edge nodes"
+g: "5. Way out with BGP"
+s: "6. First segment"
+f: "7. Firewall"
+p -> m -> h -> e -> g -> s -> f
 ```
+
+**With VCF,** the installer makes the managers and prepares the hosts. Then start at step 4.
 
 ## Before you begin
 
@@ -47,488 +41,122 @@ phase_6_logical_networking_and_valid -> validate
     [:fontawesome-brands-youtube: How to Deploy and Create a VMware NSX-T Management Cluster](https://www.youtube.com/watch?v=RNrzwpiR-Zs){ .md-button }
 <!-- /video-link -->
 
+- **Access:** *Administrator* in vCenter
+- **Ready:** hosts in a cluster with a distributed switch (VDS), and a person from the network team
+- **Versions:** ESXi, vCenter and NSX [work together](../architecture/design-standards.md)
 
-- **Access:** vCenter Administrator role and SSH access to VCSA/ESXi hosts
-- **Environment:** DNS, NTP, and network connectivity verified before starting
-- **Change management:** change request approved; maintenance window scheduled
-- **Rollback:** snapshot or backup taken immediately before deployment begins
-- **Time estimate:** 30–90 minutes — do not start if less than 2 hours are available
+!!! warning "A wrong firewall rule can stop every machine"
+    Build and test the network first. Make block rules last, one application at a time.
 
----
+## 1. Addresses and MTU
 
-!!! warning "DFW enforcement change"
-    Deploying or reconfiguring NSX affects distributed firewall policy across all hosts. Test every change in a separate test area first. **Don't rely on an unconfirmed "monitor mode".** A misconfigured rule can block application traffic immediately.
+Write this down before you start:
 
-## Phase 1 — Prerequisites
+| For | You need |
+|---|---|
+| Managers | Three addresses, plus one shared address (VIP). DNS in both directions |
+| Tunnels of the hosts | A VLAN, and two addresses per host |
+| Tunnels of the Edge nodes | **Another** VLAN, and two addresses per node |
+| Connection to the routers | Two VLANs, with one address per Edge node in each |
+| BGP | Both AS numbers, and a password |
 
-**Exit criterion:** DNS, NTP, MTU, and vCenter connectivity confirmed on all hosts; IP allocation plan documented.
+**MTU:** the tunnels need at least 1600. Broadcom recommends **1700 or more,** on the VDS and on every switch port. 9000 is best for speed, if the whole network has it.
 
-### Infrastructure Readiness
+Source: [Broadcom, MTU](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/advanced-network-management/administration-guide/transport-zones-and-transport-nodes/mtu-guidance.html).
 
-| Check | Required Value | Notes |
-|---|---|---|
-| DNS forward + reverse | Resolves for all 3 Manager FQDNs + VIP | Required before OVA deploy |
-| NTP | Same source as vCenter, drift < 500 ms | `esxcli system ntp get` |
-| MTU on ToR switches | 9000 (all ports carrying TEP traffic) | Geneve encapsulation overhead |
-| vCenter version | Per the VCF BOM: vCenter 9.0 with NSX 9.0 (VCF 9.0); vCenter 8.0 U3a with NSX 4.2 (VCF 5.2) | Verify interop matrix; see [Design Standards](../architecture/design-standards.md) |
-| Host NIC firmware | On NSX HCL | Check Broadcom HCL portal |
+## 2. Three Managers
 
-### IP Allocation Plan
+| Size | vCPU | Memory | Disk | For |
+|---|---|---|---|---|
+| Small | 4 | 16 GB | 300 GB | Only tests |
+| **Medium** | 6 | 24 GB | 300 GB | Up to 128 hosts |
+| Large | 12 | 48 GB | 300 GB | More |
 
-Reserve before deployment (document in runbook):
+Follow [Build a new manager cluster](../operations/install-upgrade.md#build-a-new-manager-cluster). It includes vCenter, the shared address and the backup.
 
-```text
-NSX Manager node 1:  10.10.0.11/24   nsx-mgr01.example.local
-NSX Manager node 2:  10.10.0.12/24   nsx-mgr02.example.local
-NSX Manager node 3:  10.10.0.13/24   nsx-mgr03.example.local
-NSX Manager VIP:     10.10.0.10/24   nsx-manager.example.local  (DNS A-record → VIP)
+**Check:** *System → Appliances* shows three managers, and the cluster is *Stable*.
 
-TEP subnet (compute): 192.168.100.0/24   pool: .10–.254
-TEP subnet (edge):    192.168.101.0/24   pool: .10–.30
-Edge uplink 1:        10.10.10.1/30
-Edge uplink 2:        10.10.10.5/30
-BGP ASN (NSX):        65100
-BGP ASN (ToR):        65200
-```
+Source: [Broadcom, sizes](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/nsx-manager-and-host-transport-node-system-requirements.html).
 
-### MTU Verification (Pre-Deploy)
+## 3. Hosts
 
-```bash
-# From each ESXi host — confirm jumbo frames to the ToR before NSX install
-vmkping -I vmk0 -d -s 8972 <tor-switch-ip>
-# 0% loss = MTU 9000 path confirmed
-# Any loss = fix switch port MTU before proceeding
-```
+1. **Networking → IP Address Pools:** make a pool for the tunnels of the hosts.
+2. **System → Fabric → Transport Zones:** make one *overlay* zone, and one *VLAN* zone for the Edge nodes.
+3. **System → Fabric → Profiles → Uplink Profiles:** enter the tunnel VLAN. Leave the MTU empty to use the one of the VDS.
+4. **System → Fabric → Hosts → Transport Node Profile:** choose the VDS, the overlay zone, the uplink profile and the pool.
+5. On the cluster, choose **Configure NSX**, and the new profile. Start with a **test cluster**.
 
----
+**Check:** every host shows *Success*. Then [test the tunnels](../operations/procedures.md#add-a-host-to-nsx) between the hosts.
 
-## Phase 2 — NSX Manager Cluster
+## 4. Edge Nodes
 
-**Exit criterion:** Three NSX Manager nodes deployed, clustered, VIP configured, and vCenter registered as compute manager.
+Edge nodes connect NSX with the rest of your network. You need **two, on two different hosts.**
 
-### Deploy NSX Manager Node 1
+| Size | vCPU | Memory | For |
+|---|---|---|---|
+| Medium | 4 | 8 GB | Less than 2 Gbps |
+| **Large** | 8 | 32 GB | 2 to 10 Gbps |
+| Extra Large | 16 | 64 GB | More, and special firewall features |
 
-In vCenter: **Actions → Deploy OVF Template**, select the NSX Manager OVA:
+1. Make an address pool and an uplink profile for the Edge tunnels, with **their own VLAN**.
+2. **System → Fabric → Nodes → Edge Transport Nodes → Add Edge Node.** Choose the size and the addresses.
+3. Add **both** zones: the VLAN zone, and the **same overlay zone as the hosts.** With another overlay zone, the machines can't reach the Edge node.
+4. Do it again for the second node, on another host.
+5. **Edge Clusters → Add:** put both nodes in.
+6. In vCenter, make a DRS rule that keeps the two nodes apart.
 
-```text
-Deployment size: Medium (production) — 4 vCPU / 16 GB RAM / 200 GB disk
-Thick Eager-Zeroed provisioning for production
-Network: Management portgroup
+**Check:** both nodes show *Success*, and their tunnels are up.
 
-Customise template:
-  Hostname:       nsx-mgr01.example.local
-  IPv4 address:   10.10.0.11
-  Netmask:        255.255.255.0
-  Gateway:        10.10.0.1
-  DNS:            10.10.0.5, 10.10.0.6
-  NTP:            ntp1.example.local, ntp2.example.local
-  Admin password: <20+ char, upper+lower+special+digit>
-  Audit password: <separate audit account password>
-```
+Source: [Broadcom, Edge sizes](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/advanced-network-management/administration-guide/installing-nsx-edge/edge-vm-system-requirements.html).
 
-Repeat for nodes 2 and 3 (10.10.0.12, 10.10.0.13).
+## 5. The Way Out
 
-### Form the Cluster
+1. **Networking → Segments:** make one VLAN segment for each router connection, in the VLAN zone.
+2. **Networking → Tier-0 Gateways → Add.** Choose the Edge cluster, and the mode:
+    - *Active-Active:* more speed, but no NAT or VPN on it
+    - *Active-Standby:* simple, and NAT and VPN work
+3. Add an *external interface* for each Edge node and each VLAN.
+4. Set up [BGP](../operations/procedures.md#connect-to-the-physical-network-with-bgp) with the network team.
+5. **Route Re-distribution:** choose the connected networks of Tier-1. **Without this, nobody outside finds your machines.**
 
-```bash
-# SSH to node 2, join to node 1
-nsxcli
+**Check:** on both Edge nodes, all neighbors are `Established`. Then turn off one node: the connection must go on.
 
-# Get node 1's API certificate thumbprint from node 1 first
-get certificate api thumbprint
-# Copy the thumbprint string
+## 6. The First Segment
 
-# On node 2
-join management-plane 10.10.0.11 username admin thumbprint <node1-thumbprint>
+1. [Add a Tier-1 gateway](../operations/procedures.md#add-a-tier-1-gateway), connected to the Tier-0.
+2. [Create a segment](../operations/procedures.md#create-a-segment).
+3. Put two test machines on it, **on different hosts**.
 
-# Repeat on node 3
-join management-plane 10.10.0.11 username admin thumbprint <node1-thumbprint>
+**Test in this order.** The first test that fails shows you where the problem is:
 
-# Verify cluster health from any node
-get cluster status
-# Expected: "STABLE" with 3 members
-```
+| From a test machine, ping | It fails? Look at |
+|---|---|
+| Its gateway | The segment and the host |
+| The other machine | Tunnels and MTU |
+| A machine on another segment | The Tier-1 gateway |
+| Something outside | Route advertisement, BGP, the firewall outside |
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `join management-plane: Connection refused to 10.10.0.11:443` | Ensure node 1 is reachable and the NSX management service is running with `get services`. |
+[Traceflow](../operations/procedures.md#test-with-traceflow) shows the exact place.
 
-### Configure the Cluster VIP
+## 7. The Firewall
 
-```bash
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# From NSX Manager UI: System → Appliances → Set Virtual IP
-# Or via API:
-curl -s --cacert "$CA" -u admin -X POST \
-  "https://10.10.0.11/api/v1/cluster/api-virtual-ip?action=set_virtual_ip&ip_address=10.10.0.10"
-
-# Verify VIP is reachable
-ping 10.10.0.10
-# UI accessible at https://nsx-manager.example.local
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-### Register vCenter as Compute Manager
-
-**System → Fabric → Compute Managers → Add**
-
-```text
-Display name:  vCenter-Prod
-FQDN:          vcenter.example.local
-Username:      administrator@vsphere.local
-Password:      <password>
-Accept SSL thumbprint when prompted
-```
-
-Status must reach `Registered` before proceeding.
-
-### Configure SFTP Backup
-
-**System → Backup & Restore → Configure**
-
-```text
-Protocol:    SFTP
-Host:        backup-server.example.local
-Port:        22
-Directory:   /backups/nsx/
-Username:    nsx-backup
-Passphrase:  <encrypt passphrase — store in vault>
-Schedule:    Daily 02:00
-Retain:      14 copies
-```
-
-Test the connection before saving.
-
----
-
-## Phase 3 — Transport Zones and Profiles
-
-**Exit criterion:** Overlay and VLAN transport zones created; uplink profile and TEP IP pools configured.
-
-### Create Transport Zones
-
-**System → Fabric → Transport Zones → Add**
-
-| Name | Type | Purpose |
-|---|---|---|
-| `tz-overlay-compute` | Overlay (Geneve) | Compute workload segments |
-| `tz-vlan-edge` | VLAN | Edge node uplinks to physical routers |
-
-### Create TEP IP Pools
-
-**Networking → IP Management → IP Address Pools → Add**
-
-```yaml
-# Compute TEP pool
-Name:    pool-tep-compute
-Subnet:  192.168.100.0/24
-Gateway: 192.168.100.1
-Ranges:  192.168.100.10–192.168.100.254
-
-# Edge TEP pool
-Name:    pool-tep-edge
-Subnet:  192.168.101.0/24
-Gateway: 192.168.101.1
-Ranges:  192.168.101.10–192.168.101.30
-```
-
-### Create Uplink Profile
-
-**System → Fabric → Profiles → Uplink Profiles → Add**
-
-```text
-Name:             uplink-profile-compute
-Active uplinks:   uplink-1, uplink-2
-Standby uplinks:  (empty — use active/active teaming or LACP)
-Transport VLAN:   <TEP VLAN ID — e.g. 100>
-MTU:              9000
-```
-
-### Create Host Transport Node Profile
-
-**System → Fabric → Profiles → Host Transport Node Profiles → Add**
-
-```text
-Name:             tn-profile-compute
-vDS:              select production vDS
-Transport zones:  tz-overlay-compute
-Uplink profile:   uplink-profile-compute
-IP pool:          pool-tep-compute
-Uplink mapping:   uplink-1 → vmnic2, uplink-2 → vmnic3
-```
-
----
-
-## Phase 4 — Host Transport Node Preparation
-
-**Exit criterion:** All ESXi hosts in the cluster show `Success` in the transport node config state; TEP-to-TEP pings pass between all hosts.
-
-### Apply Transport Node Profile to Cluster
-
-**System → Fabric → Hosts → [cluster] → Configure NSX**
-
-```text
-Select: tn-profile-compute
-Apply to entire cluster
-Monitor: Configuration column — each host progresses from "In Progress" → "Success"
-```
-
-### Verify Transport Nodes
-
-```bash
-# From NSX Manager CLI
-nsxcli
-get transport-nodes status
-# All hosts: status UP
-
-# On each ESXi host (nsxcli): status of logical switch ports on this host
-get logical-switch-port status
-```
-
-Official help: [all NSX commands](https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html).
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to connect to NSX Manager` | Verify NSX Manager IP/hostname is reachable and the credentials are correct. |
-    | No logical switch ports listed | Ensure logical switches have been created in NSX Manager UI and at least one VM is connected to the logical switch. |
-
-### TEP-to-TEP Connectivity Test
-
-```bash
-# SSH to each ESXi host — ping all other TEP IPs
-# TEP vmkernel is typically vmk10 after NSX preparation
-vmkping -S vxlan -I vmk10 -d -s 1572 192.168.100.11
-vmkping -S vxlan -I vmk10 -d -s 1572 192.168.100.12
-vmkping -S vxlan -I vmk10 -d -s 1572 192.168.100.13
-# 0% loss required on all tests
-# If loss: check TEP VLAN tagging on uplink profile and switch trunk config
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Unable to locate vmkernel interface vmk10` | Confirm NSX Host Preparation has completed successfully on the ESXi host by checking NSX Manager > System > Fabric > Hosts for a Success status before retrying. |
-
----
-
-## Phase 5 — Edge Cluster and T0 Gateway
-
-**Exit criterion:** Edge cluster deployed, T0 BGP sessions established with ToR switches, routes advertised.
-
-### Deploy Edge Transport Nodes
-
-Deploy Edge VMs via **System → Fabric → Edge Transport Nodes → Add**:
-
-```text
-Name:           edge-node-01
-Form factor:    Large (8 vCPU / 32 GB — production)
-Host:           dedicated-edge-esxi-host-01  (NOT on compute hosts)
-Management IP:  10.10.0.21/24
-DNS:            10.10.0.5
-NTP:            ntp1.example.local
-
-Transport configuration:
-  Overlay TZ:  tz-overlay-compute
-  VLAN TZ:     tz-vlan-edge
-  Uplink profile: uplink-profile-edge
-  TEP pool:    pool-tep-edge
-  fp-eth0 → edge-uplink portgroup 1 (ToR VLAN)
-  fp-eth1 → edge-uplink portgroup 2 (ToR VLAN — second path)
-```
-
-Repeat for edge-node-02 on a different host.
-
-```bash
-# Verify Edge transport node status (NSX Manager CLI)
-nsxcli
-get transport-nodes status
-# Both Edge nodes: status UP
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Connection refused: Unable to connect to nsx-manager-01.lab.local:443` | Verify the NSX Manager is reachable and running, and check network connectivity with `ping` and `curl --cacert "$CA" https://<nsx-manager-ip>`. |
-
-### Create Edge Cluster
-
-**System → Fabric → Edge Clusters → Add**
-
-```text
-Name:          edge-cluster-prod
-Edge nodes:    edge-node-01, edge-node-02
-BFD:           enabled (fast failure detection, 300 ms)
-```
-
-### Create T0 Gateway
-
-**Networking → Tier-0 Gateways → Add**
-
-```text
-Name:          T0-Prod
-HA Mode:       Active/Standby
-Edge cluster:  edge-cluster-prod
-
-Interfaces → Add:
-  Type:         External
-  Name:         T0-uplink-edge01
-  IP:           10.10.10.2/30
-  Connected to: edge-node-01 / fp-eth0 (VLAN-backed segment)
-
-  Type:         External
-  Name:         T0-uplink-edge02
-  IP:           10.10.10.6/30
-  Connected to: edge-node-02 / fp-eth0
-```
-
-### Configure BGP on T0
-
-```text
-Networking → T0-Prod → Routing → BGP
-  Local AS:     65100
-  Graceful restart: Enabled
-
-BGP Neighbor 1:
-  Neighbor IP:  10.10.10.1   (ToR 1)
-  Remote AS:    65200
-  BFD:          Enabled
-
-BGP Neighbor 2:
-  Neighbor IP:  10.10.10.5   (ToR 2)
-  Remote AS:    65200
-  BFD:          Enabled
-```
-
-```bash
-# Verify BGP from Edge node CLI
-get bgp neighbor summary
-# Both neighbors: State = Established
-
-# Verify routes received from physical fabric
-get route
-# Physical fabric prefixes should appear in routing table
-```
-
----
-
-## Phase 6 — Logical Networking and Validation
-
-**Exit criterion:** T1 gateway, overlay segment, and DFW baseline policy in place; east-west and north-south traffic tested.
-
-### Create T1 Gateway
-
-**Networking → Tier-1 Gateways → Add**
-
-```text
-Name:          T1-Tenant-01
-Linked T0:     T0-Prod
-Edge cluster:  edge-cluster-prod  (required for stateful services: NAT, LB)
-
-Route advertisement:
-  Connected segments: Enabled
-  Static routes:      Enabled (if applicable)
-```
-
-### Create Overlay Segment
-
-**Networking → Segments → Add**
-
-```text
-Name:          seg-web-tier
-Transport zone: tz-overlay-compute
-Connected gateway: T1-Tenant-01 / routed
-Subnets:       192.168.50.1/24
-```
-
-Attach test VMs to `seg-web-tier` and verify:
-
-```bash
-# From a VM on seg-web-tier — verify gateway reachability
-ping 192.168.50.1
-
-# From NSX Manager — check segment VNI assignment
-nsxcli
-get logical-switch seg-web-tier | grep VNI
-```
-
-### DFW Baseline Policy
-
-**Security → Distributed Firewall → Add Policy**
-
-```text
-Category:  Infrastructure
-Policy name: Allow-Management
-
-Rules:
-  1. Allow SSH from mgmt subnet (10.10.0.0/24) → ANY, port 22
-  2. Allow monitoring from monitoring subnet → ANY, ICMP + ports 161, 9100
-  3. Allow backup traffic → backup subnet, port 22
-  4. STOP. Don't assume what the default rule does. Test and approve any block rule as a separate change
-```
-
-```bash
-# Verify DFW rules pushed to hosts
-# SSH to any ESXi host
-summarize-dvfilter
-# Each VM vNIC should have a vmware-sfw filter listed
-
-vsipioctl getrules -f <filter-name>
-# Infrastructure allow rules should appear
-```
-
-### End-to-End Validation
-
-```bash
-# East-West: VM on seg-web-tier pings VM on a second segment via T1
-ping <vm2-ip>
-
-# North-South: VM reaches external IP via T0 BGP path
-ping 8.8.8.8
-
-# NSX Manager route table
-nsxcli
-get route
-# Default route via T0 uplinks should be present
-
-# BGP summary from both Edge nodes
-get bgp neighbor summary
-# All peers: Established, Prefixes Received > 0
-```
-
-### Post-Deployment Checklist
-
-| Check | Command / Location | Pass Criterion |
-|---|---|---|
-| NSX Manager cluster | `get cluster status` | STABLE — 3 members |
-| vCenter compute manager | System → Fabric → Compute Managers | Status: Registered |
-| All transport nodes UP | `get transport-nodes status` | All hosts: UP |
-| TEP connectivity | `vmkping -S vxlan -I vmk10 -d -s 1572 <peer-TEP>` | 0% loss |
-| Edge cluster health | `get edge-cluster status` | Active/Standby confirmed |
-| BGP sessions | `get bgp neighbor summary` (Edge CLI) | All peers: Established |
-| T0 route table | `get route` (Edge CLI) | Default + fabric routes present |
-| T1 route advertisement | Networking → T1 → Route Advertisement | Connected segments: Enabled |
-| Overlay segment | VM ping to T1 gateway IP | Reachable |
-| DFW rule push | `summarize-dvfilter` (ESXi host) | vmware-sfw filter on all vNICs |
-| NSX backup | System → Backup & Restore | Last backup: successful |
-
----
-
-## See also
-
-- [NSX — How It Works](../architecture/how-it-works/)
-- [NSX — Health Checks](../operations/health-checks/)
-- [NSX — Common Issues](../troubleshooting/common-issues/)
+1. Put **vCenter** on the exclusion list: Security → Distributed Firewall → Actions → Exclusion List. Then a wrong rule can't lock you out.
+2. Look at the last rule, the *default* rule. Check what it does today. **Don't set it to block now.**
+3. Allow what everybody needs: DNS, time, sign-in, monitoring, backup.
+4. Then protect [one application](../operations/procedures.md#add-a-firewall-rule) after the other. Turn on logging first, and look for missing rules.
+
+More: [Roll out small firewall zones](../../../topics/scenarios/nsx-microsegmentation-rollout.md).
 
 ## Verify
 
-- **Manager cluster:** NSX UI → System → Overview — all nodes Active, cluster Stable
-- **Transport nodes:** Fabric → Nodes → Host Transport Nodes — all nodes Configured/Success
-- **Edge cluster:** Fabric → Nodes → Edge Transport Nodes — all edges Up
-- **Connectivity test:** NSX UI → Tools → Traceflow — send a packet between two VMs on different segments
+- [ ] Three managers, on three hosts, and the cluster is *Stable*
+- [ ] All hosts and Edge nodes show *Success*
+- [ ] All four ping tests work
+- [ ] The network survives the loss of one Edge node
+- [ ] The first [backup](../operations/backup-restore.md#set-up-backups) is complete, and you know its password
+
+## See also
+
+- [NSX — Design Standards](../architecture/design-standards.md)
+- [NSX — Procedures](../operations/procedures.md)
+- [NSX — Common Issues](../troubleshooting/common-issues.md)

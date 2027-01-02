@@ -18,6 +18,15 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — Installing ESXi, vCenter, vSAN and NSX is shorter
+
+- Four install pages went from 1,986 lines to about 620, with a check after each step: [ESXi](virtualization/vmware/products/esxi/deploy/index.md), [vCenter](virtualization/vmware/products/vcenter/deploy/index.md), [vSAN](virtualization/vmware/products/vsan/deploy/index.md) and [NSX](virtualization/vmware/products/nsx/deploy/index.md)
+- **Corrected:** NSX Edge nodes need the **same** overlay zone as the hosts. The old page gave them their own, and then machines can't reach them
+- **Corrected:** a medium NSX Manager needs 6 vCPU, 24 GB memory and 300 GB disk, not 4, 16 and 200
+- **Corrected:** Secure Boot can stay on while you install ESXi, and MTU 9000 is optional for vSAN
+- **Corrected:** maintenance mode isn't a failure test for vSAN. The page now has a real one
+- **New:** turn HA off before you turn on vSAN, and save the recovery key of the TPM
+
 ### 2027-01-01 — NSX commands by place, and links instead of empty boxes
 
 - The [NSX commands](virtualization/vmware/products/nsx/operations/cli-reference.md) are now sorted by where you type them: Manager, edge node or ESXi host. Each part says what a healthy answer looks like. 680 lines became 290
