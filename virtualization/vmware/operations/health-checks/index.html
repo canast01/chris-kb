@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Virtualization health checks: ESXi host connectivity, cluster HA/DRS status, datastore space, vSAN health, and vCenter service status — reusable across VMware products.">
+        <meta name="description" content="Which VMware health check to use and when: daily, before a change, after a change, weekly and monthly, plus a ten-minute routine.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Virtualization Health Checks", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Virtualization health checks: ESXi host connectivity, cluster HA/DRS status, datastore space, vSAN health, and vCenter service status — reusable across VMware products.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Virtualization Health Checks", "url": "https://chrisanastasiadis.com/virtualization/vmware/operations/health-checks/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Which VMware health check to use and when: daily, before a change, after a change, weekly and monthly, plus a ten-minute routine.", "dateModified": "2027-01-02", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Virtualization Health Checks - Chris KB" />
-<meta property="og:description" content="Virtualization health checks: ESXi host connectivity, cluster HA/DRS status, datastore space, vSAN health, and vCenter service status — reusable across VMware products." />
+<meta property="og:description" content="Which VMware health check to use and when: daily, before a change, after a change, weekly and monthly, plus a ten-minute routine." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/health-checks/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/operations/health-checks/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Virtualization Health Checks - Chris KB" />
-<meta property="twitter:description" content="Virtualization health checks: ESXi host connectivity, cluster HA/DRS status, datastore space, vSAN health, and vCenter service status — reusable across VMware products." />
+<meta property="twitter:description" content="Which VMware health check to use and when: daily, before a change, after a change, weekly and monthly, plus a ten-minute routine." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/operations/health-checks/index.png" />
 </head>
   
@@ -7749,6 +7749,13 @@
         <span class="md-tag">operations</span>
       
     
+      
+      
+      
+      
+        <span class="md-tag">vmware</span>
+      
+    
   </nav>
 
 
@@ -7758,77 +7765,133 @@
 
 <h1 id="virtualization-health-checks">Virtualization Health Checks<a class="headerlink" href="#virtualization-health-checks" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Virtualization health checks: ESXi host connectivity, cluster HA/DRS status, datastore space, vSAN health, and vCenter service status — reusable across VMware products.</p>
-<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p>Is VMware healthy? Pick the check that fits, or take the ten-minute tour below.</p>
+<p><em>Applies to: vSphere 8.0, vSAN and NSX</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<p><img alt="Virtualization Health Checks diagram: Begin Checks, Run This Routine, Verify, Generate Report" src="kroki-generated-26fe4252-aa9e-3234-a9ef-7d88350161ca.svg" /></p>
-<h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
-<p>Run these steps at the start of any virtualization operations shift or before a planned change window. These are cross-product checks — for product-specific detail, see each product's own health-checks page.</p>
-<ol>
-<li><strong>vCenter connectivity</strong> — confirm the UI is reachable and returning HTTP 200:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># These reachability checks use the system's trusted CAs. For a server with an internal CA, add --cacert &lt;ca-file&gt;. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s2">"%{http_code}"</span><span class="w"> </span>https://&lt;vcenter&gt;/ui
-</code></pre></div>
-   <strong>Expected output:</strong> <code>200</code> — any other code (401, 5xx, or no response) indicates a vCenter problem.</li>
-<li><strong>ESXi host count</strong> — vCenter → <strong>Hosts and Clusters</strong> → verify expected host count; investigate any hosts showing as disconnected or not responding.</li>
-<li><strong>vSAN health</strong> — vCenter → <strong>Cluster → Monitor → vSAN Health</strong> → all checks should show green; flag any WARN or ERROR status and check the detail pane for the affected component.</li>
-<li><strong>NSX Manager cluster</strong> — confirm all NSX Manager nodes report as Up:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>https://&lt;nsx&gt;/api/v1/cluster/status
-</code></pre></div>
-   <strong>Expected output:</strong> in <code>detailed_cluster_status</code>, the <code>overall_status</code> and each <code>group_status</code> are <code>STABLE</code>.</li>
-<li><strong>VM alarm count</strong> — vCenter → <strong>Alarms → Active Alarms</strong> → review count by severity; investigate any P1 (red) or P2 (yellow) alarms before proceeding with any change work.</li>
-<li><strong>DRS/HA status</strong> — vCenter → <strong>Cluster → Summary</strong> → verify HA is Enabled with no admission control failures, and DRS is Enabled and not in manual-override mode.</li>
-<li><strong>vMotion queue</strong> — vCenter → <strong>Recent Tasks</strong> → filter for vMotion tasks; any task running longer than 30 minutes indicates a stalled migration that needs investigation.</li>
-<li><strong>Storage alarm</strong> — vCenter → <strong>Datastores</strong> → check that no datastore exceeds 85% used capacity; flag any datastore in maintenance mode that is not expected to be there.</li>
-<li><strong>Backup job status</strong> — cross-check with Veeam or Commvault: all jobs from the last 24 hours should show <strong>Completed</strong> or <strong>Completed with Warnings</strong> (investigate warnings); any <strong>Failed</strong> job requires immediate follow-up before changes proceed.</li>
-<li><strong>Certificate expiry</strong> — check the vCenter certificate expiry and flag if fewer than 60 days remain:
-    <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;vcenter&gt;:443<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-</code></pre></div>
-    <strong>Expected output:</strong> <code>notAfter</code> date ≥ 60 days from today. If fewer than 60 days remain, raise a certificate renewal ticket immediately.</li>
-</ol>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<p>After completing the full routine:</p>
-<ul>
-<li>All 10 steps completed with no escalation triggers — sign off in the shift log.</li>
-<li>If any step triggered an escalation condition, confirm the incident ticket is open before signing off.</li>
-<li>Re-run the affected check after any remediation to confirm resolution.</li>
-</ul>
-<hr />
 <div class="kb-grid kb-grid-3">
-
-<a class="kb-card" href="daily-health-check/">
-  <strong>Daily Health Check</strong>
-  <span>Daily checks across vCenter, ESXi, vSAN, NSX, VxRail, and Aria.</span>
-</a>
-
-<a class="kb-card" href="pre-change-check/">
-  <strong>Pre-Change Check</strong>
-  <span>Checks before maintenance, patching, upgrades, migrations, or config changes.</span>
-</a>
-
-<a class="kb-card" href="post-change-validation/">
-  <strong>Post-Change Validation</strong>
-  <span>Validation after maintenance, upgrades, patching, or configuration changes.</span>
-</a>
-
-<a class="kb-card" href="capacity-review/">
-  <strong>Capacity Review</strong>
-  <span>Cluster, datastore, vSAN, CPU, memory, and growth review.</span>
-</a>
-
-<a class="kb-card" href="alert-review/">
-  <strong>Alert Review</strong>
-  <span>Review active alerts, stale alerts, ownership, and escalation needs.</span>
-</a>
-
-<a class="kb-card" href="management-access-check/">
-  <strong>Management Access Check</strong>
-  <span>vCenter, ESXi, VxRail Manager, NSX, and Aria access validation.</span>
-</a>
-
+<a class="kb-card" href="daily-health-check/"><strong>Daily Health Check</strong><span>Every day, with commands.</span></a>
+<a class="kb-card" href="../morning-health-check/"><strong>Morning Health Check</strong><span>Every day, with the mouse.</span></a>
+<a class="kb-card" href="pre-change-check/"><strong>Pre-Change Check</strong><span>Before you change anything.</span></a>
+<a class="kb-card" href="post-change-validation/"><strong>Post-Change Validation</strong><span>Did the change break something?</span></a>
+<a class="kb-card" href="management-access-check/"><strong>Management Access Check</strong><span>Each week: can you still sign in everywhere?</span></a>
+<a class="kb-card" href="alert-review/"><strong>Alert Review</strong><span>Which alarms are real, and who owns them?</span></a>
+<a class="kb-card" href="capacity-review/"><strong>Capacity Review</strong><span>Each month: how long will the space last?</span></a>
 </div>
+
+<p><img alt="Virtualization Health Checks diagram: 1. vCenter and hosts, 2. Alarms, 3. Storage and vSAN, 4. NSX, 5. Backups" src="kroki-generated-20f192e2-83f2-36c6-93dd-f58dbfc5b32e.svg" /></p>
+<h2 id="run-this-routine">Run This Routine<a class="headerlink" href="#run-this-routine" title="Permanent link">&para;</a></h2>
+<p>Ten minutes in the vSphere Client. You only look, and change nothing.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Look here</th>
+<th>Good</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><em>Hosts and Clusters</em></td>
+<td>every host is connected, except for planned maintenance</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Cluster → <em>Summary</em></td>
+<td>vSphere HA is on, with no warning</td>
+</tr>
+<tr>
+<td>3</td>
+<td>vCenter (top of the tree) → <em>Monitor → Triggered Alarms</em></td>
+<td>nothing red without an owner</td>
+</tr>
+<tr>
+<td>4</td>
+<td><em>Datastores</em></td>
+<td>at least 20% free. vSAN has its <a href="capacity-review/">own limits</a></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Cluster → <em>Monitor → vSAN → Skyline Health</em></td>
+<td>no red test</td>
+</tr>
+<tr>
+<td>6</td>
+<td>NSX Manager → <em>System → Appliances</em></td>
+<td>the cluster is <em>Stable</em></td>
+</tr>
+<tr>
+<td>7</td>
+<td><em>Recent Tasks</em></td>
+<td>nothing failed, nothing hangs</td>
+</tr>
+<tr>
+<td>8</td>
+<td>your backup product</td>
+<td>every job ran last night, and worked</td>
+</tr>
+</tbody>
+</table>
+<p><strong>No NSX or vSAN?</strong> Skip those lines.</p>
+<h3 id="does-vcenter-answer">Does vCenter Answer?<a class="headerlink" href="#does-vcenter-answer" title="Permanent link">&para;</a></h3>
+<p>If you can't open the vSphere Client, run this on your computer:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Never skip the certificate check with -k</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>--cacert<span class="w"> </span>/path/to/ca.pem<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-m<span class="w"> </span><span class="m">10</span><span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code}\n'</span><span class="w"> </span>https://&lt;vcenter&gt;/ui/
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># How long is the certificate good for?</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;vcenter&gt;:443<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-enddate
+</code></pre></div>
+<ul>
+<li><code>200</code> or <code>302</code>: it answers. Now check the sign-in</li>
+<li><code>503</code>: vCenter is still starting, or a service is down</li>
+<li><code>000</code>: no connection, or a certificate problem</li>
+</ul>
+<p>Less than 60 days on the certificate? <a href="../runbooks/certificate-renewal-planning/">Plan the renewal</a>.</p>
+<h2 id="something-is-wrong">Something Is Wrong<a class="headerlink" href="#something-is-wrong" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vCenter doesn't answer</td>
+<td><a href="../../topics/scenarios/vcenter-down/">vCenter Down</a></td>
+</tr>
+<tr>
+<td>A host is <em>Not responding</em></td>
+<td><a href="../../topics/scenarios/esxi-host-disconnected/">ESXi Host Disconnected</a></td>
+</tr>
+<tr>
+<td>vSAN is red</td>
+<td><a href="../runbooks/vsan-degraded-objects/">vSAN Degraded Objects</a></td>
+</tr>
+<tr>
+<td>A datastore is full</td>
+<td><a href="../../topics/scenarios/datastore-full-capacity-alarm/">Datastore Full</a></td>
+</tr>
+<tr>
+<td>A backup failed</td>
+<td><a href="../runbooks/backup-failure/">Backup Failure</a></td>
+</tr>
+<tr>
+<td>Something else</td>
+<td><a href="../troubleshooting/">Virtualization Troubleshooting</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every line was checked, and the result is written down</li>
+<li>Every problem has a ticket and an owner</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../runbooks/">Virtualization Runbooks</a></li>
+<li><a href="../../topics/scenarios/">VMware Scenarios</a></li>
+</ul>
 
 
 
@@ -7851,7 +7914,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 23:57:09 UTC"><span class="timeago" datetime="2027-01-01T23:57:09+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 23:57:09 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 12:16:29 UTC"><span class="timeago" datetime="2027-01-02T12:16:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 12:16:29 UTC">2027-01-02</span>
   </span>
 
     
