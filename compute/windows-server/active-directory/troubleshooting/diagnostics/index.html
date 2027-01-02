@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Active Directory diagnostic commands: run dcdiag tests on domain controllers, check replication health with repadmin, find FSMO role holders, test secure channels.">
+        <meta name="description" content="Active Directory has a problem? Check the domain controllers, replication, DNS, sign-in and SYSVOL in this order, and know what the errors mean.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Diagnostics", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Active Directory diagnostic commands: run dcdiag tests on domain controllers, check replication health with repadmin, find FSMO role holders, test secure channels.", "dateModified": "2027-01-01", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Active Directory — Diagnostics", "url": "https://chrisanastasiadis.com/compute/windows-server/active-directory/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Active Directory has a problem? Check the domain controllers, replication, DNS, sign-in and SYSVOL in this order, and know what the errors mean.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Active Directory — Diagnostics - Chris KB" />
-<meta property="og:description" content="Active Directory diagnostic commands: run dcdiag tests on domain controllers, check replication health with repadmin, find FSMO role holders, test secure channels." />
+<meta property="og:description" content="Active Directory has a problem? Check the domain controllers, replication, DNS, sign-in and SYSVOL in this order, and know what the errors mean." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/troubleshooting/diagnostics.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/windows-server/active-directory/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Active Directory — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="Active Directory diagnostic commands: run dcdiag tests on domain controllers, check replication health with repadmin, find FSMO role holders, test secure channels." />
+<meta property="twitter:description" content="Active Directory has a problem? Check the domain controllers, replication, DNS, sign-in and SYSVOL in this order, and know what the errors mean." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/windows-server/active-directory/troubleshooting/diagnostics.png" />
 </head>
   
@@ -2751,10 +2751,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-1-run-dcdiag-on-the-affected-dc" class="md-nav__link">
+  <a href="#1-the-domain-controllers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 1 — Run dcdiag on the affected DC
+        1. The Domain Controllers
       
     </span>
   </a>
@@ -2762,10 +2762,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-2-check-replication-health" class="md-nav__link">
+  <a href="#2-replication" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 2 — Check replication health
+        2. Replication
       
     </span>
   </a>
@@ -2773,10 +2773,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-3-find-fsmo-role-holders-and-verify-dns-srv-records" class="md-nav__link">
+  <a href="#3-dns-and-time" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 3 — Find FSMO role holders and verify DNS SRV records
+        3. DNS and Time
       
     </span>
   </a>
@@ -2784,10 +2784,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-4-test-secure-channel-and-kerberos" class="md-nav__link">
+  <a href="#4-sign-in" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 4 — Test secure channel and Kerberos
+        4. Sign-In
       
     </span>
   </a>
@@ -2795,54 +2795,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-5-review-directory-services-and-security-event-logs" class="md-nav__link">
+  <a href="#5-group-policy-and-sysvol" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 5 — Review Directory Services and Security event logs
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-6-check-group-policy-and-sysvol-replication" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 6 — Check Group Policy and SYSVOL replication
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-7-collect-support-data-for-microsoft-case" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 7 — Collect support data for Microsoft case
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#log-locations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Log locations
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        See also
+        5. Group Policy and SYSVOL
       
     </span>
   </a>
@@ -2854,6 +2810,17 @@
     <span class="md-ellipsis">
       
         Verify resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -8100,319 +8067,146 @@
 
 <h1 id="active-directory-diagnostics">Active Directory — Diagnostics<a class="headerlink" href="#active-directory-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Active Directory diagnostic commands: run dcdiag tests on domain controllers, check replication health with repadmin, find FSMO role holders, test secure channels, review Directory Services and Security event logs, and collect netlogon debug logs for Microsoft support.</p>
-<p><em>Applies to: Windows Server 2019 / 2022 AD DS</em></p>
+<p>Something is wrong with the domain? Five checks, in this order. They only read.</p>
+<p><em>Applies to: Windows Server 2019, 2022 and 2025</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
+<p><img alt="Active Directory — Diagnostics diagram: 1. The domain controllers, 2. Replication, 3. DNS and time, 4. Sign-in, 5. Group Policy and SYSVOL" src="kroki-generated-2be96bd3-e73a-3de5-bfeb-a3a09419b30a.svg" />
+DC means domain controller.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> Domain Admin credentials (or delegated AD Diagnostic rights); RDP or console access to a domain controller; Remote Server Administration Tools (RSAT) installed on your workstation</li>
-<li><strong>Gather first:</strong> the specific symptom (login failure, GPO not applying, replication error event ID), the affected DC name and site name, and approximate time the issue started</li>
-<li><strong>Scope:</strong> confirm whether the issue affects one DC, one site, or the entire domain</li>
+<li><strong>Access:</strong> an administrator of the domain, on a DC or a PC with the admin tools (RSAT)</li>
+<li><strong>Ask:</strong> is it one person, one place or everybody? Since when? What was changed?</li>
+<li><strong>Names:</strong> replace anything in <code>&lt;angle brackets&gt;</code> with your own value</li>
 </ul>
-<hr />
-<h2 id="step-1-run-dcdiag-on-the-affected-dc">Step 1 — Run dcdiag on the affected DC<a class="headerlink" href="#step-1-run-dcdiag-on-the-affected-dc" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>:: Run ALL dcdiag tests — always start here
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>dcdiag /c /v /s:&lt;dc-fqdn&gt; /f:C:\Logs\dcdiag.log
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>:: Review output: look for "FAILED" lines
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>:: Quick focused run: most common failure sources
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>dcdiag /test:connectivity /test:dns /test:replications /test:services /test:netlogons /v
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>:: DNS-specific test suite
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>dcdiag /test:DNS /DnsBasic /DnsForwarders /DnsDelegation /DnsRecordRegistration /v
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>:: Run against a remote DC from your workstation (requires RSAT)
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>dcdiag /s:&lt;remote-dc-fqdn&gt; /c /v
+<div class="admonition danger">
+<p class="admonition-title">Don't restore or remove a DC just to try something</p>
+<p>The change goes to all other DCs. First find out which DCs are healthy.</p>
+</div>
+<h2 id="1-the-domain-controllers">1. The Domain Controllers<a class="headerlink" href="#1-the-domain-controllers" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>:: Shows only errors. No output is good
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>dcdiag /s:&lt;dc&gt; /q
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>:: All DCs of the forest. This can take long
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>dcdiag /e /q
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>:: Who has the five special roles?
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>netdom query fsmo
 </code></pre></div>
-<p>Common dcdiag failures:</p>
+<h2 id="2-replication">2. Replication<a class="headerlink" href="#2-replication" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>repadmin /replsummary
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>repadmin /showrepl * /errorsonly
+</code></pre></div>
+<ul>
+<li><strong>Everything fails to one DC:</strong> look at that DC, its network and its DNS</li>
+<li><strong>The error number</strong> tells you what to do: <a href="../common-issues/#replication-fails">the list</a></li>
+<li>Between two places, changes can take as long as the site link says. By default that's <strong>180 minutes</strong></li>
+</ul>
+<h2 id="3-dns-and-time">3. DNS and Time<a class="headerlink" href="#3-dns-and-time" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>nslookup -type=SRV _ldap._tcp.dc._msdcs.&lt;domain&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>dcdiag /s:&lt;dc&gt; /test:dns
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>w32tm /monitor
+</code></pre></div>
+<p>Every DC must be in the list, and no old one. The time may be wrong by <strong>5 minutes at most</strong>. Otherwise Kerberos fails.</p>
+<h2 id="4-sign-in">4. Sign-In<a class="headerlink" href="#4-sign-in" title="Permanent link">&para;</a></h2>
+<p><strong>On the computer with the problem:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>:: Does it still trust the domain?
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>nltest /sc_verify:&lt;domain&gt;
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>:: Which DC does it use?
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>nltest /dsgetdc:&lt;domain&gt;
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>:: Its Kerberos tickets
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>klist
+</code></pre></div>
+<p><strong>On the DC,</strong> in the Security log:</p>
 <table>
 <thead>
 <tr>
-<th>Test</th>
-<th>FAILED means</th>
+<th>Event</th>
+<th>Means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Connectivity</td>
-<td>DC unreachable on port 389/88/135</td>
+<td>4771</td>
+<td>wrong password or wrong time, with Kerberos</td>
 </tr>
 <tr>
-<td>Replications</td>
-<td>AD replication errors between DC pairs</td>
+<td>4776</td>
+<td>check of a password with NTLM. Look at the error code</td>
 </tr>
 <tr>
-<td>Services</td>
-<td>NTDS, KDC, or netlogon service not running</td>
+<td>4740</td>
+<td>an account was locked. It shows <strong>from which computer</strong></td>
 </tr>
 <tr>
-<td>Netlogons</td>
-<td>Netlogon service not authenticating machines</td>
-</tr>
-<tr>
-<td>DNS</td>
-<td>SRV records missing or DC cannot register DNS</td>
-</tr>
-<tr>
-<td>FSMOCheck</td>
-<td>FSMO role holder unreachable</td>
+<td>4625</td>
+<td>a failed sign-in. It's in the log of the computer where it happened, <strong>with any method</strong></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="step-2-check-replication-health">Step 2 — Check replication health<a class="headerlink" href="#step-2-check-replication-health" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>:: Quick replication health overview
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>repadmin /replsummary
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>:: Columns: Source DC, Largest Delta, Fails, Total
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>:: Detailed per-partner replication status
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>repadmin /showrepl
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>:: Look for: FAILED lines with error codes
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>:: Force sync of all naming contexts from all partners
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>repadmin /syncall /Ade
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>:: Flags: A=all partitions, d=DN format, e=enterprise
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>:: WARNING: adding P pushes this DC's changes OUT. Never push from a DC that may have bad data.
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>:: Show failed replication operations stuck in cache
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>repadmin /failcache
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="n">4740</span><span class="p">,</span> <span class="n">4771</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">30</span> <span class="p">|</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  <span class="nb">Format-List</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
 </code></pre></div>
-<p>Common replication error codes:</p>
+<h2 id="5-group-policy-and-sysvol">5. Group Policy and SYSVOL<a class="headerlink" href="#5-group-policy-and-sysvol" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>:: On the PC: which policies were used, and why not the others?
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>gpresult /h %TEMP%\gp.html /f
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>:: On each DC: SYSVOL and NETLOGON must both be there
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>net share
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>:: Files that still wait, from one DC to the other
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>dfsrdiag backlog /rgname:"Domain System Volume" /rfname:"SYSVOL Share" /smem:&lt;dc1&gt; /rmem:&lt;dc2&gt;
+</code></pre></div>
+<p>In the log <strong>DFS Replication</strong> on each DC:</p>
+<ul>
+<li><strong>2213:</strong> it stopped after a crash. The text of the event says how to go on</li>
+<li><strong>4012:</strong> it was away for too long, more than 60 days by default. Follow <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/troubleshoot-missing-sysvol-and-netlogon-shares">Microsoft's steps</a></li>
+</ul>
+<div class="admonition danger">
+<p class="admonition-title">Don't reset SYSVOL without a copy</p>
+<p>Copy the folder SYSVOL from <strong>every</strong> DC first. With the wrong DC as the source, all policies can be lost.</p>
+</div>
+<details class="info">
+<summary>Events in the log "Directory Service"</summary>
+<p>You find it under <strong>Applications and Services Logs</strong>, not under Windows Logs.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>8453</td>
-<td>Replication access denied — check SPN / dcdiag /test:CheckSDRefDom</td>
-</tr>
-<tr>
-<td>1256</td>
-<td>Remote DC unreachable — check network and firewall port 135/389</td>
-</tr>
-<tr>
-<td>8606</td>
-<td>Lingering objects — use repadmin /removelingeringobjects</td>
-</tr>
-<tr>
-<td>8614</td>
-<td>DC offline longer than tombstone lifetime — demote and re-promote</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="step-3-find-fsmo-role-holders-and-verify-dns-srv-records">Step 3 — Find FSMO role holders and verify DNS SRV records<a class="headerlink" href="#step-3-find-fsmo-role-holders-and-verify-dns-srv-records" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># FSMO role holder inventory</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">netdom</span> <span class="n">query</span> <span class="n">fsmo</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c"># Expected: all 5 roles assigned to reachable DCs</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c"># List all DCs with site, IP, and role info</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">Get-ADDomainController</span> <span class="n">-Filter</span> <span class="p">*</span> <span class="p">|</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  <span class="nb">Select </span><span class="n">Name</span><span class="p">,</span> <span class="n">IPv4Address</span><span class="p">,</span> <span class="n">Site</span><span class="p">,</span> <span class="n">IsGlobalCatalog</span><span class="p">,</span> <span class="n">OperationMasterRoles</span> <span class="p">|</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  <span class="nb">Format-Table</span> <span class="n">-AutoSize</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c"># DNS DC locator SRV records — clients use these to find DCs</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">nslookup</span> <span class="n">-type</span><span class="p">=</span><span class="n">SRV</span> <span class="n">_ldap</span><span class="p">.</span><span class="n">_tcp</span><span class="p">.</span><span class="n">dc</span><span class="p">.</span><span class="n">_msdcs</span><span class="p">.&lt;</span><span class="n">domain</span><span class="p">&gt;</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">nslookup</span> <span class="n">-type</span><span class="p">=</span><span class="n">SRV</span> <span class="n">_kerberos</span><span class="p">.</span><span class="n">_tcp</span><span class="p">.</span><span class="n">dc</span><span class="p">.</span><span class="n">_msdcs</span><span class="p">.&lt;</span><span class="n">domain</span><span class="p">&gt;</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c"># Expected: one or more DC IPs returned</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c"># Re-register DC DNS records if missing (run on the DC itself)</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">nltest</span> <span class="p">/</span><span class="n">dsregdns</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">ipconfig</span> <span class="p">/</span><span class="n">registerdns</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c"># Site-specific DC locator SRV records</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="n">nslookup</span> <span class="n">-type</span><span class="p">=</span><span class="n">SRV</span> <span class="n">_ldap</span><span class="p">.</span><span class="n">_tcp</span><span class="p">.&lt;</span><span class="n">site-name</span><span class="p">&gt;.</span><span class="n">_sites</span><span class="p">.</span><span class="n">dc</span><span class="p">.</span><span class="n">_msdcs</span><span class="p">.&lt;</span><span class="n">domain</span><span class="p">&gt;</span>
-</code></pre></div>
-<hr />
-<h2 id="step-4-test-secure-channel-and-kerberos">Step 4 — Test secure channel and Kerberos<a class="headerlink" href="#step-4-test-secure-channel-and-kerberos" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Test secure channel from a member server</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">nltest</span> <span class="p">/</span><span class="n">sc_query</span><span class="p">:&lt;</span><span class="n">domain</span><span class="p">&gt;</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c"># Expected: Status = 0 0x0 NERR_Success</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c"># Test and optionally repair secure channel</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">Test-ComputerSecureChannel</span> <span class="n">-Server</span> <span class="p">&lt;</span><span class="n">dc-fqdn</span><span class="p">&gt;</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nb">Test-ComputerSecureChannel</span> <span class="n">-Repair</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c"># Reset machine account password via netdom (alternative repair)</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">netdom</span> <span class="n">resetpwd</span> <span class="p">/</span><span class="n">s</span><span class="p">:&lt;</span><span class="n">dc-hostname</span><span class="p">&gt;</span> <span class="p">/</span><span class="n">ud</span><span class="p">:&lt;</span><span class="n">domain</span><span class="p">&gt;\&lt;</span><span class="n">admin-user</span><span class="p">&gt;</span> <span class="p">/</span><span class="n">pd</span><span class="p">:*</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c"># List cached Kerberos tickets</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="n">klist</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c"># Expired tickets cause auth failures — purge and re-auth</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="n">klist</span> <span class="n">purge</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="c"># Verify all required DC ports are reachable</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">dc-fqdn</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">389</span>    <span class="c"># LDAP</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">dc-fqdn</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">636</span>    <span class="c"># LDAPS</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">dc-fqdn</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">3268</span>   <span class="c"># Global Catalog</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">dc-fqdn</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">88</span>     <span class="c"># Kerberos</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="nb">Test-NetConnection</span> <span class="n">-ComputerName</span> <span class="p">&lt;</span><span class="n">dc-fqdn</span><span class="p">&gt;</span> <span class="n">-Port</span> <span class="n">135</span>    <span class="c"># RPC endpoint mapper</span>
-</code></pre></div>
-<hr />
-<h2 id="step-5-review-directory-services-and-security-event-logs">Step 5 — Review Directory Services and Security event logs<a class="headerlink" href="#step-5-review-directory-services-and-security-event-logs" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Directory Services log — primary AD error source</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">'Directory Service'</span><span class="p">;</span> <span class="n">Level</span> <span class="p">=</span> <span class="n">1</span><span class="p">,</span> <span class="n">2</span><span class="p">,</span> <span class="n">3</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">100</span> <span class="p">|</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">ProviderName</span><span class="p">,</span> <span class="n">Message</span> <span class="p">|</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  <span class="nb">Format-List</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c"># Key replication event IDs</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">'Directory Service'</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="n">1311</span><span class="p">,</span> <span class="n">1388</span><span class="p">,</span> <span class="n">1864</span><span class="p">,</span> <span class="n">2042</span><span class="p">,</span> <span class="n">1925</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">200</span> <span class="p">|</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c"># Auth failures in Security log</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nb">Get-WinEvent</span> <span class="n">-FilterHashtable</span> <span class="p">@{</span> <span class="n">LogName</span> <span class="p">=</span> <span class="s1">'Security'</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="n">4625</span><span class="p">,</span> <span class="n">4771</span><span class="p">,</span> <span class="n">4769</span><span class="p">,</span> <span class="n">4768</span> <span class="p">}</span> <span class="n">-MaxEvents</span> <span class="n">100</span> <span class="p">|</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>  <span class="nb">Select-Object</span> <span class="n">TimeCreated</span><span class="p">,</span> <span class="n">Id</span><span class="p">,</span> <span class="n">Message</span>
-</code></pre></div>
-<p>Key event IDs:</p>
-<table>
-<thead>
-<tr>
-<th>Event ID</th>
-<th>Source</th>
-<th>Meaning</th>
+<th>Event</th>
+<th>Means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1311</td>
-<td>Directory Services</td>
-<td>Replication configuration error</td>
+<td>sites or links don't fit together, or a DC is missing</td>
 </tr>
 <tr>
-<td>1388 / 1988</td>
-<td>Directory Services</td>
-<td>Lingering object conflict</td>
+<td>1925</td>
+<td>no connection to another DC, often DNS</td>
+</tr>
+<tr>
+<td>1988</td>
+<td>the other DC still has an object that was deleted here</td>
 </tr>
 <tr>
 <td>1864</td>
-<td>Directory Services</td>
-<td>No replication in 24 hours</td>
+<td>other DCs haven't been heard from. The text says for how long</td>
 </tr>
 <tr>
 <td>2042</td>
-<td>Directory Services</td>
-<td>DC offline past tombstone lifetime</td>
-</tr>
-<tr>
-<td>4625</td>
-<td>Security</td>
-<td>NTLM logon failure</td>
-</tr>
-<tr>
-<td>4771</td>
-<td>Security</td>
-<td>Kerberos pre-auth failure</td>
+<td>too long without replication. Don't force it. See <a href="../common-issues/#replication-fails">8614</a></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="step-6-check-group-policy-and-sysvol-replication">Step 6 — Check Group Policy and SYSVOL replication<a class="headerlink" href="#step-6-check-group-policy-and-sysvol-replication" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>:: GPO result for current user/computer
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>gpresult /h C:\Logs\gpresult.html /f
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>:: Open HTML report: see Applied and Denied GPOs with failure reason
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>:: SYSVOL replication health (DFS-R)
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>dfsrdiag ReplicationState
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>:: Check DFS-R service
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>Get-Service -Name DFSR
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>:: Confirm SYSVOL share exists on this DC
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>net share | findstr SYSVOL
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>:: Force GPO refresh
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>gpupdate /force
-</code></pre></div>
-<hr />
-<h2 id="step-7-collect-support-data-for-microsoft-case">Step 7 — Collect support data for Microsoft case<a class="headerlink" href="#step-7-collect-support-data-for-microsoft-case" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>:: Enable verbose netlogon debug logging on the affected DC
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>nltest /dbflag:0x2080FFFF
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>:: Reproduce the issue, then collect: C:\Windows\debug\netlogon.log
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>:: Disable logging after capture
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>nltest /dbflag:0x0
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>:: Export Directory Services event log
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>wevtutil epl "Directory Service" C:\Logs\DirectoryServices.evtx
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>wevtutil epl Security C:\Logs\Security.evtx
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>:: Full dcdiag to file
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>dcdiag /c /v /s:&lt;dc-fqdn&gt; /f:C:\Logs\dcdiag-full.log
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>:: Replication state
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>repadmin /replsummary &gt; C:\Logs\replsummary.txt
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>repadmin /showrepl &gt;&gt; C:\Logs\replication.txt
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>repadmin /failcache &gt;&gt; C:\Logs\replication.txt
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>:: System and network state
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>systeminfo &gt; C:\Logs\systeminfo.txt
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>ipconfig /all &gt; C:\Logs\ipconfig.txt
-<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>netstat -an &gt; C:\Logs\netstat.txt
-</code></pre></div>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Source</th>
-<th>Path / Command</th>
-<th>What to look for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>DC health</td>
-<td><code>dcdiag /c /v</code></td>
-<td>FAILED test entries</td>
-</tr>
-<tr>
-<td>Replication</td>
-<td><code>repadmin /replsummary</code></td>
-<td>Failure count and largest delta</td>
-</tr>
-<tr>
-<td>Netlogon</td>
-<td><code>C:\Windows\debug\netlogon.log</code></td>
-<td>Secure channel, auth, password errors</td>
-</tr>
-<tr>
-<td>Directory Services</td>
-<td>Event Viewer → Windows Logs → Directory Services</td>
-<td>Event IDs 1311, 1388, 1864, 2042</td>
-</tr>
-<tr>
-<td>Security</td>
-<td>Event Viewer → Windows Logs → Security</td>
-<td>Event IDs 4625, 4771, 4769</td>
-</tr>
-<tr>
-<td>SYSVOL</td>
-<td><code>dfsrdiag ReplicationState</code></td>
-<td>DFS-R sync errors and backlog count</td>
-</tr>
-</tbody>
-</table>
-<hr />
+</details>
+<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>dcdiag /e /q</code> shows nothing that matters</li>
+<li><code>repadmin /replsummary</code> shows no fails</li>
+<li>The person can sign in, <strong>also after a restart of the PC</strong></li>
+</ul>
+<p>Sources: <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/replication-error-8453">Error 8453</a>, <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/troubleshoot-missing-sysvol-and-netlogon-shares">SYSVOL</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../common-issues/">Active Directory — Common Issues</a></li>
-<li><a href="../escalation/">Active Directory — Escalation</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>dcdiag /c /v /s:&lt;dc-fqdn&gt;</code> returns no FAILED tests</li>
-<li><code>repadmin /replsummary</code> shows 0 failures. Between sites, the delta may be as long as the interval of the site link (180 minutes by default)</li>
-<li><code>nltest /sc_query:&lt;domain&gt;</code> returns <code>Status = 0 0x0 NERR_Success</code></li>
-<li><code>klist purge</code> then re-authenticate the affected user — login succeeds</li>
-<li><code>Get-WinEvent -LogName 'Directory Service' -MaxEvents 20</code> shows no new Error events</li>
+<li><a href="../escalation/">Active Directory — Escalation</a>: what to collect</li>
 </ul>
 
 
@@ -8436,7 +8230,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 20:56:05 UTC"><span class="timeago" datetime="2027-01-01T20:56:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 20:56:05 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 07:02:11 UTC"><span class="timeago" datetime="2027-01-02T07:02:11+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 07:02:11 UTC">2027-01-02</span>
   </span>
 
     
