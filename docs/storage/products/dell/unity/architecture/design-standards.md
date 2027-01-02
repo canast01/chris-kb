@@ -2,107 +2,108 @@
 tags:
   - architecture
   - dell
-description: "Rules for a new Unity: which pool type, how to plan the size, names, basic settings and a checklist."
+description: "Plan a Dell Unity XT: dynamic or traditional pool, RAID, how much space to keep free, FAST Cache, data reduction, names and a handover checklist."
 ---
 # Unity — Standards
 
 <div class="kb-summary">
-Rules for a new Unity: which pool type, how to plan the size, names, basic settings and a checklist.
+Which pool type, how much space to keep free, names, and a checklist for the handover.
 
-*Applies to: Unity XT*
+*Applies to: Unity XT, OE 5.5*
 </div>
 
-!!! warning "Only the Unity commands on this page were checked"
-    The `uemcli` commands were checked against Dell's *Unity Unisphere CLI User Guide* (version 5.5.5, Rev. A19,
-    September 2026). The rest of this page, including sample output, version numbers and other vendors' steps,
-    hasn't been checked yet. Check those details in Dell's documentation for your version.
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+q: "Only flash drives?" {shape: diamond}
+a: "Dynamic pool\nData reduction on"
+b: "Hybrid pool:\nflash + disks"
+c: "At least 10% flash\nFAST Cache helps"
+q -> a: "yes"
+q -> b: "no"
+b -> c
+```
+!!! warning "Think before you buy a new one"
+    The all-flash models aren't sold any more. Planning something new? Look at [PowerStore](../../powerstore/index.md) first. Dates: [Unity](../index.md).
 
-## Pool Design Decision Tree
+**Where this comes from:** the `uemcli` commands were checked with Dell's command guide for 5.5.5. The numbers come from Dell's best-practice guides, read as search excerpts.
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
+## Pools
 
-## Sizing Guidelines
-
-| Parameter | Guidance |
-|---|---|
-| Pool RAID level | RAID-5 (4+1 or 8+1) for capacity-optimised workloads; RAID-10 for latency-sensitive workloads |
-| FAST Cache | Enable for random I/O workloads; minimum 2 SAS Flash drives per SP (RAID-1 pair); do not enable for sequential workloads |
-| Cache-to-capacity ratio | 1:10 SSD cache to SAS capacity is a general starting point for mixed workloads |
-| Thin provisioning | Thin LUNs recommended; monitor pool subscribed capacity — Unity does not auto-extend pools |
-| Data reduction | Enable compression and deduplication on all-flash pools; flash tier must be at least 10% of total pool capacity |
-| Pool capacity alert | Set alerts at 70% and 80% used — Unity invalidates snapshots below 5% free, which can cause data loss |
-
-## Naming Conventions
-
-Consistent naming across Unity objects simplifies identification, scripting, and troubleshooting. Apply the following scheme across all Unity deployments.
-
-| Object | Format | Example |
+| | Dynamic | Traditional |
 |---|---|---|
-| LUN | `<env>-<app>-lun<nn>` | `prod-oracle-lun01`, `dev-mssql-lun02` |
-| Storage Pool | `pool-<tier>` | `pool-performance`, `pool-capacity`, `pool-flash` |
-| NAS Server | `nas-<env>-<nn>` | `nas-prod-01`, `nas-dev-01` |
-| Filesystem | `fs-<app>-<env>` | `fs-oracle-prod`, `fs-home-dev` |
-| Snapshot | `<resource>.<YYYYMMDD>` | `prod-oracle-lun01.20260506`, `fs-oracle-prod.20260506` |
-| Snapshot Schedule | `sched-<resource>-<frequency>` | `sched-prod-lun01-daily`, `sched-fs-oracle-weekly` |
-| Replication Session | `rep-<source-array>-<dest-array>-<resource>` | `rep-unity01-unity02-prod-oracle-lun01` |
-| Host | `<hostname>` (match CMDB/DNS name exactly) | `db-prod-01`, `esxi-prod-04` |
-| NFS Export | `<filesystem>-<access-type>` | `fs-oracle-prod-ro`, `fs-home-dev-rw` |
-| SMB Share | `<app>-<env>` | `oracle-prod`, `home-dev` |
+| Spare drives | space on **all** drives | whole drives that wait |
+| Repair after a failure | usually much faster | slower |
+| Make it bigger | often one drive at a time | a whole RAID group at a time |
+| Use it for | the normal choice | older systems and special cases |
 
-## Build Baseline
+**RAID in a traditional pool:** RAID 5 for flash and SAS, RAID 6 for the large, slow NL-SAS drives. Better 4+2 or 6+2 than 14+2.
 
-Every Unity deployment should be built to the following baseline before handover to operations:
+**In an all-flash pool**, use one drive size only.
 
-**Pool Configuration**
+## Keep Space Free
 
-- Production performance pools: SAS flash or 10K SAS drives.
-- Production capacity pools: RAID-6 (6+2) using NL-SAS drives.
-- All-flash pools: RAID-5 or RAID-6 with data reduction (compression + deduplication) enabled.
-- FAST Cache enabled for pools with mixed or random I/O profiles; disabled for backup or sequential workloads.
-- Pool capacity alerts set at 70% and 80% subscribed in Unisphere.
+| Free in the pool | What happens |
+|---|---|
+| less than 30 % | Unity warns by default |
+| less than 10 % | less than Dell recommends. Act now |
+| **less than 5 %** | Unity makes **snapshots and replication invalid**. You lose your way back |
 
-**System Configuration**
+With thin LUNs you can promise more than you have. So watch the space that's really used **and** how fast it grows.
 
-- NTP configured with at least two NTP sources — check with `uemcli <switches> /net/ntp/server show`.
-- DNS configured for management and NAS server interfaces.
-- Remote logging enabled to the central log server — check with `uemcli <switches> /sys/rlog show`.
-- SNMP configured for monitoring integration if required by site standards.
-- Email notifications enabled for all CRITICAL and ERROR alerts.
-- LDAP or Active Directory authentication configured for Unisphere admin access.
-- SupportAssist (SRS/ESRS) enabled and verified calling home to Dell.
+## Data Reduction
 
-**Security Baseline**
+- Needs thin LUNs or thin file systems
+- In a hybrid pool: only Unity XT from OE 5.2, and at least 10 % of the pool must be flash
+- Processor near 70 % or higher? Don't switch it on for more
+- Writes smaller than 8 KB? Then it isn't useful
 
-- Default admin password changed on first login.
-- TLS 1.0 and 1.1 disabled; TLS 1.2 or higher enforced.
-- Unused protocols (FTP, Telnet on management) disabled.
-- D@RE (Data at Rest Encryption) enabled if the hardware supports it.
+## FAST Cache
 
-## Configuration Checklist
+Only for **hybrid** pools, and only with *SAS Flash 2* drives, in pairs. It helps with many small, random reads. It doesn't help with backups. Dell advises putting flash **in the pool** first.
 
-Complete this checklist before signing off a new Unity deployment or a post-upgrade validation:
+## Names
 
-- [ ] Both SP A and SP B online and healthy (`uemcli /env/sp show`)
-- [ ] All drive enclosures discovered and drives in Normal state
-- [ ] Storage pools created with correct RAID level and capacity alerts configured
-- [ ] FAST Cache configured and enabled on applicable pools
-- [ ] Data reduction enabled on flash pools
-- [ ] NTP synced and confirmed on both SPs
-- [ ] DNS resolves management IPs and NAS server IPs
-- [ ] Syslog forwarding verified (test message received at syslog server)
-- [ ] Email notification tested (test alert delivered to recipients)
-- [ ] LDAP/AD authentication configured and a test admin login succeeds
-- [ ] SupportAssist connectivity confirmed (Settings > Support > SupportAssist)
-- [ ] FC zoning or iSCSI IQN registration completed for all production hosts
-- [ ] Replication sessions created and in Active state for all protected resources
-- [ ] Snapshot schedules created and first scheduled snapshot confirmed
-- [ ] Unisphere health check passing (`uemcli /sys/general healthcheck`)
+| Object | Example |
+|---|---|
+| LUN | `prod-oracle-lun01` |
+| Pool | `pool-flash`, `pool-capacity` |
+| NAS server | `nas-prod-01` |
+| File system | `fs-oracle-prod` |
+| Snapshot schedule | `sched-prod-lun01-daily` |
+| Host | exactly as in DNS: `esxi-prod-04` |
 
----
+The pattern doesn't matter much. **One** pattern everywhere does.
+
+## Checklist Before You Hand It Over
+
+**System**
+
+- [ ] Both storage processors are healthy: `uemcli /env/sp show`
+- [ ] Health check is clean: `uemcli /sys/general healthcheck`
+- [ ] Two time servers: `uemcli <switches> /net/ntp/server show`
+- [ ] Logs go to another server: `uemcli <switches> /sys/rlog show`, and a test message arrived
+- [ ] Mail alarms, and a test mail arrived
+- [ ] Dell gets the calls for help (SupportAssist)
+
+**Security**
+
+- [ ] Default password changed, and saved in the password safe
+- [ ] Sign-in with AD or LDAP works, and a local emergency account too
+- [ ] Encryption (D@RE): it must be there **from the start**. Key backup saved outside the array. See [Encryption](../security/encryption.md)
+
+**Data**
+
+- [ ] Every server sees its LUNs through both storage processors. Pull one path as a test
+- [ ] Snapshots run, and you restored a file from one
+- [ ] Replication runs, and you tested a failover
+- [ ] Alarm for free space in each pool
 
 ## See also
 
-- [Unity — How It Works](../how-it-works/)
-- [Unity — Integrations](../integrations/)
-- [Unity — Deploy](../../deploy/)
+- [Unity — How It Works](how-it-works.md)
+- [Unity — Integrations](integrations.md)
+- [Unity — Deploy](../deploy/index.md)

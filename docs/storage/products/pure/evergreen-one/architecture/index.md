@@ -13,15 +13,25 @@ Evergreen//One is Pure's Storage-as-a-Service model. Pure owns and manages the h
 </div>
 
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+y: "You: say what you need,\npay for what you use"
+p: "Everpure: owns, installs\nand runs the array"
+d: "Your data center"
+y -> p
+p -> d: "99.9999% promised"
+```
 
 
-Unlike Evergreen//Forever — where the customer owns the subscription and hardware is refreshed in place — Evergreen//One means Pure owns and manages the physical hardware for the duration of the service term.
+Unlike Evergreen//Forever — where you own the array and its controllers are renewed in place — Evergreen//One means Pure owns and manages the physical hardware for the duration of the service term.
 
 | Aspect | Evergreen//Forever | Evergreen//One |
 |---|---|---|
-| Hardware ownership | Customer (subscription) | Pure Storage |
+| Hardware ownership | You | Everpure (formerly Pure Storage) |
 | Capacity model | Fixed entitlement, True Forward annual reconciliation | Monthly consumption against committed reserve |
 | Hardware management | Customer-initiated (Pure executes) | Pure-managed, fully transparent |
 | Availability SLA | Platform availability + controller refresh guarantee | 99.9999% with performance guarantees |

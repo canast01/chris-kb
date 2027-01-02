@@ -22,9 +22,19 @@ Architecture reference for Pure Storage Evergreen. Covers the non-disruptive con
 | Tier | Description |
 |---|---|
 | Evergreen//Forever | Base subscription — non-disruptive Ever Modern controller refresh every 3 years, Purity upgrades, and support |
-| Evergreen//Flex | Adds non-disruptive capacity and blade swap flexibility for FlashBlade |
+| Evergreen//Flex | You own the hardware, for a lower price, and pay a subscription for the capacity you **use**. See [Evergreen//Flex](https://www.everpuredata.com/products/evergreen-staas/flex.html) |
 | Evergreen//One | STaaS consumption model — Pure owns the hardware; covered separately |
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+b: "You buy the array"
+s: "Evergreen subscription"
+r: "Every 3 years, when you renew:\nnew controllers, no downtime"
+b -> s -> r
+r -> s: "again"
+```
 

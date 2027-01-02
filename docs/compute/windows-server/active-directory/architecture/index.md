@@ -13,8 +13,20 @@ Windows Server Active Directory forest with multi-site domain controllers, Kerbe
 </div>
 
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+c: "Computer or program"
+n: "DNS: where is a\ndomain controller?"
+a: "DC 1"
+b: "DC 2"
+c -> n
+n -> a: "sign in"
+a <-> b: "copy changes"
+```
 
 
 <div class="kb-grid kb-grid-3">

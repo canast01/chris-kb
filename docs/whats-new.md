@@ -18,6 +18,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — Missing diagrams are back
+
+- New, simple diagrams for [Evergreen](storage/products/pure/evergreen/architecture/index.md), [Evergreen//One](storage/products/pure/evergreen-one/architecture/index.md), [Active Directory](compute/windows-server/active-directory/architecture/index.md), [Unity](storage/products/dell/unity/architecture/design-standards.md) and [ONTAP roles](storage/products/netapp/ontap/security/access-control.md)
+- **Corrected:** Evergreen//Flex means that you own the array and pay for the space you use
+- **Corrected:** ONTAP has no event level "critical". Did you copy that filter? Use the [new one](storage/products/netapp/ontap/security/hardening.md#logs-to-another-system), or serious events may be missing
+- **New for Unity:** what happens when a pool has less than 5 % free space
+- **Corrected:** [PowerPath](storage/products/dell/powerpath/security/authentication.md) named a product that doesn't exist. It's the Management Appliance, with five roles
+
 ### 2027-01-02 — Old steps that did not work, now fixed
 
 - **Moving VMs from vSAN to NetApp:** the [runbook](storage/runbooks/vmware-vsan-to-ontap-migration.md) missed an access rule, so ESXi couldn't mount the datastore

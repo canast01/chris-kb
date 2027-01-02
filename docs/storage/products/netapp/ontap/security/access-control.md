@@ -2,118 +2,140 @@
 tags:
   - netapp
   - security
-description: "Who may do what in ONTAP: roles for the cluster and for one SVM, own roles, users and the audit log."
+description: "Who may do what in ONTAP: cluster roles, SVM roles, your own roles for tools, accounts, the audit log and file auditing."
 ---
 # ONTAP — Access Control
 
 <div class="kb-summary">
-Who may do what in ONTAP: roles for the cluster and for one SVM, own roles, users and the audit log.
+Who may do what in ONTAP: ready-made roles, your own roles, and who did what.
 
 *Applies to: ONTAP 9.18.1–9.20.1*
 </div>
 
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "Account"
+c: "Cluster role\nsees everything"
+s: "SVM role\nsees one SVM"
+a -> c: "admin team"
+a -> s: "app team"
+```
 ## Before you begin
 
 - **Access:** the `admin` role on the cluster
-- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
+- **Way back:** keep one session open, and test every change in a **second** one. You can lock yourself out
 - **Test:** try it on one test system first, and get approval for the real one
 
----
+## Ready-Made Roles for the Cluster
 
-## RBAC Scope Model
+| Role | May do |
+|---|---|
+| `admin` | everything |
+| `admin-no-fsa` | nearly everything, but can't see file names through File System Analytics |
+| `readonly` | look at everything, except security settings |
+| `backup` | NDMP backup. Can look at volumes |
+| `snaplock` | create, change and move volumes for SnapLock |
+| `none` | nothing |
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
+`autosupport` belongs to ONTAP itself. You can't give it to anybody.
 
-## RBAC
+## Ready-Made Roles for One SVM
 
-ONTAP has two RBAC scopes: **cluster-level** (managed by the `admin` account) and **SVM-level** (managed by `vsadmin` accounts within a specific SVM). Built-in roles:
+| Role | May do |
+|---|---|
+| `vsadmin` | everything in this SVM, except moving volumes |
+| `vsadmin-volume` | volumes, LUNs, snapshots and protocols |
+| `vsadmin-protocol` | protocols and LUNs |
+| `vsadmin-backup` | NDMP, snapshots and SnapMirror |
+| `vsadmin-snaplock` | volumes and SnapLock, **also deleting protected files** (privileged delete) |
+| `vsadmin-readonly` | only look |
 
-| Role | Scope | Access Level |
-|---|---|---|
-| `admin` | Cluster | Full cluster administration — all commands |
-| `readonly` | Cluster | Read-only cluster view — no configuration changes |
-| `vsadmin` | SVM | Full SVM administration within one SVM |
-| `vsadmin-readonly` | SVM | Read-only view of one SVM |
-| `vsadmin-backup` | SVM | Snapshot and SnapMirror operations within one SVM |
-| `vsadmin-snaplock` | SVM | SnapLock volume administration within one SVM |
-| `vsadmin-protocol` | SVM | Protocol configuration (NFS, CIFS, iSCSI) within one SVM |
+Sources: [cluster roles](https://docs.netapp.com/us-en/ontap/authentication/predefined-roles-cluster-administrators-concept.html), [SVM roles](https://docs.netapp.com/us-en/ontap/authentication/predefined-roles-svm-administrators-concept.html).
 
-## Custom Roles
+## Your Own Role
 
-Create custom roles with minimum required permissions for automation service accounts:
+For each tool, make a role that can do **only** what the tool needs. Start with nothing, then add:
 
 ```bash
-# Create a custom read-only monitoring role
 security login role create -role monitor-role -cmddirname "DEFAULT" -access none
 security login role create -role monitor-role -cmddirname "version" -access readonly
 security login role create -role monitor-role -cmddirname "volume show" -access readonly
 security login role create -role monitor-role -cmddirname "snapmirror show" -access readonly
-
-# Create a service account using the custom role
 security login create -user-or-group-name svc-monitor -application ssh -authentication-method publickey -role monitor-role
+# Check
+security login role show -role monitor-role
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: "monitor-role" already exists.` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-    | `Error: User "svc-monitor" already exists.` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
+- The more exact line wins: `volume` with `all` and `volume snapshot` with `readonly` means snapshots can only be looked at
+- `already exists`? **Don't delete it.** Find out what uses it, or choose another name
+- For tools that use the REST API, there are [separate roles](https://docs.netapp.com/us-en/ontap-cli/security-login-rest-role-show.html)
 
-## User Login Management
+More about keys and sign-in: [Authentication](authentication.md).
 
-
-!!! danger "Commands that changed or deleted accounts removed"
-    The old block listed accounts, but also **created an admin login**, changed passwords, and locked, unlocked or **deleted** accounts. If anyone used it, keep any open admin session open. Test sign-in from a **separate** session, and look for unexpected admin logins, or locked or deleted accounts. **Don't delete or recreate accounts to undo it.** If you're locked out, **don't restart or reset anything**. Contact NetApp support. Use NetApp's guide for your version, and make one approved change at a time. This is general safety guidance, not a vendor procedure.
+## Who Has Access Now?
 
 ```bash
-# Show all sign-in accounts
 security login show
+security login show -role admin
 ```
 
-**No output, or an error?** Then this check hasn't passed.
+Go through the list twice a year. For each line: who is it, and do they still need it?
+
+**Somebody leaves?** First check that no script uses the account. Lock it, wait some weeks, and only then delete it. Never lock the last account with the `admin` role.
+
+??? danger "Did you use the old account commands from this page?"
+
+    They made an admin account, changed passwords, and locked or **deleted** accounts.
+
+    - Keep every open admin session open
+    - Test the sign-in from a second one
+    - Look for admin accounts that nobody knows
+    - Locked out? Don't restart anything. Call NetApp Support
 
 ## Audit Logging
 
-**Admin action auditing**: All CLI, API, and System Manager operations by authenticated users are captured in the ONTAP audit log:
+ONTAP writes down who changed what. **Commands that only show something aren't logged**, unless you switch that on.
 
 ```bash
-# View recent administrative audit events
 security audit log show
 security audit log show -username admin
+# What is logged?
+security audit show
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Access denied. Insufficient privileges to view audit logs` | Ensure your user account has admin or audit-admin role by running `security login show -user-or-group-name <username>`. |
+- Somebody with all rights could try to hide something. So send the log to another server: [Logs to another system](hardening.md#logs-to-another-system)
+- Once a day, ONTAP checks whether the log files were changed, and sends an alert
 
-**File access auditing via ONTAP Audit Framework**: Captures NFS and SMB file access events to an EVTX audit log on a designated NAS volume:
+More: [How ONTAP logs](https://docs.netapp.com/us-en/ontap/system-admin/ontap-implements-audit-logging-concept.html).
+
+## Who Opened Which File?
+
+That's a **different** log, for NFS and SMB files. It needs its own volume, and costs some speed:
 
 ```bash
-# Configure SVM-level file access auditing
-vserver audit create -vserver <svm> -destination /audit_logs -events file-ops,cifs-logon-logoff
-vserver audit enable -vserver <svm>
+vserver audit create -vserver svm1 -destination /audit_logs -events file-ops,cifs-logon-logoff
+vserver audit enable -vserver svm1
+vserver audit show -vserver svm1
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: "audit" is not a recognized command.` | `security audit` (management-command auditing) and `vserver audit` (NAS file-access auditing) are separate command directories; use the one that matches the audit you need. |
+!!! warning "Watch the space of the log volume"
+    If ONTAP can't write the log any more, **users may not be able to work with their files**. Set an alarm for this volume.
 
-**FPolicy for file access control and monitoring**: FPolicy intercepts file operations and can send them to an external FPolicy server (DLP, ransomware detection, archiving):
+It only logs files and folders where you have set audit rules. Guide: [File auditing](https://docs.netapp.com/us-en/ontap/nas-audit/index.html).
 
-```bash
-# Show FPolicy configuration
-fpolicy show
-fpolicy policy show
-fpolicy policy scope show
-```
+**FPolicy** goes further: another product decides whether a file may be opened. Look with `fpolicy show`.
 
----
+## Verify
+
+- The new account can do its job, **and nothing else**. Test something that must fail
+- You can still sign in as administrator, in a new session
 
 ## See also
 
-- [Ontap — Authentication](../authentication/)
-- [Ontap — Hardening](../hardening/)
-- [Ontap — Encryption](../encryption/)
+- [ONTAP — Authentication](authentication.md)
+- [ONTAP — Hardening](hardening.md)
+- [ONTAP — Encryption](encryption.md)
