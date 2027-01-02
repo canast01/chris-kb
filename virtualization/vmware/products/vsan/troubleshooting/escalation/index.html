@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to escalate VMware vSAN issues to Broadcom support: what data to collect, how to run vm-support and cmmds-tool, step-by-step case creation on support.broadcom.com.">
+        <meta name="description" content="How to get help from Broadcom for vSAN: what not to touch, which logs to collect, how to open the case, and what to do when it is slow.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Escalation", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to escalate VMware vSAN issues to Broadcom support: what data to collect, how to run vm-support and cmmds-tool, step-by-step case creation on support.broadcom.com.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Escalation", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to get help from Broadcom for vSAN: what not to touch, which logs to collect, how to open the case, and what to do when it is slow.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSAN — Escalation - Chris KB" />
-<meta property="og:description" content="How to escalate VMware vSAN issues to Broadcom support: what data to collect, how to run vm-support and cmmds-tool, step-by-step case creation on support.broadcom.com." />
+<meta property="og:description" content="How to get help from Broadcom for vSAN: what not to touch, which logs to collect, how to open the case, and what to do when it is slow." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/troubleshooting/escalation.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vsan/troubleshooting/escalation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSAN — Escalation - Chris KB" />
-<meta property="twitter:description" content="How to escalate VMware vSAN issues to Broadcom support: what data to collect, how to run vm-support and cmmds-tool, step-by-step case creation on support.broadcom.com." />
+<meta property="twitter:description" content="How to get help from Broadcom for vSAN: what not to touch, which logs to collect, how to open the case, and what to do when it is slow." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/troubleshooting/escalation.png" />
 </head>
   
@@ -2802,10 +2802,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pre-escalation-self-check" class="md-nav__link">
+  <a href="#1-dont-make-it-worse" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pre-Escalation Self-Check
+        1. Don't Make It Worse
       
     </span>
   </a>
@@ -2813,82 +2813,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-by-step-data-collection" class="md-nav__link">
+  <a href="#2-collect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step-by-Step Data Collection
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Step-by-Step Data Collection">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#1-get-the-vsan-cluster-state-and-build-number" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1. Get the vSAN cluster state and build number
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#2-capture-cmmds-tool-output-component-placement" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2. Capture cmmds-tool output (component placement)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3-run-vm-support-on-all-hosts" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3. Run vm-support on all hosts
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-capture-vsan-health-checks-and-resync-state" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4. Capture vSAN health checks and resync state
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#5-write-the-timeline" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5. Write the timeline
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#how-to-open-the-sr-on-supportbroadcomcom" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        How to Open the SR on support.broadcom.com
+        2. Collect
       
     </span>
   </a>
@@ -2896,10 +2824,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#escalation-path" class="md-nav__link">
+  <a href="#3-open-the-case" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Escalation Path
+        3. Open the Case
       
     </span>
   </a>
@@ -2907,43 +2835,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-not-to-do" class="md-nav__link">
+  <a href="#4-it-goes-too-slowly" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What NOT to Do
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#useful-commands-for-case-updates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Useful Commands for Case Updates
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#support-sla-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Support SLA Reference
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        See also
+        4. It Goes Too Slowly
       
     </span>
   </a>
@@ -2955,6 +2850,17 @@
     <span class="md-ellipsis">
       
         Verify resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -9294,408 +9200,136 @@
 
 <h1 id="vsan-escalation">vSAN — Escalation<a class="headerlink" href="#vsan-escalation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How to escalate VMware vSAN issues to Broadcom support: what data to collect, how to run vm-support and cmmds-tool, step-by-step case creation on support.broadcom.com, and the escalation path when progress stalls.</p>
+<p>What to leave alone, what to collect, and how to open a vSAN case that gets answered fast.</p>
 <p><em>Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)</em></p>
+<p><em>Last checked: 1 January 2027</em></p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>┌────────────────────────────────────────── vSAN — Escalation ──────────────────────────────────────────┐
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>│                                                                                                       │
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│  Escalate vSAN issues to VMware GSS when data is at risk, resync is stalled,                          │
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│  or the cluster is degraded below FTT policy with no recovery path.                                   │
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│  Collect vm-support and cmmds-tool output BEFORE any host or disk changes.                            │
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│                                                                                                       │
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│   ┌──────────────────────────────────────────────┐  ┌─────────────────────────────────────────────┐   │
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>│   │          Step 1 — Collect Data               │  │          Step 2 — Open the SR               │   │
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>│   │  Run vm-support on all hosts                 │  │  Go to support.broadcom.com → sign in       │   │
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>│   │  Capture cmmds-tool output + health checks   │  │  Product: VMware vSAN; pick version         │   │
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>│   │  Note vSAN build + cluster UUID              │  │  Severity: P1 down / P2 degraded / P3 minor │   │
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>│   │  Check vSAN Health in vSphere Client         │  │  Attach vm-support bundles + cmmds output   │   │
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>│   │  Write timeline: last good → first failure   │  │  Include cluster UUID and host count        │   │
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>│   └──────────────────────────────────────────────┘  └─────────────────────────────────────────────┘   │
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>│                                                                                                       │
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>│  Do NOT power off hosts or pull disks when data is degraded; further failures                         │
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>│  may push below quorum and cause permanent data loss.                                                 │
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>│                                                                                                       │
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>│                          ▼                                                 ▼                          │
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>│                                                                                                       │
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>│   ┌──────────────────────────────────────────────┐  ┌─────────────────────────────────────────────┐   │
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>│   │          Step 3 — Escalation Path            │  │         What NOT to Do                      │   │
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>│   │  T1: triage + confirm vm-support received    │  │  Do not power off hosts when degraded       │   │
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>│   │  T2: vSAN SE assigned; deep analysis         │  │  Do not pull disks without GSS guidance     │   │
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>│   │  T3: engineering review for code-level fix   │  │  Do not rebuild disk groups mid-incident    │   │
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>│   │  CritSit: P1 with data loss or VIP impact    │  │  Do not run repairs until GSS confirms      │   │
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>│   └──────────────────────────────────────────────┘  └─────────────────────────────────────────────┘   │
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>│                                                                                                       │
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>│  Key terms:                                                                                           │
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>│                                                                                                       │
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>│  GSS          = Global Support Services; Broadcom/VMware support team                                 │
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>│  FTT          = Failures to Tolerate; vSAN policy; cluster degrades when disk failures exceed FTT     │
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>│  Degraded     = FTT policy not met; one more failure could cause data loss                            │
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>│  Quorum       = majority of object components accessible; quorum loss = I/O unavailable               │
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>│  cmmds-tool   = vSAN internal tool; shows component placement and health; critical for GSS triage     │
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>│  vm-support   = per-host diagnostic bundle; includes vSAN logs, CMMDS metadata, esxcli output         │
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>│  CMMDS        = Cluster Monitoring, Membership, and Directory Service; vSAN distributed metadata      │
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>│  CritSit      = Critical Situation; escalated war room with VMware engineering; 24×7 engagement       │
-<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>│  Build number = vSAN version from: `esxcli vsan cluster get`; required for every SR                   │
-<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>│  I/O hang     = VMs stalled waiting for storage response; immediate P1 trigger                        │
-<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>│                                                                                                       │
-<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-</code></pre></div>
-<hr />
-<div class="admonition danger">
-<p class="admonition-title">Check for secrets before you share anything with support</p>
-<p>Command output, logs, screenshots and support bundles can contain <strong>passwords, tokens, keys, customer data and details about your systems</strong>.</p>
-<ol>
-<li>Only collect what support asks for. Save it somewhere private, and check <strong>all</strong> of it before you share it.</li>
-<li>If you find a secret, <strong>don't send the file, or copy or share the secret. Contact the security team straight away.</strong> Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.</li>
-<li>Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain <strong>before</strong> you send one.</li>
-<li>Get approval to share it. Only use the vendor's <strong>official secure upload</strong>, and check that you have the right case. Don't use email, chat or public links.</li>
-<li><strong>Never put passwords or tokens in commands, cases or screenshots.</strong></li>
-</ol>
-<p><strong>If a secret has already been shared, contact the security team straight away.</strong> Ask them and the vendor to restrict or remove it. <strong>Deleting it doesn't make it safe again</strong>, so let the security team lead on replacing it. This is general safety guidance.</p>
-</div>
+<p><img alt="vSAN — Escalation diagram: 1. Stop changing things, 2. Collect logs, before any restart, 3. Open the case, Production down? Also call, Too slow? Raise Concern" src="kroki-generated-bdc1f44a-7d24-3e7f-94ab-d135c1932dea.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access required:</strong> SSH to each ESXi host (root credentials); vSphere Client admin access; Broadcom support account at support.broadcom.com with active vSAN support entitlement</li>
-<li><strong>Do NOT power off hosts</strong> when the cluster is in a degraded state. Every powered-off host removes a portion of CMMDS quorum — this can turn a recoverable degraded state into a permanent data loss</li>
-<li><strong>Do NOT pull disks</strong> without GSS guidance — a disk that shows as "failed" in vSAN may still hold component data that is part of an in-progress resync</li>
-<li><strong>Do NOT run disk group removals or repairs</strong> until GSS confirms the current state. Each disk group operation changes the component placement GSS is using for analysis</li>
+<li><strong>A login</strong> at support.broadcom.com that is linked to your <strong>Site ID</strong>. A new login can take up to 48 hours, so make it before you need it (<a href="https://knowledge.broadcom.com/external/article/142884">KB 142884</a>)</li>
+<li><strong>Rights:</strong> root on the hosts, and <em>Administrator</em> in vCenter</li>
+<li><strong>VxRail?</strong> Call Dell first, not Broadcom</li>
 </ul>
-<hr />
-<h2 id="pre-escalation-self-check">Pre-Escalation Self-Check<a class="headerlink" href="#pre-escalation-self-check" title="Permanent link">&para;</a></h2>
-<p>Run these before opening the case.</p>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command</th>
-<th>Expected result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vSAN cluster state</td>
-<td>vSphere Client → vSAN cluster → Monitor → vSAN → Health</td>
-<td>All health checks green</td>
-</tr>
-<tr>
-<td>Resync status</td>
-<td><code>esxcli vsan debug resync summary get</code> (any host) or vSphere Client → Monitor → vSAN → Resync</td>
-<td>No stalled resync; total remaining bytes ≠ stuck at same value</td>
-</tr>
-<tr>
-<td>Cluster member hosts</td>
-<td><code>esxcli vsan cluster get</code></td>
-<td>All expected hosts listed as <code>Member</code></td>
-</tr>
-<tr>
-<td>vSAN version</td>
-<td><code>esxcli vsan cluster get</code></td>
-<td>Note <code>vSAN cluster UUID</code> and build</td>
-</tr>
-<tr>
-<td>Object health</td>
-<td>vSphere Client → vSAN cluster → Monitor → vSAN → Virtual Objects</td>
-<td>No objects in <code>Degraded</code> or <code>Absent</code> state</td>
-</tr>
-<tr>
-<td>Disk health</td>
-<td>vSphere Client → Configure → vSAN → Disk Management</td>
-<td>No disks <code>Degraded</code> or <code>Failed</code></td>
-</tr>
-<tr>
-<td>Network test</td>
-<td>vSphere Client → vSAN cluster → Monitor → vSAN → Health → Connectivity</td>
-<td>All hosts pass vSAN network test</td>
-</tr>
-<tr>
-<td>Performance</td>
-<td>vSphere Client → Monitor → vSAN → Performance</td>
-<td>Latency and IOPS within expected baseline</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="step-by-step-data-collection">Step-by-Step Data Collection<a class="headerlink" href="#step-by-step-data-collection" title="Permanent link">&para;</a></h2>
-<p>Run on each affected ESXi host as root.</p>
-<h3 id="1-get-the-vsan-cluster-state-and-build-number">1. Get the vSAN cluster state and build number<a class="headerlink" href="#1-get-the-vsan-cluster-state-and-build-number" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># SSH to any host in the cluster</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Example output:</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Cluster information:</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1">#   UUID: 5222a....-....-....-....-......</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1">#   Node UUID: 5222b....-....-....-....-......</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1">#   Member count: 4</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1">#   vSAN Build: 21427...</span>
-</code></pre></div>
-<p>Note the cluster UUID and build number — include both in the case description.</p>
-<h3 id="2-capture-cmmds-tool-output-component-placement">2. Capture cmmds-tool output (component placement)<a class="headerlink" href="#2-capture-cmmds-tool-output-component-placement" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Run on one ESXi host (shows component placement for all objects)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>cmmds-tool<span class="w"> </span>find<span class="w"> </span>-f<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span>/tmp/cmmds-<span class="k">$(</span>hostname<span class="k">)</span>-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d%H%M<span class="k">)</span>.json
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>cmmds-tool<span class="w"> </span>find<span class="w"> </span>-f<span class="w"> </span>text<span class="w"> </span>&gt;<span class="w"> </span>/tmp/cmmds-<span class="k">$(</span>hostname<span class="k">)</span>-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d%H%M<span class="k">)</span>.txt
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Object health summary</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>cmmds-tool<span class="w"> </span>find<span class="w"> </span>-t<span class="w"> </span>DOM_OBJECT<span class="w"> </span>-f<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"health\|state\|degraded"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Component summary</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>cmmds-tool<span class="w"> </span>find<span class="w"> </span>-t<span class="w"> </span>LSOM_OBJECT<span class="w"> </span>-f<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-200
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Copy output off the host (from a management workstation)</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># scp root@&lt;esxi-ip&gt;:/tmp/cmmds-*.txt /tmp/</span>
-</code></pre></div>
-<p>This is the most critical data for GSS. Run it on every host, not just the one where the issue first appeared.</p>
-<h3 id="3-run-vm-support-on-all-hosts">3. Run vm-support on all hosts<a class="headerlink" href="#3-run-vm-support-on-all-hosts" title="Permanent link">&para;</a></h3>
-<p>Do this on <strong>every</strong> host in the cluster, not just the affected one. A normal bundle already includes the vSAN traces.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># On the ESXi host: save the bundle to a datastore (not the vSAN one) with enough free space</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>vm-support<span class="w"> </span>-w<span class="w"> </span>/vmfs/volumes/&lt;local-datastore&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>The last lines give the full path of the .tgz file. Copy it off the host, then delete it from the datastore.
-</code></pre></div>
-<p>Source: <a href="https://knowledge.broadcom.com/external/article/327035/how-to-collect-vsan-support-logs-and-upl.html">Broadcom KB 327035</a>.</p>
-<h3 id="4-capture-vsan-health-checks-and-resync-state">4. Capture vSAN health checks and resync state<a class="headerlink" href="#4-capture-vsan-health-checks-and-resync-state" title="Permanent link">&para;</a></h3>
-<p>In vSphere Client: navigate to the vSAN cluster → <strong>Monitor</strong> → <strong>vSAN</strong> → <strong>Health</strong>.</p>
-<p>Export the health check results (click <strong>Export</strong> at the top right of the Health view).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># From ESXi CLI: resync summary (objects and bytes left to resync)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Disk health</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Network health (packet loss, latency between vSAN vmkernels)</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>list
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Object accessibility</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"inaccessible\|degraded\|absent"</span>
-</code></pre></div>
-<p>Official help: <a href="https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html">Broadcom, esxcli vsan</a>.</p>
-<h3 id="5-write-the-timeline">5. Write the timeline<a class="headerlink" href="#5-write-the-timeline" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>vSAN build: 21427XXXX (vSAN 8.0.x)
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>Cluster UUID: 5222a....-....-....-....-......
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>Cluster: prod-vsan-cluster-01 (4 hosts, PFTT=1)
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>Issue first observed: 2026-06-14 14:30 UTC
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>Last known good state: 2026-06-14 12:00 UTC
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>Changes in 24h before the issue:
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>  - 12:00: host esxi-04 went into maintenance mode for patching
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>  - 14:30: vSAN health check flagged "resync stalled" on esxi-04
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>  - 14:35: 3 VMs on that host show I/O errors
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>Steps already taken:
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>  - cmmds-tool: several components show "absent" on esxi-04 disk groups
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>  - esxcli vsan debug resync summary get: 450 GB stuck at same byte count for 2 hours
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>  - Did NOT power off esxi-04 or pull disks
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>  - Did NOT remove disk groups
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>Blast radius: 3 VMs on esxi-04 have I/O errors; FTT=1 — one more failure = data loss
-</code></pre></div>
-<hr />
-<h2 id="how-to-open-the-sr-on-supportbroadcomcom">How to Open the SR on support.broadcom.com<a class="headerlink" href="#how-to-open-the-sr-on-supportbroadcomcom" title="Permanent link">&para;</a></h2>
-<ol>
-<li>
-<p>Go to <strong>support.broadcom.com</strong> and sign in with your Broadcom account. Your account must be linked to your VMware vSAN or vSphere support entitlement (formerly My VMware / Customer Connect).</p>
-</li>
-<li>
-<p>Click <strong>Open a Support Request</strong> (or navigate to <strong>Support</strong> → <strong>Create Case</strong>).</p>
-</li>
-<li>
-<p>Under <strong>Product</strong>, select <strong>VMware vSAN</strong>. If your issue is also vSphere-related (ESXi host panic, vCenter issue), select the appropriate product.</p>
-</li>
-<li>
-<p>Under <strong>Version</strong>, select your vSAN version (9.x or 8.x).</p>
-</li>
-<li>
-<p>Under <strong>Severity</strong>, select:</p>
-</li>
-<li><strong>Severity 1 — Critical</strong>: vSAN objects are inaccessible; VMs have I/O errors and are not responding; data is at immediate risk; no workaround; production is halted</li>
-<li><strong>Severity 2 — High</strong>: Cluster is degraded below FTT policy; resync is stalled; some VMs are affected but still accessible; data is at risk if one more failure occurs</li>
-<li><strong>Severity 3 — Medium</strong>: Single disk or host in degraded state; resync is in progress; no VM impact yet; FTT policy still partially met</li>
-<li>
-<p><strong>Severity 4 — Low</strong>: How-to question, capacity planning, non-urgent configuration review</p>
-</li>
-<li>
-<p>In the <strong>Summary</strong> field: symptom + scope. Example: <code>vSAN 8.0 prod-cluster-01 — resync stalled 450 GB for 2 hours, 3 VMs have I/O errors, FTT=1 one failure from data loss</code>.</p>
-</li>
-<li>
-<p>In the <strong>Description</strong> field, paste:</p>
-</li>
-<li>vSAN build and cluster UUID from Step 1</li>
-<li>cmmds-tool component health summary from Step 2</li>
-<li>resync state from Step 4</li>
-<li>
-<p>The timeline from Step 5</p>
-</li>
-<li>
-<p>Under <strong>Attachments</strong>, upload:</p>
-</li>
-<li>The cmmds-tool output files from Step 2</li>
-<li>The vm-support bundles from Step 3 (one per host)</li>
-<li>
-<p>The health check export from Step 4</p>
-</li>
-<li>
-<p>Click <strong>Submit</strong>. You will receive a case number by email immediately.</p>
-</li>
-<li>
-<p><strong>Severity 1 only:</strong> call Broadcom/VMware support immediately after submission:</p>
-<ul>
-<li>North America: +1 877-486-9273 (24×7 for Severity 1)</li>
-<li>EMEA: +44 (0)3453 700 100</li>
-<li>State "Severity 1 — vSAN cluster degraded, objects inaccessible, data at risk" at the start of the call.</li>
-</ul>
-</li>
-</ol>
-<hr />
-<h2 id="escalation-path">Escalation Path<a class="headerlink" href="#escalation-path" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Step 1 — Open case at support.broadcom.com with vm-support bundles and cmmds-tool attached
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>         ↓
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Step 2 — T1 support engineer acknowledges and reviews the bundle (Sev1: &lt; 30 min)
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>         ↓
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>Step 3 — If no meaningful progress in 30 minutes for Sev1 or 2 hours for Sev2:
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>         → Reply in case: "Requesting escalation to vSAN Senior Engineer"
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>         → State: "[objects inaccessible / resync stalled / data at risk — FTT=1]"
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>         ↓
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Step 4 — vSAN T2 Senior Engineer is assigned
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>         → They will review cmmds-tool output and direct exact recovery steps
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>         → Do NOT take any disk or host action until T2 provides direction
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>         ↓
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>Step 5 — If issue requires code-level investigation (vSAN bug):
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>         → T2 escalates to vSAN Engineering (T3)
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>         → Engineering may provide a hotfix or specific workaround procedure
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>         ↓
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>Step 6 — For data loss, ongoing I/O unavailability, or prolonged Sev1:
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>         → Request CritSit (Critical Situation) escalation
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>         → CritSit triggers a 24×7 war room with senior GSS + Engineering involvement
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>         → Contact your Broadcom TAM or Account Executive to initiate CritSit
-</code></pre></div>
-<hr />
-<h2 id="what-not-to-do">What NOT to Do<a class="headerlink" href="#what-not-to-do" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Do NOT do this</th>
-<th>Why</th>
-<th>What to do instead</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Power off a host when the cluster is degraded</td>
-<td>Each host holds component data; powering off may push the cluster below quorum, making objects inaccessible</td>
-<td>Leave all hosts running; wait for GSS direction before any host power state change</td>
-</tr>
-<tr>
-<td>Pull disks from a disk group without GSS guidance</td>
-<td>A disk showing "failed" may still hold component data needed for resync</td>
-<td>Let GSS review cmmds-tool output to confirm which disk is safe to remove</td>
-</tr>
-<tr>
-<td>Remove or rebuild a disk group mid-incident</td>
-<td>Destroys all component data on that disk group; may cause data loss</td>
-<td>Only remove disk groups when GSS has confirmed the data is fully resync'd elsewhere</td>
-</tr>
-<tr>
-<td>Trigger an immediate object repair (e.g. PowerCLI <code>Add-VsanObjectToRepairQueue</code>) without GSS</td>
-<td>May trigger unnecessary resync that changes the state GSS is analysing</td>
-<td>Let GSS direct the exact repair command with parameters</td>
-</tr>
-<tr>
-<td>vMotion or Storage vMotion VMs during resync</td>
-<td>Adds to resync traffic; may delay or stall the recovery resync</td>
-<td>Freeze all migrations until the resync queue is empty and objects are healthy</td>
-</tr>
-<tr>
-<td>Enter maintenance mode on additional hosts mid-incident</td>
-<td>Takes CMMDS partitions offline; can tip a recoverable state into quorum loss</td>
-<td>Freeze all maintenance mode operations during a P1 vSAN incident</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="useful-commands-for-case-updates">Useful Commands for Case Updates<a class="headerlink" href="#useful-commands-for-case-updates" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># vSAN cluster and host state — check for secrets first, then use the secure upload</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Component health summary</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>cmmds-tool<span class="w"> </span>find<span class="w"> </span>-t<span class="w"> </span>DOM_OBJECT<span class="w"> </span>-f<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"health\|state"</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>cmmds-tool<span class="w"> </span>find<span class="w"> </span>-t<span class="w"> </span>LSOM_OBJECT<span class="w"> </span>-f<span class="w"> </span>text<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-100
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Resync progress</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="c1"># Object accessibility</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"inaccessible\|degraded\|absent"</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="c1"># Network health (run on one host)</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>list
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="c1"># VMDKs on the local vSAN datastore (per-VMDK latency comes from the</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="c1"># vSAN performance service in the vSphere Client)</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>vmdk<span class="w"> </span>list
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: CMMDS server is not running</code></td>
-<td>Restart the CMMDS daemon with <code>/etc/init.d/cmmdsd restart</code> (<a href="https://knowledge.broadcom.com/external/article/318410">Broadcom KB 318410</a>); open a case if it keeps failing.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Logs can contain secrets</p>
+<p>Bundles can hold passwords, keys and customer data. Ask your security team what you may send. Use only the upload of the case, never email or chat. Was a password sent by mistake? Tell the security team at once, and change it.</p>
 </div>
-<hr />
-<h2 id="support-sla-reference">Support SLA Reference<a class="headerlink" href="#support-sla-reference" title="Permanent link">&para;</a></h2>
+<h2 id="1-dont-make-it-worse">1. Don't Make It Worse<a class="headerlink" href="#1-dont-make-it-worse" title="Permanent link">&para;</a></h2>
+<p>With vSAN, the wrong step can lose data. While objects are <em>Inaccessible</em> or <em>Reduced availability</em>:</p>
+<table>
+<thead>
+<tr>
+<th>Don't</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Restart or turn off a host</td>
+<td>Leave every host on</td>
+</tr>
+<tr>
+<td>Put another host in maintenance mode</td>
+<td>Take hosts <strong>out</strong> of it, if the disks are good. That alone can fix it (<a href="https://knowledge.broadcom.com/external/article/389599">KB 389599</a>)</td>
+</tr>
+<tr>
+<td>Pull a disk, or delete a disk group</td>
+<td>Ask support first. A "failed" disk can still hold the last good copy</td>
+</tr>
+<tr>
+<td>Move machines around</td>
+<td>Wait until the resync is done</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-collect">2. Collect<a class="headerlink" href="#2-collect" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On any host</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>version<span class="w"> </span>get
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>object<span class="w"> </span>health<span class="w"> </span>summary<span class="w"> </span>get
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
+</code></pre></div>
+<p>Then a log bundle from <strong>every</strong> host, and after that one from vCenter. The logs of the hosts are overwritten first (<a href="https://knowledge.broadcom.com/external/article/327035">KB 327035</a>).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># On each host. Don't save it on the vSAN datastore</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>vm-support<span class="w"> </span>-w<span class="w"> </span>/vmfs/volumes/&lt;local-datastore&gt;
+</code></pre></div>
+<p>In the vSphere Client you can do all at once: right-click vCenter → <strong>Export System Logs</strong>, and choose the hosts (<a href="https://knowledge.broadcom.com/external/article/319493">KB 319493</a>).</p>
+<p><strong>Write down the story.</strong> This saves the most time:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Product and build:
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Problem, in one sentence:
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Started at (with time zone):
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>Last time it worked:
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>What changed in the 24 hours before:
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>What we tried, and what happened:
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>How many machines and people are affected:
+</code></pre></div>
+<h2 id="3-open-the-case">3. Open the Case<a class="headerlink" href="#3-open-the-case" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Sign in at <a href="https://support.broadcom.com/">support.broadcom.com</a>, and open <strong>My Cases</strong>.</li>
+<li>Describe the problem, with the product name. Then choose <strong>Create Case</strong>. Is production down? Choose <strong>Log a Production Down Issue</strong>.</li>
+<li>Product: <strong>VMware vSAN</strong>. Enter the exact build.</li>
+<li>Title: what is broken, and for how many. Example: <em>vSAN 8.0 U3: 3 objects inaccessible, 12 machines down</em></li>
+<li>Choose the severity from the table, and paste your story.</li>
+<li>Upload the bundles in the case (<a href="https://knowledge.broadcom.com/external/article/140731">KB 140731</a>). For very large files, use <a href="https://knowledge.broadcom.com/external/article/385549">supportftp.broadcom.com</a>.</li>
+</ol>
 <table>
 <thead>
 <tr>
 <th>Severity</th>
-<th>Definition</th>
-<th>Initial Response SLA</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>First answer</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Sev 1 — Critical</td>
-<td>Objects inaccessible; VMs have I/O errors; data at risk</td>
-<td>&lt; 30 min (24×7)</td>
+<td><strong>1</strong></td>
+<td>Production is down, or data is at risk, and there is no way around it</td>
+<td>Objects are <em>Inaccessible</em>, machines stand still</td>
+<td>30 minutes</td>
 </tr>
 <tr>
-<td>Sev 2 — High</td>
-<td>Cluster degraded below FTT; resync stalled; no current data loss</td>
-<td>&lt; 2 hours (24×7)</td>
+<td><strong>2</strong></td>
+<td>An important function is badly broken</td>
+<td>A resync is stuck, and one more failure would lose data</td>
+<td>2 business hours</td>
 </tr>
 <tr>
-<td>Sev 3 — Medium</td>
-<td>Single disk degraded; resync in progress; no VM impact</td>
-<td>&lt; 8 hours</td>
+<td><strong>3</strong></td>
+<td>A small effect</td>
+<td>One disk failed, and the repair is running</td>
+<td>4 business hours</td>
 </tr>
 <tr>
-<td>Sev 4 — Low</td>
-<td>How-to, planning, capacity review</td>
-<td>Next business day</td>
+<td><strong>4</strong></td>
+<td>A question</td>
+<td>How big should the cache be?</td>
+<td>8 business hours</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p><strong>Severity 1:</strong> also <strong>call</strong>. The numbers are on the <a href="https://knowledge.broadcom.com/external/article/206567">contact page</a>. Say that production is down, and ask for <strong>continuous efforts</strong>. Without that request, or if nobody on your side is available, work stops at the end of the business day (<a href="https://docs.broadcom.com/doc/broadcom-maintenance-policy-handbook">Broadcom handbook</a>).</p>
+<p>Source for the times: <a href="https://knowledge.broadcom.com/external/article/140745">KB 140745</a>. They are for the first answer, not for the repair.</p>
+<h2 id="4-it-goes-too-slowly">4. It Goes Too Slowly<a class="headerlink" href="#4-it-goes-too-slowly" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Write in the case what the delay costs: how many machines, people or orders.</li>
+<li>Did it get worse? Raise the <strong>severity</strong> in the case, or call.</li>
+<li>Use the button <strong>Raise Concern</strong>. A manager contacts you in about 24 hours. The button appears after 12 hours for severity 1, 24 hours for severity 2, and 48 hours for the others (<a href="https://knowledge.broadcom.com/external/article/142527">KB 142527</a>).</li>
+</ol>
+<p>One case for one problem. A second case only splits the information.</p>
+<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>esxcli vsan debug object health summary get</code> shows 0 in every row except <code>healthy</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The resync is done, and Skyline Health is green</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The machines run, and their owners have tested them</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The cause is written down, and who prevents it next time</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../diagnostics/">vSAN — Diagnostics</a></li>
 <li><a href="../common-issues/">vSAN — Common Issues</a></li>
-</ul>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Run <code>esxcli vsan debug resync summary get</code> and confirm remaining bytes is 0 (resync complete)</li>
-<li>Check vSphere Client → Monitor → vSAN → Health: all health checks show green</li>
-<li>Check vSphere Client → Monitor → vSAN → Virtual Objects: all objects show <code>Healthy</code></li>
-<li>Check vSphere Client → Configure → vSAN → Disk Management: no disks in Failed or Degraded state</li>
-<li>Run an I/O test from a VM that was previously affected and confirm storage responds</li>
-<li>Monitor for 15 minutes after the fix to confirm no new degraded objects appear</li>
-<li>Document the root cause and preventive actions in the post-incident RCA</li>
+<li><a href="../../../../operations/runbooks/evidence-collection/">Evidence Collection</a></li>
 </ul>
 
 
@@ -9719,7 +9353,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 02:16:37 UTC"><span class="timeago" datetime="2027-01-02T02:16:37+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 02:16:37 UTC">2027-01-02</span>
   </span>
 
     
