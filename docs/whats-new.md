@@ -18,6 +18,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — Wide tables are now easy to read on a phone
+
+- On a phone, each row of a wide table is now a **card**, with the name of each column next to its value. No more sliding left and right
+- For example: [Veeam ports](backup/products/veeam/architecture/ports.md) and [vCenter known issues](virtualization/vmware/products/vcenter/troubleshooting/known-issues.md)
+- On a computer, nothing changes
+
 ### 2027-01-02 — Firewall lists checked again, and Brocade made simple
 
 - [ESXi ports](virtualization/vmware/products/esxi/architecture/ports.md): sorted by purpose. **8182 for HA** was missing, and port 903 is long gone

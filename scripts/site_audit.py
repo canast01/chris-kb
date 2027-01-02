@@ -2070,6 +2070,28 @@ for _p in all_md():
     for _m in re.finditer(r'^[ \t]*```[^\n]*\n[ \t]*Output varies', _t, re.M):
         warn(issues, f'{os.path.relpath(_p, DOCS)}:{_t.count(chr(10), 0, _m.start()) + 1}')
 
+# ── Check 92: wide tables become cards on a phone ────────────────────────────
+# hooks/wide_tables.py names the cells, extra.css draws the cards. Both must stay, and the
+# hook must still understand a normal table and leave a small one alone.
+issues = check(92, 'Wide tables become cards on a phone (hooks/wide_tables.py)')
+try:
+    import runpy as _rp
+    _wt = _rp.run_path('hooks/wide_tables.py')['on_page_content']
+    def _tb(n):
+        return ('<table>\n<thead>\n<tr>\n' + ''.join(f'<th>H{i}</th>\n' for i in range(n)) + '</tr>\n</thead>\n<tbody>\n<tr>\n'
+                + ''.join(f'<td>c <a href="x">{i}</a></td>\n' for i in range(n)) + '</tr>\n</tbody>\n</table>')
+    _o = _wt(_tb(5))
+    if 'class="kb-stack"' not in _o or _o.count('data-label="H') != 5 or '<div>c <a href="x">4</a></div>' not in _o:
+        issues.append('hooks/wide_tables.py: a table with 5 columns is not prepared for the phone')
+    if _wt(_tb(3)) != _tb(3):
+        issues.append('hooks/wide_tables.py: a table with 3 columns was changed')
+    if '- hooks/wide_tables.py' not in open('mkdocs.yml').read():
+        issues.append('mkdocs.yml: hooks/wide_tables.py is not switched on')
+    if 'table.kb-stack' not in open('docs/stylesheets/extra.css').read():
+        issues.append('docs/stylesheets/extra.css: the card style is missing')
+except Exception as e:
+    issues.append(f'hooks/wide_tables.py: {e}')
+
 # ── Report ────────────────────────────────────────────────────────────────────
 print('\n' + '='*70)
 print('KB SITE AUDIT REPORT')

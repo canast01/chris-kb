@@ -2073,3 +2073,67 @@ code, pre, .highlight pre, .md-typeset code, .md-typeset pre {
     opacity: 1;
   }
 }
+
+/* ── Wide tables on a phone: each row is a card (hooks/wide_tables.py) ── */
+
+@media screen and (max-width: 44.9375em) {
+  .md-typeset table.kb-stack,
+  .md-typeset table.kb-stack tbody,
+  .md-typeset table.kb-stack tr {
+    display: block;
+    width: 100%;
+  }
+
+  .md-typeset table.kb-stack {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+    overflow: visible;
+  }
+
+  .md-typeset table.kb-stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .md-typeset table.kb-stack tr {
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    border-radius: 12px;
+    margin: 0 0 0.9rem;
+    padding: 0.35rem 0;
+    overflow: hidden;
+  }
+
+  .md-typeset table.kb-stack td {
+    display: grid;
+    grid-template-columns: 6.2rem minmax(0, 1fr);
+    gap: 0.7rem;
+    border: none;
+    padding: 0.35rem 0.9rem;
+    background: none !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  .md-typeset table.kb-stack td::before {
+    content: attr(data-label);
+    font-weight: 400;
+    font-size: 0.78rem;
+    opacity: 0.75;
+    overflow-wrap: normal;
+  }
+
+  .md-typeset table.kb-stack td:empty {
+    display: none;
+  }
+
+  /* Material puts tables in a box that scrolls sideways */
+  .md-typeset__table:has(> table.kb-stack) {
+    display: block;
+    width: 100%;
+  }
+}
