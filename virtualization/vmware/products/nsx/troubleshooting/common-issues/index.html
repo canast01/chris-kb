@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="NSX problem? Find your symptom: VM has no network, large packets fail, firewall rule does nothing, manager down, host setup fails, BGP or load balancer down.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX — Common Issues", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/nsx/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX — Common Issues", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/nsx/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "NSX problem? Find your symptom: VM has no network, large packets fail, firewall rule does nothing, manager down, host setup fails, BGP or load balancer down.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NSX — Common Issues - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="NSX problem? Find your symptom: VM has no network, large packets fail, firewall rule does nothing, manager down, host setup fails, BGP or load balancer down." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/nsx/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/nsx/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NSX — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="NSX problem? Find your symptom: VM has no network, large packets fail, firewall rule does nothing, manager down, host setup fails, BGP or load balancer down." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/nsx/troubleshooting/common-issues.png" />
 </head>
   
@@ -2279,17 +2279,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Flow
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2301,10 +2290,87 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
+  <a href="#one-vm-has-no-network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        One VM Has No Network
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vms-on-the-same-host-work-on-other-hosts-they-dont" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VMs on the Same Host Work, on Other Hosts They Don't
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-firewall-rule-does-nothing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A Firewall Rule Does Nothing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#an-nsx-manager-is-down" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An NSX Manager Is Down
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adding-a-host-to-nsx-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a Host to NSX Fails
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-way-to-the-outside" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No Way to the Outside
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-load-balancer-doesnt-answer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Load Balancer Doesn't Answer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#slow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Slow
       
     </span>
   </a>
@@ -2316,6 +2382,17 @@
     <span class="md-ellipsis">
       
         Verify resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -9154,219 +9231,123 @@
 
 
 <h1 id="nsx-common-issues">NSX — Common Issues<a class="headerlink" href="#nsx-common-issues" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line</em></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Step 1 — Confirm the VM's segment and gateway IP</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Check segment config in NSX Manager UI or API</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/segments/&lt;segment-id&gt;"</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Step 2 — Check DFW on the VM's ESXi host</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># SSH to the ESXi host running the VM</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>summarize-dvfilter<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;vm-name&gt;
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>vsipioctl<span class="w"> </span>getrules<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>vsipioctl<span class="w"> </span>getrules<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;<span class="w"> </span>-s
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Look for a DENY or DROP rule with non-zero packet count</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># The default rule (ID 2) being hit with high counts = default deny is blocking</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Step 3 — Traceflow from the VM to the gateway</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># NSX Manager UI: Plan &amp; Troubleshoot → Traceflow</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># Source: VM vNIC, Destination: gateway IP, Protocol: ICMP</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
+<div class="kb-summary">
+<p>Find your symptom, and try the usual reasons in this order.</p>
+<p><em>Applies to: NSX 9.x · NSX 4.2</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># From an NSX Edge node CLI</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Tunnel endpoints (TEPs) on this node</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>get<span class="w"> </span>vteps
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Tunnel ports and BFD sessions to remote TEPs — look for DOWN sessions</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>get<span class="w"> </span>tunnel-ports
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>get<span class="w"> </span>bfd-sessions
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># From the ESXi host — verify TEP IP is assigned</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span>get<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>vmk
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Test TEP reachability</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>vmkping<span class="w"> </span>-S<span class="w"> </span>vxlan<span class="w"> </span>-I<span class="w"> </span>vmk&lt;n&gt;<span class="w"> </span>&lt;remote-tep-ip&gt;
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c1"># Test with the right MTU</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>vmkping<span class="w"> </span>-S<span class="w"> </span>vxlan<span class="w"> </span>-I<span class="w"> </span>vmk&lt;n&gt;<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1572</span><span class="w"> </span>&lt;remote-tep-ip&gt;
-</code></pre></div>
-<p>Official help: <a href="https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html">all NSX commands</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vmkping: Unknown option</code></td>
-<td>Use correct vmkping syntax with interface flag as <code>-I vmk&lt;n&gt;</code> (capital I) and ensure the vmkernel port exists (<code>esxcli network ip interface list</code>).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'admin password: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w">   </span><span class="c1"># typed, not saved in shell history</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># api = curl with the password sent through a curl config, not the command line</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>api<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-K<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'user = "admin:%s"\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Step 1 — Confirm the policy is published (not in draft)</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/domains/default/security-policies/&lt;policy-id&gt;"</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Check: "publish_state": "realized"</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Step 2 — Check realisation status on the transport node</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/realized-state/realized-entities?intent_path=&lt;policy-path&gt;"</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Step 3 — Check rules on the ESXi host</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># SSH to ESXi host running the VM</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>summarize-dvfilter<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;vm-name&gt;
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>vsipioctl<span class="w"> </span>getrules<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;rule-id&gt;
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="c1"># Step 4 — Check group membership</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="c1"># Is the VM actually in the security group referenced by the rule?</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>api<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/domains/default/groups/&lt;group-id&gt;/members/virtual-machines"</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="nb">unset</span><span class="w"> </span>PW
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># From any reachable Manager node</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>nsxcli
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>get<span class="w"> </span>cluster<span class="w"> </span>status
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>get<span class="w"> </span>managers
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Check services on this node</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>get<span class="w"> </span>services
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>get<span class="w"> </span>service<span class="w"> </span>http
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>get<span class="w"> </span>service<span class="w"> </span>manager
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Service manager is DOWN</code></td>
-<td>Restart the manager service with <code>restart service manager</code> and check system logs via <code>get log-file manager.log</code> if the service fails to come back up.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Check transport node state details</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/api/v1/transport-nodes/&lt;tn-id&gt;/state"</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Check the specific error message</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># It will indicate which step failed: VIB install, TEP IP allocation, etc.</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># On the ESXi host (SSH)</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>esxcli<span class="w"> </span>software<span class="w"> </span>vib<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>nsx
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># If VIBs are missing or showing wrong version, re-run preparation</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># Check IP pool has available IPs</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">  </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/ip-pools/&lt;pool-id&gt;/ip-allocations"</span>
-</code></pre></div>
-<p>Official help: <a href="https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/">NSX API reference</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># SSH to Edge node</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>get<span class="w"> </span>cpu-stats
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>get<span class="w"> </span>dataplane<span class="w"> </span>cpu<span class="w"> </span>stats
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Load balancer status and virtual servers on this Edge</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>get<span class="w"> </span>load-balancers<span class="w"> </span>status
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>get<span class="w"> </span>load-balancer<span class="w"> </span>&lt;lb-uuid&gt;<span class="w"> </span>virtual-servers<span class="w"> </span>stats
-</code></pre></div>
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<hr />
+<p><img alt="NSX — Common Issues diagram: Who has the problem?, One VM: port, group, firewall, VMs on two hosts: tunnel, MTU, Only outside: edge, BGP" src="kroki-generated-0b83e181-198c-3ecc-be58-3ce43e9baff3.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> SSH to vCenter Shell and ESXi hosts; vSphere Client read access</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>Access:</strong> read rights in NSX Manager. For some checks, SSH to the host or edge</li>
+<li><strong>First look:</strong> <strong>Home → Alarms</strong>. NSX often names the reason there</li>
+<li><strong>What changed?</strong> Look at the last firewall and network changes</li>
+<li><strong>Commands</strong> with more explanation: <a href="../diagnostics/">Diagnostics</a></li>
 </ul>
-<hr />
-<hr />
-<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<div class="admonition tip">
+<p class="admonition-title">Try Traceflow first</p>
+<p><strong>Plan &amp; Troubleshoot → Traffic Analysis → Traceflow</strong>. It sends a test packet and shows where it stops. That saves most of the steps below.</p>
+</div>
+<h2 id="one-vm-has-no-network">One VM Has No Network<a class="headerlink" href="#one-vm-has-no-network" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Is the VM's network card <strong>connected</strong>, and on the right segment?</li>
+<li>Inside the VM: is the address, the mask and the gateway right?</li>
+<li>Does another VM on the <strong>same segment and host</strong> work?</li>
+<li>Is the segment connected to a gateway? <strong>Networking → Segments</strong></li>
+<li>Does a firewall rule stop it? <a href="../diagnostics/#4-firewall-on-the-host">Look on the host</a></li>
+</ol>
+<h2 id="vms-on-the-same-host-work-on-other-hosts-they-dont">VMs on the Same Host Work, on Other Hosts They Don't<a class="headerlink" href="#vms-on-the-same-host-work-on-other-hosts-they-dont" title="Permanent link">&para;</a></h2>
+<p>That's nearly always the <strong>tunnel</strong> between the hosts.</p>
 <ul>
-<li><a href="../../../../internals/nsx-data-plane/">NSX Data Plane — Internals</a></li>
-<li><a href="../../operations/">NSX — Operations</a></li>
-<li><a href="../../../../topics/scenarios/nsx-connectivity-broken/">Scenarios — NSX Connectivity Broken</a></li>
+<li><strong>Nothing gets through:</strong> wrong VLAN for the tunnel, or a firewall blocks UDP 6081 (Geneve)</li>
+<li><strong>Ping works, but web pages or copies hang:</strong> the MTU is too small somewhere. It must be at least 1600 on the <strong>whole</strong> way</li>
 </ul>
-<hr />
+<p>Test both with <code>vmkping</code>: <a href="../diagnostics/#3-tunnels-between-hosts">Tunnels between hosts</a>.</p>
+<h2 id="a-firewall-rule-does-nothing">A Firewall Rule Does Nothing<a class="headerlink" href="#a-firewall-rule-does-nothing" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Did you press <strong>Publish</strong>? Before that, nothing changes</li>
+<li>Is the rule's state <em>Success</em>?</li>
+<li>Does a rule <strong>above</strong> it match first? The first match wins</li>
+<li><em>Applied To</em>: is the VM in there?</li>
+<li>Is the VM really in the group? <strong>Inventory → Groups → View Members</strong>. Look at the <strong>IP addresses</strong> too, not only the VMs</li>
+<li>No address? Is VMware Tools running in the VM?</li>
+<li>Is the VM on the exclusion list? Then no rule works for it</li>
+</ol>
+<p>With the API you can ask who's in the group. <code>curl</code> asks for the password:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">   </span><span class="c1"># the certificate of your NSX. Never skip the check</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/domains/default/groups/&lt;group-id&gt;/members/virtual-machines"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/domains/default/groups/&lt;group-id&gt;/members/ip-addresses"</span>
+</code></pre></div>
+<h2 id="an-nsx-manager-is-down">An NSX Manager Is Down<a class="headerlink" href="#an-nsx-manager-is-down" title="Permanent link">&para;</a></h2>
+<p><strong>The VMs keep their network.</strong> You only can't change anything.</p>
+<ol>
+<li>On a manager that works: <code>get cluster status</code></li>
+<li>Is the disk full? <code>get filesystem-stats</code></li>
+<li>Is the VM running, with the right time and DNS?</li>
+<li>One service is down? <code>get services</code>. Before you restart one, collect the logs</li>
+</ol>
+<p><strong>Don't delete the broken manager</strong> while a second one has problems. Two or three are down? Open a case with severity 1.</p>
+<h2 id="adding-a-host-to-nsx-fails">Adding a Host to NSX Fails<a class="headerlink" href="#adding-a-host-to-nsx-fails" title="Permanent link">&para;</a></h2>
+<p>Open <strong>System → Fabric → Hosts</strong>, and click the error. Usual reasons:</p>
+<table>
+<thead>
+<tr>
+<th>Message is about</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Installing software (VIB)</td>
+<td>free space on the host, its version, and old NSX parts: <code>esxcli software vib list</code></td>
+</tr>
+<tr>
+<td>No address for the tunnel</td>
+<td>the address pool is full, or DHCP doesn't answer</td>
+</tr>
+<tr>
+<td>Connection</td>
+<td>TCP 1234 and 1235 from the host to <strong>all</strong> managers</td>
+</tr>
+<tr>
+<td>Network card</td>
+<td>it's in use by another switch</td>
+</tr>
+</tbody>
+</table>
+<p>Repaired? Then use <strong>Resolve</strong> or <em>Retry</em>. Don't remove NSX from a host that has running VMs.</p>
+<h2 id="no-way-to-the-outside">No Way to the Outside<a class="headerlink" href="#no-way-to-the-outside" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Is the edge up, and which one is active? <code>get high-availability status</code></li>
+<li>Is BGP <em>Established</em>? <a href="../diagnostics/#5-edge-and-bgp">What the states mean</a></li>
+<li>Does the physical router get your networks? <em>Route advertisement</em> must be on, on <strong>both</strong> Tier-1 and Tier-0</li>
+</ol>
+<h2 id="the-load-balancer-doesnt-answer">The Load Balancer Doesn't Answer<a class="headerlink" href="#the-load-balancer-doesnt-answer" title="Permanent link">&para;</a></h2>
+<p>On the active edge:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>get<span class="w"> </span>load-balancers<span class="w"> </span>status
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>get<span class="w"> </span>load-balancer<span class="w"> </span>&lt;uuid&gt;<span class="w"> </span>virtual-servers<span class="w"> </span>stats
+</code></pre></div>
+<ul>
+<li><strong>Pool is down:</strong> the health check fails. Can the edge reach the servers on this port?</li>
+<li><strong>Pool is up, but no answer:</strong> the way back. The servers must answer <strong>through</strong> the load balancer, or you need SNAT</li>
+</ul>
+<h2 id="slow">Slow<a class="headerlink" href="#slow" title="Permanent link">&para;</a></h2>
+<ul>
+<li>On the edge: <code>get dataplane cpu stats</code>. Near 100 % all the time? The edge is too small, or one connection takes everything</li>
+<li>On the host: compare two VMs on the same host with two on different hosts. That shows whether the network between them is the problem</li>
+</ul>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Alarms cleared:</strong> Home → Alarms — the triggering alarm is no longer active</li>
-<li><strong>Event log:</strong> confirm no new related error events in the last 5 minutes</li>
-<li><strong>Safe check:</strong> check the status without changing anything. Don't repeat a recovery, failover, deletion or other live change just to prove the fix worked</li>
-<li><strong>Monitor:</strong> leave the vSphere Client open for 10 minutes and confirm the issue does not recur</li>
+<li>Traceflow shows <em>Delivered</em>, and the program works too</li>
+<li>The alarm is gone by itself</li>
+<li>You wrote down the reason and the change</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../diagnostics/">NSX — Diagnostics</a></li>
+<li><a href="../known-issues/">NSX — Known Issues</a></li>
+<li><a href="../escalation/">NSX — Escalation</a></li>
+<li><a href="../../architecture/ports/">NSX — Ports</a></li>
 </ul>
 
 
@@ -9390,7 +9371,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 08:25:49 UTC"><span class="timeago" datetime="2027-01-02T08:25:49+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 08:25:49 UTC">2027-01-02</span>
   </span>
 
     

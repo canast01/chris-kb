@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Ceph integrations: Kubernetes CSI (Rook-Ceph), OpenShift ODF, OpenStack Cinder/Glance/Swift, Prometheus MGR module, and NFS/Ganesha CephFS export.">
+        <meta name="description" content="Connect Ceph to Kubernetes (Rook), OpenShift Data Foundation, OpenStack, Linux servers, NFS, S3 and Prometheus: what to use, and the usual mistakes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Integrations", "url": "https://chrisanastasiadis.com/storage/products/ceph/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Ceph integrations: Kubernetes CSI (Rook-Ceph), OpenShift ODF, OpenStack Cinder/Glance/Swift, Prometheus MGR module, and NFS/Ganesha CephFS export.", "dateModified": "2026-12-22", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — Integrations", "url": "https://chrisanastasiadis.com/storage/products/ceph/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Connect Ceph to Kubernetes (Rook), OpenShift Data Foundation, OpenStack, Linux servers, NFS, S3 and Prometheus: what to use, and the usual mistakes.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Ceph — Integrations - Chris KB" />
-<meta property="og:description" content="Ceph integrations: Kubernetes CSI (Rook-Ceph), OpenShift ODF, OpenStack Cinder/Glance/Swift, Prometheus MGR module, and NFS/Ganesha CephFS export." />
+<meta property="og:description" content="Connect Ceph to Kubernetes (Rook), OpenShift Data Foundation, OpenStack, Linux servers, NFS, S3 and Prometheus: what to use, and the usual mistakes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/architecture/integrations/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/ceph/architecture/integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Ceph — Integrations - Chris KB" />
-<meta property="twitter:description" content="Ceph integrations: Kubernetes CSI (Rook-Ceph), OpenShift ODF, OpenStack Cinder/Glance/Swift, Prometheus MGR module, and NFS/Ganesha CephFS export." />
+<meta property="twitter:description" content="Connect Ceph to Kubernetes (Rook), OpenShift Data Foundation, OpenStack, Linux servers, NFS, S3 and Prometheus: what to use, and the usual mistakes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/ceph/architecture/integrations/index.png" />
 </head>
   
@@ -7797,380 +7797,187 @@
 
 <h1 id="ceph-integrations">Ceph — Integrations<a class="headerlink" href="#ceph-integrations" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Ceph integrations: Kubernetes CSI (Rook-Ceph), OpenShift ODF, OpenStack Cinder/Glance/Swift, Prometheus MGR module, and NFS/Ganesha CephFS export.</p>
-<p><em>Applies to: Red Hat Ceph Storage · Upstream Ceph</em></p>
+<p>What can use Ceph, which way is right, and where to be careful.</p>
+<p><em>Applies to: Ceph Tentacle (20.2) and Umbrella (21.2) · Red Hat Ceph Storage</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<p><img alt="Ceph — Integrations diagram: Ceph cluster, OpenShift ODF RBD and CephFS storage, Kubernetes with Rook RBD and CephFS storage, OpenStack Cinder, Nova, Glance" src="kroki-generated-702a5b81-7581-3800-9955-fa8374a1af9b.svg" /></p>
-<h2 id="openshift-odf">OpenShift ODF<a class="headerlink" href="#openshift-odf" title="Permanent link">&para;</a></h2>
-<p>OpenShift Data Foundation (ODF) is Red Hat's converged storage layer for OpenShift. It deploys Ceph internally via the Rook operator in the <code>openshift-storage</code> namespace.</p>
+<p><img alt="Ceph — Integrations diagram: Ceph, RBD: disks, CephFS: shared files, RGW: S3, Kubernetes, OpenStack, Linux, NFS, Programs, backup" src="kroki-generated-740bcb2a-b9e6-30ae-ade8-3b1a66da2136.svg" />
+| You want | Use |
+|---|---|
+| A disk for one VM or container | RBD |
+| Files that many use at once | CephFS |
+| Files for systems without a Ceph client | CephFS over NFS |
+| Object storage (S3) | RGW |</p>
+<p><strong>One rule for all:</strong> each system gets its <strong>own</strong> Ceph user, with rights only on its own pool or folder. Never give out <code>client.admin</code>. See <a href="../../security/access-control/">Access Control</a>.</p>
+<h2 id="kubernetes-with-rook">Kubernetes With Rook<a class="headerlink" href="#kubernetes-with-rook" title="Permanent link">&para;</a></h2>
+<p>Rook runs Ceph inside Kubernetes. Use <strong>Rook's own example files for your version</strong>, and only change what you need:</p>
 <table>
 <thead>
 <tr>
-<th>StorageClass</th>
-<th>Access Mode</th>
-<th>Backend</th>
-<th>Use Case</th>
+<th>File</th>
+<th>What to decide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://rook.io/docs/rook/latest-release/CRDs/Cluster/ceph-cluster-crd/">cluster.yaml</a></td>
+<td>which servers, and <strong>which disks</strong></td>
+</tr>
+<tr>
+<td><a href="https://rook.io/docs/rook/latest-release/Storage-Configuration/Block-Storage-RBD/block-storage/">storageclass.yaml for RBD</a></td>
+<td>3 copies, on 3 servers</td>
+</tr>
+<tr>
+<td><a href="https://rook.io/docs/rook/latest-release/Storage-Configuration/Shared-Filesystem-CephFS/filesystem-storage/">filesystem.yaml</a></td>
+<td>only if pods share files</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition danger">
+<p class="admonition-title">Name the disks one by one</p>
+<p><code>useAllDevices: true</code>, or a filter such as <code>^sd[b-z]</code>, takes <strong>every empty disk</strong> that fits. And <code>sdb</code> can be another disk after a restart. Use names from <code>/dev/disk/by-id/</code>.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">The old examples on this page were incomplete</p>
+<p>The storage classes had no <code>node-stage-secret</code>. With them, Kubernetes creates the disk, but the <strong>pod can't mount it</strong> and waits. Did you copy one? You can't change a storage class: make a new one from Rook's file.</p>
+</div>
+<p><code>reclaimPolicy: Delete</code> means: somebody deletes the PVC, and <strong>the data is gone</strong>. For important data, use <code>Retain</code>.</p>
+<h2 id="openshift-data-foundation">OpenShift Data Foundation<a class="headerlink" href="#openshift-data-foundation" title="Permanent link">&para;</a></h2>
+<p>ODF is Red Hat's package of Rook and Ceph. Let the operator do the work, and don't change Ceph by hand.</p>
+<table>
+<thead>
+<tr>
+<th>Storage class</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>ocs-storagecluster-ceph-rbd</code></td>
-<td>RWO</td>
-<td>Ceph RBD</td>
-<td>VM disks, database PVCs, stateful apps</td>
+<td>databases, VMs: one user at a time</td>
 </tr>
 <tr>
 <td><code>ocs-storagecluster-cephfs</code></td>
-<td>RWX</td>
-<td>CephFS</td>
-<td>Shared config, CI artifacts, pipelines</td>
+<td>shared files</td>
 </tr>
 <tr>
 <td><code>ocs-storagecluster-ceph-rgw</code></td>
-<td>Object (S3)</td>
-<td>RGW</td>
-<td>Noobaa-backed or direct S3 workloads</td>
+<td>S3, on your own hardware</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Install ODF via OperatorHub:</strong>
-1. OpenShift console → OperatorHub → search "OpenShift Data Foundation"
-2. Install ODF operator into <code>openshift-storage</code> namespace
-3. Create <code>StorageSystem</code> → <code>StorageCluster</code> CR to provision Ceph</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Access Ceph toolbox inside OpenShift ODF</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>oc<span class="w"> </span>rsh<span class="w"> </span>-n<span class="w"> </span>openshift-storage<span class="w"> </span><span class="k">$(</span>oc<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span>openshift-storage<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>rook-ceph-tools<span class="w"> </span>-o<span class="w"> </span>name<span class="k">)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Once inside the toolbox</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ceph<span class="w"> </span>status
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>ceph<span class="w"> </span>osd<span class="w"> </span>df
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>ceph<span class="w"> </span>df
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Check ODF StorageCluster health</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>oc<span class="w"> </span>get<span class="w"> </span>storagecluster<span class="w"> </span>-n<span class="w"> </span>openshift-storage
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>oc<span class="w"> </span>describe<span class="w"> </span>storagecluster<span class="w"> </span>ocs-storagecluster<span class="w"> </span>-n<span class="w"> </span>openshift-storage
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Check CSI pods</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>oc<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>openshift-storage<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>csi
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># List ODF-backed PVCs in all namespaces</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>oc<span class="w"> </span>get<span class="w"> </span>pvc<span class="w"> </span>-A<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>ocs-storagecluster
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>oc<span class="w"> </span>get<span class="w"> </span>storagecluster<span class="w"> </span>-n<span class="w"> </span>openshift-storage
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>oc<span class="w"> </span>get<span class="w"> </span>cephcluster<span class="w"> </span>-n<span class="w"> </span>openshift-storage
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>oc<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>openshift-storage
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>oc<span class="w"> </span>get<span class="w"> </span>pvc<span class="w"> </span>-A<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>ocs-storagecluster
 </code></pre></div>
-<h2 id="kubernetes-rook-ceph">Kubernetes / Rook-Ceph<a class="headerlink" href="#kubernetes-rook-ceph" title="Permanent link">&para;</a></h2>
-<p>Rook is the Kubernetes operator that manages the full Ceph lifecycle: deployment, configuration, upgrades, and failure handling.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># CephCluster custom resource — defines the cluster layout</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ceph.rook.io/v1</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CephCluster</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nt">metadata</span><span class="p">:</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rook-ceph</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rook-ceph</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nt">spec</span><span class="p">:</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="nt">dataDirHostPath</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/var/lib/rook</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="nt">mon</span><span class="p">:</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="nt">count</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="nt">allowMultiplePerNode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span><span class="nt">mgr</span><span class="p">:</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="nt">count</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span><span class="nt">storage</span><span class="p">:</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">    </span><span class="nt">useAllNodes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">    </span><span class="nt">useAllDevices</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">    </span><span class="nt">deviceFilter</span><span class="p">:</span><span class="w"> </span><span class="s">"^sd[b-z]"</span><span class="w">   </span><span class="c1"># use all sdX disks except sda (OS)</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># CephBlockPool — defines the RBD pool</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ceph.rook.io/v1</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CephBlockPool</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nt">metadata</span><span class="p">:</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rbd-pool</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rook-ceph</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nt">spec</span><span class="p">:</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="nt">failureDomain</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">host</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="nt">replicated</span><span class="p">:</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="nt">size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># StorageClass for RBD (RWO block storage)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">storage.k8s.io/v1</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">StorageClass</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nt">metadata</span><span class="p">:</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rook-ceph-block</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nt">provisioner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rook-ceph.rbd.csi.ceph.com</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nt">parameters</span><span class="p">:</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="nt">clusterID</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rook-ceph</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span><span class="nt">pool</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rbd-pool</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span><span class="nt">imageFormat</span><span class="p">:</span><span class="w"> </span><span class="s">"2"</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span><span class="nt">imageFeatures</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">layering</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span><span class="nt">csi.storage.k8s.io/provisioner-secret-name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rook-csi-rbd-provisioner</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span><span class="nt">csi.storage.k8s.io/provisioner-secret-namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rook-ceph</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="nt">reclaimPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Delete</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="nt">allowVolumeExpansion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># CephFilesystem — defines MDS-backed CephFS</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ceph.rook.io/v1</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CephFilesystem</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nt">metadata</span><span class="p">:</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myfs</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rook-ceph</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nt">spec</span><span class="p">:</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="nt">metadataPool</span><span class="p">:</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">    </span><span class="nt">replicated</span><span class="p">:</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">      </span><span class="nt">size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="nt">dataPools</span><span class="p">:</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">replicated</span><span class="p">:</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">        </span><span class="nt">size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span><span class="nt">metadataServer</span><span class="p">:</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">    </span><span class="nt">activeCount</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">    </span><span class="nt">activeStandby</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># StorageClass for CephFS (RWX shared filesystem)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">storage.k8s.io/v1</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">StorageClass</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nt">metadata</span><span class="p">:</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rook-cephfs</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="nt">provisioner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rook-ceph.cephfs.csi.ceph.com</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="nt">parameters</span><span class="p">:</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span><span class="nt">clusterID</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rook-ceph</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span><span class="nt">fsName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myfs</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span><span class="nt">pool</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myfs-data0</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span><span class="nt">csi.storage.k8s.io/provisioner-secret-name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rook-csi-cephfs-provisioner</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span><span class="nt">csi.storage.k8s.io/provisioner-secret-namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rook-ceph</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="nt">reclaimPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Delete</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="nt">allowVolumeExpansion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-</code></pre></div>
-<p>PVC provisioning creates an RBD image (for block) or CephFS subvolume (for filesystem) automatically. No manual <code>ceph</code> commands required.</p>
-<h2 id="openstack-integration">OpenStack Integration<a class="headerlink" href="#openstack-integration" title="Permanent link">&para;</a></h2>
-<p>Ceph provides block, image, and object backends for OpenStack.</p>
-<div class="admonition danger">
-<p class="admonition-title">OpenStack setup commands removed</p>
-<p>They created Cinder and Glance accounts, and returned their <strong>keys</strong>. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, <strong>let them lead straight away</strong>. Use the guides for your exact Ceph and OpenStack versions. Give each service its own account, and test its access. See <a href="../../security/authentication/">Ceph keys and permissions</a>. This is general safety guidance. Use the guide for your exact Ceph version.</p>
-</div>
+<h2 id="openstack">OpenStack<a class="headerlink" href="#openstack" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Service</th>
-<th>Ceph Backend</th>
 <th>Pool</th>
-<th>Benefit</th>
+<th>Good to know</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Cinder</td>
-<td>RBD</td>
+<td>Cinder (disks)</td>
 <td><code>volumes</code></td>
-<td>Thin provisioning, snapshots, live resize</td>
+<td></td>
 </tr>
 <tr>
-<td>Nova (ephemeral)</td>
-<td>RBD</td>
+<td>Nova (VM disks)</td>
 <td><code>vms</code></td>
-<td>Live migration without shared NFS; disk stays in Ceph</td>
+<td>live migration doesn't have to copy the disk. The memory still has to be copied, so a busy VM takes time</td>
 </tr>
 <tr>
-<td>Glance</td>
-<td>RBD</td>
+<td>Glance (images)</td>
 <td><code>images</code></td>
-<td>Fast copy-on-write cloning from image to Cinder volume</td>
-</tr>
-<tr>
-<td>Swift / Object</td>
-<td>RGW</td>
-<td>N/A</td>
-<td>S3/Swift endpoint; no separate Swift cluster needed</td>
+<td>use the <strong>raw</strong> format. Ceph advises against QCOW2. Then a new disk is only a quick clone</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Live migration with Ceph RBD</strong>: when Nova ephemeral disks are stored in Ceph (<code>rbd_ephemeral_storage=True</code>), live migration copies no disk data — only VM memory is transferred. This makes migration instant regardless of disk size.</p>
-<h2 id="prometheus-integration">Prometheus Integration<a class="headerlink" href="#prometheus-integration" title="Permanent link">&para;</a></h2>
-<p>The Ceph MGR includes a built-in Prometheus exporter module.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Enable the Prometheus MGR module</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>module<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>prometheus
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Verify it's listening</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>module<span class="w"> </span>ls<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>prometheus
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>curl<span class="w"> </span>http://&lt;mgr-host&gt;:9283/metrics<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-40
+<p>Steps, with the right user rights for each service: <a href="https://docs.ceph.com/en/latest/rbd/rbd-openstack/">Ceph's OpenStack guide</a>.</p>
+<h2 id="cephfs-on-a-linux-server">CephFS on a Linux Server<a class="headerlink" href="#cephfs-on-a-linux-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Creates the pools and starts the MDS servers too</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ceph<span class="w"> </span>fs<span class="w"> </span>volume<span class="w"> </span>create<span class="w"> </span>myfs
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>ceph<span class="w"> </span>fs<span class="w"> </span>status<span class="w"> </span>myfs
 </code></pre></div>
-<p><strong>Prometheus scrape config:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># prometheus.yml</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nt">scrape_configs</span><span class="p">:</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">job_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ceph</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">    </span><span class="nt">static_configs</span><span class="p">:</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">targets</span><span class="p">:</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mgr-host1:9283</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mgr-host2:9283</span><span class="w">   </span><span class="c1"># standby MGR (will return empty if not active)</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">    </span><span class="nt">scrape_interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30s</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">    </span><span class="nt">scrape_timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span>
+<p>Ask your Ceph admin for a user that may only use <strong>its own folder</strong>. The key goes into a file that only <code>root</code> can read:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>/mnt/app01
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>mount<span class="w"> </span>-t<span class="w"> </span>ceph<span class="w"> </span>app01@.myfs<span class="o">=</span>/app01<span class="w"> </span>/mnt/app01<span class="w"> </span>-o<span class="w"> </span><span class="nv">secretfile</span><span class="o">=</span>/etc/ceph/app01.secret
 </code></pre></div>
-<p><strong>Key metrics:</strong></p>
+<p>Older versions of this page mounted with <code>name=admin</code>. <strong>Don't:</strong> anybody who's root on that server then controls the whole cluster. Guides: <a href="https://docs.ceph.com/en/latest/cephfs/mount-using-kernel-driver/">mount</a>, <a href="https://docs.ceph.com/en/latest/cephfs/client-auth/">rights</a>.</p>
+<h2 id="cephfs-over-nfs">CephFS Over NFS<a class="headerlink" href="#cephfs-over-nfs" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Two NFS servers, and one address that moves if a server fails</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ceph<span class="w"> </span>nfs<span class="w"> </span>cluster<span class="w"> </span>create<span class="w"> </span>mynfs<span class="w"> </span><span class="s2">"2 host1 host2"</span><span class="w"> </span>--ingress<span class="w"> </span>--virtual_ip<span class="w"> </span><span class="m">192</span>.0.2.100/24
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ceph<span class="w"> </span>nfs<span class="w"> </span>cluster<span class="w"> </span>info<span class="w"> </span>mynfs
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Share one folder, only with one network</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>ceph<span class="w"> </span>nfs<span class="w"> </span><span class="nb">export</span><span class="w"> </span>create<span class="w"> </span>cephfs<span class="w"> </span>--cluster-id<span class="w"> </span>mynfs<span class="w"> </span>--pseudo-path<span class="w"> </span>/app01<span class="w"> </span>--fsname<span class="w"> </span>myfs<span class="w"> </span>--path<span class="o">=</span>/app01<span class="w"> </span>--client_addr<span class="w"> </span><span class="m">192</span>.0.2.0/24
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>ceph<span class="w"> </span>nfs<span class="w"> </span><span class="nb">export</span><span class="w"> </span>ls<span class="w"> </span>mynfs
+</code></pre></div>
+<p>On the client: <code>mount -t nfs 192.0.2.100:/app01 /mnt/app01</code></p>
+<ul>
+<li><strong>Without <code>--ingress</code></strong> there's no moving address. If that NFS server fails, its clients hang</li>
+<li><strong>Without <code>--client_addr</code></strong>, everybody in the network can mount it</li>
+<li><strong>By default, <code>root</code> on a client is <code>root</code> on the files.</strong> Add <code>--squash root_squash</code> if you don't want that</li>
+<li>Only NFS version 4 is on. For version 3, add <code>--enable-nfsv3</code></li>
+<li>After a failover, clients wait a short time. That's normal</li>
+</ul>
+<p>Guide: <a href="https://docs.ceph.com/en/latest/mgr/nfs/">NFS</a>.</p>
+<h2 id="s3-rgw">S3 (RGW)<a class="headerlink" href="#s3-rgw" title="Permanent link">&para;</a></h2>
+<p>Set it up with <a href="https://docs.ceph.com/en/latest/radosgw/">Ceph's RGW guide</a>, always with HTTPS. Make one user for each program. The command that creates a user also <strong>shows its secret key</strong>, so don't run it while you share your screen.</p>
+<h2 id="prometheus">Prometheus<a class="headerlink" href="#prometheus" title="Permanent link">&para;</a></h2>
+<p><strong>Did you install with cephadm?</strong> Then Prometheus, Grafana and the alarms are normally there already. Otherwise:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>module<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>prometheus
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Shows the address</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>services
+</code></pre></div>
+<ul>
+<li>Enter <strong>all</strong> manager servers with port 9283. Only the active one gives numbers, and that can change</li>
+<li>Use the same interval on both sides. Ceph's default is <strong>15 seconds</strong></li>
+</ul>
 <table>
 <thead>
 <tr>
-<th>Metric</th>
-<th>Description</th>
-<th>Alert threshold</th>
+<th>Number</th>
+<th>Set an alarm for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>ceph_health_status</code></td>
-<td>0=OK, 1=WARN, 2=ERR</td>
-<td>Alert on ≥ 1 for &gt; 5 min</td>
+<td>1 (warning) for longer than some minutes, 2 (error) at once</td>
 </tr>
 <tr>
-<td><code>ceph_osd_up</code></td>
-<td>1 if OSD is up</td>
-<td>Alert on any OSD down &gt; 5 min</td>
-</tr>
-<tr>
-<td><code>ceph_osd_in</code></td>
-<td>1 if OSD is in the cluster</td>
-<td>Alert if in=0 unexpectedly</td>
-</tr>
-<tr>
-<td><code>ceph_pg_active</code></td>
-<td>Count of active PGs</td>
-<td>Alert if drops below total expected</td>
-</tr>
-<tr>
-<td><code>ceph_cluster_total_bytes</code></td>
-<td>Raw total cluster capacity</td>
-<td>Capacity planning</td>
-</tr>
-<tr>
-<td><code>ceph_cluster_total_used_bytes</code></td>
-<td>Raw used bytes</td>
-<td>Alert at 80% utilization</td>
-</tr>
-<tr>
-<td><code>ceph_pool_rd</code> / <code>ceph_pool_wr</code></td>
-<td>Read/write IOPS per pool</td>
-<td>Workload characterization</td>
-</tr>
-<tr>
-<td><code>ceph_osd_op_r_latency_sum</code></td>
-<td>OSD read latency</td>
-<td>Alert if p99 &gt; 10 ms</td>
+<td><code>ceph_osd_up</code>, <code>ceph_osd_in</code></td>
+<td>0</td>
 </tr>
 <tr>
 <td><code>ceph_mon_quorum_status</code></td>
-<td>1 = MON in quorum</td>
-<td>Alert if any MON leaves quorum</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>ceph_cluster_total_used_bytes</code> / <code>ceph_cluster_total_bytes</code></td>
+<td>over 0.75. At 85 % Ceph warns, at 95 % it <strong>stops writing</strong></td>
+</tr>
+<tr>
+<td><code>rate(ceph_pool_rd[5m])</code>, <code>rate(ceph_pool_wr[5m])</code></td>
+<td>reads and writes per second. Without <code>rate()</code> it's only a counter that grows</td>
 </tr>
 </tbody>
 </table>
-<h2 id="rgw-s3-compatible-object-storage">RGW (S3-Compatible Object Storage)<a class="headerlink" href="#rgw-s3-compatible-object-storage" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">S3 setup commands removed</p>
-<p>The old block set up an S3 service. It also created a user with a <strong>sample secret in the command</strong>, then changed its storage limits. Its test used plain HTTP. <code>radosgw-admin user info</code>, <code>user create</code> and <code>key create</code> can <strong>show S3 secret keys</strong>, even when you only want to check an account. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, <strong>let them lead straight away</strong>. Never use the sample secret. Use HTTPS, a secure way to enter secrets, and the guide for your version. This is general safety guidance. Use the guide for your exact Ceph version.</p>
-</div>
-<h2 id="cephfs-shared-filesystem">CephFS (Shared Filesystem)<a class="headerlink" href="#cephfs-shared-filesystem" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Create CephFS filesystem</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ceph<span class="w"> </span>fs<span class="w"> </span>new<span class="w"> </span>myfs<span class="w"> </span>cephfs-meta<span class="w"> </span>cephfs-data
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Mount via kernel driver (Linux clients)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>mount<span class="w"> </span>-t<span class="w"> </span>ceph<span class="w"> </span>ceph-mon1,ceph-mon2,ceph-mon3:/<span class="w"> </span>/mnt/cephfs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span>-o<span class="w"> </span><span class="nv">name</span><span class="o">=</span>admin,secretfile<span class="o">=</span>/etc/ceph/admin.secret
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Mount via FUSE (userspace; slower but more portable)</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>ceph-fuse<span class="w"> </span>-m<span class="w"> </span>ceph-mon1:6789<span class="w"> </span>/mnt/cephfs
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ceph fs new: Error EINVAL: filesystem name already exists</code></td>
-<td><strong>Don't remove the existing file system: you could lose its data.</strong> Find out who uses it, then choose a new name.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="nfs-ganesha">NFS / Ganesha<a class="headerlink" href="#nfs-ganesha" title="Permanent link">&para;</a></h2>
-<p>NFS-Ganesha provides an NFS v4.1 export layer over CephFS, enabling non-Linux clients (ESXi, Windows via NFS client) to access Ceph storage.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Enable NFS MGR module</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ceph<span class="w"> </span>mgr<span class="w"> </span>module<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>nfs
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Create NFS cluster (deploys Ganesha containers via cephadm)</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>ceph<span class="w"> </span>nfs<span class="w"> </span>cluster<span class="w"> </span>create<span class="w"> </span>my-nfs<span class="w"> </span><span class="s2">"2 nfs-host1 nfs-host2"</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># List NFS clusters</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>ceph<span class="w"> </span>nfs<span class="w"> </span>cluster<span class="w"> </span>ls
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="c1"># Create export: expose root of CephFS filesystem over NFS</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>ceph<span class="w"> </span>nfs<span class="w"> </span><span class="nb">export</span><span class="w"> </span>create<span class="w"> </span>cephfs<span class="w"> </span>my-nfs<span class="w"> </span>/export<span class="w"> </span>myfs
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="c1"># Create export for a sub-path</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>ceph<span class="w"> </span>nfs<span class="w"> </span><span class="nb">export</span><span class="w"> </span>create<span class="w"> </span>cephfs<span class="w"> </span>my-nfs<span class="w"> </span>/export/apps<span class="w"> </span>myfs<span class="w"> </span>--path<span class="o">=</span>/apps
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="c1"># List active exports</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>ceph<span class="w"> </span>nfs<span class="w"> </span><span class="nb">export</span><span class="w"> </span>ls<span class="w"> </span>my-nfs
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a><span class="c1"># Mount from a Linux client</span>
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>mount<span class="w"> </span>-t<span class="w"> </span>nfs4<span class="w"> </span>-o<span class="w"> </span><span class="nv">proto</span><span class="o">=</span>tcp<span class="w"> </span>nfs-host1:/export<span class="w"> </span>/mnt/nfs-cephfs
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a><span class="c1"># Check Ganesha service status</span>
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>ceph<span class="w"> </span>orch<span class="w"> </span>ps<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>nfs
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: NFS cluster 'my-nfs' already exists</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<table>
-<thead>
-<tr>
-<th>Parameter</th>
-<th>Value</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>NFS version</td>
-<td>v4.1</td>
-<td>v4.0 and v3 also supported with extra config</td>
-</tr>
-<tr>
-<td>Placement</td>
-<td>2+ Ganesha nodes</td>
-<td>Active/active; client mounts either node</td>
-</tr>
-<tr>
-<td>Export path</td>
-<td><code>/export/&lt;name&gt;</code></td>
-<td>Maps to CephFS path; sub-path exports supported</td>
-</tr>
-<tr>
-<td>Auth</td>
-<td><code>sys</code> (default) or Kerberos</td>
-<td>Kerberos requires <code>sec=krb5</code> mount option</td>
-</tr>
-<tr>
-<td>HA</td>
-<td>RAFT quorum (built-in)</td>
-<td>Ganesha grace period handles failover transparently</td>
-</tr>
-</tbody>
-</table>
+<p>Guide: <a href="https://docs.ceph.com/en/latest/mgr/prometheus/">Prometheus module</a>.</p>
+<details class="info">
+<summary>Did you use the old OpenStack or S3 commands?</summary>
+<p>They showed keys on the screen, and one created an S3 user with a <strong>secret that was printed on this page</strong>. Ask the security team, and make new keys: <a href="../../security/authentication/#replace-a-key-safely">Replace a key safely</a>.</p>
+</details>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../how-it-works/">Ceph — How It Works</a></li>
-<li><a href="../../deploy/">Ceph — Deploy</a></li>
+<li><a href="../ports/">Ceph — Ports</a></li>
+<li><a href="../../operations/procedures/">Ceph — Procedures</a></li>
 </ul>
 
 
@@ -8194,7 +8001,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 14:23:07 UTC"><span class="timeago" datetime="2026-12-22T14:23:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 14:23:07 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 08:25:49 UTC"><span class="timeago" datetime="2027-01-02T08:25:49+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 08:25:49 UTC">2027-01-02</span>
   </span>
 
     

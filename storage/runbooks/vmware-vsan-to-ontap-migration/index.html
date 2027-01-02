@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Cross-product runbook for migrating virtual machine workloads from VMware vSAN to a NetApp ONTAP NFS datastore using Storage vMotion.">
+        <meta name="description" content="Move VMs from vSAN to a NetApp ONTAP NFS datastore, step by step: prepare ONTAP, mount it, move small groups, check, and keep vSAN until all is proven.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>Migrate VM Workloads from vSAN to ONTAP NFS - Chris KB</title>
+        <title>Move VMs from vSAN to ONTAP - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Migrate VM Workloads from vSAN to ONTAP NFS", "url": "https://chrisanastasiadis.com/storage/runbooks/vmware-vsan-to-ontap-migration/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Cross-product runbook for migrating virtual machine workloads from VMware vSAN to a NetApp ONTAP NFS datastore using Storage vMotion.", "dateModified": "2027-01-02", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Move VMs from vSAN to ONTAP", "url": "https://chrisanastasiadis.com/storage/runbooks/vmware-vsan-to-ontap-migration/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Move VMs from vSAN to a NetApp ONTAP NFS datastore, step by step: prepare ONTAP, mount it, move small groups, check, and keep vSAN until all is proven.", "dateModified": "2027-01-02", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Migrate VM Workloads from vSAN to ONTAP NFS - Chris KB" />
-<meta property="og:description" content="Cross-product runbook for migrating virtual machine workloads from VMware vSAN to a NetApp ONTAP NFS datastore using Storage vMotion." />
+<meta property="og:title" content="Move VMs from vSAN to ONTAP - Chris KB" />
+<meta property="og:description" content="Move VMs from vSAN to a NetApp ONTAP NFS datastore, step by step: prepare ONTAP, mount it, move small groups, check, and keep vSAN until all is proven." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/runbooks/vmware-vsan-to-ontap-migration.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/runbooks/vmware-vsan-to-ontap-migration/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Migrate VM Workloads from vSAN to ONTAP NFS - Chris KB" />
-<meta property="twitter:description" content="Cross-product runbook for migrating virtual machine workloads from VMware vSAN to a NetApp ONTAP NFS datastore using Storage vMotion." />
+<meta property="twitter:title" content="Move VMs from vSAN to ONTAP - Chris KB" />
+<meta property="twitter:description" content="Move VMs from vSAN to a NetApp ONTAP NFS datastore, step by step: prepare ONTAP, mount it, move small groups, check, and keep vSAN until all is proven." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/runbooks/vmware-vsan-to-ontap-migration.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#migrate-vm-workloads-from-vsan-to-ontap-nfs" class="md-skip">
+        <a href="#move-vms-from-vsan-to-ontap" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Migrate VM Workloads from vSAN to ONTAP NFS
+              Move VMs from vSAN to ONTAP
             
           </span>
         </div>
@@ -1582,7 +1582,7 @@
   <span class="md-ellipsis">
     
   
-    Migrate VM Workloads from vSAN to ONTAP NFS
+    Move VMs from vSAN to ONTAP
   
 
     
@@ -1600,7 +1600,7 @@
   <span class="md-ellipsis">
     
   
-    Migrate VM Workloads from vSAN to ONTAP NFS
+    Move VMs from vSAN to ONTAP
   
 
     
@@ -1629,7 +1629,7 @@
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Before You Begin
+        Before you begin
       
     </span>
   </a>
@@ -1637,71 +1637,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#phase-1-ontap-preparation" class="md-nav__link">
+  <a href="#1-prepare-ontap" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 1: ONTAP Preparation
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Phase 1: ONTAP Preparation">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#11-create-a-storage-virtual-machine-svm" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1.1 Create a Storage Virtual Machine (SVM)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#12-create-nfs-export-policy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1.2 Create NFS Export Policy
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#13-create-the-nfs-datastore-volume" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1.3 Create the NFS Datastore Volume
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#14-mount-nfs-datastore-on-esxi-hosts-via-vcenter" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1.4 Mount NFS Datastore on ESXi Hosts via vCenter
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#phase-2-vm-migration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Phase 2: VM Migration
+        1. Prepare ONTAP
       
     </span>
   </a>
@@ -1709,60 +1648,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#phase-3-validation" class="md-nav__link">
+  <a href="#2-mount-it-on-all-hosts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 3: Validation
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Phase 3: Validation">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#31-verify-io-latency-on-ontap" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3.1 Verify I/O Latency on ONTAP
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#32-verify-datastore-usage-in-vcenter" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3.2 Verify Datastore Usage in vCenter
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#33-application-level-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3.3 Application-Level Validation
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#phase-4-cutover" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Phase 4: Cutover
+        2. Mount It on All Hosts
       
     </span>
   </a>
@@ -1770,10 +1659,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rollback" class="md-nav__link">
+  <a href="#3-move-one-test-vm" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Rollback
+        3. Move One Test VM
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-move-small-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Move Small Groups
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-keep-vsan-for-now" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Keep vSAN for Now
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#if-you-must-go-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If You Must Go Back
       
     </span>
   </a>
@@ -1784,7 +1706,7 @@
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See Also
+        See also
       
     </span>
   </a>
@@ -7211,258 +7133,131 @@
   
 
 
-<h1 id="migrate-vm-workloads-from-vsan-to-ontap-nfs">Migrate VM Workloads from vSAN to ONTAP NFS<a class="headerlink" href="#migrate-vm-workloads-from-vsan-to-ontap-nfs" title="Permanent link">&para;</a></h1>
-<p><em>Applies to: Storage (multi-vendor)</em></p>
+<h1 id="move-vms-from-vsan-to-ontap">Move VMs from vSAN to ONTAP<a class="headerlink" href="#move-vms-from-vsan-to-ontap" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Cross-product runbook for migrating virtual machine workloads from VMware vSAN to a NetApp ONTAP NFS datastore using Storage vMotion. Covers SVM provisioning, NFS export policy, datastore mount, moving VMs in small approved groups, validation, and what to do if something fails. Plan vSAN removal as a separate project.</p>
+<p>Move VMs from vSAN to a NetApp NFS datastore while they run. Small groups, and vSAN stays until everything is proven.</p>
+<p><em>Applies to: ONTAP 9.18.1–9.20.1 · vSphere 8.0 U3 and 9.x</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<p><img alt="Migrate VM Workloads from vSAN to ONTAP NFS diagram: Have test restores and one test VM move worked?, Get approval, then move one small group" src="kroki-generated-69f1cd96-852d-360c-bc4e-1f2d060c6435.svg" /></p>
-<p><em>This is a general safety plan, not a Broadcom or NetApp procedure.</em></p>
-<h2 id="before-you-begin">Before You Begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<p><strong>Prerequisites:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Requirement</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VMware vCenter</td>
-<td>7.0 U3+ or 8.x; Storage vMotion licence active</td>
-</tr>
-<tr>
-<td>ONTAP Cluster</td>
-<td>ONTAP 9.10+ with at least one data aggregate with free capacity</td>
-</tr>
-<tr>
-<td>ESXi Hosts</td>
-<td>All cluster hosts must have NFS kernel module enabled and network path to ONTAP</td>
-</tr>
-<tr>
-<td>NSX / Networking</td>
-<td>NFS VLAN/port group present on all ESXi hosts; MTU 9000 recommended on NFS segment</td>
-</tr>
-<tr>
-<td>PowerCLI</td>
-<td>Only if your approved plan uses it. Check that its version is supported</td>
-</tr>
-<tr>
-<td>Permissions</td>
-<td>ONTAP cluster-admin, vCenter administrator role</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Preflight checks:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Verify vSAN health before starting</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list<span class="w">   </span><span class="c1"># on a host of the cluster</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Confirm vCenter version</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Get-PowerCLIVersion<span class="w">   </span><span class="c1"># PowerCLI</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>Connect-VIServer<span class="w"> </span>-Server<span class="w"> </span>vcenter.corp.local
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="o">(</span>Get-View<span class="w"> </span>ServiceInstance<span class="o">)</span>.Content.About.Version
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Ping ONTAP mgmt from jump host</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>ping<span class="w"> </span>&lt;ontap-mgmt-ip&gt;
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>ssh<span class="w"> </span>admin@&lt;ontap-mgmt-ip&gt;<span class="w"> </span><span class="s2">"cluster show"</span>
-</code></pre></div>
-<hr />
-<h2 id="phase-1-ontap-preparation">Phase 1: ONTAP Preparation<a class="headerlink" href="#phase-1-ontap-preparation" title="Permanent link">&para;</a></h2>
-<div class="admonition warning">
-<p class="admonition-title">Check these setup commands before using them</p>
-<p>These commands haven't been checked for your ONTAP or VMware version. Some may make changes before a later command fails. Check every name, address, access rule and setting with the storage, network and VMware teams. Get approval, follow NetApp's and Broadcom's guides, and make <strong>one change at a time</strong>. If anything already exists, don't change or replace it. Find out what uses it.</p>
-</div>
-<h3 id="11-create-a-storage-virtual-machine-svm">1.1 Create a Storage Virtual Machine (SVM)<a class="headerlink" href="#11-create-a-storage-virtual-machine-svm" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Connect to ONTAP CLI</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ssh<span class="w"> </span>admin@&lt;ontap-mgmt-ip&gt;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Create SVM for NFS</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>vserver<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-rootvolume<span class="w"> </span>svm_vmware_root<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>-rootvolume-security-style<span class="w"> </span>unix<span class="w"> </span>-language<span class="w"> </span>C.UTF-8<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>-snapshot-policy<span class="w"> </span>default
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Assign aggregate to SVM</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>vserver<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>-aggr-list<span class="w"> </span>aggr1_node01,aggr1_node02
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># Create NFS LIF (one per node for multipath)</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span>-lif<span class="w"> </span>nfs_lif_01<span class="w"> </span>-service-policy<span class="w"> </span>default-data-files<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">  </span>-home-node<span class="w"> </span>&lt;node01&gt;<span class="w"> </span>-home-port<span class="w"> </span>e0c<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span>-address<span class="w"> </span>&lt;nfs-lif-ip-1&gt;<span class="w"> </span>-netmask<span class="w"> </span>&lt;mask&gt;
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>network<span class="w"> </span>interface<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span>-lif<span class="w"> </span>nfs_lif_02<span class="w"> </span>-service-policy<span class="w"> </span>default-data-files<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">  </span>-home-node<span class="w"> </span>&lt;node02&gt;<span class="w"> </span>-home-port<span class="w"> </span>e0c<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">  </span>-address<span class="w"> </span>&lt;nfs-lif-ip-2&gt;<span class="w"> </span>-netmask<span class="w"> </span>&lt;mask&gt;
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="c1"># Enable NFS on SVM</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="w">  </span>-v3<span class="w"> </span>enabled<span class="w"> </span>-v4.1<span class="w"> </span>enabled<span class="w"> </span>-tcp<span class="w"> </span>enabled
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: vserver "svm_vmware" already exists.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="12-create-nfs-export-policy">1.2 Create NFS Export Policy<a class="headerlink" href="#12-create-nfs-export-policy" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create export policy for ESXi hosts</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-policyname<span class="w"> </span>esxi_nfs_policy
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Add rules — one per ESXi host subnet or per-host</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span>-policyname<span class="w"> </span>esxi_nfs_policy<span class="w"> </span>-clientmatch<span class="w"> </span>&lt;esxi-subnet/mask&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span>-rorule<span class="w"> </span>sys<span class="w"> </span>-rwrule<span class="w"> </span>sys<span class="w"> </span>-superuser<span class="w"> </span>sys<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>-protocol<span class="w"> </span>nfs3,nfs4
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># Verify</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>show<span class="w"> </span>-policyname<span class="w"> </span>esxi_nfs_policy
-</code></pre></div>
-<h3 id="13-create-the-nfs-datastore-volume">1.3 Create the NFS Datastore Volume<a class="headerlink" href="#13-create-the-nfs-datastore-volume" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Create volume sized for migration target</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>volume<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>-volume<span class="w"> </span>vol_nfs_ds01<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>-size<span class="w"> </span>10T<span class="w"> </span>-space-guarantee<span class="w"> </span>none<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>-snapshot-policy<span class="w"> </span>default<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>-policy<span class="w"> </span>esxi_nfs_policy<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span>-junction-path<span class="w"> </span>/vol_nfs_ds01
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Enable deduplication and compression</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>on<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_ds01
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>volume<span class="w"> </span>efficiency<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_ds01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span>-policy<span class="w"> </span>auto<span class="w"> </span>-compression<span class="w"> </span><span class="nb">true</span><span class="w"> </span>-inline-compression<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c1"># Confirm volume is online and exported</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_ds01<span class="w"> </span>-fields<span class="w"> </span>state,junction-path
-</code></pre></div>
-<h3 id="14-mount-nfs-datastore-on-esxi-hosts-via-vcenter">1.4 Mount NFS Datastore on ESXi Hosts via vCenter<a class="headerlink" href="#14-mount-nfs-datastore-on-esxi-hosts-via-vcenter" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># PowerCLI — add NFS datastore to all hosts in cluster</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="n">vcenter</span><span class="p">.</span><span class="n">corp</span><span class="p">.</span><span class="n">local</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nv">$cluster</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="s2">"Production-Cluster"</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nv">$hosts</span>   <span class="p">=</span> <span class="nb">Get-VMHost</span> <span class="n">-Location</span> <span class="nv">$cluster</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$vmhost</span> <span class="k">in</span> <span class="nv">$hosts</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="nb">New-Datastore</span> <span class="n">-VMHost</span> <span class="nv">$vmhost</span> <span class="p">`</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>      <span class="n">-Name</span> <span class="s2">"ONTAP-NFS-DS01"</span> <span class="p">`</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>      <span class="n">-NfsHost</span> <span class="s2">"&lt;nfs-lif-ip-1&gt;"</span> <span class="p">`</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>      <span class="n">-Path</span> <span class="s2">"/vol_nfs_ds01"</span> <span class="p">`</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>      <span class="n">-Nfs</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="nb">Write-Host</span> <span class="s2">"Mounted on </span><span class="p">$(</span><span class="nv">$vmhost</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2">"</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="p">}</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c"># Verify all hosts see the datastore</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="nb">Get-Datastore</span> <span class="s2">"ONTAP-NFS-DS01"</span> <span class="p">|</span> <span class="nb">Get-VMHost</span>
-</code></pre></div>
-<hr />
-<h2 id="phase-2-vm-migration">Phase 2: VM Migration<a class="headerlink" href="#phase-2-vm-migration" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Commands that moved, copied and turned off VMs removed</p>
-<p>The old commands could start moving <strong>every VM on the vSAN datastore</strong>, without checking each move first. Others copied disks directly, used an old command, or turned off a VM without asking. One could <strong>turn a VM back on after its move failed</strong>. The progress check could also include other people's moves. <strong>If something has started or may have gone wrong, don't stop it, undo it or run it again.</strong> Contact the VMware, storage, network and backup teams and app owners, plus Broadcom and NetApp support, straight away. Say what was run, what it affected and when. Don't turn on a second copy, move more VMs, remove a datastore, turn off vSAN, remove disks or hosts, or restart anything. Protect both storage systems, every copy and backup, and the logs. <strong>If data or VMs are missing, or people or services have lost access, treat it as an emergency.</strong> This is general safety guidance. It wasn't checked against a Broadcom or NetApp guide.</p>
-</div>
-<p><strong>Before moving any VMs:</strong></p>
-<ol>
-<li>Check the exact vCenter, cluster, hosts, datastores and VMs with their owners <strong>and a second person</strong>. List snapshots, clusters, shared disks, special hardware, encryption, storage policies, replication, backups and recovery needs.</li>
-<li>Check that storage, hosts and network paths are healthy, and that there's enough <strong>physical</strong> space for copies, snapshots and growth. <strong>A thin volume's size doesn't mean that space is free.</strong></li>
-<li>Back up each VM to a separate system, and test a restore in a safe, separate place. Plan how to recover, and when to stop.</li>
-<li>Check that the VMware and ONTAP versions and settings are supported. Test one VM that isn't in use, and compare its data, speed, storage policy and backups.</li>
-<li>Get approval, then use vCenter to move <strong>one small group</strong>. Record the exact task for each VM. Don't count other people's tasks.</li>
-<li>Check every VM, disk, app and backup before starting another group. <strong>If a result is blank, unexpected or wrong, stop and keep both storage systems.</strong></li>
-</ol>
-<p><strong>If a VM must be turned off:</strong> shut it down the approved way with its app owner, and confirm that it's off. <strong>Don't force it off.</strong> Turn it on only after its move has finished, the right copy has been checked and the owner agrees. <strong>Never run two copies.</strong> Don't copy live disk files.</p>
-<hr />
-<h2 id="phase-3-validation">Phase 3: Validation<a class="headerlink" href="#phase-3-validation" title="Permanent link">&para;</a></h2>
-<h3 id="31-verify-io-latency-on-ontap">3.1 Verify I/O Latency on ONTAP<a class="headerlink" href="#31-verify-io-latency-on-ontap" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check NFS volume latency and IOPS (ONTAP CLI)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>statistics<span class="w"> </span>show<span class="w"> </span>-object<span class="w"> </span>nfsv3<span class="w"> </span>-instance<span class="w"> </span>svm_vmware<span class="w"> </span>-counter<span class="w"> </span>avg_latency,total_ops
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Or use qos statistics workload performance show for per-volume breakdown</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Volume utilisation</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_ds01<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span>-fields<span class="w"> </span>used,available,percent-used
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Check NFS connections from ESXi hosts</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>nfs<span class="w"> </span>connections<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware
-</code></pre></div>
-<h3 id="32-verify-datastore-usage-in-vcenter">3.2 Verify Datastore Usage in vCenter<a class="headerlink" href="#32-verify-datastore-usage-in-vcenter" title="Permanent link">&para;</a></h3>
-<p><strong>A blank list doesn't prove that the migration is finished.</strong> The check may have failed or missed something.</p>
-<ol>
-<li>Compare every planned VM and disk with what's on both storage systems. Check each one by name.</li>
-<li>Include VMs that are turned off or unregistered, templates, snapshots, ISO files, content libraries, shared disks, and replication and recovery files.</li>
-<li>Check each VM's task, storage policy, path and latest tested backup. Find out why anything is missing or unexpected.</li>
-<li>Have each owner test their app, including scheduled jobs, failover and recovery. <strong>Keep vSAN and every copy until all owners agree.</strong></li>
-</ol>
-<h3 id="33-application-level-validation">3.3 Application-Level Validation<a class="headerlink" href="#33-application-level-validation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># On each migrated VM — confirm disk I/O is healthy</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>iostat<span class="w"> </span>-x<span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="m">3</span><span class="w">          </span><span class="c1"># Linux</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Windows: Get-Counter "\PhysicalDisk(*)\Avg. Disk sec/Transfer"</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Run a quick fio test inside a migrated VM</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>fio<span class="w"> </span>--name<span class="o">=</span>post-migration-check<span class="w"> </span>--rw<span class="o">=</span>randrw<span class="w"> </span>--bs<span class="o">=</span>4k<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span>--ioengine<span class="o">=</span>libaio<span class="w"> </span>--iodepth<span class="o">=</span><span class="m">16</span><span class="w"> </span>--size<span class="o">=</span>512m<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span>--runtime<span class="o">=</span><span class="m">60</span><span class="w"> </span>--filename<span class="o">=</span>/var/tmp/fio.tmp<span class="w"> </span>--output-format<span class="o">=</span>normal
-</code></pre></div>
-<hr />
-<h2 id="phase-4-cutover">Phase 4: Cutover<a class="headerlink" href="#phase-4-cutover" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Commands that could remove storage or turn off vSAN removed</p>
-<p>One command looked for VMs. If that check failed, it could still say <strong>"Safe to remove"</strong>, then try to remove the datastore using <strong>every host PowerCLI found</strong>. It didn't ask first. Finding no VMs doesn't prove that nothing needs the datastore. Another command could <strong>turn off vSAN on <code>Production-Cluster</code></strong>, which could make all its vSAN data unavailable. We worked this out from the code and didn't run it. <strong>If something has started or may have gone wrong, don't stop it, undo it or run it again.</strong> Contact the VMware, storage, network and backup teams and app owners, plus Broadcom and NetApp support, straight away. Say what was run, what it affected and when. Don't turn on a second copy, move more VMs, remove a datastore, turn off vSAN, remove disks or hosts, or restart anything. Protect both storage systems, every copy and backup, and the logs. <strong>If data or VMs are missing, or people or services have lost access, treat it as an emergency.</strong> This is general safety guidance. It wasn't checked against a Broadcom or NetApp guide.</p>
-</div>
-<p><strong>Moving VMs doesn't make it safe to remove vSAN.</strong> Plan the removal as a separate project:</p>
-<ol>
-<li>Keep vSAN and every old copy for the approved time. During that time, test backups, scheduled jobs, failover and recovery.</li>
-<li>List everything vSAN still stores or supports. Include VMs, templates, files, unregistered disks, system VMs, vSAN file shares and iSCSI targets, replication, witnesses, encryption and recovery plans.</li>
-<li>Check each item by name with its owner. <strong>A total of <code>0</code>, a blank list or a health check doesn't prove that nothing needs vSAN.</strong> If anything needs it or you aren't sure, <strong>keep it</strong>.</li>
-<li>Check backups on a separate system, and test restores. Check every key, legal hold, log and recovery need too.</li>
-<li>Get all owners, the VMware and storage teams, a second person and Broadcom support to agree on the exact cluster, plan and when to stop. Get separate approval.</li>
-<li>Follow Broadcom's guide for your exact version. <strong>Don't remove a datastore, disk, disk group or host, or turn off vSAN, using this page.</strong></li>
-</ol>
-<hr />
-<h2 id="rollback">Rollback<a class="headerlink" href="#rollback" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Commands that cancelled moves and sent VMs back removed</p>
-<p>The old steps could cancel <strong>every running VM move they found</strong>, including other people's. They then started moving <strong>every VM on the ONTAP datastore</strong> to vSAN, including any that were there <strong>before the migration</strong>. They only checked vSAN's health <strong>afterwards</strong>. <strong>If something has started or may have gone wrong, don't stop it, undo it or run it again.</strong> Contact the VMware, storage, network and backup teams and app owners, plus Broadcom and NetApp support, straight away. Say what was run, what it affected and when. Don't turn on a second copy, move more VMs, remove a datastore, turn off vSAN, remove disks or hosts, or restart anything. Protect both storage systems, every copy and backup, and the logs. <strong>If data or VMs are missing, or people or services have lost access, treat it as an emergency.</strong> This is general safety guidance. It wasn't checked against a Broadcom or NetApp guide.</p>
-</div>
-<p><strong>If a move fails or checks don't pass:</strong></p>
-<ol>
-<li><strong>Stop planning new moves, but don't cancel ones that are already running.</strong> Keep both storage systems and every copy.</li>
-<li>Get the VMware and storage teams, plus vendor support, to check each task and VM. Make sure only the right copy is turned on.</li>
-<li>Check both systems' health, free space, paths, policies and newer data <strong>before moving anything back</strong>. The old vSAN copy may be gone or out of date.</li>
-<li>Have the owners, backup team and support agree on a tested plan for each affected VM. <strong>Don't move every VM on a datastore.</strong></li>
-<li>Get approval and recover one VM at a time. Check its data, app, storage policy and backups before starting another.</li>
-<li>If the right copy or newest data isn't clear, <strong>don't turn anything on, delete it or write over it</strong>.</li>
-</ol>
-<p><strong>If the ONTAP volume may be damaged, stop. Don't restore it yet:</strong></p>
-<div class="admonition danger">
-<p class="admonition-title">Restore command removed: it wrote over the damaged volume</p>
-<p>That could destroy the only copy of newer data, or evidence of what went wrong. <strong>Stop the migration. Don't delete the vSAN copy, unmount the datastore or run a restore.</strong> Protect both copies, find out which VMs are affected, and contact the storage team and NetApp support. Restore to a <strong>new</strong> volume, and have the VM owners check it. This is a general safety rule, not a NetApp procedure.</p>
-</div>
-<p>This command only lists snapshots:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>vol_nfs_ds01
-</code></pre></div>
-<hr />
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<p><img alt="Move VMs from vSAN to ONTAP diagram: 1. Check and back up, 2. Prepare ONTAP, 3. Mount on all hosts, 4. Move ONE test VM, 5. Move small groups" src="kroki-generated-78784de2-d826-3472-b939-c0d8ca5585f9.svg" /></p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="/storage/products/netapp/ontap/operations/">ONTAP Operations</a></li>
-<li><a href="/storage/products/netapp/ontap/architecture/">ONTAP Architecture</a></li>
-<li><a href="/virtualization/vmware/products/vsan/operations/">vSAN Operations</a></li>
-<li><a href="/virtualization/vmware/products/vsan/architecture/">vSAN Architecture</a></li>
-<li><a href="/storage/products/netapp/snapmirror/operations/">SnapMirror Operations</a></li>
-<li><a href="/storage/runbooks/">Storage Runbooks Index</a></li>
+<li><strong>Versions:</strong> do vSphere, ONTAP and the network cards fit together? Look in NetApp's <a href="https://mysupport.netapp.com/matrix/">Interoperability Matrix</a></li>
+<li><strong>vSAN:</strong> Skyline Health is green, and no resync runs</li>
+<li><strong>Backup:</strong> every VM has one on <strong>another</strong> system, and you have tested a restore</li>
+<li><strong>Space:</strong> look at the free space of the local tier on ONTAP, not only at the size of the volume</li>
+<li><strong>Testing:</strong> the steps follow NetApp's and Broadcom's guides, but <strong>weren't run on real systems</strong></li>
+</ul>
+<p><strong>Write down for each VM:</strong> owner, disks, snapshots, storage policy, backup job, replication. Look for these special cases:</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Disks shared between VMs (clusters)</td>
+<td>often can't move while they run. Ask the owner for a time window</td>
+</tr>
+<tr>
+<td>vSAN encryption</td>
+<td>it stays on vSAN. Plan encryption on ONTAP <strong>before</strong> you move</td>
+</tr>
+<tr>
+<td>Old snapshots</td>
+<td>get rid of them first, with the owner's OK</td>
+</tr>
+<tr>
+<td>Site Recovery Manager, vSphere Replication</td>
+<td>the protection has to be set up again</td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-prepare-ontap">1. Prepare ONTAP<a class="headerlink" href="#1-prepare-ontap" title="Permanent link">&para;</a></h2>
+<p><strong>The easy way, and NetApp's first advice:</strong> <a href="https://docs.netapp.com/us-en/ontap-tools-vmware-vsphere-10/configure/create-datastore.html">ONTAP tools for VMware vSphere</a>. In the vSphere Client it creates the volume and the access rules, and mounts the datastore on all hosts. Then go on with step 3.</p>
+<p><strong>By hand:</strong> the storage VM and <strong>one address on each node</strong> come first, as in <a href="../../products/netapp/ontap/operations/procedures/#create-a-storage-vm-and-an-address">Create a Storage VM</a>. Then:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-v3<span class="w"> </span>enabled<span class="w"> </span>-v4.1<span class="w"> </span>enabled
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Rule for the datastores. The addresses are the storage vmkernel addresses of ALL hosts</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-policyname<span class="w"> </span>esxi_ds
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-policyname<span class="w"> </span>esxi_ds<span class="w"> </span>-clientmatch<span class="w"> </span><span class="m">192</span>.0.2.21,192.0.2.22<span class="w"> </span>-protocol<span class="w"> </span>nfs<span class="w"> </span>-rorule<span class="w"> </span>sys<span class="w"> </span>-rwrule<span class="w"> </span>sys<span class="w"> </span>-superuser<span class="w"> </span>sys
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Rule for the root volume: only reading</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-policyname<span class="w"> </span>esxi_root
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>rule<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-policyname<span class="w"> </span>esxi_root<span class="w"> </span>-clientmatch<span class="w"> </span><span class="m">192</span>.0.2.21,192.0.2.22<span class="w"> </span>-protocol<span class="w"> </span>nfs<span class="w"> </span>-rorule<span class="w"> </span>sys<span class="w"> </span>-rwrule<span class="w"> </span>never<span class="w"> </span>-superuser<span class="w"> </span>sys
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>volume<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>svm_vmware_root<span class="w"> </span>-policy<span class="w"> </span>esxi_root
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># The datastore</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>volume<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>ds01<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node1<span class="w"> </span>-size<span class="w"> </span>10TB<span class="w"> </span>-space-guarantee<span class="w"> </span>none<span class="w"> </span>-snapshot-policy<span class="w"> </span>none<span class="w"> </span>-security-style<span class="w"> </span>unix<span class="w"> </span>-policy<span class="w"> </span>esxi_ds<span class="w"> </span>-junction-path<span class="w"> </span>/ds01
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Test before you mount: may this host write?</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>check-access<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>ds01<span class="w"> </span>-client-ip<span class="w"> </span><span class="m">192</span>.0.2.21<span class="w"> </span>-authentication-method<span class="w"> </span>sys<span class="w"> </span>-protocol<span class="w"> </span>nfs3<span class="w"> </span>-access-type<span class="w"> </span>read-write
+</code></pre></div>
+<ul>
+<li><strong>The root volume needs a rule too.</strong> Without it, mounting fails. Older versions of this page didn't say that</li>
+<li><strong><code>-superuser sys</code>:</strong> ESXi needs it, or VMs don't start</li>
+<li><strong><code>-space-guarantee none</code>:</strong> the 10 TB aren't reserved. Watch the local tier</li>
+<li><strong><code>-snapshot-policy none</code>:</strong> while you move VMs, snapshots fill up fast. Switch on your normal policy afterwards</li>
+</ul>
+<p>Source: <a href="https://docs.netapp.com/us-en/ontap-apps-dbs/vmware/vmware-vsphere-datastores-nfs.html">NetApp, NFS for vSphere</a>.</p>
+<h2 id="2-mount-it-on-all-hosts">2. Mount It on All Hosts<a class="headerlink" href="#2-mount-it-on-all-hosts" title="Permanent link">&para;</a></h2>
+<ol>
+<li>vSphere Client: right-click the cluster → <strong>Storage → New Datastore → NFS</strong></li>
+<li>Choose version 3 <strong>or</strong> 4.1. Write it down</li>
+</ol>
+<div class="admonition danger">
+<p class="admonition-title">The same NFS version on every host</p>
+<p>Version 3 and 4.1 lock files in different ways. One datastore with both can <strong>damage VMs</strong>. Also use the same address and the same path on each host.</p>
+</div>
+<ol>
+<li>Enter the address, <code>/ds01</code>, and a name. Choose <strong>all</strong> hosts</li>
+<li>Check on two hosts that large packets get through, if you use MTU 9000:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>&lt;storage-vmk&gt;<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;nfs-address&gt;
+</code></pre></div>
+<h2 id="3-move-one-test-vm">3. Move One Test VM<a class="headerlink" href="#3-move-one-test-vm" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Right-click a VM that nobody needs → <strong>Migrate → Change storage only</strong></li>
+<li>Choose the new datastore, and a storage policy that fits it. <strong>A vSAN policy doesn't fit</strong></li>
+<li>Wait until the task has finished. Start the VM's program, and measure</li>
+<li>Run a backup of it from the new place, <strong>and restore it</strong></li>
+</ol>
+<p>Something is wrong? Stop here. Nothing else has moved.</p>
+<h2 id="4-move-small-groups">4. Move Small Groups<a class="headerlink" href="#4-move-small-groups" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Start with 3 to 5 VMs that aren't important. Then larger groups</li>
+<li>After each group: VM runs, program works, backup works, and there is enough space on ONTAP</li>
+<li>Look at the speed on ONTAP while it runs:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>qos<span class="w"> </span>statistics<span class="w"> </span>volume<span class="w"> </span>latency<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>ds01<span class="w"> </span>-iterations<span class="w"> </span><span class="m">5</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-volume<span class="w"> </span>ds01<span class="w"> </span>-fields<span class="w"> </span>size,used,percent-used
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>percent-used
+</code></pre></div>
+<p><strong>A move failed?</strong> The VM keeps running from vSAN. Read the task's error first. Don't copy files by hand, don't switch the VM off by force, and never run two copies.</p>
+<h2 id="5-keep-vsan-for-now">5. Keep vSAN for Now<a class="headerlink" href="#5-keep-vsan-for-now" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">An empty VM list doesn't mean that vSAN is empty</p>
+<p>Don't delete the vSAN datastore, and don't switch vSAN off with this page. That's its own project, with its own approval.</p>
+</div>
+<p>Go through this list, name by name:</p>
+<ul>
+<li>VMs that are switched off, or not registered</li>
+<li>Templates, ISO files, content libraries</li>
+<li>vSAN file shares and iSCSI targets</li>
+<li>Scratch, logs and crash dumps of the hosts</li>
+<li>Replicas and recovery plans</li>
+</ul>
+<p>Then wait for the time you agreed on, with at least one month end. Every owner has to say yes.</p>
+<h2 id="if-you-must-go-back">If You Must Go Back<a class="headerlink" href="#if-you-must-go-back" title="Permanent link">&para;</a></h2>
+<p>Move <strong>one</strong> VM at a time back to vSAN with <em>Change storage only</em>, as long as vSAN is healthy and has space. <strong>Never move "everything on this datastore".</strong> Other VMs may have been there before.</p>
+<p><strong>Is the ONTAP volume damaged?</strong> Don't restore over it. Call NetApp first, and keep both copies.</p>
+<details class="info">
+<summary>Do you have a saved copy of the old page?</summary>
+<p>Don't use its commands. Some of them moved <strong>all</strong> VMs without asking, cancelled moves of other people, switched a VM on again after a failed move, or removed the datastore when a check had failed.</p>
+</details>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../products/netapp/ontap/troubleshooting/common-issues/">ONTAP — Common Issues</a></li>
+<li><a href="../../../virtualization/vmware/products/vsan/operations/procedures/">vSAN — Procedures</a></li>
+<li><a href="../">Storage Runbooks</a></li>
 </ul>
 
 
@@ -7486,7 +7281,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 08:25:49 UTC"><span class="timeago" datetime="2027-01-02T08:25:49+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 08:25:49 UTC">2027-01-02</span>
   </span>
 
     
