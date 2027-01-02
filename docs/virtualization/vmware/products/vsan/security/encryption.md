@@ -4,226 +4,113 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-description: "vSAN supports two complementary encryption modes: data-at-rest encryption (D@RE) and data-in-transit encryption. Both are optional and independently configurable."
+description: "vSAN encryption for data on disk and on the network: what each one needs, how to switch it on, and what happens without the key."
 ---
 # vSAN — Encryption
 
 <div class="kb-summary">
-vSAN supports two complementary encryption modes: data-at-rest encryption (D@RE) and data-in-transit encryption. Both are optional and independently configurable. This page covers architecture, KMS integration, enabling procedures, and operational considerations.
+Encrypt the data on the disks, on the network, or both. What you need first, and what can go wrong.
 
-*Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
+*Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3*
 </div>
 
----
-
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+k: "Key provider"
+a: "Host A:\ndisks encrypted"
+b: "Host B:\ndisks encrypted"
+k -> a: "key"
+k -> b: "key"
+a <-> b: "encrypted traffic,\nhosts make the keys"
+```
 ## Before you begin
 
-- **Access:** the *Administrator* role on the cluster and its hosts
-- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
+- **Access:** the *Administrator* role
+- **Way back:** save the current settings, and keep a second way to sign in
 - **Test:** try it on one test system first, and get approval for the real one
 
----
+## Two Kinds
 
-## Encryption Architecture
+| | On disk (*at rest*) | On the network (*in transit*) |
+|---|---|---|
+| Protects when | a disk is stolen or sold | someone listens |
+| Needs a key provider | **yes** | no |
+| Rewrites all data | **yes** | no |
+| New keys | you decide | by itself, every day by default |
 
-### Data-at-Rest Encryption (D@RE)
+You can use one, or both. Machines keep running, and notice nothing.
 
-vSAN D@RE encrypts all data written to disk at the disk group level, below the storage policy layer. Encryption is transparent to VMs and storage policies — no changes to guest OS or VMDK files are required.
+## Choose the Key Provider
 
-**Key hierarchy:**
+- **Native Key Provider:** part of vCenter, and the hosts keep the key. Good for most
+- **Your own key server (KMS):** when a rule asks for it. Hosts and vCenter must reach it on TCP 5696
 
-### KMS Setup
+!!! danger "The key server must not be on the vSAN that it protects"
+    After a power failure, the hosts need the key to open the disks. If the key is on those disks, **nothing starts**. The same goes for the only copy of the key backup.
 
-**From vCenter UI:**
-vSphere Client → vCenter → Configure → Key Providers → Add Standard Key Provider
+With a KMS, use at least two servers. Hosts with a TPM can [keep the keys over a restart](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/virtual-machine-encryption/key-peristence-overview.html).
 
-**Required KMS configuration:**
+## Switch On: Data on Disk
 
-1. Create a KMIP client certificate in vCenter (vCenter → Configure → Key Providers → the provider → Download certificate).
-2. Import that certificate into the KMS as a trusted client.
-3. Verify the trust: in vCenter, the KMS status shows "Normal" (green check).
+**Best on a new, empty cluster.** On a full one, vSAN rewrites every disk, one after another. That can take hours or days, and makes it slower.
 
-**KMS connectivity requirements:**
+1. Back up the key provider, and the machines
+2. Check vSAN health: no errors, and nothing is resyncing
+3. Check the free space. Keep at least 30% free
+4. **Cluster → Configure → vSAN → Services → Data Services → Edit**
+5. Switch on *Data-At-Rest Encryption*, and choose the key provider
+6. Leave *Allow reduced redundancy* **off**. With it, a failed disk during the work can cost you data
+7. Wait until the task and all resyncing are finished
 
-| Source | Destination | Port | Protocol |
-|---|---|---|---|
-| vCenter | KMS | 5696 | TCP (KMIP/TLS) |
-| ESXi hosts | KMS | 5696 | TCP (KMIP/TLS) — required at startup |
+| Version | On a cluster with data |
+|---|---|
+| vSAN OSA | on and off |
+| vSAN ESA 8.0, 8.0 U1 | no. Only when you create it |
+| vSAN ESA 8.0 U2 | on, but not off |
+| vSAN ESA 8.0 U3 and later | on and off |
 
-If ESXi hosts cannot reach the KMS at startup, encrypted disk groups cannot be mounted and VMs will not power on.
+Source: [Broadcom](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/understanding-vsphere-hardening-and-compliance/understanding-vsphere-security-configuration-guide/vsan-security-controls-reference.html).
 
-### KMS Redundancy
+## Switch On: Network
 
-A single KMS server is a critical single point of failure. Always configure:
-
-- **KMS cluster:** Minimum two KMS nodes with active-active or active-passive replication.
-- **Two KMS clusters in vCenter:** Add a primary and a secondary KMS. vCenter will fail over automatically.
-- **Key backup:** Export and securely store a copy of all KEKs offline per vendor procedure.
-
----
-
-!!! danger "Enabling encryption re-encrypts all existing data"
-    Once enabled, vSAN re-encrypts every object on the datastore. This is a long-running background operation (hours to days on large clusters) with significant I/O overhead. It **cannot be cancelled** once started. Ensure vSAN capacity is below 70%, KMS is redundant, and a maintenance window is scheduled before proceeding.
-
-## Enabling Data-at-Rest Encryption
-
-**Prerequisites:**
-- KMS is configured in vCenter and showing Normal status.
-- All hosts in the cluster are running ESXi 6.2 or later.
-- vSAN cluster is healthy (no degraded objects, no active resync).
-- Maintenance window is scheduled — enabling encryption triggers a full disk format, which causes all disk groups to be rebuilt.
-
-**Enabling encryption triggers a rolling disk group reformat.** All data is evacuated from each disk group before it is reformatted and rebuilt. This is equivalent to a full cluster resync and can take several hours to days depending on cluster size. Do not enable encryption during production hours.
-
-### Enable via vCenter UI
-
-1. vSphere Client → Cluster → Configure → vSAN → Services → Data Services
-2. Enable **vSAN Encryption** → select the KMS cluster → click Apply.
-3. vCenter initiates the rolling disk group reformat. Monitor progress in Recent Tasks.
-
-### Enable via PowerCLI
-
-```powershell
-Connect-VIServer <vcenter>
-$cluster = Get-Cluster "VSAN-LON-01"
-
-# "prod-kms" is the name of the key provider in vCenter
-Start-VsanEncryptionConfiguration -Cluster $cluster -EncryptionEnabled $true -KeyProvider "prod-kms"
-```
-
-### Verify Encryption Status
-
-```bash
-# From ESXi host — check disk group encryption status
-esxcli vsan storage list | grep -i encrypt
-
-# Or check LSOM encryption state
-vsish -e get /vmkModules/lsom/disks/<disk_uuid>/info | grep encrypt
-```
-
-```powershell
-# PowerCLI — verify encryption is enabled
-Get-VsanClusterConfiguration -Cluster (Get-Cluster "VSAN-LON-01") |
-    Select EncryptionEnabled, EncryptionChanging, KeyProvider
-```
-
----
-
-## Enabling Data-in-Transit Encryption
-
-Data-in-transit encryption can be enabled independently of D@RE and does not require a KMS.
-
-**No disk reformat required** — this setting takes effect without data migration.
-
-### Enable via vCenter UI
-
-1. vSphere Client → Cluster → Configure → vSAN → Services → Data Services
-2. Enable **vSAN Data-In-Transit Encryption** → click Apply.
-
-### With PowerCLI
-
-`Set-VsanClusterConfiguration` **has no option** for this in [Broadcom's list](https://developer.broadcom.com/powercli/latest/vmware.vimautomation.storage/commands/set-vsanclusterconfiguration). Use the vSphere Client.
-
-### Verify In-Transit Encryption
-
-```bash
-# From ESXi host
-esxcli vsan cluster get | grep -i "encryption"
-
-# Check vSAN network config for encryption mode
-esxcli vsan network list | grep -i encrypt
-```
-
----
+The same place, *Data-In-Transit Encryption*. No data is rewritten. PowerCLI has no option for it.
 
 ## Key Rotation
 
-Regular key rotation limits exposure if keys are compromised. Routine rotation is a shallow rekey (new KEK); a deep rekey (new DEKs) re-encrypts all disks and takes much longer.
+| | Shallow rekey | Deep rekey |
+|---|---|---|
+| Changes | the key that protects the other keys | all keys |
+| Rewrites all data | no | **yes** |
+| Use it | as often as your rules say | only if keys may have been stolen |
 
-### Rotate KEKs
+**Before either one:** no errors, nothing resyncing, the key provider works, and it's backed up. **Keep the old keys.** Never run both together. If it stops halfway, call Broadcom support, and don't repeat it.
 
-!!! danger "Rekey commands removed"
-    The old command started a shallow rekey without any safety checks. The page also gave a command for a deep rekey. **If a rekey is running, or you aren't sure, contact the VMware storage and security teams and Broadcom support straight away.** Say which cluster it is, what was run and when. **Don't start another rekey, or try to cancel it yourself.** Until support says it's safe, don't restart hosts, vCenter or services. Don't put hosts in maintenance mode, remove disks, turn encryption off, or change or delete any keys or key providers. Keep the key provider and its backups available, and keep the logs. If data or VMs aren't available, treat it as an emergency. The command options were checked for our [PowerCLI encryption page](../../powercli/security/encryption.md). The rest is general safety guidance.
+## When the Key Provider Is Down
+
+- **Running hosts** go on working
+- **A host that restarts** can't open its disks, unless it kept the key
+- **So:** don't restart hosts until the key provider is back
+
+## Old Disks
+
+!!! danger "Taking a disk out doesn't prove that it's erased"
+    An older version of this page said so, without a source. Use your security team's way of destroying disks, and get proof for each one.
+
+## Verify
 
 ```powershell
-# View only. Connect to the right vCenter first, and use your exact cluster name
-$conn = Connect-VIServer -Server '<vcenter>' -NotDefault -ErrorAction Stop
-$cluster = @(Get-Cluster -Name '<cluster>' -Server $conn | Where-Object Name -eq '<cluster>')
-if ($cluster.Count -ne 1) { throw "Found $($cluster.Count) clusters" }
-Get-VsanClusterConfiguration -Cluster $cluster[0] -Server $conn | Format-List *
-Get-Help Start-VsanEncryptionConfiguration -Full
+# Only reading. This shows only the encryption on disk
+Get-VsanClusterConfiguration -Cluster '<cluster>' | Select-Object Cluster, EncryptionEnabled, KeyProvider
 ```
 
-**No output, or an error?** Then this check hasn't passed.
-
-**Before any rekey:**
-
-1. Have the security team choose **one** type. A shallow rekey changes the key encryption key and rewraps the data keys. A deep rekey **re-encrypts every disk** and can take a long time. **Never run both as one task, or repeat a rekey in another tool.**
-2. Check vSAN health, free space, every host and all resyncing. **Don't start if there's a problem or any data is still resyncing.**
-3. Check that every host and vCenter can reach the key provider. Check its backups, certificates and recovery plan. **Keep the old keys available.** Only the security team and support should decide when they're no longer needed.
-4. Back up the VMs to a **separate** system, and test a restore. Check that the backups don't depend on the same keys.
-5. Check the exact vCenter and cluster with a second person. Follow Broadcom's guide for your version. Get approval, agree when to stop, and have support contacts ready.
-6. Follow the task until it finishes. Then check vSAN health, resyncing, **every host and disk**, the key provider and the VMs. One "encrypted" result doesn't prove that the rekey finished. **If anything fails or stops, contact support. Don't retry it.**
-
-**Don't run a deep rekey as routine maintenance.** If keys may have been exposed, **let the security team lead straight away**, and plan the change with Broadcom support.
-
----
-
-## Encryption and Deduplication / Compression
-
-vSAN deduplication and compression must be evaluated alongside encryption:
-
-- **OSA:** Deduplication and compression are applied before encryption. Data is deduplicated, then compressed, then encrypted on disk. Space savings are preserved.
-- **ESA:** Inline compression is always active. Encryption is applied after inline compression. Space savings are preserved.
-- **All-flash OSA:** Deduplication operates at the cache layer. With encryption enabled, deduplication effectiveness is slightly reduced because identical blocks produce different ciphertext (cipher block chaining with unique IVs per block). However, deduplication operates on plaintext before encryption in vSAN's implementation, so deduplication ratios are not meaningfully impacted.
-
----
-
-## Operational Considerations
-
-### KMS Unavailability
-
-If the KMS becomes unreachable:
-
-- **Running VMs:** Continue running normally. DEKs are cached in host memory — no immediate impact.
-- **Host reboot:** If a host reboots and cannot reach the KMS, it cannot mount encrypted disk groups. VMs on that host will not power on until KMS is reachable.
-- **vCenter restart:** vCenter reconnects to KMS on startup. If unavailable, cluster management is reduced but existing VMs continue running.
-
-**Mitigation:** Always configure a clustered, redundant KMS with at least two nodes and a secondary KMS cluster in vCenter.
-
-### Secure Drive Erase on Disk Removal
-
-!!! danger "Erase steps removed: don't rely on them for disk disposal"
-    This page said that removing a disk group destroyed its key and met NIST 800-88. Its sample output had no source and **doesn't prove that any data was erased**. If disks were retired using these steps, tell your security team. Keep any you still have secure until they confirm what to do.
-
-    Removing a disk group can also cause data loss. Before removing one, protect the data and contact Broadcom support. For disposal, use your security team's approved process and get proof for each disk. This is a general safety rule, not a vendor procedure.
-
-### Audit and Compliance
-
-- Key operations (key creation, rotation, deletion) are logged in the KMS audit log.
-- vSAN encryption events are logged in vCenter events: **vSphere Client → Cluster → Monitor → Events** — filter for "encryption".
-- Include KMS audit logs in your SIEM or log aggregation platform.
-- Document encryption enablement date and KMS configuration in the cluster's change record.
-
-### Troubleshooting Encryption Issues
-
-| Symptom | Cause | Resolution |
-|---|---|---|
-| Disk group fails to mount after host reboot | KMS unreachable at boot | Restore KMS connectivity; restart hostd on ESXi host |
-| vCenter shows KMS status "Error" | Certificate trust broken | Re-import vCenter client cert into KMS |
-| Encryption enable fails with "Cannot proceed" | Active resync or degraded objects | Resolve object health before enabling encryption |
-| KMS cluster shows "Untrusted" | KMS server cert not trusted by vCenter | Import KMS server certificate into vCenter trusted certs |
-| Key rotation stuck | One host cannot reach KMS | Check ESXi-to-KMS network path (port 5696, TLS) |
-
-```bash
-# Check KMS connectivity from ESXi host
-nc -zv kms.example.com 5696
-
-# Check encryption-related errors in VMkernel log
-grep -i "encrypt\|kmip\|kms" /var/log/vmkernel.log | tail -50
-```
+For both kinds, look in the vSphere Client: **Cluster → Monitor → vSAN → Skyline Health**. All checks for encryption should be green.
 
 ## See also
 
-- [vSAN — Hardening](../hardening/)
-- [vSAN — Health Checks](../../operations/health-checks/)
+- [vSAN — Hardening](hardening.md)
+- [vCenter — Encryption](../../vcenter/security/encryption.md)
+- [ESXi — Encryption](../../esxi/security/encryption.md)

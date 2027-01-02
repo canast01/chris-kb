@@ -1,71 +1,15 @@
 ---
 tags:
   - reference
-description: "High availability design across compute, storage, networking and applications."
+description: "High availability step by step: how much downtime is allowed, what can fail together, and which VMware feature helps with what."
 ---
 # High Availability Design
 
 <div class="kb-summary">
-High availability design across compute, storage, networking and applications.
+What can fail, what takes over, and how long it takes.
 
-
-*Applies to: vSphere 7.x / 8.x*
+*Applies to: vSphere 8.0 U3 · vSphere 9.x*
 </div>
-
-## Overview
-
-High availability (HA) is the discipline of engineering systems so that service disruptions — whether caused by hardware failure, software faults, planned maintenance, or network events — are either invisible to end users or resolved within a predetermined recovery window. Enterprise HA design is not a single technique; it is a layered strategy that must be applied consistently across compute, storage, networking, and application tiers.
-
-This guide covers the architectural patterns, failure domain analysis, technology choices, and validation steps required to design HA into enterprise infrastructure from the ground up.
-
----
-
-## HA Tier Model
-
-Not all services require the same level of redundancy. Applying the highest-cost HA pattern uniformly is wasteful; under-protecting critical workloads creates unacceptable risk. Define service tiers first, then map them to HA patterns.
-
-| Tier | Label | Target Availability | Max Planned Downtime/Year | Max Unplanned Downtime/Year | Typical Workloads |
-|------|-------|--------------------|--------------------------|-----------------------------|-------------------|
-| 0 | Mission-Critical | 99.999% (5 nines) | 0 min | ~5 min | Core banking, trading platforms, 911 dispatch |
-| 1 | Business-Critical | 99.99% (4 nines) | 30 min | ~52 min | ERP, patient records, e-commerce checkout |
-| 2 | Business-Important | 99.9% (3 nines) | 4 hr | ~8.7 hr | Internal portals, analytics, dev/test |
-| 3 | Standard | 99.5% | 8 hr | ~43 hr | Batch jobs, low-priority apps |
-
-RTO and RPO targets must be defined at tier assignment. Refer to the Disaster Recovery Design guide for RPO/RTO tables.
-
----
-
-## HA Redundancy Patterns
-
-### N+1 (Single Spare)
-One extra component exists to absorb a single failure. Cost-effective for Tier 2/3 workloads. After a failure, the system is in a degraded (N+0) state until the failed component is replaced.
-
-- Example: 3-node vSAN cluster (2N = capacity needed, +1 host for failure tolerance)
-- Example: Dual PSU in a server
-
-### N+N (Full Duplication)
-Every active component has an identical standby. After one failure, full capacity is maintained. Used for Tier 0/1 compute and network paths.
-
-- Example: Dual Cisco Nexus 9000 core switches in vPC
-- Example: Dual-site active-passive with identical hardware footprint
-
-### Active-Active
-Both instances serve traffic simultaneously. Load is distributed across all nodes; any single node failure is absorbed by the remaining nodes without a failover event. Requires stateless application design or distributed session management.
-
-- Example: NSX-T Edge nodes in ECMP active-active forwarding
-- Example: NLB cluster with session persistence at the load balancer layer
-
-### Active-Passive (Standby)
-The passive node is warm and ready but does not serve traffic until a failover event occurs. Simpler to implement than active-active but wastes standby capacity and introduces a brief failover window.
-
-- Example: vSphere HA restarting VMs on surviving hosts
-- Example: SQL Server Always On Availability Groups with synchronous replica
-
----
-
-## Failure Domain Design
-
-A failure domain is the set of components that share a single point of failure. HA design means distributing workloads across independent failure domains so that no single event takes down a complete service.
 
 ```d2
 vars: {d2-config: {pad: 12}}
@@ -77,159 +21,109 @@ p: "Power A"
 q: "Power B"
 1: "Rack 1:\nswitch, hosts"
 2: "Rack 2:\nswitch, hosts"
-c: "Cluster: HA restarts\nmachines in the other rack"
+c: "One cluster:\nmachines restart in\nthe other rack"
 p -> 1
 q -> 2
 1 -> c
 2 -> c
 ```
-```text
-┌─────────────────────────────── Architecture — High Availability Design ───────────────────────────────┐
-│                                                                                                       │
-│   ┌───────────────────────────────────────────────────────────────────────────────────────────────┐   │
-│   │         HA design: eliminate single points of failure; automate detection and failover        │   │
-│   │        Layers: compute (vSphere HA), storage (multi-path/RAID), network (bonding/LACP)        │   │
-│   │        Rule: every component has a redundant path; failure triggers automatic recovery        │   │
-│   └───────────────────────────────────────────────────────────────────────────────────────────────┘   │
-│                                                                                                       │
-│                          ▼                                                 ▼                          │
-│                                                                                                       │
-│   ┌──────────────────────────────────────────────┐  ┌─────────────────────────────────────────────┐   │
-│   │                 HA Patterns                  │  │              Redundancy Layers              │   │
-│   │      ─────────────────────────────────       │  │      ─────────────────────────────────      │   │
-│   │          Active-active: both serve           │  │              Compute: N+1 hosts             │   │
-│   │        Active-passive: auto failover         │  │           Storage: dual paths MPIO          │   │
-│   │           N+1 / N+2 host capacity            │  │           Network: bonding / LACP           │   │
-│   │             Anti-affinity rules              │  │            Power: dual PSU + PDU            │   │
-│   │             Heartbeat monitoring             │  │             Site: AZ or DC pair             │   │
-│   └──────────────────────────────────────────────┘  └─────────────────────────────────────────────┘   │
-│                                                                                                       │
-│    Key terms:                                                                                         │
-│                                                                                                       │
-│    SPOF         = Single Point of Failure; any component whose failure stops the service              │
-│    MPIO         = Multi-Path I/O; multiple physical paths to storage; path failure is transparent     │
-│    LACP         = Link Aggregation Control Protocol; bonds multiple NICs into one logical link        │
-│    vSphere HA   = Restarts VMs on surviving hosts within minutes of host failure                      │
-│    Fencing      = Isolate a failed node before failover to prevent split-brain                        │
-│    Quorum       = Cluster consensus mechanism; majority of nodes must agree on cluster state          │
-│                                                                                                       │
-└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-```
 
-**vSAN Stretched Cluster requirements:**
-- Intersite latency: ≤5 ms RTT (synchronous replication)
-- Bandwidth: size for peak write throughput × 2 (all writes cross both sites)
-- Witness host: 4 vCPU, 16 GB RAM per 750 VM components
-- Storage Policy: FTT=1, RAID-1, stretched — ensures one copy per site
+## 1. How Much Downtime Is Allowed?
 
----
+Ask the owner of the service, not the technicians.
 
-## Network High Availability
+| Promise | Downtime in a year |
+|---|---|
+| 99.5% | 44 hours |
+| 99.9% | 9 hours |
+| 99.99% | 53 minutes |
+| 99.999% | 5 minutes |
 
-### NIC Bonding (LACP / 802.3ad)
+**Each extra 9 costs much more.** Most services are fine with 99.9%.
 
-All production ESXi hosts should have a minimum of 2 × 25 GbE NICs bonded in LACP across two upstream ToR switches. Configure the vSphere Distributed Switch (vDS) uplink team with **Route based on IP hash** or **Route based on physical NIC load** (enhanced LACP) teaming policy.
+## 2. What Can Fail Together?
 
-Separate traffic types onto dedicated VMkernel ports with dedicated uplinks:
+Go through the list. For each one ask: *if this is gone, what else is gone?*
 
-| Traffic Type | Recommended Bandwidth | VLAN Assignment |
-|-------------|----------------------|-----------------|
-| VM Network (Production) | Shared 25 GbE bond | VLAN 100–199 |
-| vMotion | Dedicated 25 GbE (or 10 GbE) | VLAN 200 |
-| vSAN / Storage | Dedicated 25 GbE (or 10 GbE) | VLAN 300 |
-| Management (ESXi/vCenter) | Shared or dedicated 1 GbE | VLAN 400 |
-| Backup / Replication | Shared or dedicated 10 GbE | VLAN 500 |
-| FT Logging | Dedicated 10 GbE | VLAN 600 |
+- [ ] A disk, a network card, a power supply
+- [ ] A host
+- [ ] A switch
+- [ ] A rack, or its power
+- [ ] The storage
+- [ ] The whole site
+- [ ] DNS, time and sign-in. **They're often forgotten, and everything needs them**
 
-### Dual Top-of-Rack Topology
+## 3. What Takes Over?
 
-!!! warning "Diagram removed: don't use old copies"
-    The diagram that was here had lost some of its labels or arrows, so it could be misleading. **Don't use saved or printed copies of it to plan or make changes.** Check the vendor's guide for your exact version instead.
+| Feature | Helps when | Interruption | Data lost |
+|---|---|---|---|
+| Two network cards, two paths | a cable, card or switch fails | seconds or less | none |
+| vSphere HA | a host fails | minutes: the machine **restarts** | what wasn't saved yet |
+| vSphere FT | a host fails | hardly any | none |
+| Database cluster | a server or its database fails | seconds to a minute | none, if synchronous |
+| Stretched vSAN | a site fails | minutes: machines restart | none on disk |
+| Replication with SRM | a site fails | minutes to hours | seconds to minutes |
+| Backup | data is damaged | hours to days | since the last backup |
 
-Cisco vPC (Virtual Port Channel) enables both ToR switches to present a single logical port channel to each host, eliminating Spanning Tree blocking. Both uplinks carry traffic simultaneously.
+**None of these helps against a deleted file or an attack, except the backup.**
 
-### ECMP for Layer 3 Redundancy
+## vSphere HA: Settings That Count
 
-For environments using routed access (no Layer 2 between hosts), configure ECMP (Equal Cost Multi-Path) at the distribution and core layers. NSX-T with BGP edge uplinks supports ECMP across 8 paths. This provides both redundancy and horizontal bandwidth scaling.
+- **Admission control: on.** It keeps enough room for the machines of a failed host
+- **Order of restart:** DNS and sign-in first, then databases, then applications
+- **Two machines that replace each other** must not run on the same host. Make a DRS rule: *Separate Virtual Machines*
+- **Two datastores** for the heartbeat, if you use shared storage
+- **Test it once:** switch off a host in a quiet hour
 
----
+??? info "Fault Tolerance (FT)"
 
-## Application-Layer High Availability
+    A second copy of the machine runs on another host all the time.
 
-### Load Balancers
+    - **Up to 2 vCPUs** with vSphere Standard, **up to 8** with Enterprise Plus or VVF
+    - At most 4 such machines on a host, by default
+    - Needs its own fast network, 10 Gbit/s
+    - **Not** for machines on NSX networks, and not for NSX Managers or Edges
+    - The copy makes the same mistakes: if Windows crashes, both crash
 
-Deploy load balancers in HA pairs (active-standby or active-active) at each tier boundary.
+    Source: [Broadcom](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/providing-fault-tolerance-for-virtual-machines/fault-tolerance-requirements-limits-and-licensing.html).
+??? info "Stretched vSAN: two sites, one cluster"
 
-| Product | Mode | Protocol | Typical Use |
-|---------|------|----------|------------|
-| F5 BIG-IP (physical) | Active-standby | L4/L7, SSL offload | Tier 0/1 external-facing |
-| NSX Advanced Load Balancer (Avi) | Active-active (SE cluster) | L4/L7 | Cloud-native, VMware-integrated |
-| HAProxy | Active-passive (Keepalived) | L4/L7 | Internal, cost-sensitive |
-| AWS ALB / Azure Application Gateway | Managed, multi-AZ | L7 | Cloud workloads |
+    | Connection | Waiting time, both ways | Speed |
+    |---|---|---|
+    | Between the two sites | 5 ms at most | 10 Gbit/s at least |
+    | To the witness, up to 10 hosts per site | 200 ms at most | 2 Mbit/s for 1,000 components |
+    | To the witness, 11 hosts or more | 100 ms at most | the same |
 
-Ensure load balancer health checks accurately reflect application health, not just TCP reachability. A web server listening on port 443 but returning 500 errors is not healthy.
+    **The witness belongs in a third place.** If it's in one of the two sites, and that site fails, everything stops. For its size, see [Broadcom's table](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/vsan-deployment-administration-and-monitoring/vsan-planning-and-deployment/working-with-virtual-san-stretched-cluster/deploying-a-witness-appliance.html).
 
-### Database Clustering
+## Network
 
-| Database | HA Mechanism | Failover Time | Notes |
-|---------|-------------|--------------|-------|
-| SQL Server | Always On AG (sync replica) | 15–30 s automatic | Requires Windows Server Failover Cluster |
-| Oracle | Data Guard (sync) / RAC | <30 s (DG) / ~0 (RAC) | RAC requires shared storage |
-| PostgreSQL | Patroni + etcd | 10–30 s | Open source; etcd quorum critical |
-| MySQL | InnoDB Cluster (Group Replication) | 5–10 s | Built-in; 3 nodes minimum |
+- Every host has **two cards, to two switches**
+- **You don't need LACP for this.** The Distributed Switch moves the traffic over by itself
+- Never mix: *Route based on physical NIC load* is for ports **without** LACP. An older version of this page put them together
+- **vSAN:** one active card and one standby ([Broadcom](https://blogs.vmware.com/cloud-foundation/2025/05/27/vsan-networking-teaming-for-performance))
+- Keep management, vMotion and storage in separate VLANs
 
----
+## Load Balancers and Databases
 
-## RTO Targets by HA Mechanism
+- Use **two** load balancers. Let them check the **application**, not only the port. A server can answer and still show errors
+- **SQL Server:** Always On. **Oracle:** RAC or Data Guard. **PostgreSQL:** for example Patroni. **MySQL:** InnoDB Cluster
+- A cluster needs a **majority**, so use three votes. With two, nobody knows who's right
 
-| HA Mechanism | Typical RTO | RPO | Notes |
-|-------------|------------|-----|-------|
-| vSphere FT | ~0 s | 0 | Lockstep; no data loss |
-| VRRP / HSRP (network gateway) | <1 s | N/A | Gateway failover |
-| vSphere HA VM restart | 30–120 s | In-flight I/O | Host must be declared failed first |
-| Storage multipath failover | 1–10 s | 0 | Transparent to OS |
-| SQL Always On AG (sync) | 15–30 s | 0 | Automatic failover |
-| vSAN Stretched Cluster | 30–60 s | 0 | Site-level failure |
-| DNS failover (health-routed) | 30–300 s | Varies | TTL-dependent |
-| Backup restore | Hours–days | Hours–days | Last resort |
+## 4. Test It
 
----
+A second path that was never tested often doesn't work.
 
-## HA Design Checklist
+- [ ] Pull one cable, and switch off one switch
+- [ ] Switch off one host
+- [ ] Move a database to the other server and back
+- [ ] Write down how long it took, and who was missing
+- [ ] Repeat it **every year**, and after large changes
 
-Use this checklist at design review and again during pre-production validation.
+Get approval first, and choose a quiet hour.
 
-### Compute
-- [ ] All Tier 0/1 VMs assigned to a vSphere HA-enabled cluster with admission control configured
-- [ ] Cluster sized for N+1 host failure without breaching admission control threshold
-- [ ] Heartbeat datastores configured (minimum 2, on separate storage paths)
-- [ ] FT enabled for all Tier 0 VMs (if vCPU ≤ 8)
-- [ ] VM restart priority set correctly (Tier 0 = highest, Tier 3 = low)
-- [ ] DRS enabled and set to "Fully Automated" for load balancing after HA restart
-- [ ] Anti-affinity rules applied so HA pairs do not run on the same host
+## See also
 
-### Storage
-- [ ] All datastores accessible via at least 2 independent paths (2 HBAs, 2 fabrics)
-- [ ] MPIO path selection policy configured (Round Robin or vendor plugin)
-- [ ] vSAN health check passes with zero critical alerts
-- [ ] vSAN stretched cluster witness host accessible from both sites
-- [ ] Snapshot schedules do not consume more than 20% of datastore capacity
-
-### Network
-- [ ] All hosts dual-homed to independent ToR switches
-- [ ] LACP / port-channel configured on both host NICs and upstream switches
-- [ ] vPC / MLAG configured on ToR pair to eliminate STP blocking
-- [ ] Traffic types separated onto dedicated VMkernel / VLAN segments
-- [ ] Management network reachable even if production uplink fails
-
-### Application
-- [ ] Load balancer HA pair tested — active failover verified
-- [ ] Database HA mechanism tested with forced failover
-- [ ] Health check endpoints respond correctly and reflect real application state
-- [ ] Connection timeouts and retry logic validated in application code/config
-
-### Process
-- [ ] Failure scenario runbooks documented for each HA tier
-- [ ] Failover test results recorded and signed off by service owner
-- [ ] Monitoring and alerting configured for all HA state changes
-- [ ] HA test schedule defined (minimum: annually for Tier 1, quarterly for Tier 0)
+- [VMware Platform Design Decisions](../design-decisions/index.md)
+- [vSAN — Design Standards](../../products/vsan/architecture/design-standards.md)
+- [Capacity Planning](../../../../reference/capacity-planning/index.md)

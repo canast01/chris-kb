@@ -4,230 +4,134 @@ tags:
   - security
   - vmware
   - vsphere-8
-description: "Encryption on ESXi: VMs, vSAN data on disk and in the network, Secure Boot and TPM 2.0."
+description: "What is encrypted on ESXi and how to check it: virtual machines, vMotion, Secure Boot, TPM and the certificates of the hosts."
 ---
 # ESXi Encryption
 
 <div class="kb-summary">
-Encryption on ESXi: VMs, vSAN data on disk and in the network, Secure Boot and TPM 2.0.
+What is encrypted, how to check it, and what to do with the keys and certificates.
 
-*Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
+*Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3*
 </div>
 
-ESXi Encryption Stack
-
-The VM must be powered off or in a compatible state. Encryption processes each VMDK in-place.
-
-## VM Encryption Operations
-
-### Verify VM Encryption Status
-
-```powershell
-# Check encryption status for all VMs
-Get-VM | Select-Object Name,
-    @{N="Encrypted"; E={$_.ExtensionData.Config.KeyId -ne $null}} | 
-    Where-Object {$_.Encrypted -eq $true}
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+k: "Key provider,\nset up in vCenter"
+h: "ESXi host\nwith TPM"
+v: "Encrypted\nmachine"
+s: "vSAN data\non disk"
+k -> h: "key"
+h -> v
+h -> s
 ```
-
-### VM Encryption Key Operations
-
-```bash
-# Check if a VM is encrypted and get key ID (ESXCLI on host)
-esxcli vm process list | grep -A10 <vm-name>
-
-# Or via vim-cmd
-vim-cmd vmsvc/get.config <vmid> | grep -i encrypt
-```
-
----
-
 ## Before you begin
 
-- **Access:** the *Administrator* role on the host
-- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
+- **Access:** the *Administrator* role
+- **Way back:** save the current settings, and keep a second way to sign in
 - **Test:** try it on one test system first, and get approval for the real one
 
----
+## At a Glance
 
-## vSAN Encryption
-
-vSAN provides two encryption modes:
-
-| Mode | Layer | Key Requirement |
+| What | Protects against | Needs a key provider |
 |---|---|---|
-| Data-at-Rest Encryption | vSAN datastore | KMS or NKP |
-| Data-in-Transit Encryption | vSAN network | No external KMS needed |
+| Encrypted machine | someone copies the disk files | yes |
+| [vSAN encryption](../../vsan/security/encryption.md) | a disk is stolen or sold | yes |
+| Encrypted vMotion | someone listens on the network | no |
+| Secure Boot | changed ESXi software | no |
+| TPM | a changed start of the host | no |
 
-### Data-at-Rest Encryption
+!!! danger "No key, no data"
+    Back up the key provider **before** you encrypt anything. Keep the file and its password in two different places, outside this platform. See [vCenter encryption](../../vcenter/security/encryption.md).
 
-Enable during vSAN cluster configuration or on an existing cluster (requires full data rebuild):
+## Encrypted Machines
 
-vCenter: **Cluster → Configure → vSAN → Services → Encryption → Edit**
+Shut the machine down first. Then right-click it: **VM Policies → Edit VM Storage Policies → VM Encryption Policy**. You need free space for a second copy of the disks.
 
-```powershell
-# Enable vSAN encryption (PowerCLI)
-$cluster = Get-Cluster "CL-PROD"
-# "prod-kms" is the name of the key provider in vCenter
-Start-VsanEncryptionConfiguration -Cluster $cluster -EncryptionEnabled $true -KeyProvider "prod-kms"
-```
-
-**Warning**: Enabling vSAN encryption on an existing cluster triggers a full disk reformat. All data is re-written with encryption. Schedule a maintenance window and confirm data is protected by backups before enabling.
-
-### Data-in-Transit Encryption
-
-Encrypts vSAN traffic between hosts on the vSAN network. Does not require a KMS. Can be enabled without a full rebuild:
-
-vCenter: **Cluster → Configure → vSAN → Services → Encryption → In-Transit Encryption → Enable**
-
-PowerCLI's `Get-VsanClusterConfiguration` shows only the data-at-rest setting (`EncryptionEnabled`). For data in transit, look in the vSphere Client.
-
----
-
-## ESXi Host Encryption — Secure Boot and TPM
-
-### UEFI Secure Boot
-
-Secure Boot verifies the ESXi bootloader signature before allowing execution. Prevents unsigned code from loading at boot.
-
-**Prerequisites**: UEFI firmware (not legacy BIOS), TPM 2.0 module present.
-
-Enable Secure Boot in the server firmware/BIOS settings before installing ESXi.
-
-Verify Secure Boot is active on a running host:
-
-```bash
-/usr/lib/vmware/secureboot/bin/secureBoot.py -s
-# Expected output: Secure Boot: ENABLED
-
-# Detailed status
-/usr/lib/vmware/secureboot/bin/secureBoot.py --status
-```
+Which ones are encrypted?
 
 ```powershell
-# PowerCLI — check Secure Boot across all hosts
-Get-VMHost | ForEach-Object {
-    $sb = $_.ExtensionData.Config.BootOptions.BootRetryEnabled
-    $secBoot = $_.ExtensionData.Config.HyperThread.Active
-    [PSCustomObject]@{
-        Host     = $_.Name
-        SecureBoot = ($_.ExtensionData.Config.BootOptions | Select-Object -ExpandProperty EfiBootSupported)
-    }
-}
+# Only reading
+Get-VM | Where-Object { $_.ExtensionData.Config.KeyId } | Select-Object Name
 ```
 
-### TPM 2.0 Attestation
-
-When a TPM 2.0 is present, vSphere 7.0+ can perform host attestation — verifying the host's boot measurement matches a known-good state. This detects tampering of the boot chain.
-
-View TPM status: **vCenter → Host → Configure → System → TPM**
-
-```powershell
-# Check TPM attestation status across cluster
-Get-VMHost | Select-Object Name,
-    @{N="AttestationStatus"; E={$_.ExtensionData.Runtime.TpmPcrValues}}
-```
-
----
-
-## ESXi SSL/TLS Certificate Management
-
-ESXi hosts present a TLS certificate for HTTPS (vSphere Client, API, NFC). The default certificate is self-signed with an auto-generated key.
-
-### View Current Certificate
-
-```bash
-# On ESXi host (SSH)
-openssl x509 -in /etc/vmware/ssl/rui.crt -noout -dates -subject -issuer -fingerprint
-
-# Example output:
-# notBefore=May  1 00:00:00 2025 GMT
-# notAfter=May  1 00:00:00 2027 GMT
-# subject=/CN=esxi-01.example.local
-# issuer=/O=VMware/CN=CA
-```
-
-### Certificate Modes (vCenter Managed)
-
-vCenter Certificate Authority (VMCA) manages ESXi host certificates automatically. When a host is added to vCenter, VMCA signs its certificate. Certificates are renewed automatically before expiry.
-
-| Mode | Description | When to Use |
-|---|---|---|
-| VMCA (default) | vCenter CA signs host certs | Most deployments |
-| External CA | Corporate CA signs host certs | PCI/HIPAA compliance requirements |
-| Thumbprint | Self-signed; vCenter trusts by thumbprint | Legacy; avoid for new deployments |
-
-### Replace Certificate with CA-Signed (External CA Mode)
-
-```bash
-# Step 1 — Generate a CSR on the ESXi host
-# /sbin/generate-certificates regenerates the key and self-signed cert
-# For CA-signed certs, generate the CSR externally or via vCenter
-
-# Step 2 — Via vCenter: replace the host certificate
-# vCenter → Host → Configure → System → Certificate → Renew/Import
-
-# Step 3 — Verify the new certificate is applied
-openssl s_client -connect esxi-01.example.local:443 2>/dev/null | \
-  openssl x509 -noout -dates -subject -issuer
-```
-
-### Certificate Expiry Monitoring
-
-```powershell
-# Check certificate expiry on all ESXi hosts
-Get-VMHost | ForEach-Object {
-    $h = $_
-    $certInfo = $h.ExtensionData.Config.Certificate
-    if ($certInfo) {
-        $cert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new($certInfo)
-        $daysLeft = ($cert.NotAfter - (Get-Date)).Days
-        [PSCustomObject]@{
-            Host       = $h.Name
-            Expiry     = $cert.NotAfter.ToString("yyyy-MM-dd")
-            DaysLeft   = $daysLeft
-            Status     = if ($daysLeft -lt 30) {"CRITICAL"} elseif ($daysLeft -lt 60) {"WARNING"} else {"OK"}
-        }
-    }
-} | Sort-Object DaysLeft
-```
-
----
+An encrypted machine can **only** be started where its key is. Check that your backup software supports it, and test a restore.
 
 ## Encrypted vMotion
 
-vMotion traffic can be encrypted to protect VM memory during live migration. Configure per-VM:
+| Setting | Meaning |
+|---|---|
+| Opportunistic | encrypted if both hosts can. **This is the default, and fine for most** |
+| Required | otherwise it doesn't move |
+| Disabled | never encrypted |
 
-```powershell
-# Enable Encrypted vMotion on a VM
-$vm = Get-VM "db-server-01"
-$spec = New-Object VMware.Vim.VirtualMachineConfigSpec
-$spec.MigrateEncryption = "required"   # Options: disabled, opportunistic, required
-($vm | Get-View).ReconfigVM($spec)
+Encrypted machines **always** move encrypted. To change it: **Edit Settings → VM Options → Encryption**.
+
+## Secure Boot
+
+The host only starts with software that is signed. You switch it on in the **server's firmware** (UEFI). It **doesn't need a TPM**.
+
+**Check first** if the host is ready, in an SSH session. Otherwise it may not start any more:
+
+```bash
+# Can Secure Boot be switched on? Only reading
+/usr/lib/vmware/secureboot/bin/secureBoot.py -c
+# Is it on now? Only reading
+/usr/lib/vmware/secureboot/bin/secureBoot.py -s
 ```
 
-| Mode | Behaviour |
-|---|---|
-| `disabled` | vMotion never encrypted |
-| `opportunistic` | Encrypted if both hosts support it (default for new VMs in vSphere 6.5+) |
-| `required` | vMotion refused if encryption not available on either host |
+Then put the host in maintenance mode, and change it in the firmware. One host at a time.
 
-Set `required` only for VMs that handle sensitive data. `opportunistic` is the safe default for all VMs in a vSphere 7/8 environment.
+## TPM
 
----
+A chip in the server that measures how the host starts. vCenter compares it with what it should be. To see the result, select the **data center → Monitor → Security**.
 
-## Encryption Checklist
+```powershell
+# "accepted" is good. Empty means: no TPM 2.0, or it isn't switched on
+Get-VMHost | Select-Object Name, @{N='TPM'; E={$_.ExtensionData.Summary.TpmAttestation.Status}}
+```
 
-- [ ] NKP backup downloaded and stored securely (passphrase stored separately in vault)
-- [ ] VM Encryption applied to all VMs handling regulated data (PCI, HIPAA scope)
-- [ ] vSAN data-at-rest encryption enabled if vSAN is used
-- [ ] vSAN in-transit encryption enabled on production vSAN clusters
-- [ ] ESXi Secure Boot confirmed enabled on all production hosts
-- [ ] TPM 2.0 attestation configured (vSphere 7.0+ with TPM hardware)
-- [ ] ESXi host certificates valid (>60 days remaining)
-- [ ] Encrypted vMotion set to `opportunistic` or `required` for sensitive VMs
-- [ ] NKP health checked: `vCenter → Configure → Key Providers` — shows green
+**Save the recovery key** of each host with a TPM. You need it after a new system board: [ESXi Hardening](hardening.md).
+
+## Certificates of the Hosts
+
+| Mode | Who signs | Use it |
+|---|---|---|
+| `vmca` | vCenter. This is the default | nearly always |
+| `custom` | your own CA | when a rule demands it |
+| `thumbprint` | nobody | only to look for errors |
+
+- vCenter warns you **240 days** before the end, and again at 30 days
+- To renew: **host → Configure → System → Certificate → Renew**. The host must be connected, and **not** in maintenance mode
+- A host certificate can't last longer than vCenter's own root certificate
+
+How long are they still good?
+
+```powershell
+# Only reading
+Get-VMHost | ForEach-Object {
+    $c = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new([byte[]]$_.ExtensionData.Config.Certificate)
+    [PSCustomObject]@{ Host = $_.Name; Ends = $c.NotAfter; Days = ($c.NotAfter - (Get-Date)).Days }
+} | Sort-Object Days
+```
+
+Sources: [Renew certificates](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/certificate-management-for-esxi-hosts/renew-esxi-certificates.html), [Secure Boot](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/uefi-secure-boot-for-esxi-hosts.html).
+
+!!! warning "Two old checks on this page showed nonsense"
+    The old PowerCLI checks for Secure Boot and TPM read the wrong fields. If you reported results from them, check again with the commands above.
+
+## Verify
+
+- [ ] The key backup was **restored once** as a test
+- [ ] Secure Boot is on, on every host
+- [ ] TPM shows *accepted*, or you know why not
+- [ ] No certificate ends within 60 days
 
 ## See also
 
-- [ESXi — Hardening](../hardening/)
-- [ESXi — Health Checks](../../operations/health-checks/)
+- [ESXi — Hardening](hardening.md)
+- [vCenter — Encryption](../../vcenter/security/encryption.md)
+- [vSAN — Encryption](../../vsan/security/encryption.md)

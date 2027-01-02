@@ -4,227 +4,112 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-description: "vSAN does not have its own authentication system. All access to vSAN management functions is authenticated through vCenter Server."
+description: "vSAN has no sign-in of its own. It uses vCenter: accounts for people and programs, lockout, session time, and sign-in for scripts."
 ---
 # vSAN — Authentication
 
 <div class="kb-summary">
-vSAN does not have its own authentication system. All access to vSAN management functions is authenticated through vCenter Server, which in turn delegates identity verification to the vSphere SSO domain and configured identity sources.
+vSAN has no sign-in of its own. Everything goes through vCenter.
 
-*Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
+*Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3*
 </div>
 
----
-
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+p: "Person or\nprogram"
+v: "vCenter:\nwho are you?"
+r: "Role: what\nmay you do?"
+s: "vSAN cluster"
+p -> v -> r -> s
+```
 ## Before you begin
 
-- **Access:** the *Administrator* role on the cluster and its hosts
-- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
+- **Access:** the *Administrator* role
+- **Way back:** save the current settings, and keep a second way to sign in
 - **Test:** try it on one test system first, and get approval for the real one
 
----
+## People
 
-## Authentication Stack
+- Sign in with your **company account** and a second factor. vCenter gets both from Entra ID, Okta, AD FS or PingFederate: [MFA for vCenter](../../../../../security/mfa/operations/index.md#mfa-for-vcenter)
+- Keep `administrator@vsphere.local` for **emergencies**. Put its password in a safe place, and check after each use who it was
+- What people may do is on [Access Control](access-control.md)
 
-### Multi-Factor Authentication
+## Programs
 
-vSAN has no sign-in of its own. It uses vCenter's, and vCenter gets MFA from an outside identity provider: AD FS, Okta, Microsoft Entra ID or PingFederate. The connection uses OpenID Connect, not SAML.
+- **One account for each program.** Then you see who did what, and you can switch one off
+- **Only the rights that its maker lists.** For monitoring, start with the role *Read-only*
+- The password belongs in a vault, not in the script
+- Never use `administrator@vsphere.local` for a program
 
-The versions you need and the steps are in [MFA for vCenter](../../../../../security/mfa/operations/index.md#mfa-for-vcenter).
+!!! warning "Did you create the role vSAN-Monitor-RO?"
+    An older version of this page called it read-only, but it could also **create snapshots**. Take that right away, or use *Read-only*.
 
-Note: When an external IdP is configured, the vsphere.local domain remains available for break-glass access via the direct SSO login page at `https://vcenter/ui/`.
+## Wrong Passwords
 
----
+These are for accounts **inside vCenter** (`vsphere.local`). For company accounts, your own directory decides.
 
-## Service Accounts
-
-### Principles
-
-- Use dedicated service accounts for each integration (backup, monitoring, automation).
-- Assign the minimum required vCenter role to each service account.
-- Do not share service account credentials between systems.
-- Rotate service account passwords on a defined schedule (90 days recommended, or per policy).
-- Store credentials in a secrets manager (HashiCorp Vault, CyberArk, Azure Key Vault) rather than configuration files.
-
-### Recommended Service Accounts
-
-| Account | Purpose | Required Role |
+| Setting | Default | Stricter |
 |---|---|---|
-| `svc-veeam-vcenter` | Veeam backup integration | Veeam-defined custom role (backup operator) |
-| `svc-aria-vcenter` | VCF Operations (formerly Aria Operations) monitoring | Read Only + vSAN performance access |
-| `svc-ansible-vcenter` | Ansible automation | Custom role with required task permissions |
-| `svc-vlcm-agent` | vLCM hardware manager | Administrator (restricted to cluster scope) |
+| Wrong tries | 5 | 5 |
+| Within | 3 minutes | 15 minutes |
+| Locked for | 5 minutes | 0: an administrator must unlock it |
 
-### Create a Least-Privilege Monitoring Account
+**Administration → Single Sign On → Configuration → Local Accounts → Lockout Policy**
+
+The old page said that there's no lockout by default. That was wrong ([Broadcom](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-vcenter-server-systems/vcenter-server-password-requirements-and-lockout-behavior.html)).
+
+## Session Time
+
+The vSphere Client signs you out after **120 minutes** without activity. 15 minutes is safer: **Administration → Deployment → Client Configuration → Edit**.
+
+## Scripts
+
+PowerCLI asks for the password, and keeps the session until you end it:
 
 ```powershell
-Connect-VIServer <vcenter>
-
-# Create a read-only role with vSAN performance access
-$permissions = @(
-    "System.Anonymous", "System.Read", "System.View",
-    "Global.VCServer",
-    "Performance.ModifyIntervals",
-    "VirtualMachine.State.CreateSnapshot"  # required for Veeam-style tools
-)
-
-New-VIRole -Name "vSAN-Monitor-RO" -Privilege (Get-VIPrivilege -Id $permissions)
-
-# Assign the role to the monitoring service account on the cluster
-$principal = "EXAMPLE\svc-aria-vcenter"
-New-VIPermission -Entity (Get-Cluster "VSAN-LON-01") `
-                 -Principal $principal `
-                 -Role "vSAN-Monitor-RO" `
-                 -Propagate $true
-```
-
----
-
-## Session and Token Management
-
-### vCenter Session Tokens
-
-vCenter issues session tokens after successful SSO authentication. Default session settings:
-
-| Setting | Default | Recommendation |
-|---|---|---|
-| Session timeout | 30 minutes (inactivity) | Keep at 30 minutes or reduce to 15 minutes for privileged roles |
-| Max login attempts before lockout | Not limited by default | Set via SSO policy — recommend 5 attempts |
-| Lockout duration | N/A (not set) | Configure 15-minute lockout after 5 failures |
-
-**Configure SSO lockout policy:**
-
-vSphere Client → vCenter → Administration → Single Sign-On → Configuration → Local Accounts → Lockout Policy
-
-| Field | Recommended Value |
-|---|---|
-| Maximum number of failed login attempts | 5 |
-| Time interval between failures (seconds) | 180 |
-| Unlock time (seconds) | 900 (15 minutes) |
-
-### API Tokens and Automation
-
-For automation with PowerCLI or REST API, use session tokens rather than embedding credentials in scripts:
-
-```powershell
-# Request a session token (avoids passing credentials in each call)
 Connect-VIServer <vcenter> -Credential (Get-Credential)
-$session = $global:DefaultVIServer.SessionId
-
-# Use the session token in API calls
-# PowerCLI maintains the session automatically during the script run
-Disconnect-VIServer -Confirm:$false
+# ... your commands ...
+Disconnect-VIServer <vcenter> -Confirm:$false
 ```
 
-For REST API automation:
+With `curl`:
 
 ```bash
-CA=/path/to/vcenter-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Authenticate and get a session token
-TOKEN=$(curl --cacert "$CA" -s -u administrator@vsphere.local \
-    -X POST "https://vcenter/api/session" \
-    | tr -d '"')
-
-# Use the token in subsequent calls
-curl --cacert "$CA" -s -H "vmware-api-session-id: $TOKEN" \
-    "https://vcenter/api/vcenter/cluster" | jq '.'
-
-# Terminate the session when done
-curl --cacert "$CA" -s -H "vmware-api-session-id: $TOKEN" \
-    -X DELETE "https://vcenter/api/session"
+# The CA certificate of vCenter. Never switch the check off
+CA=/path/to/vcenter-ca.pem
+# curl asks for the password, so it isn't saved in the history
+TOKEN=$(curl --cacert "$CA" -sS -u '<user>' -X POST "https://<vcenter>/api/session" | tr -d '"')
+# Read the clusters
+curl --cacert "$CA" -sS -H "vmware-api-session-id: $TOKEN" "https://<vcenter>/api/vcenter/cluster"
+# End the session
+curl --cacert "$CA" -sS -H "vmware-api-session-id: $TOKEN" -X DELETE "https://<vcenter>/api/session"
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
+**Certificate problem?** Don't skip the check. Make sure that it's the right server, and get its CA certificate from the person who runs it.
 
----
+## The Hosts
 
-## ESXi Host Authentication
+vSAN hosts are normal ESXi hosts. So these pages are for them too:
 
-### SSH Access
+- [ESXi — Access Control](../../esxi/security/access-control.md): lockdown mode, SSH and the root password
+- [ESX Admins](../../esxi/security/authentication.md#esx-admins-group-security-note): a dangerous group, before 8.0 U3
+- [Certificates of the hosts](../../esxi/security/encryption.md#certificates-of-the-hosts)
 
-SSH to ESXi hosts is disabled by default and should remain disabled in production. Enable only when required for maintenance, then disable again.
+**Leave SSH off.** Switch it on only for the work, and then off again. You don't need maintenance mode for that.
 
-```bash
-# Enable SSH from ESXi shell (local console)
-esxcli system maintenanceMode set --enable true  # if host needs to be in MM first
-vim-cmd hostsvc/enable_ssh
-vim-cmd hostsvc/start_ssh
+## Verify
 
-# Disable SSH after maintenance
-vim-cmd hostsvc/stop_ssh
-vim-cmd hostsvc/disable_ssh
-```
-
-**Or from vCenter UI:**
-Host → Configure → Services → SSH → Start / Stop
-
-### Root Password Management
-
-- The ESXi root password should be managed through vCenter host profiles or a configuration management tool.
-- Rotate root passwords on a schedule (90 days).
-- Store root credentials in a privileged access management (PAM) system.
-- Consider disabling direct root login via SSH and using named admin accounts with `su` — supported from ESXi 8.0.
-
-### Active Directory for ESXi Host Access
-
-ESXi hosts can be joined to Active Directory, allowing domain users to authenticate to the ESXi shell and DCUI.
-
-```bash
-# There is no esxcli command for this. Use vCenter:
-# vSphere Client → Host → Configure → System → Authentication Services → Join Domain
-```
-
-**Before 8.0 U3, members of a group called `ESX Admins` become administrator on the host by themselves.** Attackers can create that group. First read [ESX Admins](../../esxi/security/authentication.md#esx-admins-group-security-note).
-
-**Post-join verification:**
-
-```bash
-/opt/likewise/bin/lwsm status
-# lsass service should be running
-```
-
-**Add AD groups to vCenter permissions after joining:**
-
-vSphere Client → vCenter → Permissions → Add → select identity source → search AD group → assign role
-
----
-
-## Certificate-Based Authentication
-
-### vSAN and VMCA
-
-vCenter's VMware Certificate Authority (VMCA) issues certificates to all ESXi hosts during cluster onboarding. These certificates authenticate host-to-host vSAN communications (CMMDS cluster membership protocol).
-
-Check a host's certificate in the vSphere Client: select the host, then **Configure → System → Certificate**. You see the issuer and the end date.
-
-**Certificates from your own CA:** you can use them for vCenter and the hosts if your security policy requires it. Follow the [Certificate Rotation Runbook](../../../operations/runbooks/certificate-rotation.md).
-
-### TLS Configuration
-
-vSAN management traffic between vCenter and ESXi hosts uses TLS 1.2 minimum. TLS 1.0 and 1.1 are disabled by default from vSphere 7.0 onward.
-
-Verify TLS settings on VCSA:
-
-```bash
-# On VCSA shell
-/usr/lib/vmware-vmafd/bin/vecs-cli entry list --store MACHINE_SSL_CERT
-```
-
-Configure minimum TLS version in vCenter:
-vSphere Client → vCenter → Configure → Advanced Settings → `config.tls.minVersion` = `TLSv1.2`
-
----
-
-## Related Reference
-
-- [Standard LDAP Integration](../../../../../security/ldap-integration/index.md) — field reference, service account standards, TLS requirements, and connectivity testing
-- [Standard SAML Configuration](../../../../../security/saml-configuration/index.md) — SP/IdP setup, Azure AD and Okta steps, attribute mapping, and security requirements
+- [ ] Sign in with a company account, and the second factor is asked for
+- [ ] A monitoring account **can't** change anything
+- [ ] Five wrong tries lock a test account
+- [ ] You know where the emergency password is
 
 ## See also
 
 - [vSAN — Access Control](access-control.md)
 - [vSAN — Hardening](hardening.md)
+- [LDAP Integration](../../../../../security/ldap-integration/index.md)

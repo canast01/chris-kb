@@ -18,6 +18,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — Capacity, availability and encryption, corrected
+
+- **Corrected, important:** the processor example in [Capacity Planning](reference/capacity-planning/index.md) said 8 hosts for a load that needs more than 50. If you used it, work it out again
+- [High Availability Design](virtualization/vmware/reference/high-availability/index.md): what can fail, what takes over, and how long it takes
+- [ESXi Encryption](virtualization/vmware/products/esxi/security/encryption.md): the checks for Secure Boot and TPM now read the right values
+- [vSAN Encryption](virtualization/vmware/products/vsan/security/encryption.md): what each vSAN version can do, and where the key must not be
+- [vSAN Authentication](virtualization/vmware/products/vsan/security/authentication.md): the real defaults for lockout and session time
+
 ### 2027-01-02 — Storage and VMware design, in clear choices
 
 - [VMware Platform Design Decisions](virtualization/vmware/reference/design-decisions/index.md): one table with the usual choice, and when to choose something else
