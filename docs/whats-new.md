@@ -18,6 +18,17 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — Safer ESXi, vCenter and vSAN, with the values from Broadcom
+
+- [vCenter — Hardening](virtualization/vmware/products/vcenter/security/hardening.md): each setting with its normal value, the recommended value, and what it can break
+- [vSAN — Hardening](virtualization/vmware/products/vsan/security/hardening.md): encryption, file shares, iSCSI and the host settings on half a page length
+- [ESXi — Hardening](virtualization/vmware/products/esxi/security/hardening.md): what to change on a new host, and what is already right
+- [ESXi Access Control](virtualization/vmware/products/esxi/security/access-control.md): who gets in, the two lockdown lists, and a safe way to change a root password
+- **Corrected:** since 8.0 U3 you choose a **TLS profile**. The old TLS tool is gone from the page
+- **Corrected:** use four time servers or one, never two. Long passwords are better than changing them every 90 days
+- **Removed:** STIG numbers that didn't match their text, and a command that wrote into a system file of vCenter
+- **Corrected:** do not switch off every firewall rule you do not know. That stops vMotion, iSCSI and replication. The heartbeat to vCenter uses **UDP 902**
+
 ### 2027-01-01 — Find the cause faster in vCenter and NSX
 
 - [vCenter — Diagnostics](virtualization/vmware/products/vcenter/troubleshooting/diagnostics.md): six steps in the right order, with commands that only read

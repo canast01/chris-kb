@@ -4,323 +4,161 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-description: "vSAN hardening covers the security baseline configuration applied to the ESXi hosts that form the vSAN cluster, the vCenter managing the cluster, and the vSAN-specific settings."
+description: "Make a vSAN cluster safer: encryption, the vSAN network, file shares and iSCSI, disk claiming and the host settings that matter."
 ---
 # vSAN — Hardening
 
 <div class="kb-summary">
-vSAN hardening covers the security baseline configuration applied to the ESXi hosts that form the vSAN cluster, the vCenter managing the cluster, and the vSAN-specific settings. References: VMware vSphere Security Configuration Guide (Broadcom), DISA STIG for vSphere ESXi.
+What to switch on, what to switch off, and what each setting costs.
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "1. Separate\nvSAN network"
+b: "2. Encryption"
+c: "3. File shares and iSCSI:\noff, or protected"
+e: "4. Hosts and\nvCenter"
+a -> b -> c -> e
+```
+
+The values come from Broadcom's [Security Configuration Guide](https://github.com/vmware/vcf-security-and-compliance-guidelines/tree/main/security-configuration-hardening-guide) for version 9.1. Most of them also exist in version 8.
+
 ## Before you begin
 
 - **Access:** the *Administrator* role on the cluster and its hosts
+- **Health:** *Cluster → Monitor → vSAN → Skyline Health* is green. Don't change security settings on a cluster with a problem
 - **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
 - **Test:** try it on one test system first, and get approval for the real one
 
----
+## The Short List
 
-## ESXi Host Hardening
-
-**Service baseline:**
-
-| Service | Production State | Notes |
+| Setting | New system | Recommended |
 |---|---|---|
-| SSH | Stopped, disabled | Enable only for maintenance; disable after |
-| ESXi Shell | Stopped, disabled | Enable via DCUI only when needed |
-| NTP | Running | Required — vSAN is sensitive to clock drift |
-| SFCBD (CIM) | Stopped | Disable unless using SNMP hardware monitoring |
-| Syslog | Running | Required for log shipping to SIEM |
-| vSAN Transport | Running | Core vSAN service — do not disable |
+| Encryption on the disks | off | on |
+| Encryption on the network (OSA) | off | on |
+| Claim disks automatically | on | **off** |
+| Space kept for vSAN itself | off | on |
+| Automatic rebalance | off | on |
+| *Force provisioning* in a policy | off | off |
+| *Disable object checksum* in a policy | off | off |
+| Hardware list from the internet | direct | through a proxy, or off |
 
-### SSH Hardening
+- **Claim disks automatically:** vSAN takes every empty disk it finds, also one you meant for something else
+- **Space kept for vSAN:** without it, a full cluster may not be able to repair itself
+- **Checksums** find damaged data and repair it from a good copy. Never switch them off
 
-When SSH must be enabled for maintenance, restrict it:
+*Cluster → Configure → vSAN → Services* has most of these settings.
 
-```bash
-# Restrict SSH to management network only (ESXi firewall)
-esxcli network firewall ruleset set --ruleset-id sshServer --allowed-all false
-esxcli network firewall ruleset allowedip add --ruleset-id sshServer --ip-address 10.0.0.0/24
+## The vSAN Network
 
-# Set SSH idle timeout (auto-disconnect after 5 minutes)
-esxcli system settings advanced set -o /UserVars/ESXiShellInteractiveTimeOut -i 300
-esxcli system settings advanced set -o /UserVars/ESXiShellTimeOut -i 300
+- Give vSAN its **own VLAN**, without a route to users or the internet
+- Only the hosts of the cluster, and a witness if you have one, belong there
+- Which ports: [Ports](../architecture/ports.md)
 
-# Disable SSH banner suppression (show legal notice)
-esxcli system settings advanced set -o /Config/Etc/motd -s "Authorized access only. Activity monitored."
-```
+## Encryption
 
-### ESXi Firewall
+| | On the disks | On the network |
+|---|---|---|
+| Protects | a stolen or returned disk | traffic that someone listens to |
+| Needs a key server | yes | no |
+| Costs | some CPU | some CPU |
 
-```bash
-# List all enabled firewall rules
-esxcli network firewall ruleset list | grep "true\s"
+- **Key first:** the key provider must work, and its backup must be **outside** this cluster. No key means no data
+- **Switching it on later** rewrites the data in the background. Plan it for a quiet time
+- **New keys:** Broadcom suggests every 60 days. *Generate New Encryption Keys* changes only the outer key, so it's quick
+- **Network:** *Configure → vSAN → Services → Data Services → Data-In-Transit Encryption*
 
-# Verify vSAN-required ports are open
-esxcli network firewall ruleset list | grep -E "vSAN|CMMDS|FaultTolerance"
+All steps: [vSAN — Encryption](encryption.md).
 
-# Close rules not required in your environment
-esxcli network firewall ruleset set --ruleset-id ntpClient --enabled true
-esxcli network firewall ruleset set --ruleset-id DHCPv6 --enabled false    # if IPv6 not in use
-esxcli network firewall ruleset set --ruleset-id httpClient --enabled false  # if not using vSAN HCL check
-```
+## File Shares and iSCSI
 
-### Account and Password Policies
+**Not in use? Leave them off.**
 
-```bash
-# Set password complexity requirements (DCUI → Security Profile → Password Policy)
-# Or via advanced settings
-esxcli system settings advanced set -o /Security/PasswordQualityControl \
-    -s "min=disabled,disabled,disabled,disabled,15 similar=deny retry=3 max=64"
-
-# Set account lockout after 5 failed attempts
-esxcli system settings advanced set -o /Security/AccountLockFailures -i 5
-esxcli system settings advanced set -o /Security/AccountUnlockTime -i 900
-
-# Set password history (prevent reuse of last 5 passwords)
-esxcli system settings advanced set -o /Security/PasswordHistory -i 5
-```
-
-**Via host profile (recommended for cluster-wide enforcement):**
-
-vSphere Client → Policies and Profiles → Host Profiles → Edit Profile → Security and Services → Security Settings → Password Policies
-
-### Limit Root Account
-
-```bash
-# Disable root login via SSH (requires named accounts or PAM integration)
-# Edit /etc/ssh/sshd_config (persistent across reboots via /etc/ssh/keys-root/ only during session)
-# Better approach: use ESXi host profile to manage root access
-
-# Check current root login setting
-grep PermitRootLogin /etc/ssh/sshd_config
-```
-
-From ESXi 8.0, the `PermitRootLogin` option can be set to `no` with named admin accounts defined. Document this change before applying — losing root SSH access to all hosts simultaneously is a recovery scenario.
-
-### Audit Logging to Syslog
-
-All ESXi security events should ship to a central syslog server (SIEM):
-
-```bash
-# Configure remote syslog
-esxcli system syslog config set --loghost=udp://siem.example.com:514
-esxcli system syslog reload
-
-# Verify syslog is shipping
-esxcli system syslog config get
-
-# Open firewall for syslog
-esxcli network firewall ruleset set --ruleset-id syslog --enabled true
-```
-
-**Key events to monitor in syslog:**
-
-- `SSH login`
-- `Root login`
-- `Failed authentication`
-- `Host entering maintenance mode`
-- `vSAN health alarm`
-- `Disk group failure`
-
-### NTP Configuration
-
-vSAN requires clock synchronisation within 500 milliseconds across all cluster hosts. Clock drift causes CMMDS partitioning, health check failures, and object resync issues.
-
-```bash
-# Configure NTP servers
-esxcli system ntp set --server ntp1.example.com --server ntp2.example.com
-
-# Enable NTP
-esxcli system ntp set --enabled true
-
-# Verify NTP status
-esxcli system ntp get
-esxcli system time get
-ntpq -p   # shows NTP peer status
-```
-
-**Via host profile:**
-Host Profiles → Security and Services → Time Configuration → NTP Configuration
-
----
-
-## vCenter Hardening
-
-### VCSA Appliance Settings
-
-```bash
-# SSH to VCSA (disable after configuration)
-# Set session timeout in SSO
-# vSphere Client → vCenter → Administration → SSO → Configuration → Session → Timeout
-```
-
-**Disable unnecessary services on VCSA:**
-
-From VCSA management UI (`https://vcenter:5480`):
-- Services → review running services
-- Disable SFTP, FTP, Telnet if enabled
-
-**Enable VCSA audit logging:**
-
-VCSA ships audit logs to `/var/log/audit/`. Forward via rsyslog to SIEM:
-
-```bash
-# On VCSA shell — configure rsyslog to forward to SIEM
-cat >> /etc/vmware-syslog/syslog.conf << EOF
-*.* @siem.example.com:514
-EOF
-/etc/init.d/rsyslog restart
-```
-
-### TLS and Cipher Configuration
-
-vCenter uses TLS 1.2 minimum from vSphere 7.0. Verify:
-
-```bash
-# From VCSA shell — check enabled TLS versions
-/usr/lib/vmware-vmafd/bin/vecs-cli entry list --store MACHINE_SSL_CERT | grep -i tls
-```
-
-Disable weak ciphers via the vSphere Client:
-vCenter → Configure → Advanced Settings → search for `config.tls` and `config.ssl`
-
-### Limit vCenter API Access
-
-Restrict access to the vCenter management plane:
-
-```bash
-# vSphere Client → vCenter → Configure → Firewall
-# Restrict inbound HTTPS/443 to management network only
-# This is typically done at the network layer (firewall/NSX)
-```
-
-At the network layer, vCenter management traffic (HTTPS/443) should only be reachable from:
-- Admin workstations on the management VLAN.
-- Automation systems (Ansible, Terraform) on a controlled network segment.
-- Backup tools (Veeam, Commvault) via their proxy VMs.
-
----
-
-## vSAN-Specific Hardening Settings
-
-### Enable Data-in-Transit Encryption
-
-Encrypt all vSAN host-to-host data traffic to prevent packet capture on the vSAN network:
-
-vSphere Client → Cluster → Configure → vSAN → Services → Data Services → **Data-In-Transit Encryption**
-
-`Set-VsanClusterConfiguration` in PowerCLI has no option for this.
-
-### Enable Data-at-Rest Encryption
-
-See the Encryption page for full KMS setup. Enable only after KMS is configured and validated:
-
-```powershell
-Start-VsanEncryptionConfiguration -Cluster (Get-Cluster "VSAN-LON-01") -EncryptionEnabled $true -KeyProvider "prod-kms"
-```
-
-### Disable vSAN iSCSI Target Service (if Not Used)
-
-vSAN iSCSI target service allows non-vSphere hosts to access vSAN as an iSCSI block store. If not in use, disable it to reduce attack surface.
-
-vSphere Client → Cluster → Configure → vSAN → iSCSI Target Service → Disable
-
-### Restrict vSAN File Services (if Not Used)
-
-vSAN File Services exposes NFS and SMB shares. If not required, do not enable it. If enabled:
-
-- Restrict NFS export access by IP/subnet.
-- Use SMB with NTFS ACLs and Kerberos authentication.
-- Do not expose file service endpoints on untrusted VLANs.
-
-### Check vSAN Disk Format Version
-
-Keep vSAN disk format at the current version for each vSAN release. Older disk format versions lack security and performance improvements.
-
-```powershell
-# Check disk format version
-Get-VMHost -Location (Get-Cluster "VSAN-LON-01") | Get-VsanDiskGroup | Get-VsanDisk |
-    Select Name, DiskFormatVersion
-```
-
-Upgrade disk format after cluster upgrades:
-vSphere Client → Cluster → Configure → vSAN → Advanced Options → Disk Format Version → Upgrade
-
----
-
-## Compliance and Auditing
-
-### VMware Security Configuration Guide (SCG)
-
-The VMware Security Configuration Guide (Broadcom KB) defines recommended settings for vSphere and vSAN. Apply all applicable settings from the SCG for the deployed vSphere version.
-
-Key SCG controls for vSAN environments:
-
-| Control | Setting |
+| In use | Set |
 |---|---|
-| ESXi SSH disabled | Disabled (enable only for maintenance) |
-| ESXi shell disabled | Disabled |
-| Password complexity | Minimum 15 characters, complexity enforced |
-| Account lockout | 5 failures → 15-minute lockout |
-| NTP configured | Two NTP servers minimum |
-| Syslog to remote | Enabled and configured |
-| TLS minimum version | TLS 1.2 |
-| Managed object browser (MOB) | Disabled |
-| vCenter SSO lockout | Configured |
+| NFS share | *Customize Net Access*: list the addresses that may use it |
+| SMB share | *Protocol Encryption* on. Clients need SMB 3 |
+| iSCSI | *Mutual CHAP*, and its own network |
 
-### DISA STIG for VMware vSphere ESXi
+!!! warning "These can cut off clients"
+    Old SMB 1 and 2 clients, NFS clients that aren't on the list, and iSCSI clients without the new passwords all lose access. Make a list of who connects **first**.
 
-The DISA STIG (Security Technical Implementation Guide) for VMware ESXi provides CAT I/II/III findings with specific remediation scripts. Applicable to US Government and FedRAMP environments.
+## Hosts
 
-Obtain the STIG from: [https://public.cyber.mil/stigs/](https://public.cyber.mil/stigs/)
+These are the same for every ESXi host. vSAN just makes them more important.
 
-Key CAT I findings for vSAN hosts:
-
-| STIG ID | Finding | Remediation |
+| Setting | New system | Recommended |
 |---|---|---|
-| ESXI-80-000001 | Remote logging not configured | Configure syslog to remote server |
-| ESXI-80-000002 | SSH enabled | Disable SSH service |
-| ESXI-80-000048 | NTP not configured | Configure NTP with two sources |
-| ESXI-80-000116 | Password policy insufficient | Set minimum complexity |
-| ESXI-80-000148 | DCUI access not restricted | Limit DCUI access to console only |
+| SSH and ESXi Shell | off | off |
+| Idle session ends after | never | 900 seconds |
+| SSH switches itself off after | never | 600 seconds |
+| Wrong tries before a lock | 5 | 5 |
+| Locked for | 900 seconds | 900 seconds |
+| Old passwords remembered | 5 | 5 |
+| Lockdown mode | off | Normal |
+| Logs to another server | no | yes, with TLS |
+| Time servers | none | 4, or 1. **Never 2** |
 
-### vSAN Compliance with VCF Operations (formerly Aria Operations)
+```bash
+# Show the settings of one host. Only reading
+esxcli system settings advanced list -o /UserVars/ESXiShellInteractiveTimeOut
+esxcli system settings advanced list -o /UserVars/ESXiShellTimeOut
+esxcli system settings advanced list -o /Security/AccountLockFailures
+esxcli system settings advanced list -o /Security/AccountUnlockTime
+esxcli system syslog config get
+esxcli system ntp get
+```
 
-VCF Operations (formerly Aria Operations; named Aria Operations in 8.x) with the vSAN management pack provides ongoing compliance dashboards:
+- **Time:** vSAN warns when a host and vCenter differ by more than **60 seconds** ([KB 326424](https://knowledge.broadcom.com/external/article/326424))
+- **SSH keeps working?** Then look who uses it before you switch it off: backup and hardware tools sometimes need it
+- **How to change them:** [ESXi Security — Hardening](../../esxi/security/hardening.md). Lockdown mode: [vCenter Security — Hardening](../../vcenter/security/hardening.md#lockdown-mode-on-hosts)
 
-- vSphere Security Configuration Guide compliance score per host.
-- vSAN encryption status per cluster.
-- Open firewall rules per host.
-- Certificate expiry tracking.
+## Keep All Hosts the Same
 
-Use the compliance score as a leading indicator — any drift from baseline triggers an alert.
+- **Version 9:** use **vSphere Configuration Profiles**. One set of settings for the whole cluster
+- **Host Profiles** still work in 9, but Broadcom will [remove them](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/host-profiles/what-are-vsphere-host-profiles.html) in a later version
 
----
+**Checking** is safe. **Applying** isn't: it can change the network and storage of a host, and may need a restart.
 
-## Host Profile Enforcement
+1. Check **one** host, and read every difference with the network and storage teams
+2. vSAN must be healthy, with enough free space to do without that host
+3. Get approval, and agree when to stop
+4. Change that one host. Then check access, network, vSAN health and the machines
+5. Only then the next one
 
-Host profiles can show when settings differ. **Don't use them to change a whole cluster at once.**
+*Compliant* only means that the settings are equal. It doesn't mean the host is healthy.
 
-!!! danger "Host profile command removed"
-    The old blocks tried to attach one profile to **every host in a cluster**, then apply it to a host **without asking**. A comment mentioned maintenance mode, but the code didn't check it. Both blocks used PowerShell's reserved name `$host`, so they may have failed or only partly worked. **If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.** Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a **separate** session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If someone may have got in without permission, let the security team lead.** The safety steps are general guidance, not a vendor procedure.
+??? info "Did you use the old commands from this page?"
 
-**To use a host profile safely:**
+    An older version of this page had commands that attached one profile to **every host in a cluster** and applied it without asking.
 
-1. Check the profile against **one host**. Review every difference with the VMware, network, storage and security teams. Applying a profile can change network and storage settings, and may need maintenance mode.
-2. Save the host's settings and check its backups. Test emergency access, vSAN health and data protection, and make sure there's enough spare capacity.
-3. Plan for maintenance mode, a possible restart and a failed change. Agree when to stop, then get approval.
-4. Follow [Broadcom's host profile steps](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/managing-vsphere-with-powercl/vcenter-server-and-host-management/apply-a-host-profile-to-a-host-on-vsphere.html) for your exact version. The current PowerCLI command is `Invoke-VMHostProfile`. **Don't use `-Confirm:$false`.**
-5. Change one host, then check its access, networks, storage, vSAN and VMs. **Stop if anything is wrong or unclear.** Get separate approval before changing another host.
+    - Keep every open vCenter, host and console session open
+    - Don't repeat it, and don't try to undo it on your own
+    - Check vSAN health, and test the emergency console from a **new** session
+    - Tell the VMware, storage and security teams which hosts it was, and when. Is someone locked out, or data missing? Treat it as an emergency, and call support
 
-**A "compliant" result only compares settings. It doesn't prove that the host is healthy or that you can still get in.**
+## Rules From Outside
 
-Profile checks may not cover every setting. Review each difference, and check vSAN separately.
+- **Broadcom's guide** is a list you can go through, with the reason for every setting: [Security Configuration Guide](https://github.com/vmware/vcf-security-and-compliance-guidelines/tree/main/security-configuration-hardening-guide)
+- **DISA STIG** is for the US government. It's stricter in places: for example, 3 wrong tries instead of 5. Get it from [the DoD Cyber Exchange](https://public.cyber.mil/stigs/)
+- **VCF Operations** can show which hosts differ from a guide
+
+## Verify
+
+- *Skyline Health* is still green
+- All file shares and iSCSI clients still connect
+- Backup and monitoring still work
+- You can still sign in, also with the emergency account
 
 ## See also
 
-- [vSAN — Access Control](../access-control/)
-- [vSAN — Authentication](../authentication/)
-- [vSAN — Health Checks](../../operations/health-checks/)
+- [vSAN — Access Control](access-control.md)
+- [vSAN — Authentication](authentication.md)
+- [vSAN — Encryption](encryption.md)
+- [vSAN — Health Checks](../operations/health-checks.md)

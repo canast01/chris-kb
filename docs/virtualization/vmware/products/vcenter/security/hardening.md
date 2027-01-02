@@ -4,305 +4,194 @@ tags:
   - vcenter
   - vmware
   - vsphere-8
-description: "Make vCenter safer: TLS, password and lockout rules, host lockdown, firewall, logs and alarms."
+description: "Make vCenter safer: the settings Broadcom recommends for sign-in, TLS, the firewall, logs and lockdown mode, and what each one can break."
 ---
 # vCenter Security — Hardening
 
 <div class="kb-summary">
-Make vCenter safer: TLS, password and lockout rules, host lockdown, firewall, logs and alarms.
+The settings that matter most, with the value Broadcom recommends and what can go wrong.
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
----
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "1. Updates\nand a backup"
+b: "2. Who can\nreach it?"
+c: "3. Who can\nsign in?"
+e: "4. Logs to\nanother server"
+f: "5. TLS and\nlockdown mode"
+a -> b -> c -> e -> f
+```
+
+**Start at the top.** Steps 1 to 4 rarely break anything. Step 5 can lock people or systems out.
+
+The values come from Broadcom's [Security Configuration Guide](https://github.com/vmware/vcf-security-and-compliance-guidelines/tree/main/security-configuration-hardening-guide) for version 8. Version 9 has its own guide in the same place.
 
 ## Before you begin
 
-- **Access:** the *Administrator* role, at the level that you change
+- **Access:** a member of the *Administrators* group in vCenter Single Sign-On
 - **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
 - **Test:** try it on one test system first, and get approval for the real one
 
----
+## The Short List
 
-## TLS Configuration
-
-vCenter 7.0+ enforces TLS 1.2 minimum. Verify after upgrading from older vSphere versions:
-
-```bash
-# TLS Reconfiguration Utility (KB 313841) — not bundled with vCenter; download and install it first.
-# vCenter 7.0 / 8.0 install path:
-cd /usr/lib/vmware-TlsReconfigurator/VcTlsReconfigurator
-
-# Back up the current configuration, then allow TLS 1.2 only
-./reconfigureVc backup
-./reconfigureVc update -p TLSv1.2
-```
-
-Official help: [Broadcom KB 313841](https://knowledge.broadcom.com/external/article/313841/managing-tls-protocol-configuration-for.html). Order of operations: vSphere Update Manager, vCenter Server, ESXi hosts; destroy/disable vCenter HA before running the utility.
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `cd: /usr/lib/vmware-TlsReconfigurator/VcTlsReconfigurator: No such file or directory` | The utility is not shipped with vCenter — download and install it as described in KB 313841. |
-    | `ERROR: Failed to update TLS version: Service dependency error` | Stop and start all services with `service-control --stop --all && service-control --start --all` (KB 344633) before retrying. |
-
-Test TLS from outside the appliance:
-```bash
-# Verify only TLS 1.2+ is accepted
-openssl s_client -connect vcenter.example.local:443 -tls1   # should fail
-openssl s_client -connect vcenter.example.local:443 -tls1_1 # should fail
-openssl s_client -connect vcenter.example.local:443 -tls1_2 # should succeed
-```
-
----
-
-## SSO Password and Lockout Policy
-
-Configure at **Administration → Single Sign On → Configuration → Policies → Password Policy**:
-
-| Parameter | Recommended Value | Notes |
+| Setting | New system | Recommended |
 |---|---|---|
-| Maximum lifetime | 90 days | Apply to vsphere.local accounts; AD accounts follow AD policy |
-| Minimum length | 16 characters | Longer is better; 20 characters for break-glass accounts |
-| Complexity | Uppercase + lowercase + digits + special | All four categories required |
-| Lockout (failed attempts) | 5 attempts | Prevents brute-force |
-| Lockout duration | 5 minutes | Auto-unlock; increase to 30 minutes for admin accounts |
-| Failed attempt interval | 3 minutes | Window in which failures are counted |
+| Updates | old | current |
+| Backup | none | every day |
+| SSH | off | off |
+| Firewall (port 5480) | open to all | only your admin network |
+| Logs to another server | no | yes |
+| Time servers | none | 4, or 1. **Never 2** |
+| TLS profile | `COMPATIBLE` | `NIST_2024` |
+| Client signs out after | 120 minutes | 15 minutes |
 
-Lockout policy (separate from password policy): **Administration → SSO → Configuration → Lockout Policy**:
-- Maximum number of failed login attempts: 5
-- Time interval between failures: 3 minutes
-- Unlock time: 5 minutes (0 = never auto-unlock; requires manual unlock)
+**Why never two time servers?** When they disagree, nobody knows which one is right.
 
----
+## Sign-In Rules
 
-## ESXi Host Lockdown Mode
+*Administration → Single Sign On → Configuration → Local Accounts*. They only apply to accounts in vCenter itself (`vsphere.local`). Accounts from Active Directory follow the rules there.
 
-Lockdown mode limits direct access to ESXi hosts. **Read the limits and safety steps below before changing it.** In vCenter, find it at **vCenter → Host → Configure → System → Security Profile → Edit → Lockdown Mode**.
+| Setting | New system | Recommended |
+|---|---|---|
+| Shortest password | 8 | 15 |
+| Longest password | 20 | 64 |
+| Password ends after | 90 days | 9999 days |
+| Wrong tries before a lock | 5 | 5 |
+| Counted within | 180 seconds | 900 seconds |
+| Unlocks after | 300 seconds | 0 = only by hand |
 
-```d2
-direction: down
+- **Long beats often.** Changing a good password every 90 days doesn't make it safer. Does your company or an auditor ask for 90 days? Then keep 90
+- **Unlock by hand** has a risk: someone can lock accounts on purpose. Know first who can unlock them
+- **Longer passwords:** other VMware products may not expect them, and an installation can fail. Test first
+- **Separate the rights:** use Active Directory to check **who** someone is, and groups in vCenter to decide **what** they may do. Then a stolen domain admin isn't also a vCenter admin
 
-start: "Do you need to change\nlockdown mode on this host?" {shape: diamond}
-leave: "Leave it as it is" {shape: rectangle}
-ready: "Has the one-host plan been approved?\nHave vCenter and emergency access\nboth been tested?" {shape: diamond}
-stop: "Stop and get help\nKeep every working session open" {shape: rectangle}
-mode: "Which mode has been approved?" {shape: diamond}
-normal: "Normal mode\nThe host console (DCUI) keeps running\nOnly some users can use it" {shape: rectangle}
-strict: "Strict mode\nDCUI is stopped\nLosing vCenter could mean reinstalling the host" {shape: rectangle}
-plan: "Does everyone accept the risk?\nHas the recovery plan been tested?" {shape: diamond}
-one: "Change one host only\nThen test every way in" {shape: rectangle}
+Each person uses their own account. Keep `administrator@vsphere.local` in a safe place for emergencies.
 
-start -> leave: "No"
-start -> ready: "Yes"
-ready -> stop: "No or not sure"
-ready -> mode: "Yes "
-mode -> normal: "Normal"
-mode -> strict: "Strict"
-mode -> stop: "Not sure"
-strict -> plan
-plan -> stop: "No or not sure "
-plan -> one: "Yes  "
-normal -> one
-one -> stop: "A test fails or isn't clear"
+## Who Can Reach vCenter
+
+| Port | For | Allow only |
+|---|---|---|
+| 443 | vSphere Client and API | admins, backup, monitoring, automation, hosts |
+| 5480 | management page | admins |
+| 22 | SSH | admins, and normally off |
+
+vCenter has its own firewall: port 5480, then *Firewall*.
+
+!!! danger "Allow yourself first"
+    Add the rule that lets **you** in before the rule that blocks the rest. Otherwise you lock yourself out.
+
+These rules only filter what comes **in**. Use your network firewall for what goes out. All ports: [Ports](../architecture/ports.md).
+
+## Logs
+
+1. Port 5480 → *Syslog* → *Configure*
+2. Enter the server. Up to three are possible. Choose **TLS** if the server can do it
+3. *Send Test Message*, and check on the log server that it came in
+
+vCenter keeps its own events for **30 days**. That's also what Broadcom recommends, because the long history belongs on the log server. Keeping more in vCenter makes the database grow.
+
+**Worth a warning from your log server:** many failed sign-ins, a changed permission, any use of `administrator@vsphere.local`, and lockdown mode or SSH switched on or off.
+
+## TLS
+
+Since **8.0 U3** you choose a profile. Old TLS 1.0 and 1.1 are off in every one of them.
+
+| Profile | TLS | For |
+|---|---|---|
+| `COMPATIBLE` | 1.3 and 1.2 | the default |
+| `NIST_2024` | 1.3 and 1.2, only strong ciphers | recommended |
+| `NIST_2024_TLS_13_ONLY` | only 1.3 | version 9 |
+
+**On vCenter:** *Developer Center → API Explorer → appliance → tls/profiles/global*. `GET` shows the profile. `PUT` changes it, and **restarts the vCenter services**.
+
+**On a host:** put it in maintenance mode, change it, then restart it.
+
+```bash
+# Which profile is in use? Only reading
+esxcli system tls server get
+esxcli system tls client get
 ```
 
-*The mode details come from Broadcom's guides. The checks are general safety guidance.*
+Older backup or monitoring tools may no longer connect. Test them, and go back to `COMPATIBLE` if needed.
 
-| Mode | Direct SSH | Direct API | Is vCenter needed? |
-|---|---|---|---|
-| Disabled | Yes | Yes | No |
-| Normal | Only some approved users, and only if SSH is on | Only approved accounts | Usually, but some approved users can use DCUI |
-| Strict | Only some approved users, and only if SSH is on | Only approved accounts | Usually. DCUI is stopped |
+The old tool (*TLS Reconfiguration Utility*) is replaced by these profiles. Source: [vSphere TLS](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/managing-tls-protocol-configuration-with-the-tls-reconfiguration-utility.html).
 
-**What Broadcom says:**
+**Test from your own computer:**
 
-- **Normal mode:** the host's own console (DCUI) keeps running. Users listed in `DCUI.Access`, and Exception Users with administrator rights, can use it. People who can use it can also turn Normal mode off ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
-- **Strict mode:** DCUI is stopped, and Strict mode can only be turned off from the vSphere Client ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
-- **If vCenter is lost in Strict mode:** you can't access the host unless the ESXi Shell and SSH are on **and** Exception Users are set up. **If you can't restore the vCenter connection, you must reinstall the host** ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
-- **Open sessions:** when lockdown mode starts, the host closes sessions for everyone except Exception Users with administrator rights ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
-- **Exception Users:** this list is for service accounts, such as those used for backups. Adding administrators **"defeats the purpose of lockdown mode"** ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
-- **`DCUI.Access`:** this gives emergency DCUI access if vCenter is lost. Its users don't need administrator rights on the host ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
+```bash
+# Must fail
+openssl s_client -connect vcenter.example.local:443 -tls1_1
+# Must work
+openssl s_client -connect vcenter.example.local:443 -tls1_2
+```
 
-The 8.0 guide doesn't say what happens if vCenter is lost. Check Broadcom's guide for your exact version.
+## Lockdown Mode on Hosts
 
-**Before changing lockdown mode, SSH or the ESXi Shell:**
+With lockdown mode, you manage a host only through vCenter.
 
-1. Choose **one host** and check its exact vCenter, owner and version with a second person. Save its current lockdown mode, Exception Users, `DCUI.Access` users, SSH and Shell settings in approved storage.
-2. Find everything that signs in to the host directly, including backup, monitoring, hardware and support tools. **Don't remove an account until its owner and the vendor agree.**
-3. Check that vCenter is healthy, and that its backup has been restored in a safe test. From separate sessions, test vCenter access and emergency console access. **For Normal mode, confirm that an approved emergency account can use DCUI.**
-4. Agree how to recover, and when to stop. **Don't use Strict mode** until Broadcom, the security team and any hardware vendor agree on a tested recovery plan for losing vCenter. Make sure everyone accepts the reinstall risk.
-5. Get approval. Use vCenter to change **one setting on one host**, and keep a working vCenter session open.
-6. Test vCenter, emergency access, backups, monitoring and support tools from new sessions. **If a check fails, is blank or isn't clear, stop and get help.** Get separate approval before changing another setting or host.
+| Mode | Console of the host | Recommended |
+|---|---|---|
+| Off | works | no |
+| **Normal** | works for a few people | **yes** |
+| Strict | stopped | only with a tested plan |
 
+!!! danger "Strict mode: you could have to reinstall the host"
+    Is vCenter gone for good, and SSH or the exception users weren't ready? Then Broadcom's only way is to [reinstall the host](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html).
 
-!!! danger "Commands that changed access to hosts removed"
-    The old command turned on lockdown mode on **every host in a cluster**. **No other way in was tested first.** **If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.** Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a **separate** session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If someone may have got in without permission, let the security team lead.** The safety steps are general guidance, not a vendor procedure.
+**Two lists decide who still gets in:**
+
+- **`DCUI.Access`:** people who may use the host console in an emergency. They don't need to be administrators on the host
+- **Exception Users:** for service accounts, such as backup. **Don't** add administrators, because that "defeats the purpose"
+
+**One host at a time:**
+
+1. Write down the mode, both lists, and whether SSH and the Shell are on
+2. Find everything that signs in to the host directly: backup, monitoring, hardware tools
+3. Test that vCenter works, and that your emergency account can use the host console
+4. Get approval. Keep one vCenter session open
+5. *Host → Configure → Security Profile → Lockdown Mode → Edit*
+6. Test vCenter, the console, backup and monitoring again. **Something fails or isn't clear? Stop and get help**
+
+Lockdown mode closes the open sessions of everyone who isn't an Exception User with administrator rights. Source: [Lockdown Mode Behavior](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html).
 
 ```powershell
-# View only: check one host. $conn must be your approved vCenter connection
+# Only reading, for one host. $conn is your vCenter connection
 Get-VMHost -Name "<esxi-host>" -Server $conn -ErrorAction Stop |
     Select-Object Name, @{N="Lockdown";E={$_.ExtensionData.Config.LockdownMode}}
 ```
 
-**A blank result or an error means the check failed.** A result only shows the current mode. It doesn't prove that emergency access works.
+A blank answer or an error means the check failed. And the mode alone doesn't prove that your emergency way in works.
 
+??? info "Did you use the old command from this page?"
 
----
+    An older version of this page had a command that switched on lockdown mode on **every host in a cluster**, without testing another way in.
 
-## Firewall Hardening
+    - Keep every open vCenter, host and console session open
+    - Don't repeat it, and don't try to undo it on your own
+    - Test vCenter and the emergency console from a **new** session
+    - Tell the VMware and security teams which hosts it was, and when. Is someone locked out? Treat it as an emergency, and call support
 
-Restrict access to vCenter management interfaces at the network layer:
+## Security Advisories
 
-| Interface | Port | Access Should Be Restricted To |
-|---|---|---|
-| vSphere Client / API | 443 | Admin jump hosts, automation servers, monitoring |
-| VAMI | 5480 | Admin jump hosts only |
-| SSH | 22 | Admin jump hosts only; disable when not in use |
-| ESXi management | 443, 902 | vCenter appliance IP and admin jump hosts |
+- **Sign up for the emails:** [VMware Security Advisories](https://www.broadcom.com/support/vmware-security-advisories). There is no RSS feed
+- Agree with your security team how fast you update. vCenter comes first, because whoever has vCenter has everything
 
-Configure host-based firewall rules on ESXi hosts to restrict management traffic:
-```bash
-# On ESXi host — view firewall rules
-esxcli network firewall get
-esxcli network firewall ruleset list
+## Verify
 
-# Restrict management traffic to specific subnets
-esxcli network firewall ruleset set --ruleset-id sshClient --allowed-all false
-esxcli network firewall ruleset allowedip add --ruleset-id sshClient --ip-address 10.0.1.0/24
-```
-
----
-
-## Audit Logging Configuration
-
-### vCenter Events Retention
-
-Default event retention is 30 days. Extend for compliance:
-
-**Administration → vCenter Server Settings → Statistics**:
-- Set maximum event age to 90 days minimum
-- Set maximum task age to 90 days minimum
-
-### Syslog Forwarding to SIEM
-
-```text
-VAMI (https://<vcenter>:5480) → Syslog → Add Syslog Server
-Protocol: TLS (preferred)
-Port: 6514 (TLS) or 514 (UDP)
-```
-
-Key events to alert on in SIEM:
-
-| Event | SIEM Alert Priority |
-|---|---|
-| `com.vmware.sso.LoginFailure` (> 3 in 5 minutes) | High |
-| `vim.event.PermissionAddedEvent` | Medium |
-| `vim.event.PermissionRemovedEvent` | Medium |
-| `vim.event.UserLoginSessionEvent` where user = `administrator@vsphere.local` | High |
-| `vim.event.HostAddedEvent` | Low |
-| `vim.event.VMRemovedEvent` | Medium |
-
-### vCenter Alarm for Security Events
-
-```powershell
-# Create alarm for failed logins (PowerCLI)
-$am = Get-View AlarmManager
-$as = New-Object VMware.Vim.AlarmSpec
-$as.Name = "SSO Login Failure Alert"
-$as.Description = "Alert on repeated failed SSO logins"
-$as.Enabled = $true
-$as.Expression = New-Object VMware.Vim.EventAlarmExpression
-$as.Expression.EventType = "com.vmware.sso.LoginFailure"
-$as.Expression.Status = "red"
-# Note: Full alarm creation via PowerCLI requires detailed AlarmTriggeringAction — use vSphere Client UI for production
-```
-
-Simpler approach: **vCenter → Monitor → Alarms → Alarm Definitions → Add** and select event-based trigger.
-
----
-
-## vCenter Configuration Hardening Checklist
-
-### Network and Access
-
-- [ ] SSH disabled on VCSA (re-enable only for maintenance)
-- [ ] Port 5480 (VAMI) restricted to admin subnets at network level
-- [ ] Port 443 restricted to required clients (management, monitoring, automation)
-- [ ] TLS 1.0 and 1.1 disabled; TLS 1.2+ enforced (verify with openssl)
-- [ ] Firewall rules reviewed and documented
-
-### Authentication and Accounts
-
-- [ ] NTP configured (at least 2 sources, matching ESXi host NTP)
-- [ ] DNS forward/reverse resolution working for all hosts
-- [ ] AD identity source using LDAPS (port 636), not LDAP (port 389)
-- [ ] SSO lockout policy: 5 failed attempts, 5-minute lockout
-- [ ] `administrator@vsphere.local` password rotated; stored in password vault
-- [ ] No named administrator accounts using shared credentials
-- [ ] All admin access through named AD accounts or named local accounts
-- [ ] Break-glass procedure documented and tested
-
-### Certificates and Encryption
-
-- [ ] Certificate validity checked (> 90 days remaining on all certs)
-- [ ] Certificate expiry monitoring in place (alert at 60 days)
-- [ ] VMCA root certificate backed up
-- [ ] NKP or external KMS configured if VM encryption is required
-- [ ] NKP backup downloaded and stored securely
-
-### Monitoring and Logging
-
-- [ ] Syslog forwarding configured to SIEM/log aggregator
-- [ ] SMTP relay configured for alarm email notifications
-- [ ] vCenter event retention extended to 90 days
-- [ ] SIEM alerts configured for failed logins and permission changes
-- [ ] Alarm definitions reviewed and email recipients set
-
-### ESXi Host Controls (Managed via vCenter)
-
-- [ ] Normal Lockdown mode enabled on all production hosts
-- [ ] SSH disabled on all hosts (enabled only during maintenance)
-- [ ] ESXi Shell disabled on all hosts (enabled only during maintenance)
-- [ ] Host Profiles in use for consistent security baseline
-- [ ] All hosts NTP-synced and using approved NTP servers
-
----
-
-## Host Profiles for Security Baseline Enforcement
-
-Host Profiles capture the entire ESXi host configuration (including security settings) and enforce it across all hosts in a cluster. Deviations are flagged as non-compliant.
-
-Create a Host Profile: **vCenter → Policies and Profiles → Host Profiles → Extract Profile from Host**
-
-Select a known-good, fully hardened host as the reference. Apply to all cluster hosts via **Policies and Profiles → Attach/Detach Hosts and Clusters**, then use **Check Compliance** to identify drifted hosts.
-
-```powershell
-# Check compliance of all hosts against their profile
-Get-VMHost | ForEach-Object {
-    $profile = Get-VMHostProfile -Entity $_
-    if ($profile) {
-        Test-VMHostProfileCompliance -VMHost $_ | Select-Object VMHost, ComplianceStatus
-    }
-}
-```
-
----
-
-## Reference: VMware Security Advisories (VMSA)
-
-Subscribe to VMware security advisories for critical CVE notifications:
-
-- RSS: `https://support.broadcom.com/web/ecx/security-advisory`
-- Email alerts: Configure in your Broadcom Support portal profile
-
-Patch response SLAs (align with your security policy):
-- **Critical (CVSS 9.0+)**: Apply within 72 hours; emergency patching
-- **High (CVSS 7.0–8.9)**: Apply within 30 days
-- **Medium and below**: Include in next quarterly patching cycle
+- You can still sign in, also with the emergency account
+- Backup, monitoring and automation still connect
+- From a network that isn't allowed, ports 5480 and 22 don't answer
+- A test message arrives on the log server
 
 ## See also
 
-- [vCenter Security — Access Control](../access-control/)
-- [vCenter Security — Authentication](../authentication/)
-- [vCenter — Health Checks](../../operations/health-checks/)
+- [vCenter Security — Access Control](access-control.md)
+- [vCenter Security — Authentication](authentication.md)
+- [ESXi Security — Hardening](../../esxi/security/hardening.md)
+- [vCenter — Health Checks](../operations/health-checks.md)

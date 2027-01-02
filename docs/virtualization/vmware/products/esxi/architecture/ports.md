@@ -48,6 +48,7 @@ Firewall port reference for VMware ESXi hosts. Covers management, VM console, vM
 | 123 | UDP | NTP servers | Time synchronisation |
 | 514 | UDP/TCP | Syslog server | Log forwarding |
 | 162 | UDP | SNMP trap receiver | SNMP traps |
+| 902 | UDP | vCenter Server | Heartbeat every 10 seconds. If it is blocked, vCenter shows *Not responding* after 60 seconds |
 | 443 | TCP | vCenter Server | Host → vCenter (reverse agent channel, vSAN witness, etc.) |
 
 ---

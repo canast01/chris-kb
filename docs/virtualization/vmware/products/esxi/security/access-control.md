@@ -4,17 +4,38 @@ tags:
   - security
   - vmware
   - vsphere-8
-description: "Who may sign in to an ESXi host: lockdown mode, exception users, local accounts and roles in vCenter."
+description: "Who may sign in to an ESXi host: local accounts, emergency access, lockdown lists, SSH, and roles in vCenter."
 ---
 # ESXi Access Control
 
 <div class="kb-summary">
-Who may sign in to an ESXi host: lockdown mode, exception users, local accounts and roles in vCenter.
+Who may sign in to a host, how to keep an emergency way in, and how to change a root password safely.
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
 
-ESXi Access Control Model
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+v: "Every day:\nvCenter and a role"
+s: "Backup, monitoring:\nservice account"
+e: "vCenter is gone:\nhost console"
+h: "ESXi host"
+v -> h
+s -> h
+e -> h
+```
+
+**Every day, people sign in to vCenter, not to the host.** vCenter checks who may do what, and writes it down.
+
+| Who | How | Needs |
+|---|---|---|
+| Admins | vCenter | a role in vCenter |
+| Backup, monitoring | directly, only if they must | a local account, and the *Exception Users* list |
+| Emergency | the host console (DCUI) | a local account, and the `DCUI.Access` list |
 
 ## Before you begin
 
@@ -22,284 +43,130 @@ ESXi Access Control Model
 - **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
 - **Test:** try it on one test system first, and get approval for the real one
 
----
+## Roles in vCenter
 
-## Exception Users
+- Give a role to a **group**, not to a person
+- Give it on a **cluster or folder**, not at the top
+- Backup and monitoring get only what their vendor lists. *Read-only* is often enough for monitoring
 
-**Don't add an emergency administrator account to this list just for access.** Broadcom says the list is for service accounts, and adding administrators **"defeats the purpose of lockdown mode"** ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)). **Don't remove existing accounts without checking what uses them.**
+```powershell
+# A role that may only use machines, for one cluster
+New-VIRole -Name "VM-Operator" -Privilege (Get-VIPrivilege -Id "VirtualMachine.Interact.PowerOn","VirtualMachine.Interact.PowerOff","VirtualMachine.Interact.ConsoleInteract")
+New-VIPermission -Entity (Get-Cluster "CL-PROD") -Principal "CORP\vm-operators" -Role "VM-Operator" -Propagate:$true
+```
 
-**What Broadcom says:**
+More: [vSphere permissions](../../../internals/vsphere-permissions/index.md).
 
-- **Normal mode:** the host's own console (DCUI) keeps running. Users listed in `DCUI.Access`, and Exception Users with administrator rights, can use it. People who can use it can also turn Normal mode off ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
-- **Strict mode:** DCUI is stopped, and Strict mode can only be turned off from the vSphere Client ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
-- **If vCenter is lost in Strict mode:** you can't access the host unless the ESXi Shell and SSH are on **and** Exception Users are set up. **If you can't restore the vCenter connection, you must reinstall the host** ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
-- **Open sessions:** when lockdown mode starts, the host closes sessions for everyone except Exception Users with administrator rights ([Broadcom's vSphere 8.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html)).
-- **Exception Users:** this list is for service accounts, such as those used for backups. Adding administrators **"defeats the purpose of lockdown mode"** ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
-- **`DCUI.Access`:** this gives emergency DCUI access if vCenter is lost. Its users don't need administrator rights on the host ([Broadcom's vSphere 7.0 lockdown guide](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html)).
+## The Two Lockdown Lists
 
-The 8.0 guide doesn't say what happens if vCenter is lost. Check Broadcom's guide for your exact version.
+With [lockdown mode](../../vcenter/security/hardening.md#lockdown-mode-on-hosts), only these accounts still get in directly:
 
-To view the list in vCenter, go to: **Host → Configure → Security Profile → Lockdown Mode → Exception Users**.
-
-### Strict Lockdown Considerations
-
-**Don't use DCUI as your recovery plan for Strict mode. Strict mode stops it.** Having vCenter high availability isn't a complete recovery plan either. If you lose vCenter, work with the VMware team and Broadcom support to restore its connection safely. **Don't restart hosts or change how they start up to get around lockdown mode.** Broadcom's 7.0 guide says you must reinstall the host if you can't restore the connection.
-
-**Before changing lockdown mode, SSH or the ESXi Shell:**
-
-1. Choose **one host** and check its exact vCenter, owner and version with a second person. Save its current lockdown mode, Exception Users, `DCUI.Access` users, SSH and Shell settings in approved storage.
-2. Find everything that signs in to the host directly, including backup, monitoring, hardware and support tools. **Don't remove an account until its owner and the vendor agree.**
-3. Check that vCenter is healthy, and that its backup has been restored in a safe test. From separate sessions, test vCenter access and emergency console access. **For Normal mode, confirm that an approved emergency account can use DCUI.**
-4. Agree how to recover, and when to stop. **Don't use Strict mode** until Broadcom, the security team and any hardware vendor agree on a tested recovery plan for losing vCenter. Make sure everyone accepts the reinstall risk.
-5. Get approval. Use vCenter to change **one setting on one host**, and keep a working vCenter session open.
-6. Test vCenter, emergency access, backups, monitoring and support tools from new sessions. **If a check fails, is blank or isn't clear, stop and get help.** Get separate approval before changing another setting or host.
-
----
-
-## Local Account Management
-
-Keep local accounts to a minimum, but **don't remove accounts just to meet a number**. Some may be used by the system or vendor tools:
-
-| Account | Purpose | State |
+| | `DCUI.Access` | Exception Users |
 |---|---|---|
-| `root` | Primary break-glass | Enabled; strong unique password per host |
-| Second emergency account | Emergency access, if the security team approves it | Test it. **Don't add it to Exception Users just for access** |
-| Other accounts | Find each account's owner and everything that uses it | **Don't delete or disable it until its owner, the security team and the vendor agree** |
+| For | an emergency, when vCenter is gone | service accounts |
+| Who | **local** accounts only | local accounts, or single domain accounts |
+| Can switch lockdown mode off | **yes, always** | only with administrator rights |
+| At the start | `root` | empty |
+| Where | *Advanced System Settings* | *Security Profile → Lockdown Mode* |
 
-### View Local Accounts
+- **A domain group doesn't work** in the Exception Users. Its members lose their rights in lockdown mode
+- **Don't add administrators** to the Exception Users. Broadcom says that "defeats the purpose of lockdown mode"
+- Broadcom suggests one named account in `DCUI.Access` instead of `root`, so you can see who it was. Keep its password in a safe
+
+!!! danger "Strict mode stops the host console"
+    Then `DCUI.Access` doesn't help you. Is vCenter gone for good, and SSH wasn't ready? You may have to [reinstall the host](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html).
+
+Source: [Accounts in lockdown mode](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/specifying-accounts-with-access-privileges-in-lockdown-mode.html).
+
+## Local Accounts
 
 ```bash
-# Via ESXCLI (SSH or shell)
+# Show all local accounts, and what they may do. Only reading
 esxcli system account list
-
-# Via vSphere API (PowerCLI)
-(Get-VMHost "esxi-01.example.local").ExtensionData.Config.LocalAccountManager.QueryUserList()
+esxcli system permission list
 ```
 
-### Add a Local Account
+| Account | What it is |
+|---|---|
+| `root` | the main administrator. A different password on each host |
+| `vpxuser` | **vCenter uses it** to manage the host. Never delete or change it |
+| `dcui` | the host console uses it. Never delete it |
+| Others | find out who uses it **before** you change anything |
+
+**Add an account:** sign in to the host in a browser (`https://<esxi-host>/ui`), then *Manage → Security & users → Users → Add user*. There you type the password in a field. Don't type a password into a command: it can stay in the logs.
+
+## Change the Root Password
+
+1. Find everything that uses it: backup, monitoring, scripts
+2. Make a **different** password for each host, and save it in your password safe first
+3. Keep one session open. Know your second way in
+4. Sign in to **one** host, and run:
 
 ```bash
-esxcli system account add \
-  -i "breakglass" \
-  -p "Str0ngP@ssw0rd!!" \
-  -d "Break-glass account"
-
-# Set role on the account
-esxcli system permission set -i "breakglass" -r Admin
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: The account already exists` | Something may be using this account, so keep it. Find out what uses it, then reuse it if it's the right one, or choose a new name. |
-
-### Check Local Accounts
-
-
-!!! danger "Command that deleted a local account removed"
-    Don't delete an account because it looks unused. **vCenter uses `vpxuser` to manage the host**, and the system may need other accounts you don't recognise. Find out what uses the account, and check that another approved administrator can sign in. Use VMware's guide for your version, and get approval before any change. If an account was already deleted, check the host's connection in vCenter. **Don't recreate accounts, reset passwords, reconnect the host or restart it.** Keep the logs, and contact VMware support. This is general safety guidance, not a vendor procedure.
-
-```bash
-# Show all local accounts
-esxcli system account list
-```
-
-**No output, or an error?** Then this check hasn't passed.
-
-### Set Root Password
-
-!!! danger "Command that changed every root password removed"
-    The old command set the **same public example password on every host it found**. If PowerCLI was connected to more than one vCenter by default, that could include hosts in all of them. It didn't ask first or test the new password. If it failed partway through, hosts could have different passwords. **If someone used it, contact the VMware and security teams straight away. Don't include the password.** Say which vCenters and hosts may be affected, and when it was run. The teams should check every host, who could reach it and who signed in. **If someone may have got in without permission, treat it as a security incident.** Keep working vCenter, host and console sessions open, and check approved emergency access. **Don't run it again or change every password at once.** Don't restart or disconnect hosts, or put them in maintenance mode. Have the teams quickly agree on a tested change for one host at a time. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
-
-**To change a root password safely:**
-
-1. Check the exact vCenter, host and owner with a second person. Find everything that uses the account, including backup, monitoring, automation and support tools.
-2. Get approval. Keep an admin session open, and test approved console and emergency access. Check whether lockdown mode is on, and plan how to recover.
-3. Create a **unique password for each host** in approved secure storage. Never put it in a command, script, file, ticket or chat.
-4. Sign in to one host the approved way. Run the command below and type the password **only when asked**.
-5. Before you close the first session, test the new password from a **separate** session. Check host management, backups, monitoring and emergency access too.
-6. If anything fails, stop. Keep the working session open and contact Broadcom support. **Don't start the next host until every check passes.**
-
-```bash
-# Run on one approved host only. Type the password when asked
+# Asks for the new password twice
 passwd root
 ```
 
----
+5. Test the new password in a **new** window. Check backup and monitoring
+6. Everything works? Only now close the first session, and go to the next host
 
-## vCenter Role-Based Access Control
+??? info "Did you use the old password command from this page?"
 
-Roles assigned in vCenter propagate to ESXi hosts — this is the primary access control mechanism for day-to-day operations.
+    An older version of this page set the **same example password on every host** it found. That password was public.
 
-### Standard Role Hierarchy
+    - Treat those hosts as open to others. Tell the security team straight away
+    - Change the password on each host, one at a time, as above
+    - Look in the logs for sign-ins that nobody can explain
 
-| vCenter Role | ESXi Permissions | Typical Assignee |
+## SSH and the ESXi Shell
+
+**Normally off.** Need them? *Host → Configure → System → Services*. Switch them on, do the work, and switch them off.
+
+Two limits switch them off for you, if you forget:
+
+| Setting | What it does | Recommended |
 |---|---|---|
-| Administrator | Full host access | Named admin users only |
-| Read-only | Host monitoring, no changes | NOC, L1 teams |
-| VM Operator (custom) | Power ops on VMs only | App team |
-| Network Admin (custom) | vSwitch and port group management | Network team |
+| `UserVars.ESXiShellTimeOut` | the **service** stops | 600 seconds |
+| `UserVars.ESXiShellInteractiveTimeOut` | an **idle session** ends | 900 seconds |
 
-Create custom roles in vCenter with only the privileges required for the specific use case.
+Set them in *Host → Configure → Advanced System Settings*. Then restart the SSH and Shell services, because only then they count. An open session keeps running when the service stops.
 
-### Assign a Role (PowerCLI)
+**Only from your admin network:** *Host → Configure → System → Firewall → Edit → Secure Shell*. Untick *Allow connections from any IP address*, and enter your network. Use the vSphere Client for this. Over SSH you could lock yourself out halfway.
 
-```powershell
-# Create a custom role
-New-VIRole -Name "VM-Operator" -Privilege (Get-VIPrivilege "VirtualMachine.Interact.*")
+??? info "Did you use the old SSH commands from this page?"
 
-# Assign role to a user on a specific cluster
-New-VIPermission -Entity (Get-Cluster "CL-PROD") \
-    -Principal "CORP\vm-operators" \
-    -Role "VM-Operator" \
-    -Propagate $true
-```
+    An older version of this page could switch off SSH and the Shell on **every host it found**, without testing another way in.
 
-### Least-Privilege Assignment Checklist
+    - Keep every open session open. Don't repeat it, and don't try to undo it on your own
+    - Test vCenter and the host console from a **new** session
+    - Check backup and hardware tools that use SSH
 
-- [ ] No AD accounts assigned the built-in `Administrator` role at the vCenter root level
-- [ ] Break-glass `administrator@vsphere.local` account password in vault; not used for daily work
-- [ ] Custom roles scoped to specific clusters or objects — not the vCenter root
-- [ ] AD group memberships reviewed and documented
-- [ ] Service accounts (backup, monitoring) assigned read-only or the minimum required role
+## Who Was Here?
 
----
-
-## ESXi Shell and SSH Access Controls
-
-The ESXi Shell and SSH service provide direct command-line access to the host. Both must be disabled in production and enabled only during maintenance or break-glass.
-
-### Disable Shell and SSH
-
-
-!!! danger "Commands that changed access to hosts removed"
-    The PowerCLI commands said they changed one cluster, but could turn off SSH and the ESXi Shell on **every host PowerCLI found**. The host commands could also affect your only way in. **No other way in was tested first.** **If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.** Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a **separate** session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If someone may have got in without permission, let the security team lead.** The safety steps are general guidance, not a vendor procedure.
-
-**Before changing lockdown mode, SSH or the ESXi Shell:**
-
-1. Choose **one host** and check its exact vCenter, owner and version with a second person. Save its current lockdown mode, Exception Users, `DCUI.Access` users, SSH and Shell settings in approved storage.
-2. Find everything that signs in to the host directly, including backup, monitoring, hardware and support tools. **Don't remove an account until its owner and the vendor agree.**
-3. Check that vCenter is healthy, and that its backup has been restored in a safe test. From separate sessions, test vCenter access and emergency console access. **For Normal mode, confirm that an approved emergency account can use DCUI.**
-4. Agree how to recover, and when to stop. **Don't use Strict mode** until Broadcom, the security team and any hardware vendor agree on a tested recovery plan for losing vCenter. Make sure everyone accepts the reinstall risk.
-5. Get approval. Use vCenter to change **one setting on one host**, and keep a working vCenter session open.
-6. Test vCenter, emergency access, backups, monitoring and support tools from new sessions. **If a check fails, is blank or isn't clear, stop and get help.** Get separate approval before changing another setting or host.
-
-### Set Shell Timeout
-
-If ESXi Shell or SSH must remain enabled temporarily:
+| Log | Shows |
+|---|---|
+| `/var/log/auth.log` | sign-ins |
+| `/var/log/shell.log` | commands typed in the Shell |
+| `/var/log/hostd.log` | what came in through the client or the API |
 
 ```bash
-# Shell auto-closes after 10 minutes of inactivity
-esxcli system settings advanced set -o /UserVars/ESXiShellTimeOut -i 600
-
-# Interactive shell sessions timeout after 5 minutes
-esxcli system settings advanced set -o /UserVars/ESXiShellInteractiveTimeOut -i 300
+# The last sign-ins. Only reading
+grep -iE "accepted|failed|invalid" /var/log/auth.log | tail -30
+# The last commands
+tail -20 /var/log/shell.log
 ```
 
-### Restrict SSH Access by IP
+An intruder can delete these files. So send them to another server too: [Logs](hardening.md#logs).
 
-Use the ESXi built-in firewall to limit SSH access to specific source IPs:
+## Verify
 
-```bash
-esxcli network firewall ruleset set --ruleset-id sshServer --allowed-all false
-esxcli network firewall ruleset allowedip add --ruleset-id sshServer --ip-address 10.0.1.0/24
-
-# Verify
-esxcli network firewall ruleset allowedip list --ruleset-id sshServer
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown option or flag` | The documented flag is `--ruleset-id` (short form `-r`), e.g. `esxcli network firewall ruleset set --ruleset-id sshServer --allowed-all false`. |
-
----
-
-## Firewall Ruleset Management
-
-ESXi's host-based firewall controls which services are accessible and from which source IPs.
-
-### Review Current State
-
-```bash
-# All rulesets and their state
-esxcli network firewall ruleset list
-
-# Specific ruleset detail (rules and allowed IPs)
-esxcli network firewall ruleset list --ruleset-id sshServer
-esxcli network firewall ruleset rule list --ruleset-id sshServer
-esxcli network firewall ruleset allowedip list --ruleset-id sshServer
-```
-
-Official help: [Broadcom, esxcli network](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_network.html). One row per ruleset / rule / allowed IP.
-
-### Minimum Required Rulesets (Production)
-
-| Ruleset | Port | Required For |
-|---|---|---|
-| `vpxHeartbeats` | TCP 80 | vCenter HA heartbeat |
-| `vSphereClient` | TCP 443, 902 | vCenter API access |
-| `ntpClient` | UDP 123 | NTP outbound |
-| `syslog` | UDP/TCP 514 | Log forwarding |
-| `vSANTransport` | TCP/UDP various | vSAN if enabled |
-| `CIMHttpsServer` | TCP 5989 | Hardware monitoring (if CIM used) |
-
-All other rulesets (FTP, telnet, etc.) should be disabled:
-
-```bash
-# Disable an unused ruleset
-esxcli network firewall ruleset set --enabled false --ruleset-id ftpClient
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unknown option or flag '--ruleset-id'.` | The documented flag is `--ruleset-id` (short form `-r`); check spelling and placement after the subcommand. |
-
-### Host Profile Enforcement
-
-Firewall ruleset configuration is captured in Host Profiles. Changes on individual hosts that drift from the profile are flagged as non-compliant. Use **Check Compliance** after any firewall change to confirm the host profile still matches.
-
----
-
-## Auditing ESXi Access Events
-
-### Key Log Files for Access Events
-
-| Log | Path | Content |
-|---|---|---|
-| auth.log | `/var/log/auth.log` | SSH logins, PAM authentication |
-| shell.log | `/var/log/shell.log` | Commands entered in ESXi Shell |
-| hostd.log | `/var/log/hostd.log` | API calls, vCenter agent actions |
-| vobd.log | `/var/log/vobd.log` | DCUI logins, hardware events |
-
-```bash
-# Find all SSH login events (successful and failed)
-grep -i "sshd\|Accepted\|Failed\|Invalid" /var/log/auth.log | tail -30
-
-# Find shell commands executed
-grep -i "exec\|cmd" /var/log/shell.log | tail -20
-
-# Find DCUI logins
-grep -i "dcui\|login" /var/log/vobd.log | tail -20
-```
-
-### Syslog Forwarding
-
-All access events must be forwarded to a central SIEM. Logs stored only in ESXi ramdisk are lost on reboot.
-
-```bash
-# Configure syslog forwarding
-esxcli system syslog config set --loghost="tcp://syslog.example.local:514"
-esxcli system syslog reload
-
-# Verify
-esxcli system syslog config get | grep loghost
-```
-
-Configure via Host Profile to enforce consistently across all cluster hosts.
+- You can sign in to vCenter and manage the host
+- The emergency account can use the host console
+- Backup and monitoring still work
+- SSH is off, and the limits are set
 
 ## See also
 
-- [ESXi — Authentication](../authentication/)
-- [ESXi — Hardening](../hardening/)
+- [ESXi — Authentication](authentication.md)
+- [ESXi — Hardening](hardening.md)
+- [vCenter Security — Hardening](../../vcenter/security/hardening.md)

@@ -4,21 +4,31 @@ tags:
   - security
   - vmware
   - vsphere-8
-description: "Make ESXi safer: firewall, advanced settings, Secure Boot, logs, host profiles and allowed packages."
+description: "Make ESXi safer: the settings Broadcom recommends for Secure Boot, the firewall, logs, sessions and software packages."
 ---
 # ESXi — Hardening
 
 <div class="kb-summary">
-Make ESXi safer: firewall, advanced settings, Secure Boot, logs, host profiles and allowed packages.
+The settings worth changing, with the value Broadcom recommends and what each one can break.
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
 
-ESXi Host Hardening Layers
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "1. Updates"
+b: "2. Secure Boot\nand TPM"
+c: "3. Logs to\nanother server"
+e: "4. Firewall\nand sessions"
+f: "5. TLS and\nlockdown mode"
+a -> b -> c -> e -> f
+```
 
-Configure via vCenter: **Host → Configure → Security Profile → Lockdown Mode → Exception Users**
-
----
+The values come from Broadcom's [Security Configuration Guide](https://github.com/vmware/vcf-security-and-compliance-guidelines/tree/main/security-configuration-hardening-guide) for version 8. Version 9 has its own guide in the same place.
 
 ## Before you begin
 
@@ -26,233 +36,153 @@ Configure via vCenter: **Host → Configure → Security Profile → Lockdown Mo
 - **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
 - **Test:** try it on one test system first, and get approval for the real one
 
----
+## What You Should Change
 
-## Firewall Hardening
-
-```bash
-# Check firewall is enabled
-esxcli network firewall get
-# Expected: Enabled: true, Default Action: DROP
-
-# List all rulesets and their state
-esxcli network firewall ruleset list
-
-# Show allowed IPs for a specific ruleset
-esxcli network firewall ruleset allowedip list --ruleset-id sshServer
-
-# Restrict SSH access to admin subnet
-esxcli network firewall ruleset set --ruleset-id sshServer --allowed-all false
-esxcli network firewall ruleset allowedip add --ruleset-id sshServer --ip-address 10.0.1.0/24
-
-# Restrict vSphere Client access
-esxcli network firewall ruleset set --ruleset-id webAccess --allowed-all false
-esxcli network firewall ruleset allowedip add --ruleset-id webAccess --ip-address 10.0.1.0/24
-
-# Disable unused rulesets (examples)
-esxcli network firewall ruleset set --enabled false --ruleset-id ftpClient
-esxcli network firewall ruleset set --enabled false --ruleset-id ftpServer
-```
-
-### Minimum Required Rulesets
-
-| Ruleset | Port | Required For |
+| Setting | New host | Recommended |
 |---|---|---|
-| `vpxHeartbeats` | TCP 80 | vCenter HA heartbeat |
-| `vSphereClient` | TCP 443, 902 | vCenter API and management |
-| `ntpClient` | UDP 123 | NTP time sync |
-| `syslog` | UDP/TCP 514 | Log forwarding |
-| `DHCPv6` | — | Disable if not using IPv6 |
-| `vSANTransport` | Various | vSAN cluster traffic (if vSAN enabled) |
+| Updates | old | current |
+| Secure Boot | off | on |
+| Only run installed software | off | on |
+| Logs to another server | no | yes |
+| Audit records | off | on |
+| Time servers | none | 4, or 1. **Never 2** |
+| Idle session ends after | never | 900 seconds |
+| SSH switches itself off after | never | 600 seconds |
+| Firewall | open to all addresses | only your networks |
+| TLS profile | `COMPATIBLE` | `NIST_2024` |
+| Lockdown mode | off | Normal |
 
-Disable all rulesets not in the above list.
+**Already right on a new host:** SSH and Shell off, a lock for 900 seconds after 5 wrong tries, 5 old passwords remembered, and old TLS versions off. Just check that nobody changed them.
 
----
+## Secure Boot and TPM
 
-## Advanced Security Settings
-
-Configure via `esxcli system settings advanced set` or via Host Profile.
-
-| Setting | Recommended Value | ESXCLI Option Path |
-|---|---|---|
-| Shell idle timeout | 600 seconds | `/UserVars/ESXiShellTimeOut` |
-| Shell interactive timeout | 300 seconds | `/UserVars/ESXiShellInteractiveTimeOut` |
-| Failed login lockout threshold | 5 attempts | `/Security/AccountLockFailures` |
-| Account unlock time | 900 seconds (15 min) | `/Security/AccountUnlockTime` |
-| Login banner | Legal warning text | `/Config/Etc/issue` |
-| Suppress hyperthreading warning | false | (Leave unset) |
+**Secure Boot** only starts signed software. A **TPM** chip (2.0) lets vCenter check that the host started cleanly.
 
 ```bash
-# Apply security settings
-esxcli system settings advanced set -o /UserVars/ESXiShellTimeOut -i 600
-esxcli system settings advanced set -o /UserVars/ESXiShellInteractiveTimeOut -i 300
-esxcli system settings advanced set -o /Security/AccountLockFailures -i 5
-esxcli system settings advanced set -o /Security/AccountUnlockTime -i 900
-esxcli system settings advanced set -o /Config/Etc/issue \
-  -s "AUTHORISED USERS ONLY. Unauthorised access to this system is prohibited."
-
-# Verify
-esxcli system settings advanced list -o /Security/AccountLockFailures
-esxcli system settings advanced list -o /UserVars/ESXiShellTimeOut
-```
-
-
-```text title="Expected output"
-The set commands return no output on success. The list output shows the option's
-current and default values; exact fields vary by host and release. See
-https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_system.html
-```
-
----
-
-## Secure Boot
-
-UEFI Secure Boot verifies the bootloader and VIBs are signed by VMware before loading. It prevents unsigned kernel modules from running.
-
-```bash
-# Verify Secure Boot is active
+# Is it on?
 /usr/lib/vmware/secureboot/bin/secureBoot.py -s
-# Expected: Enabled
-
-# Check whether Secure Boot can be enabled on this host (validation script)
+# Could it be switched on?
 /usr/lib/vmware/secureboot/bin/secureBoot.py -c
-```
-
-
-```text title="Expected output"
--s prints the Secure Boot state (for example "Enabled"). -c reports whether Secure Boot
-can be enabled on this host. See Broadcom KB 317698:
-https://knowledge.broadcom.com/external/article/317698
-```
-
-If Secure Boot reports `Disabled`, check the server BIOS/UEFI settings. On an existing host, run the validation script (`secureBoot.py -c`) first, then enable Secure Boot in the server firmware (Broadcom KB 317698: https://knowledge.broadcom.com/external/article/317698).
-
-Secure Boot disallows installation of unsigned VIBs and disallows the `--force` flag that would otherwise bypass the host acceptance level (KB 317698). Check the host acceptance level:
-
-```bash
-esxcli software acceptance get
-# Must return: VMwareCertified or VMwareAccepted (not CommunitySupported)
-```
-
----
-
-## Audit Logging
-
-All ESXi security-relevant events must be forwarded off-host. Logs are stored in ramdisk and are **lost on reboot** without syslog forwarding.
-
-| Log | Path | Security-Relevant Content |
-|---|---|---|
-| auth.log | `/var/log/auth.log` | SSH logins, PAM failures |
-| shell.log | `/var/log/shell.log` | ESXi Shell commands |
-| hostd.log | `/var/log/hostd.log` | API calls, vCenter agent actions |
-| vobd.log | `/var/log/vobd.log` | DCUI logins, hardware events |
-
-### Configure Syslog Forwarding
-
-```bash
-# Configure syslog target
-esxcli system syslog config set --loghost="tcp://syslog.example.local:514"
-
-# Multiple targets
-esxcli system syslog config set \
-  --loghost="tcp://syslog1.example.local:514,udp://syslog2.example.local:514"
-
-# Apply config
-esxcli system syslog reload
-
-# Verify
-esxcli system syslog config get
-```
-
-Configure via Host Profile to apply uniformly across all cluster hosts.
-
----
-
-## Host Profile Enforcement
-
-Host Profiles enforce the security baseline across all cluster hosts. Deviations are reported as non-compliant.
-
-Security settings captured in a Host Profile:
-- SSH and ESXi Shell service state and startup policy
-- Firewall ruleset state and allowed IPs
-- Advanced settings (shell timeout, lockout thresholds, banner text)
-- NTP configuration
-- Syslog target
-- VIB acceptance level
-- Lockdown mode
-
-
-!!! danger "Host profile command removed"
-    The old commands tried to attach one profile to **every host in a cluster**. Parts of the PowerShell were also wrong, so they may have failed or only partly worked. **If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.** Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a **separate** session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. **If someone may have got in without permission, let the security team lead.** The safety steps are general guidance, not a vendor procedure.
-
-**To use a host profile safely:**
-
-1. Check the profile against **one host**. Review every difference with the VMware, network, storage and security teams. Applying a profile can change network and storage settings, and may need maintenance mode.
-2. Save the host's settings and check its backups. Test emergency access, vSAN health and data protection, and make sure there's enough spare capacity.
-3. Plan for maintenance mode, a possible restart and a failed change. Agree when to stop, then get approval.
-4. Follow [Broadcom's host profile steps](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/managing-vsphere-with-powercl/vcenter-server-and-host-management/apply-a-host-profile-to-a-host-on-vsphere.html) for your exact version. The current PowerCLI command is `Invoke-VMHostProfile`. **Don't use `-Confirm:$false`.**
-5. Change one host, then check its access, networks, storage, vSAN and VMs. **Stop if anything is wrong or unclear.** Get separate approval before changing another host.
-
-**A "compliant" result only compares settings. It doesn't prove that the host is healthy or that you can still get in.**
-
-
-Run **Check Compliance** after every approved change. If a host doesn't match, **review each difference before changing it**. Don't choose "Remediate" just because the change window is ending.
-
----
-
-## VIB Acceptance Level Policy
-
-ESXi enforces VIB (driver/plugin) signing requirements through acceptance levels:
-
-| Level | Signing | Production Use |
-|---|---|---|
-| VMwareCertified | VMware tested and certified | Approved |
-| VMwareAccepted | Partner signed; VMware accepted | Approved |
-| PartnerSupported | Vendor signed only | Review case-by-case |
-| CommunitySupported | No signing | Not in production |
-
-Enforce minimum acceptance level:
-
-```bash
-# Check current acceptance level
-esxcli software acceptance get
-
-# Set minimum to VMwareAccepted
-esxcli software acceptance set --level=VMwareAccepted
-
-# List all installed VIBs and their acceptance level
-esxcli software vib list | awk '{print $1, $4}' | sort
-```
-
-Any VIB with `CommunitySupported` acceptance level in production should be removed or replaced with a supported alternative.
-
----
-
-## TPM 2.0 and Attestation
-
-vSphere 7.0+ supports TPM 2.0 host attestation, which verifies the ESXi host's boot measurements have not changed since the last known-good state.
-
-Requirements:
-- Physical TPM 2.0 chip in the server
-- UEFI Secure Boot enabled
-- Nothing more. vSphere Trust Authority, an extra check in versions 7 and 8, was [removed in vCenter 9.0](../../vcenter/security/encryption.md#vsphere-trust-authority-is-gone)
-
-```bash
-# Trusted boot status (TPM, DRTM) from ESXi Shell
+# Is the TPM in use?
 esxcli hardware trustedboot get
-
-# Encryption mode and policy (secure ESXi configuration)
+# Is the host's own configuration protected?
 esxcli system settings encryption get
 ```
 
-Official help: [Broadcom, esxcli hardware](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_hardware.html), [Broadcom, esxcli system](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_system.html).
+1. Run the second command. It must say *Secure boot can be enabled*
+2. **Save the recovery key** of the host: [ESXi — Encryption](encryption.md)
+3. Maintenance mode, then switch Secure Boot on in the server's own setup (UEFI)
+4. Start the host, and run the first command again
 
-View in vCenter: **Host → Configure → System → TPM**
+!!! danger "No more password reset"
+    With Secure Boot and a TPM you can't reset a lost root password. Keep the passwords and recovery keys safe, **outside** this host.
 
-If TPM attestation fails, investigate recent firmware or BIOS changes. A failed attestation indicates the host's boot chain has changed — investigate before trusting the host.
+**Check in vCenter:** data center or cluster → *Monitor → Security → Attestation*. Did it fail? Find out what changed, for example a firmware update, **before** you trust the host again.
+
+Sources: [KB 393506](https://knowledge.broadcom.com/external/article/393506), [KB 369525](https://knowledge.broadcom.com/external/article/369525).
+
+## Logs
+
+Without another server, you can lose the logs when the host breaks, or when an intruder deletes them.
+
+```bash
+# Where do the logs go now? Only reading
+esxcli system syslog config get
+# Send them to another server, with TLS
+esxcli system syslog config set --loghost="ssl://syslog.example.local:6514"
+esxcli system syslog reload
+# Open the firewall for it
+esxcli network firewall ruleset set --ruleset-id syslog --enabled true
+```
+
+- **With TLS,** the host must trust the certificate of the log server. Can your log server do only `tcp://` or `udp://`? Then use port 514
+- **Audit records** are a second, smaller log of security events. They're off at the start: [Audit records](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/managing-esxi-audit-records.html)
+- **Check** that the messages really arrive
+
+## Firewall
+
+```bash
+# Is it on, and what is allowed? Only reading
+esxcli network firewall get
+esxcli network firewall ruleset list
+```
+
+The list has two extra columns since 8.0 U2: what **you** may change, and what the host manages itself. *Owned by system service* is normal, not a fault ([KB 384384](https://knowledge.broadcom.com/external/article/384384)).
+
+**Limit who may connect:** *Host → Configure → System → Firewall → Edit*. Open the service, untick *Allow connections from any IP address*, and enter your networks.
+
+| Rule | Port | Allow |
+|---|---|---|
+| `sshServer` | TCP 22 | admin network |
+| `webAccess` | TCP 80 | admin network |
+| `vSphereClient` | TCP 443, 902 | admin network, **vCenter, backup** and monitoring |
+
+!!! danger "Don't switch off every rule you don't know"
+    An older version of this page said so. But vMotion, iSCSI, Fault Tolerance, replication and vSAN all need their own rules. And without `vpxHeartbeats` (**UDP 902** to vCenter), vCenter shows the host as *Not responding* after 60 seconds ([KB 323612](https://knowledge.broadcom.com/external/article/323612)).
+
+All ports: [Ports](../architecture/ports.md).
+
+## Software Packages
+
+| Level | Signed by | In production |
+|---|---|---|
+| `VMwareCertified` | VMware, fully tested | yes |
+| `VMwareAccepted` | VMware | yes |
+| `PartnerSupported` | the vendor | yes. This is the default |
+| `CommunitySupported` | **nobody** | **no** |
+
+```bash
+# What is allowed, and what is installed? Only reading
+esxcli software acceptance get
+esxcli software vib list
+```
+
+**`PartnerSupported` is fine.** Broadcom recommends it or higher. Many drivers and storage plug-ins use it, so a stricter level can block them.
+
+**Only run installed software:** `VMkernel.Boot.execInstalledOnly` stops programs that weren't installed as a package. Much malware for ESXi is one of those. Needs a restart.
+
+## Sessions and Passwords
+
+*Host → Configure → System → Advanced System Settings*:
+
+| Setting | Recommended |
+|---|---|
+| `UserVars.ESXiShellInteractiveTimeOut` | 900 |
+| `UserVars.ESXiShellTimeOut` | 600 |
+| `Security.AccountLockFailures` | 5 |
+| `Security.AccountUnlockTime` | 900 |
+| `Security.PasswordHistory` | 5 |
+| `Config.Etc.issue` | a warning text from your legal team |
+
+What the first two do: [SSH and the ESXi Shell](access-control.md#ssh-and-the-esxi-shell).
+
+## TLS
+
+Since 8.0 U3 you choose a profile. The change needs maintenance mode and a **restart**, and old tools may no longer connect.
+
+```bash
+# Which profile is in use? Only reading
+esxcli system tls server get
+```
+
+More: [TLS on vCenter and hosts](../../vcenter/security/hardening.md#tls).
+
+## Keep All Hosts the Same
+
+Use **vSphere Configuration Profiles**. Host Profiles still work in version 9, but Broadcom will [remove them](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/host-profiles/what-are-vsphere-host-profiles.html) later.
+
+**Checking** is safe. **Applying** can change network and storage, and may need a restart. So do one host at a time, as on the [vSAN page](../../vsan/security/hardening.md#keep-all-hosts-the-same).
+
+## Verify
+
+- vCenter shows the host as connected, and *Attestation* is fine
+- vMotion, storage, backup and monitoring still work
+- Log messages arrive on the other server
+- You can still sign in, also with the emergency account
 
 ## See also
 
-- [ESXi Access Control](../access-control/)
-- [ESXi — Authentication](../authentication/)
-- [ESXi — Health Checks](../../operations/health-checks/)
+- [ESXi Access Control](access-control.md)
+- [ESXi — Authentication](authentication.md)
+- [ESXi — Encryption](encryption.md)
+- [ESXi — Health Checks](../operations/health-checks.md)
