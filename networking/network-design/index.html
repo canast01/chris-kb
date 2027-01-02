@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Enterprise network design: the hierarchical model, VLANs, routing, redundancy, firewall zones and load balancers.">
+        <meta name="description" content="Plan a data center network in simple steps: two of everything, zones and firewalls, VLANs, jumbo frames, and private lines to AWS and Azure.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Network Design", "url": "https://chrisanastasiadis.com/networking/network-design/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Enterprise network design: the hierarchical model, VLANs, routing, redundancy, firewall zones and load balancers.", "dateModified": "2027-01-02", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Network Design", "url": "https://chrisanastasiadis.com/networking/network-design/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Plan a data center network in simple steps: two of everything, zones and firewalls, VLANs, jumbo frames, and private lines to AWS and Azure.", "dateModified": "2027-01-02", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Network Design - Chris KB" />
-<meta property="og:description" content="Enterprise network design: the hierarchical model, VLANs, routing, redundancy, firewall zones and load balancers." />
+<meta property="og:description" content="Plan a data center network in simple steps: two of everything, zones and firewalls, VLANs, jumbo frames, and private lines to AWS and Azure." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/networking/network-design/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/networking/network-design/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Network Design - Chris KB" />
-<meta property="twitter:description" content="Enterprise network design: the hierarchical model, VLANs, routing, redundancy, firewall zones and load balancers." />
+<meta property="twitter:description" content="Plan a data center network in simple steps: two of everything, zones and firewalls, VLANs, jumbo frames, and private lines to AWS and Azure." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/networking/network-design/index.png" />
 </head>
   
@@ -6725,235 +6725,191 @@
 
 <h1 id="network-design">Network Design<a class="headerlink" href="#network-design" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Enterprise network design: the hierarchical model, VLANs, routing, redundancy, firewall zones and load balancers.</p>
+<p>Plan a network for a data center: two of everything, separate zones, and the right packet size.</p>
+<p><em>Applies to: any vendor. Cloud speeds checked in January 2027</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Enterprise network design establishes the framework for how compute, storage, users, and external services communicate reliably, securely, and at scale. A well-architected network is deterministic in its behavior, resilient to single and double failures, segmented by trust zone, and observable at every layer.</p>
-<p>This guide covers the hierarchical design model, VLAN segmentation strategy, routing architecture, redundancy patterns, firewall zoning, load balancer placement, cloud connectivity, and storage network considerations applicable to VMware-based data centre environments with Cisco switching infrastructure.</p>
-<hr />
-<h2 id="enterprise-network-tier-model">Enterprise Network Tier Model<a class="headerlink" href="#enterprise-network-tier-model" title="Permanent link">&para;</a></h2>
-<p>The three-tier (core / distribution / access) model remains the reference architecture for large data centres. Smaller environments may collapse distribution into the core (two-tier / spine-leaf), but the design principles are identical.</p>
-<p><img alt="Enterprise Network Tier Model diagram: Internet, WAN, Firewall pair, Core: switches A and B, Distribution: switches A and B, Access: switches A and B" src="kroki-generated-88fc0ae0-75c4-3f0c-9f2f-aee2889a7142.svg" /></p>
-<p><strong>Zone definitions:</strong></p>
+<p><img alt="Network Design diagram: Internet, WAN, Two firewalls, Two core or spine switches, Two switches in each rack, Each server: one cable to each" src="kroki-generated-bac35ecd-b42a-3b63-a96c-a06b74be25d0.svg" /></p>
+<h2 id="the-short-version">The Short Version<a class="headerlink" href="#the-short-version" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Two of everything</strong>, and test it: switch one off, and see if all still works</li>
+<li><strong>Zones</strong> with a firewall between them. Start with <em>deny all</em></li>
+<li>Management is never reachable from the internet</li>
+<li>Storage has its own VLANs</li>
+<li>Same packet size (MTU) on the <strong>whole</strong> way</li>
+</ol>
+<h2 id="which-shape">Which Shape?<a class="headerlink" href="#which-shape" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Two layers:</strong> core and access</td>
+<td>small sites</td>
+</tr>
+<tr>
+<td><strong>Three layers:</strong> core, distribution, access</td>
+<td>campus, older data centers</td>
+</tr>
+<tr>
+<td><strong>Spine and leaf:</strong> each rack switch connects to each spine</td>
+<td>new data centers, much traffic between servers</td>
+</tr>
+</tbody>
+</table>
+<p>With spine and leaf, each server is the same distance from every other one. You grow by adding a switch.</p>
+<h2 id="zones">Zones<a class="headerlink" href="#zones" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Zone</th>
-<th>Description</th>
-<th>Default Inbound Policy</th>
+<th>What's in it</th>
+<th>Who may come in</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Untrust (Internet)</td>
-<td>Public internet, untrusted external</td>
-<td>Block all; explicit allow only</td>
+<td>Internet</td>
+<td>everybody else</td>
+<td></td>
 </tr>
 <tr>
 <td>DMZ</td>
-<td>Reverse proxies, public-facing APIs</td>
-<td>Allow from Untrust on published ports only</td>
+<td>websites, reverse proxy</td>
+<td>internet, only the published ports</td>
 </tr>
 <tr>
 <td>Production</td>
-<td>Application and database servers</td>
-<td>Allow from DMZ on specific ports; deny internet direct</td>
+<td>applications, databases</td>
+<td>DMZ and users, only needed ports</td>
 </tr>
 <tr>
 <td>Management</td>
-<td>ESXi management, vCenter, jump hosts</td>
-<td>Allow only from authorised admin subnets / VPN</td>
+<td>vCenter, hosts, switches</td>
+<td>admins, through a VPN or jump server</td>
 </tr>
 <tr>
 <td>Storage</td>
-<td>Storage arrays, NAS heads</td>
-<td>Allow only from Production and Backup; deny all others</td>
+<td>arrays</td>
+<td>only the servers that need them</td>
 </tr>
 <tr>
 <td>Backup</td>
-<td>Backup repositories, media servers</td>
-<td>Allow from Production (agent traffic); deny internet</td>
+<td>backup servers</td>
+<td>nobody, if possible. <strong>They fetch the data themselves</strong></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="load-balancer-placement">Load Balancer Placement<a class="headerlink" href="#load-balancer-placement" title="Permanent link">&para;</a></h2>
-<p><img alt="Load Balancer Placement diagram: Client, Outer load balancer and web firewall (DMZ), App servers, Inner load balancer, Database servers" src="kroki-generated-5c4a44ed-7ad6-38a4-81b8-39c1d7ecf2d5.svg" /></p>
+<p>Protect backup the most. An attacker who has production <strong>must not</strong> reach it.</p>
+<h2 id="vlans">VLANs<a class="headerlink" href="#vlans" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Place external LBs in the DMZ with VIPs on the DMZ subnet; real servers in the production zone</li>
-<li>Place internal LBs within the production zone for service-to-service load distribution</li>
-<li>Use NSX Advanced Load Balancer (Avi) for VMware-native environments — it integrates with vCenter and NSX for automatic pool member discovery</li>
-<li>Enable connection persistence (source IP or cookie-based) for stateful applications</li>
-<li>Configure health monitors that verify application-layer health, not just TCP handshake</li>
+<li>One purpose per VLAN, with an owner and a list of addresses</li>
+<li>Carry only the VLANs that are needed on each trunk</li>
+<li>Don't use VLAN 1 for your data</li>
+<li>iSCSI: two VLANs, one for each path</li>
 </ul>
-<hr />
-<h2 id="cloud-connectivity">Cloud Connectivity<a class="headerlink" href="#cloud-connectivity" title="Permanent link">&para;</a></h2>
-<h3 id="aws-direct-connect">AWS Direct Connect<a class="headerlink" href="#aws-direct-connect" title="Permanent link">&para;</a></h3>
+<h2 id="load-balancers">Load Balancers<a class="headerlink" href="#load-balancers" title="Permanent link">&para;</a></h2>
+<ul>
+<li>For visitors from outside: in the DMZ. For traffic inside: in production</li>
+<li>Always a <strong>pair</strong></li>
+<li>The health check should test the application, not only the port</li>
+<li>If users must stay on one server, use a cookie. Many users can share one address</li>
+</ul>
+<h2 id="jumbo-frames">Jumbo Frames<a class="headerlink" href="#jumbo-frames" title="Permanent link">&para;</a></h2>
+<p>A normal packet carries 1,500 bytes, a jumbo frame about 9,000. That saves work for the CPU. It's <strong>not required</strong> for storage or vMotion. Broadcom leaves the <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-network-design/ip-network-transport-configuration/jumbo-frames.html">choice for vSAN</a> to you, and recommends them for new VCF 9 networks.</p>
+<div class="admonition warning">
+<p class="admonition-title">All or nothing</p>
+<p>One device with a smaller size is enough to cause trouble: small tests work, and <strong>large copies hang</strong>. Set the switches first, and the servers last.</p>
+</div>
 <table>
 <thead>
 <tr>
-<th>Option</th>
-<th>Bandwidth</th>
-<th>Use Case</th>
-<th>Notes</th>
+<th>Traffic</th>
+<th>Size</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Dedicated Connection</td>
-<td>1, 10, 100 Gbps</td>
-<td>Production workloads, large data transfer</td>
-<td>Ordered directly with AWS; months lead time</td>
+<td>Management, normal VMs</td>
+<td>1,500</td>
 </tr>
 <tr>
-<td>Hosted Connection</td>
-<td>50 Mbps – 10 Gbps</td>
-<td>Smaller workloads, quicker provisioning</td>
-<td>Ordered via Direct Connect Partner</td>
+<td>vMotion, vSAN, iSCSI, NFS</td>
+<td>1,500, or 9,000 on the whole way</td>
 </tr>
 <tr>
-<td>Transit Gateway</td>
-<td>Aggregates multiple VPCs</td>
-<td>Hub-and-spoke multi-VPC</td>
-<td>Use with Direct Connect Gateway for multi-region</td>
+<td>NSX between hosts (overlay)</td>
+<td>at least 1,600</td>
+</tr>
+<tr>
+<td>Lines to other sites and the cloud</td>
+<td>ask the provider, and test</td>
 </tr>
 </tbody>
 </table>
-<h3 id="azure-expressroute">Azure ExpressRoute<a class="headerlink" href="#azure-expressroute" title="Permanent link">&para;</a></h3>
+<p>On switches, set the highest value that the vendor offers, often 9,216. Then test from a host. The <code>-d</code> forbids splitting:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>&lt;vmk&gt;<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;other-host&gt;
+</code></pre></div>
+<p>8,972 bytes plus 28 bytes of headers are 9,000. Linux and Windows: <a href="../protocols/iscsi/troubleshooting/#test-jumbo-frames">Test jumbo frames</a>.</p>
+<h2 id="private-lines-to-the-cloud">Private Lines to the Cloud<a class="headerlink" href="#private-lines-to-the-cloud" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>SKU</th>
-<th>Bandwidth</th>
-<th>Peering Options</th>
+<th>Line</th>
+<th>Speed</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Standard</td>
-<td>50 Mbps – 10 Gbps</td>
-<td>Azure public + private peering</td>
+<td>AWS Direct Connect, your own port</td>
+<td>1, 10, 100 or 400 Gbps</td>
 </tr>
 <tr>
-<td>Premium</td>
-<td>50 Mbps – 10 Gbps</td>
-<td>Global reach; all regions via one circuit</td>
+<td>AWS Direct Connect, through a partner</td>
+<td>50 Mbps to 25 Gbps</td>
 </tr>
 <tr>
-<td>ExpressRoute Direct</td>
-<td>10 or 100 Gbps</td>
-<td>Port-level allocation; no partner needed</td>
+<td>Azure ExpressRoute, through a partner</td>
+<td>50 Mbps to 10 Gbps</td>
+</tr>
+<tr>
+<td>Azure ExpressRoute Direct</td>
+<td>10, 100 or 400 Gbps (400 only in some places)</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Routing from on-premises to cloud:</strong>
-- Advertise on-premises prefixes to cloud via BGP over Direct Connect / ExpressRoute
-- Do not advertise a default route from on-premises unless intentionally forcing cloud egress through on-premises (hair-pin routing); this has latency and bandwidth implications
-- Use Route Server (Azure) or Transit Gateway (AWS) to simplify route management when connecting multiple on-premises sites</p>
-<hr />
-<h2 id="mtu-and-jumbo-frame-considerations">MTU and Jumbo Frame Considerations<a class="headerlink" href="#mtu-and-jumbo-frame-considerations" title="Permanent link">&para;</a></h2>
-<p>Jumbo frames (MTU 9000) are mandatory for storage and vMotion networks. Mismatched MTU is a leading cause of intermittent performance degradation and difficult-to-diagnose connectivity issues.</p>
-<table>
-<thead>
-<tr>
-<th>Network</th>
-<th>Recommended MTU</th>
-<th>Justification</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Production VMs</td>
-<td>1500</td>
-<td>Internet compatibility; avoid fragmentation at WAN edge</td>
-</tr>
-<tr>
-<td>vMotion</td>
-<td>9000</td>
-<td>Large memory transfer; reduces CPU overhead and improves throughput</td>
-</tr>
-<tr>
-<td>vSAN / iSCSI</td>
-<td>9000</td>
-<td>Reduces per-I/O overhead; improves storage throughput</td>
-</tr>
-<tr>
-<td>NFS</td>
-<td>9000</td>
-<td>Same as iSCSI; jumbo reduces NFS overhead at high I/O</td>
-</tr>
-<tr>
-<td>FT Logging</td>
-<td>9000</td>
-<td>Continuous memory mirroring; bandwidth-sensitive</td>
-</tr>
-<tr>
-<td>Replication (SRDF, RecoverPoint)</td>
-<td>9000</td>
-<td>Inter-site bulk data transfer</td>
-</tr>
-<tr>
-<td>Management</td>
-<td>1500</td>
-<td>Compatibility; management traffic is low-bandwidth</td>
-</tr>
-</tbody>
-</table>
-<p><strong>MTU validation procedure:</strong>
-1. Enable jumbo frames on all switch interfaces in the storage VLAN (<code>mtu 9216</code> on Nexus NX-OS — note: switch MTU must be set to 9216 to pass 9000-byte frames with headers)
-2. Configure MTU 9000 on all VMkernel ports (vMotion, vSAN, iSCSI) in vCenter
-3. Validate with <code>ping</code> with DF-bit set: <code>vmkping -I vmk2 -d -s 8972 &lt;target_IP&gt;</code> (8972 = 9000 − 28 bytes IP+ICMP header)
-4. A successful ping at 8972 bytes confirms end-to-end 9000 MTU; any failure indicates a switch or NIC misconfiguration</p>
-<hr />
-<h2 id="network-design-validation-checklist">Network Design Validation Checklist<a class="headerlink" href="#network-design-validation-checklist" title="Permanent link">&para;</a></h2>
-<h3 id="physical-layer">Physical Layer<a class="headerlink" href="#physical-layer" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All host NICs dual-homed to independent ToR switches</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> LACP port-channels confirmed active on both host and switch (show port-channel summary)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vPC/MLAG peer-link operational; peer-keepalive reachable</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Uplink capacity verified: ToR-to-distribution and distribution-to-core bandwidth meets calculated demand</li>
+<ul>
+<li><strong>One line isn't enough.</strong> Take two, in two buildings, or a VPN as a second way. Test the switch</li>
+<li>The line is private, but that <strong>doesn't mean encrypted</strong>. Ask for MACsec, or use a VPN on top</li>
+<li><strong>AWS:</strong> partner lines drop what goes over the limit. Jumbo frames are possible</li>
+<li><strong>Azure:</strong> don't plan with jumbo frames on ExpressRoute</li>
+<li>Only announce the networks that the cloud needs. A default route sends <strong>all</strong> its internet traffic through you</li>
+<li><strong>Azure Premium</strong> reaches other parts of the world. <em>Global Reach</em> is something else: it connects your own sites with each other</li>
 </ul>
-<h3 id="vlan-and-trunking">VLAN and Trunking<a class="headerlink" href="#vlan-and-trunking" title="Permanent link">&para;</a></h3>
+<h2 id="before-you-go-live">Before You Go Live<a class="headerlink" href="#before-you-go-live" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All VLANs defined in IPAM with owner and purpose</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> VLAN pruning applied — trunk ports carry only required VLANs</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> VLAN 1 not used for any production traffic</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Private VLANs configured in DMZ to prevent lateral movement</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Switch off each switch, firewall and line, one at a time. All still works</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Each server is connected to two switches</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Nothing is allowed with <em>any to any</em></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> From a normal PC, you <strong>can't</strong> reach the management network</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The packet size test works between all hosts</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Alerts arrive when a line is down or a port has errors</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The drawing and the address list are right, and you can read them <strong>when the network is down</strong></li>
 </ul>
-<h3 id="routing">Routing<a class="headerlink" href="#routing" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> OSPF neighbour relationships verified on all transit links</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> BFD enabled on all OSPF and BGP sessions on production links</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> BGP sessions to WAN/cloud providers established and route counts validated</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Route summarisation applied at OSPF area boundaries</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No default route leaking from WAN into OSPF without explicit policy intent</li>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li>AWS: <a href="https://docs.aws.amazon.com/directconnect/latest/UserGuide/connection_options.html">Direct Connect speeds</a></li>
+<li>Microsoft: <a href="https://learn.microsoft.com/en-us/azure/expressroute/expressroute-erdirect-about">ExpressRoute Direct</a>, <a href="https://learn.microsoft.com/en-us/azure/expressroute/expressroute-faqs">ExpressRoute FAQ</a></li>
 </ul>
-<h3 id="security-firewall">Security / Firewall<a class="headerlink" href="#security-firewall" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Zone model implemented; inter-zone deny-by-default verified</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Firewall rule audit completed; no "any/any" permit rules in production zones</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Management zone accessible only via jump host or VPN</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> VLAN 900 (OOB/BMC) has no routing to production or internet</li>
-</ul>
-<h3 id="storage-network">Storage Network<a class="headerlink" href="#storage-network" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Jumbo frames (MTU 9000) enabled on all storage VLANs end-to-end</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> MTU validated with vmkping DF-bit test from each ESXi host</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Storage VLANs carry no non-storage traffic</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Dedicated uplinks assigned to vSAN / iSCSI VMkernel ports (not shared with VM traffic)</li>
-</ul>
-<h3 id="cloud-connectivity_1">Cloud Connectivity<a class="headerlink" href="#cloud-connectivity_1" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Direct Connect / ExpressRoute circuits active and BGP sessions established</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Advertised prefixes verified — no unintended routes propagated to cloud</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Failover path (internet VPN) tested for continuity if private circuit fails</li>
-</ul>
-<h3 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">&para;</a></h3>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Network diagram current and stored in version control</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> IPAM records complete for all subnets and VLANs</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Change process defined for VLAN additions / firewall rule changes</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Monitoring configured for interface errors, BGP session state, and bandwidth utilisation</li>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../switching-routing/">Switching and Routing</a></li>
+<li><a href="../protocols/iscsi/troubleshooting/">iSCSI troubleshooting</a></li>
+<li><a href="../">Networking</a></li>
 </ul>
 
 
@@ -6977,7 +6933,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 00:12:21 UTC"><span class="timeago" datetime="2027-01-02T00:12:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 00:12:21 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 09:47:26 UTC"><span class="timeago" datetime="2027-01-02T09:47:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 09:47:26 UTC">2027-01-02</span>
   </span>
 
     

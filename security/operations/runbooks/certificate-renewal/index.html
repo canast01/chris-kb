@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to renew a TLS certificate before it expires, with approval, timing and impact.">
+        <meta name="description" content="Renew a TLS certificate without an outage: a checklist from finding every place it is used, to testing it from another computer, and the way back.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificate Renewal Runbook", "url": "https://chrisanastasiadis.com/security/operations/runbooks/certificate-renewal/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to renew a TLS certificate before it expires, with approval, timing and impact.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Certificate Renewal Runbook", "url": "https://chrisanastasiadis.com/security/operations/runbooks/certificate-renewal/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Renew a TLS certificate without an outage: a checklist from finding every place it is used, to testing it from another computer, and the way back.", "dateModified": "2027-01-02", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Certificate Renewal Runbook - Chris KB" />
-<meta property="og:description" content="How to renew a TLS certificate before it expires, with approval, timing and impact." />
+<meta property="og:description" content="Renew a TLS certificate without an outage: a checklist from finding every place it is used, to testing it from another computer, and the way back." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/operations/runbooks/certificate-renewal/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/operations/runbooks/certificate-renewal/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Certificate Renewal Runbook - Chris KB" />
-<meta property="twitter:description" content="How to renew a TLS certificate before it expires, with approval, timing and impact." />
+<meta property="twitter:description" content="Renew a TLS certificate without an outage: a checklist from finding every place it is used, to testing it from another computer, and the way back." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/operations/runbooks/certificate-renewal/index.png" />
 </head>
   
@@ -7138,203 +7138,165 @@
 
 <h1 id="certificate-renewal-runbook">Certificate Renewal Runbook<a class="headerlink" href="#certificate-renewal-runbook" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How to renew a TLS certificate before it expires, with approval, timing and impact.</p>
+<p>Renew a certificate without an outage. A checklist, with links to the exact commands.</p>
+<p><em>Applies to: Any TLS certificate for a server, from your own CA or a public one</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Risk</td>
-<td>Medium</td>
-</tr>
-<tr>
-<td>Approval</td>
-<td>Standard change for planned renewals; emergency change if &lt; 7 days to expiry</td>
-</tr>
-<tr>
-<td>Estimated time</td>
-<td>30–60 minutes</td>
-</tr>
-<tr>
-<td>Impact</td>
-<td>Brief service interruption during hot-swap (seconds); expired cert causes full outage</td>
-</tr>
-</tbody>
-</table>
-<p><img alt="Certificate Renewal Runbook diagram: Write down names and end date, Create new key and request, CA signs it, Install with the full chain" src="kroki-generated-a7f453d3-02e3-3f60-8678-e79d558eedbc.svg" /></p>
+<p><img alt="Certificate Renewal Runbook diagram: 1. Where is it used?, 2. New key and request, 3. Check what the CA sent, 4. Save the old one, then install" src="kroki-generated-4eaa6a2b-9697-36e7-b4c0-c058c971e455.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">Already expired?</p>
+<p>Go to <a href="../../../../networking/protocols/tls/expiration/#it-has-expired-what-now">It has expired. What now?</a> Don't tell people to click the warning away.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Access:</strong> use your own account, with only the access you need</li>
-<li><strong>Timing:</strong> some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes</li>
-<li><strong>Not at the same time:</strong> no upgrade or data move is running on the same systems</li>
-<li><strong>Notes:</strong> save what you see before and after</li>
-</ul>
-<hr />
-<h2 id="renewal-timeline">Renewal Timeline<a class="headerlink" href="#renewal-timeline" title="Permanent link">&para;</a></h2>
-<p><strong>Capture:</strong> CN, SANs, issuing CA, expiry date, key algorithm.</p>
-<h2 id="step-2-generate-private-key-and-csr">Step 2 — Generate Private Key and CSR<a class="headerlink" href="#step-2-generate-private-key-and-csr" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># RSA 2048 (minimum); prefer RSA 4096 or ECDSA P-256 for new certs</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>openssl<span class="w"> </span>req<span class="w"> </span>-new<span class="w"> </span>-newkey<span class="w"> </span>rsa:4096<span class="w"> </span>-nodes<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span>-keyout<span class="w"> </span>&lt;hostname&gt;.key<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span>-out<span class="w"> </span>&lt;hostname&gt;.csr<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span>-subj<span class="w"> </span><span class="s2">"/CN=&lt;hostname&gt;/O=&lt;org&gt;/C=GB"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># With SANs (required for modern browsers)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>openssl<span class="w"> </span>req<span class="w"> </span>-new<span class="w"> </span>-newkey<span class="w"> </span>rsa:4096<span class="w"> </span>-nodes<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span>-keyout<span class="w"> </span>&lt;hostname&gt;.key<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span>-out<span class="w"> </span>&lt;hostname&gt;.csr<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span>-config<span class="w"> </span>&lt;<span class="o">(</span>cat<span class="w"> </span>/etc/ssl/openssl.cnf<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s2">"\n[SAN]\nsubjectAltName=DNS:&lt;hostname&gt;,DNS:&lt;alias&gt;"</span><span class="o">))</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span>-reqexts<span class="w"> </span>SAN
-</code></pre></div>
-<h2 id="step-3-submit-to-ca">Step 3 — Submit to CA<a class="headerlink" href="#step-3-submit-to-ca" title="Permanent link">&para;</a></h2>
-<p><strong>Internal (ADCS):</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Submit CSR via PowerShell</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">certreq</span> <span class="n">-submit</span> <span class="n">-attrib</span> <span class="s2">"CertificateTemplate:&lt;TemplateName&gt;"</span> <span class="p">&lt;</span><span class="n">hostname</span><span class="p">&gt;.</span><span class="n">csr</span> <span class="p">&lt;</span><span class="n">hostname</span><span class="p">&gt;.</span><span class="n">cer</span>
-</code></pre></div></p>
-<p><strong>Venafi:</strong>
-- Upload CSR in Aperture → Request Certificate → Paste CSR</p>
-<p><strong>External / Let's Encrypt (ACME):</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>certbot<span class="w"> </span>certonly<span class="w"> </span>--manual<span class="w"> </span>--preferred-challenges<span class="w"> </span>dns<span class="w"> </span>-d<span class="w"> </span>&lt;hostname&gt;
-</code></pre></div></p>
-<h2 id="step-4-install-certificate">Step 4 — Install Certificate<a class="headerlink" href="#step-4-install-certificate" title="Permanent link">&para;</a></h2>
-<p><strong>Linux (nginx / apache):</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>cp<span class="w"> </span>&lt;hostname&gt;.crt<span class="w"> </span>/etc/ssl/certs/&lt;hostname&gt;.crt
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>cp<span class="w"> </span>&lt;hostname&gt;.key<span class="w"> </span>/etc/ssl/private/&lt;hostname&gt;.key
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>cp<span class="w"> </span>&lt;ca-chain&gt;.pem<span class="w"> </span>/etc/ssl/certs/&lt;ca-chain&gt;.pem
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Test config before reload</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>nginx<span class="w"> </span>-t
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>systemctl<span class="w"> </span>reload<span class="w"> </span>nginx
-</code></pre></div></p>
-<p><strong>VMware vCenter:</strong>
-- vSphere Client → Administration → Certificate Management → Replace Certificate</p>
-<p><strong>NetApp ONTAP:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>security<span class="w"> </span>certificate<span class="w"> </span>install<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-type<span class="w"> </span>server
-</code></pre></div></p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: A certificate of type 'server' already exists on this vserver</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Windows IIS:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">Import-PfxCertificate</span> <span class="n">-FilePath</span> <span class="p">&lt;</span><span class="n">cert</span><span class="p">.</span><span class="n">pfx</span><span class="p">&gt;</span> <span class="n">-CertStoreLocation</span> <span class="n">Cert</span><span class="p">:\</span><span class="n">LocalMachine</span><span class="p">\</span><span class="n">My</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c"># Then bind in IIS Manager → Site → Bindings → Edit → Select new cert</span>
-</code></pre></div></p>
-<h2 id="step-5-post-renewal-validation">Step 5 — Post-Renewal Validation<a class="headerlink" href="#step-5-post-renewal-validation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Confirm new expiry date is live</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;hostname&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;hostname&gt;<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Verify chain is valid</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>openssl<span class="w"> </span>verify<span class="w"> </span>-CAfile<span class="w"> </span>&lt;ca-chain.pem&gt;<span class="w"> </span>&lt;hostname&gt;.crt
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Test from client</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>curl<span class="w"> </span>-sv<span class="w"> </span>https://&lt;hostname&gt;/<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"SSL\|expire\|valid"</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Get the CA certificate that signed the server certificate and pass it with <code>--cacert</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Expected: <code>notAfter</code> should show the new expiry date (typically 1–2 years out).</p>
-<h2 id="rollback">Rollback<a class="headerlink" href="#rollback" title="Permanent link">&para;</a></h2>
-<p>Keep the old certificate and key until the new cert is confirmed working:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Restore old cert if new cert causes issues</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>cp<span class="w"> </span>&lt;hostname&gt;.crt.bak<span class="w"> </span>/etc/ssl/certs/&lt;hostname&gt;.crt
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>cp<span class="w"> </span>&lt;hostname&gt;.key.bak<span class="w"> </span>/etc/ssl/private/&lt;hostname&gt;.key
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>systemctl<span class="w"> </span>reload<span class="w"> </span>nginx
-</code></pre></div>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Issue</th>
-<th>Check</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Certificate chain incomplete</td>
-<td>Intermediate CA missing</td>
-<td>Include full chain in cert file</td>
-</tr>
-<tr>
-<td>CN / SAN mismatch</td>
-<td><code>openssl x509 -noout -text</code></td>
-<td>Reissue with correct SANs</td>
-</tr>
-<tr>
-<td>Private key mismatch</td>
-<td>Compare the public keys: <code>openssl x509 -in &lt;cert&gt; -noout -pubkey</code> and <code>openssl pkey -in &lt;key&gt; -pubout</code>. <strong>Both must work</strong>, and their output must match.</td>
-<td>Find the right key. If it's lost, create a new key and CSR, then get a new certificate</td>
-</tr>
-<tr>
-<td>Service still showing old cert</td>
-<td>Service not reloaded</td>
-<td>Reload / restart service; check if cert path is correct in config</td>
-</tr>
-<tr>
-<td>Browser shows warning after install</td>
-<td>Intermediate CA not installed</td>
-<td>Append CA chain to cert file</td>
-</tr>
-</tbody>
-</table>
-<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Expiry date and service confirmed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> CN and SANs documented</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> New private key and CSR generated</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> CSR submitted to correct CA</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Signed cert and chain downloaded</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Old cert backed up</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> New cert installed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Service reloaded</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> New expiry date confirmed via openssl</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Cert inventory updated (Venafi / spreadsheet)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Ticket closed</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Change is approved. Installing can interrupt the service for a moment</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You know who owns the system, and who can test it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You have a way in <strong>without</strong> this certificate, such as SSH or a console</li>
 </ul>
-<hr />
+<p><strong>When to start:</strong> when a third of its time is left. Public certificates get shorter and shorter:</p>
+<table>
+<thead>
+<tr>
+<th>Made from</th>
+<th>Valid at most</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>now</td>
+<td>200 days</td>
+</tr>
+<tr>
+<td>15 March 2027</td>
+<td>100 days</td>
+</tr>
+<tr>
+<td>15 March 2029</td>
+<td>47 days</td>
+</tr>
+</tbody>
+</table>
+<p>Let's Encrypt: <strong>64 days from 10 February 2027</strong>. So let a program renew them: <a href="../../../../networking/protocols/tls/expiration/#automatic-renewal">Automatic renewal</a>.</p>
+<h2 id="1-where-is-it-used">1. Where Is It Used?<a class="headerlink" href="#1-where-is-it-used" title="Permanent link">&para;</a></h2>
+<p>This is the step that people forget. The same certificate can be on several servers <strong>and</strong> on the load balancer.</p>
+<p>Look at the one in use now, and write down the result:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;server&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;name&gt;<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-dates<span class="w"> </span>-ext<span class="w"> </span>subjectAltName
+</code></pre></div>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every server, load balancer and backup server with this certificate</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>All</strong> names in it. A missing one breaks that address</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Who made it: your own CA or a public one</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Does another system have this certificate saved? It needs the new one <strong>first</strong></li>
+</ul>
+<h2 id="2-new-key-and-request">2. New Key and Request<a class="headerlink" href="#2-new-key-and-request" title="Permanent link">&para;</a></h2>
+<p>Make a <strong>new</strong> key each time. With OpenSSL 1.1.1 or later:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>openssl<span class="w"> </span>req<span class="w"> </span>-new<span class="w"> </span>-newkey<span class="w"> </span>rsa:3072<span class="w"> </span>-nodes<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>-keyout<span class="w"> </span>&lt;name&gt;.key<span class="w"> </span>-out<span class="w"> </span>&lt;name&gt;.csr<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>-subj<span class="w"> </span><span class="s2">"/CN=&lt;name&gt;"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>-addext<span class="w"> </span><span class="s2">"subjectAltName=DNS:&lt;name&gt;,DNS:&lt;second-name&gt;"</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Are all names in it?</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>openssl<span class="w"> </span>req<span class="w"> </span>-in<span class="w"> </span>&lt;name&gt;.csr<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A1<span class="w"> </span><span class="s2">"Subject Alternative"</span>
+</code></pre></div>
+<p><code>umask 077</code> makes sure that only you can read the key. Send the <strong><code>.csr</code></strong> to the CA, and <strong>never the key</strong>.</p>
+<p>Windows, and how to send it to your own CA: <a href="../../../certificates/operations/procedures/#request-a-certificate-on-windows">Request a certificate</a>.</p>
+<h2 id="3-check-what-the-ca-sent">3. Check What the CA Sent<a class="headerlink" href="#3-check-what-the-ca-sent" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>&lt;name&gt;.crt<span class="w"> </span>-noout<span class="w"> </span>-issuer<span class="w"> </span>-dates<span class="w"> </span>-ext<span class="w"> </span>subjectAltName
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Certificate and key belong together if both lines are the same</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>&lt;name&gt;.crt<span class="w"> </span>-noout<span class="w"> </span>-pubkey<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>sha256
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>openssl<span class="w"> </span>pkey<span class="w"> </span>-in<span class="w"> </span>&lt;name&gt;.key<span class="w"> </span>-pubout<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>sha256
+</code></pre></div>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All names are there, and the end date is right</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Both lines are the same</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The CA also sent its <strong>intermediate</strong> certificate</li>
+</ul>
+<h2 id="4-save-the-old-one-then-install">4. Save the Old One, Then Install<a class="headerlink" href="#4-save-the-old-one-then-install" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Example for nginx. First the copy, so that you can go back</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>cp<span class="w"> </span>-p<span class="w"> </span>&lt;cert-file&gt;<span class="w"> </span>&lt;cert-file&gt;.old
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>sudo<span class="w"> </span>cp<span class="w"> </span>-p<span class="w"> </span>&lt;key-file&gt;<span class="w"> </span>&lt;key-file&gt;.old
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nginx, Linux</td>
+<td><a href="../../../certificates/operations/procedures/#install-it-on-a-linux-web-server">Install on Linux</a></td>
+</tr>
+<tr>
+<td>Windows IIS</td>
+<td><a href="../../../certificates/operations/procedures/#install-it-on-iis">Install on IIS</a></td>
+</tr>
+<tr>
+<td>vCenter</td>
+<td><a href="../../../../virtualization/vmware/products/vcenter/security/encryption/#renew-the-machine-ssl-certificate">Machine SSL certificate</a></td>
+</tr>
+<tr>
+<td>NetApp ONTAP</td>
+<td><a href="../../../../storage/products/netapp/ontap/security/encryption/#change-the-web-certificate">Change the web certificate</a></td>
+</tr>
+<tr>
+<td>Domain controller</td>
+<td><a href="../../../../compute/windows-server/active-directory/security/encryption/#ldaps-certificates">LDAPS certificates</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>One server first.</strong> Test it, and then do the others.</p>
+<h2 id="5-test-from-another-computer">5. Test From Another Computer<a class="headerlink" href="#5-test-from-another-computer" title="Permanent link">&para;</a></h2>
+<p><a href="../../../certificates/operations/procedures/#check-the-real-server">Check the real server</a>, for <strong>every</strong> server behind a load balancer. And let somebody use the application.</p>
+<h2 id="way-back">Way Back<a class="headerlink" href="#way-back" title="Permanent link">&para;</a></h2>
+<p>Something is wrong, and the old certificate is still valid?</p>
+<ol>
+<li>Put both <code>.old</code> files back, <strong>certificate and key</strong></li>
+<li>Test the settings: <code>sudo nginx -t</code></li>
+<li>Reload: <code>sudo systemctl reload nginx</code></li>
+</ol>
+<h2 id="often-seen">Often Seen<a class="headerlink" href="#often-seen" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Still the old end date</td>
+<td>not reloaded, or another server answers</td>
+</tr>
+<tr>
+<td>Works in the browser, not in programs</td>
+<td>the intermediate certificate is missing</td>
+</tr>
+<tr>
+<td><em>Key values mismatch</em></td>
+<td>key and certificate don't belong together</td>
+</tr>
+<tr>
+<td>Name doesn't match</td>
+<td>the name isn't in the list of names</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Never switch off the certificate check</strong> to make an error go away.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Every server that uses the certificate shows the <strong>new</strong> one, with the right names and end date</li>
-<li>Clients connect without a warning</li>
-<li>Monitoring knows the new end date</li>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Every place from step 1 shows the <strong>new</strong> end date</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Programs that connect to it work, not only the browser</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Monitoring knows the new date</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> After some days: old key and <code>.old</code> files deleted</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="../../../certificates/operations/procedures/">Certificate procedures</a></li>
+<li><a href="../../../certificates/troubleshooting/">Certificate troubleshooting</a></li>
 <li><a href="../account-unlock/">Account Unlock</a></li>
-<li><a href="../">Chris Kb — Overview</a></li>
 </ul>
 
 
@@ -7358,7 +7320,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 09:47:26 UTC"><span class="timeago" datetime="2027-01-02T09:47:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 09:47:26 UTC">2027-01-02</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Template for a disaster recovery runbook: when to declare a disaster, whom to tell, five phases with owners, checks after recovery, and the way back.">
+        <meta name="description" content="A template for a disaster recovery: who decides, whom to call, five phases with checks, and the way back. Names and times are examples.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Disaster Recovery Runbook", "url": "https://chrisanastasiadis.com/backup/dr-operations/runbooks/dr-runbook/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Template for a disaster recovery runbook: when to declare a disaster, whom to tell, five phases with owners, checks after recovery, and the way back.", "dateModified": "2026-12-22", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Disaster Recovery Runbook", "url": "https://chrisanastasiadis.com/backup/dr-operations/runbooks/dr-runbook/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A template for a disaster recovery: who decides, whom to call, five phases with checks, and the way back. Names and times are examples.", "dateModified": "2027-01-02", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Disaster Recovery Runbook - Chris KB" />
-<meta property="og:description" content="Template for a disaster recovery runbook: when to declare a disaster, whom to tell, five phases with owners, checks after recovery, and the way back." />
+<meta property="og:description" content="A template for a disaster recovery: who decides, whom to call, five phases with checks, and the way back. Names and times are examples." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/runbooks/dr-runbook/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/backup/dr-operations/runbooks/dr-runbook/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Disaster Recovery Runbook - Chris KB" />
-<meta property="twitter:description" content="Template for a disaster recovery runbook: when to declare a disaster, whom to tell, five phases with owners, checks after recovery, and the way back." />
+<meta property="twitter:description" content="A template for a disaster recovery: who decides, whom to call, five phases with checks, and the way back. Names and times are examples." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/backup/dr-operations/runbooks/dr-runbook/index.png" />
 </head>
   
@@ -7669,483 +7669,208 @@
 
 <h1 id="disaster-recovery-runbook">Disaster Recovery Runbook<a class="headerlink" href="#disaster-recovery-runbook" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>A template for running a disaster recovery, from the decision to the way back. Names, times and limits are <strong>examples</strong>. Replace them with your own, and test them.</p>
+<p>A template for a disaster, from the decision to the way back. Put in your own names and times, print it, and <strong>test it</strong>.</p>
+<p><em>Applies to: any company with a second site or backups</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
+<p><img alt="Disaster Recovery Runbook diagram: 0. Decide, and get the team, 1. Is the old site off? Is the copy clean?, 2. Network, sign-in, management, 3. Storage and data" src="kroki-generated-b606bfed-17e3-3c93-9676-5fe366b753e9.svg" /></p>
 <div class="admonition danger">
-<p class="admonition-title">Before any failover or failback, confirm which copy is correct</p>
-<p>Make sure the copy you're leaving is stopped, or fully cut off from users and storage. Losing contact with it <strong>doesn't prove</strong> it's off. For ransomware or corruption, have security check <strong>both</strong> copies before anyone fails over. Read the <a href="../failover/">failover</a> or <a href="../failback/">failback</a> page first. If you aren't sure, stop and get help. This is a general safety rule, not a vendor procedure.</p>
+<p class="admonition-title">Two rules before you switch anything</p>
+<ol>
+<li><strong>The old site must be off or cut off.</strong> Losing contact <strong>doesn't prove</strong> that. If both sites write, you lose data</li>
+<li><strong>Ransomware?</strong> Security checks <strong>both</strong> copies first. Switching can spread the attack. Use the <a href="../../ire/">isolated environment</a></li>
+</ol>
 </div>
-<p><img alt="Disaster Recovery Runbook diagram: Declare the incident and get the team together, Protect the data at both sites" src="kroki-generated-5a7ea999-8c27-389f-b5bc-4a0c400ff6a8.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Use this for the loss of a site or of many systems. For one failed system, use the normal incident process. For ransomware, contain the attack first, then use the <a href="../../ire/">isolated recovery environment</a>. <strong>Failing over can spread it.</strong></p>
-<p>The example times add up to about five hours. If your recovery target is shorter, do steps at the same time or prepare more in advance. Only a <a href="../../recovery-testing/">test</a> shows the real time.</p>
-<hr />
-<h2 id="activation-criteria">Activation Criteria<a class="headerlink" href="#activation-criteria" title="Permanent link">&para;</a></h2>
+<p><strong>When to use this:</strong> a whole site or many systems are gone. One broken server is a normal incident.</p>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
+<p>Fill this in <strong>today</strong>, not in the emergency. Keep a copy on paper, outside the company.</p>
 <table>
 <thead>
 <tr>
-<th>Situation</th>
-<th>Example</th>
+<th>Role</th>
+<th>Name and phone</th>
+<th>Deputy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Leads, and decides</td>
+<td>___</td>
+<td>___</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>___</td>
+<td>___</td>
+</tr>
+<tr>
+<td>Storage and backup</td>
+<td>___</td>
+<td>___</td>
+</tr>
+<tr>
+<td>Servers and VMware</td>
+<td>___</td>
+<td>___</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>___</td>
+<td>___</td>
+</tr>
+<tr>
+<td>Talks to staff and customers</td>
+<td>___</td>
+<td>___</td>
+</tr>
+</tbody>
+</table>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A way to talk <strong>without</strong> your own network, e-mail and sign-in</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Passwords for the emergency, in a real safe</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Support numbers and contract numbers of the vendors</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The order in which systems must start</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> For each system: how long may it be down (RTO), how much data may be lost (RPO)? See <a href="../../dr-design/">DR Design</a></li>
+</ul>
+<h2 id="0-decide">0. Decide<a class="headerlink" href="#0-decide" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What happened</th>
 <th>Who decides</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Site lost</strong></td>
-<td>Fire, flood, long power failure, storage that can't be repaired</td>
-<td>Head of IT or deputy</td>
+<td>Site is gone: fire, water, long power failure</td>
+<td>head of IT, or the deputy</td>
 </tr>
 <tr>
-<td><strong>Site cut off</strong></td>
-<td>Network outage with no end in sight</td>
-<td>Head of infrastructure</td>
+<td>Site is cut off, with no end in sight</td>
+<td>head of IT, or the deputy</td>
 </tr>
 <tr>
-<td><strong>One service lost</strong></td>
-<td>An application can't be repaired in place</td>
-<td>Service owner with the infrastructure lead</td>
+<td>One service can't be repaired</td>
+<td>its owner, with IT</td>
 </tr>
 <tr>
-<td><strong>Cyberattack</strong></td>
-<td>Ransomware or an active intruder</td>
-<td>Security lead and head of IT <strong>together</strong></td>
+<td>Attack</td>
+<td>security <strong>and</strong> head of IT, together</td>
 </tr>
 </tbody>
 </table>
-<p>Use the recovery targets that were agreed for each service, not one target for everything. See <a href="../../dr-design/">DR Design</a>.</p>
-<blockquote>
-<p>Before declaring a DR event, confirm: (1) the fault is not resolvable within normal incident process, (2) the DR site / backup infrastructure is healthy, and (3) relevant stakeholders have been engaged.</p>
-</blockquote>
-<hr />
-<h2 id="communication-tree">Communication Tree<a class="headerlink" href="#communication-tree" title="Permanent link">&para;</a></h2>
-<p>Every role needs a deputy. Keep the list, and a way to talk that <strong>doesn't depend on your own network, mail or sign-in</strong>. During a cyberattack, assume that the attacker reads your mail and chat.</p>
+<ol>
+<li>Write down the time and the decision</li>
+<li>Call the team. One person leads, one writes everything down</li>
+<li>Tell management and the owners of the applications</li>
+<li>Say when the next news comes, for example every 30 minutes. Keep to it, <strong>also without news</strong></li>
+</ol>
+<h2 id="1-is-it-safe">1. Is It Safe?<a class="headerlink" href="#1-is-it-safe" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Old site is off, or fully cut off from users <strong>and</strong> storage. Who checked it, and how?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The copy at the second site is clean</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> How old is the copy? This data will be lost. <strong>The owner knows and agrees</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Write access is only on one side</li>
+</ul>
+<p><strong>Not sure? Stop</strong>, and call the vendor.</p>
+<h2 id="2-network-sign-in-management">2. Network, Sign-In, Management<a class="headerlink" href="#2-network-sign-in-management" title="Permanent link">&para;</a></h2>
+<p>In this order. Nothing else works without it:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Network and firewall rules at the second site</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Time, DNS, and a domain controller</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> vCenter, and NSX if you use it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The backup and recovery programs</li>
+</ul>
+<h2 id="3-storage-and-data">3. Storage and Data<a class="headerlink" href="#3-storage-and-data" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Two people compare the plan with the real names and numbers</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Do the vendor's steps: <a href="../failover/">Failover</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The hosts see all disks. ESXi sees a datastore as a <em>copy</em>? <strong>Don't force it</strong>, while the original could come back</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Restore from backup what isn't replicated</li>
+</ul>
+<h2 id="4-servers-and-applications">4. Servers and Applications<a class="headerlink" href="#4-servers-and-applications" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Start in the order of your list: <strong>databases, then the programs in the middle, then the websites</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The owners test, not only IT</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Only then: send users and customers there, with DNS or the load balancer</li>
+</ul>
+<h2 id="does-it-really-work">Does It Really Work?<a class="headerlink" href="#does-it-really-work" title="Permanent link">&para;</a></h2>
+<p>Write down who checked it, and when.</p>
 <table>
 <thead>
 <tr>
-<th>Phase</th>
-<th>Who to Notify</th>
-<th>Method</th>
-<th>Owner</th>
+<th>What</th>
+<th>How</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Declaration</strong></td>
-<td>CTO, CISO, VP Infrastructure</td>
-<td>Phone call</td>
-<td>Incident Commander</td>
+<td>Sign-in</td>
+<td><code>nltest /dsgetdc:&lt;domain&gt; /force</code> shows a server at the second site</td>
 </tr>
 <tr>
-<td><strong>Declaration</strong></td>
-<td>Platform Engineering team</td>
-<td>Incident call and agreed chat channel</td>
-<td>Infrastructure Director</td>
+<td>DNS</td>
+<td><code>nslookup &lt;name&gt; &lt;dns-server&gt;</code> gives the new address</td>
 </tr>
 <tr>
-<td><strong>Declaration</strong></td>
-<td>Application owners</td>
-<td>Email + phone</td>
-<td>Incident Commander</td>
+<td>vCenter</td>
+<td>you can sign in, and all hosts are connected</td>
 </tr>
 <tr>
-<td><strong>Execution start</strong></td>
-<td>All staff</td>
-<td>Prepared message, by a channel that still works</td>
-<td>Communications lead</td>
+<td>Storage</td>
+<td>every disk has all its paths</td>
 </tr>
 <tr>
-<td><strong>Execution start</strong></td>
-<td>Key customers / SLA holders</td>
-<td>Account Manager outreach</td>
-<td>Customer Success lead</td>
+<td>Database</td>
+<td>the <strong>newest entry</strong> has the time that you expect</td>
 </tr>
 <tr>
-<td><strong>Progress (every 30 min)</strong></td>
-<td>Stakeholder group</td>
-<td>Incident bridge status update</td>
-<td>Incident Commander</td>
+<td>Application</td>
+<td>the owner does a real task</td>
 </tr>
 <tr>
-<td><strong>Recovery complete</strong></td>
-<td>All notified parties</td>
-<td>Written update via email</td>
-<td>Incident Commander</td>
+<td>From outside</td>
+<td>try it with a phone, without the company Wi-Fi</td>
 </tr>
 <tr>
-<td><strong>Post-DR review</strong></td>
-<td>Platform Engineering + Management</td>
-<td>Scheduled meeting (48 hrs post-recovery)</td>
-<td>Infrastructure Director</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="phased-recovery-procedure">Phased Recovery Procedure<a class="headerlink" href="#phased-recovery-procedure" title="Permanent link">&para;</a></h2>
-<h3 id="phase-0-declare-and-mobilise-t0-to-t30-min">Phase 0 — Declare and Mobilise (T+0 to T+30 min)<a class="headerlink" href="#phase-0-declare-and-mobilise-t0-to-t30-min" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Action</th>
-<th>Owner</th>
-<th>Est. Time</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0.1</td>
-<td>Confirm activation criteria met; declare DR event formally</td>
-<td>Incident Commander</td>
-<td>5 min</td>
-</tr>
-<tr>
-<td>0.2</td>
-<td>Open the incident call and the agreed chat channel</td>
-<td>Incident Commander</td>
-<td>5 min</td>
-</tr>
-<tr>
-<td>0.3</td>
-<td>Notify communication tree (Declaration phase — see above)</td>
-<td>Incident Commander</td>
-<td>10 min</td>
-</tr>
-<tr>
-<td>0.4</td>
-<td>Confirm DR site / recovery infrastructure is available and healthy</td>
-<td>Lead Platform Engineer</td>
-<td>10 min</td>
-</tr>
-<tr>
-<td>0.5</td>
-<td>Assign roles: Network lead, Storage lead, Compute lead, App lead</td>
-<td>Infrastructure Director</td>
-<td>5 min</td>
-</tr>
-</tbody>
-</table>
-<h3 id="phase-1-network-and-management-plane-t30-to-t90-min">Phase 1 — Network and Management Plane (T+30 to T+90 min)<a class="headerlink" href="#phase-1-network-and-management-plane-t30-to-t90-min" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Action</th>
-<th>Owner</th>
-<th>Est. Time</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1.1</td>
-<td>Confirm DR site network segments are active; verify firewall rules</td>
-<td>Network lead</td>
-<td>15 min</td>
-</tr>
-<tr>
-<td>1.2</td>
-<td>Validate DNS resolution at DR site (internal + external)</td>
-<td>Network lead</td>
-<td>10 min</td>
-</tr>
-<tr>
-<td>1.3</td>
-<td>Power on / verify management infrastructure: vCenter and NSX Manager</td>
-<td>Compute lead</td>
-<td>20 min</td>
-</tr>
-<tr>
-<td>1.4</td>
-<td>Confirm backup/DR management plane reachable (SRM, Veeam, NetBackup)</td>
-<td>Storage lead</td>
-<td>15 min</td>
-</tr>
-</tbody>
-</table>
-<h3 id="phase-2-storage-and-data-recovery-t90-to-t180-min">Phase 2 — Storage and Data Recovery (T+90 to T+180 min)<a class="headerlink" href="#phase-2-storage-and-data-recovery-t90-to-t180-min" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Action</th>
-<th>Owner</th>
-<th>Est. Time</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>2.1</td>
-<td>Confirm that the primary site is <strong>stopped or fully cut off</strong>, and the DR copy is <strong>clean and approved</strong>. Record what data will be lost. <strong>If you aren't sure, stop</strong></td>
-<td>Storage lead + Incident Commander</td>
-<td>Until confirmed</td>
-</tr>
-<tr>
-<td>2.2</td>
-<td>After step 2.1 is approved, have two people check the exact plan. Then follow the vendor's steps</td>
-<td>Storage lead</td>
-<td>Varies</td>
-</tr>
-<tr>
-<td>2.3</td>
-<td>Verify datastore mounts at DR site; if ESXi sees a volume as a copy, follow the vendor's steps. <strong>Don't force-mount it</strong> while the original could still be reachable</td>
-<td>Storage lead</td>
-<td>15 min</td>
-</tr>
-<tr>
-<td>2.4</td>
-<td>Run Veeam / NetBackup restore for any systems not covered by replication</td>
-<td>Storage lead</td>
-<td>Variable</td>
-</tr>
-</tbody>
-</table>
-<h3 id="phase-3-compute-and-application-recovery-t180-to-t300-min">Phase 3 — Compute and Application Recovery (T+180 to T+300 min)<a class="headerlink" href="#phase-3-compute-and-application-recovery-t180-to-t300-min" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Action</th>
-<th>Owner</th>
-<th>Est. Time</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>3.1</td>
-<td>Power on VMs in dependency order: domain controllers and DNS → databases → middleware → applications</td>
-<td>Compute lead</td>
-<td>30 min</td>
-</tr>
-<tr>
-<td>3.2</td>
-<td>Confirm AD replication and DNS are functioning at DR site</td>
-<td>Network lead</td>
-<td>15 min</td>
-</tr>
-<tr>
-<td>3.3</td>
-<td>Application owners validate each application tier (see Validation Checklist)</td>
-<td>App leads</td>
-<td>60 min</td>
-</tr>
-<tr>
-<td>3.4</td>
-<td>Redirect external traffic (DNS failover, load balancer cutover)</td>
-<td>Network lead</td>
-<td>15 min</td>
-</tr>
-<tr>
-<td>3.5</td>
-<td>Confirm monitoring agents reporting to DR-site monitoring stack</td>
-<td>Platform Eng</td>
-<td>15 min</td>
-</tr>
-</tbody>
-</table>
-<h3 id="phase-4-stabilise-and-operate-from-dr-t300-min-onward">Phase 4 — Stabilise and Operate from DR (T+300 min onward)<a class="headerlink" href="#phase-4-stabilise-and-operate-from-dr-t300-min-onward" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Action</th>
-<th>Owner</th>
-<th>Est. Time</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>4.1</td>
-<td>Brief all application teams: DR site is now production</td>
-<td>Incident Commander</td>
-<td>30 min</td>
-</tr>
-<tr>
-<td>4.2</td>
-<td>Confirm backup jobs are running against DR-site workloads</td>
-<td>Storage lead</td>
-<td>15 min</td>
-</tr>
-<tr>
-<td>4.3</td>
-<td>Check that the old site is still stopped or cut off. <strong>Don't change or reverse replication</strong> without approval and the vendor's steps</td>
-<td>Storage lead</td>
-<td>Varies</td>
-</tr>
-<tr>
-<td>4.4</td>
-<td>Begin 30-minute status update cadence until primary site recovery is scoped</td>
-<td>Incident Commander</td>
-<td>Ongoing</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="validation-checklist">Validation Checklist<a class="headerlink" href="#validation-checklist" title="Permanent link">&para;</a></h2>
-<p>Run all checks after Phase 3 is complete. Record pass/fail and the name of the engineer who validated each item.</p>
-<table>
-<thead>
-<tr>
-<th>System / Service</th>
-<th>Validation Command / Test</th>
-<th>Pass Criteria</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Active Directory</td>
-<td><code>nltest /dsgetdc:&lt;domain&gt; /force</code> on a domain member</td>
-<td>Returns a DC at the DR site; no LDAP errors</td>
-</tr>
-<tr>
-<td>DNS resolution</td>
-<td><code>nslookup &lt;internal-fqdn&gt; &lt;dr-dc-ip&gt;</code></td>
-<td>Returns the address at the DR site</td>
-</tr>
-<tr>
-<td>vCenter availability</td>
-<td>Browse <code>https://&lt;dr-vcenter&gt;/ui</code></td>
-<td>Login succeeds; all hosts visible and green</td>
-</tr>
-<tr>
-<td>NSX Manager</td>
-<td>Browse <code>https://&lt;dr-nsx-manager&gt;</code></td>
-<td>All transport nodes connected</td>
-</tr>
-<tr>
-<td>Storage paths</td>
-<td><code>esxcli storage nmp device list</code> on DR ESXi host</td>
-<td>All expected LUNs present with Active (I/O) paths</td>
-</tr>
-<tr>
-<td>Veeam VBR</td>
-<td>VBR console → Home → Jobs</td>
-<td>No jobs in error; proxy/repo infrastructure green</td>
-</tr>
-<tr>
-<td>NetBackup</td>
-<td><code>bpps -a</code> on the primary server</td>
-<td>All core daemons running: such as bprd and bpdbm</td>
-</tr>
-<tr>
-<td>Primary application</td>
-<td>HTTP GET <code>https://&lt;app-url&gt;/health</code></td>
-<td>HTTP 200; response body confirms healthy</td>
-</tr>
-<tr>
-<td>Database tier</td>
-<td>Application-specific query or <code>SELECT 1</code> via DBA</td>
-<td>Returns a result, and the newest record has the expected time</td>
-</tr>
-<tr>
-<td>External DNS</td>
-<td><code>dig @8.8.8.8 &lt;public-fqdn&gt;</code></td>
-<td>Resolves to DR-site public IP</td>
-</tr>
-<tr>
-<td>TLS certificates</td>
-<td><code>openssl s_client -connect &lt;app-fqdn&gt;:443 -servername &lt;app-fqdn&gt; &lt;/dev/null</code></td>
-<td><code>Verify return code: 0 (ok)</code></td>
+<td>Backup</td>
+<td><strong>one new backup has finished</strong></td>
 </tr>
 <tr>
 <td>Monitoring</td>
-<td>Grafana / monitoring UI</td>
-<td>DR-site dashboards active; alert routing confirmed</td>
-</tr>
-<tr>
-<td>Backup jobs</td>
-<td>Veeam / NetBackup job history</td>
-<td>At least one successful backup since cutover</td>
+<td>a test alarm arrives</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="return-to-normal-checklist-failback">Return-to-Normal Checklist (Failback)<a class="headerlink" href="#return-to-normal-checklist-failback" title="Permanent link">&para;</a></h2>
-<p>Only begin failback after the primary site is confirmed healthy and capacity has been validated.</p>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Action</th>
-<th>Owner</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>F.1</td>
-<td>Confirm primary site infrastructure is fully restored and tested</td>
-<td>Infrastructure Director</td>
-<td>Do not failback to an untested site</td>
-</tr>
-<tr>
-<td>F.2</td>
-<td>Work out which copy is correct, protect both, and get approval <strong>before</strong> reversing replication</td>
-<td>Storage lead + data owner</td>
-<td>Reversing replication can overwrite data at the primary site</td>
-</tr>
-<tr>
-<td>F.3</td>
-<td>Let replication catch up and check it for errors</td>
-<td>Storage lead</td>
-<td>A short lag <strong>doesn't prove</strong> that the latest changes were copied</td>
-</tr>
-<tr>
-<td>F.4</td>
-<td>Schedule failback window; notify all application owners and stakeholders</td>
-<td>Incident Commander</td>
-<td>Treat as a planned maintenance event</td>
-</tr>
-<tr>
-<td>F.5</td>
-<td>Stop <strong>all</strong> access to DR and keep it stopped. Follow the vendor's failback steps in order</td>
-<td>Storage lead</td>
-<td>Check that the final copy <strong>succeeded</strong> before switching. If not, stop</td>
-</tr>
-<tr>
-<td>F.6</td>
-<td>Validate all services at primary site using the Validation Checklist above</td>
-<td>App leads</td>
-<td>Run full checklist — do not assume success</td>
-</tr>
-<tr>
-<td>F.7</td>
-<td>Redirect traffic back to primary site (DNS, load balancers)</td>
-<td>Network lead</td>
-<td>Verify external resolution before closing the event</td>
-</tr>
-<tr>
-<td>F.8</td>
-<td>Re-enable standard backup schedules targeting primary site storage</td>
-<td>Storage lead</td>
-<td>Confirm first backup job completes successfully</td>
-</tr>
-<tr>
-<td>F.9</td>
-<td>Restore monitoring to primary-site configuration; decommission DR-site monitoring overrides</td>
-<td>Platform Eng</td>
-<td>Verify alerting is routing correctly</td>
-</tr>
-<tr>
-<td>F.10</td>
-<td>Hold post-DR review meeting within 48 hours</td>
-<td>Infrastructure Director</td>
-<td>Document timeline, gaps, action items — update this runbook</td>
-</tr>
-</tbody>
-</table>
-<h3 id="post-dr-review-agenda">Post-DR Review Agenda<a class="headerlink" href="#post-dr-review-agenda" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Timeline reconstruction: when was the incident detected, declared, and resolved?</li>
-<li>RPO and RTO actuals vs targets — did we meet them?</li>
-<li>What went well and what failed?</li>
-<li>Action items with owners and due dates</li>
-<li>Runbook updates required based on lessons learned</li>
+<h2 id="5-work-from-there">5. Work From There<a class="headerlink" href="#5-work-from-there" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Backups and monitoring run at the second site</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The old site is still off. <strong>If power comes back, its servers must not start alone</strong></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Nobody turns replication around without approval</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> People get rest. Plan shifts for more than one day</li>
 </ul>
-<blockquote>
-<p>Update this runbook after every DR event and every annual DR test. Version-control all changes via git.</p>
-</blockquote>
+<h2 id="the-way-back">The Way Back<a class="headerlink" href="#the-way-back" title="Permanent link">&para;</a></h2>
+<p>This is a <strong>planned</strong> change, days or weeks later. No hurry.</p>
+<ol>
+<li>The old site is repaired <strong>and tested</strong></li>
+<li>Decide which copy is the right one. Protect both. <strong>Turning replication around overwrites the old site</strong></li>
+<li>Let it copy, until both are the same</li>
+<li>Tell everybody the time</li>
+<li><strong>Stop all work</strong> at the second site. Wait until the last copy has succeeded</li>
+<li>Do the vendor's steps: <a href="../failback/">Failback</a></li>
+<li>Do all the checks above again</li>
+<li>Backups and monitoring back to normal</li>
+</ol>
+<h2 id="afterwards">Afterwards<a class="headerlink" href="#afterwards" title="Permanent link">&para;</a></h2>
+<p>Meet within a few days:</p>
+<ul>
+<li>How long did it take, and how much data was lost? Was that as planned?</li>
+<li>What was missing in this runbook? <strong>Change it now</strong></li>
+<li>Who does what until when?</li>
+</ul>
+<p>And test it once a year: <a href="../../recovery-testing/">Recovery Testing</a>. Only a test shows the real time.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../">DR Runbooks</a></li>
 <li><a href="../failover/">Failover</a></li>
 <li><a href="../failback/">Failback</a></li>
 <li><a href="../../dr-design/">DR Design</a></li>
@@ -8173,7 +7898,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 15:38:46 UTC"><span class="timeago" datetime="2026-12-22T15:38:46+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 15:38:46 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 09:47:26 UTC"><span class="timeago" datetime="2027-01-02T09:47:26+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 09:47:26 UTC">2027-01-02</span>
   </span>
 
     
