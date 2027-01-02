@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="MySQL diagnostic commands: read the error log, inspect active sessions with SHOW FULL PROCESSLIST, find lock contention with innodb_lock_waits.">
+        <meta name="description" content="MySQL or MariaDB is slow, stuck or down? Read the error log, find who blocks whom, check the disk, the slow queries and the replicas.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Diagnostics", "url": "https://chrisanastasiadis.com/compute/linux/mysql/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL diagnostic commands: read the error log, inspect active sessions with SHOW FULL PROCESSLIST, find lock contention with innodb_lock_waits.", "dateModified": "2027-01-01", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MySQL / MariaDB — Diagnostics", "url": "https://chrisanastasiadis.com/compute/linux/mysql/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "MySQL or MariaDB is slow, stuck or down? Read the error log, find who blocks whom, check the disk, the slow queries and the replicas.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="MySQL / MariaDB — Diagnostics - Chris KB" />
-<meta property="og:description" content="MySQL diagnostic commands: read the error log, inspect active sessions with SHOW FULL PROCESSLIST, find lock contention with innodb_lock_waits." />
+<meta property="og:description" content="MySQL or MariaDB is slow, stuck or down? Read the error log, find who blocks whom, check the disk, the slow queries and the replicas." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/troubleshooting/diagnostics.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/mysql/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="MySQL / MariaDB — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="MySQL diagnostic commands: read the error log, inspect active sessions with SHOW FULL PROCESSLIST, find lock contention with innodb_lock_waits." />
+<meta property="twitter:description" content="MySQL or MariaDB is slow, stuck or down? Read the error log, find who blocks whom, check the disk, the slow queries and the replicas." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/mysql/troubleshooting/diagnostics.png" />
 </head>
   
@@ -2857,10 +2857,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-1-check-the-error-log-and-service-status" class="md-nav__link">
+  <a href="#1-error-log" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 1 — Check the error log and service status
+        1. Error Log
       
     </span>
   </a>
@@ -2868,10 +2868,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-2-check-active-connections-and-long-running-queries" class="md-nav__link">
+  <a href="#2-who-blocks-whom" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 2 — Check active connections and long-running queries
+        2. Who Blocks Whom?
       
     </span>
   </a>
@@ -2879,10 +2879,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-3-find-and-resolve-lock-contention" class="md-nav__link">
+  <a href="#3-space" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 3 — Find and resolve lock contention
+        3. Space
       
     </span>
   </a>
@@ -2890,10 +2890,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-4-check-innodb-engine-status" class="md-nav__link">
+  <a href="#4-slow-queries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 4 — Check InnoDB engine status
+        4. Slow Queries
       
     </span>
   </a>
@@ -2901,54 +2901,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-5-enable-and-analyse-the-slow-query-log" class="md-nav__link">
+  <a href="#5-replicas" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 5 — Enable and analyse the slow query log
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-6-check-replication-status" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 6 — Check replication status
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#step-7-collect-diagnostic-snapshot-for-escalation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Step 7 — Collect diagnostic snapshot for escalation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#log-locations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Log locations
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        See also
+        5. Replicas
       
     </span>
   </a>
@@ -2960,6 +2916,17 @@
     <span class="md-ellipsis">
       
         Verify resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -8157,236 +8124,129 @@
 
 <h1 id="mysql-mariadb-diagnostics">MySQL / MariaDB — Diagnostics<a class="headerlink" href="#mysql-mariadb-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>MySQL diagnostic commands: read the error log, inspect active sessions with SHOW FULL PROCESSLIST, find lock contention with innodb_lock_waits, analyse InnoDB status for deadlocks and buffer pool health, identify slow queries with pt-query-digest, and check replication status.</p>
-<p><em>Applies to: MySQL 8.x and MariaDB 10.x on RHEL / Ubuntu LTS</em></p>
+<p>MySQL is slow, stuck or down? Five checks, in this order.</p>
+<p><em>Applies to: MySQL 8.x and MariaDB 10.x and later</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
+<p><img alt="MySQL / MariaDB — Diagnostics diagram: 1. Error log, 2. Who blocks whom?, 3. Space: disk and log, 4. Slow queries, 5. The copies (replicas)" src="kroki-generated-c40fd8fd-d86c-3f0e-bd22-df0d618e4ff3.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> root or a MySQL account with <code>PROCESS</code>, <code>SUPER</code>, and <code>REPLICATION CLIENT</code> privileges; OS sudo for log access</li>
-<li><strong>Gather first:</strong> the exact error message (from client or MySQL error log), the database name, the table or query involved, and whether the issue started suddenly or has been gradual</li>
-<li><strong>Scope:</strong> confirm whether the issue affects one query, one table, one database, the whole server, or only the replica</li>
-<li><strong>Do not run KILL arbitrarily:</strong> identify the blocking session before killing anything — the blocked session may be a long-running legitimate transaction</li>
+<li><strong>Access:</strong> an account with <code>PROCESS</code> and <code>REPLICATION CLIENT</code>. To end sessions of others: <code>CONNECTION_ADMIN</code></li>
+<li><strong>Write down:</strong> the exact error, the time, the database, and who is affected</li>
+<li><strong>Ask:</strong> what was changed just before? A new version, a job, a backup?</li>
+<li><strong>Safe steps:</strong> everything only reads, unless it says something else</li>
 </ul>
-<hr />
-<h2 id="step-1-check-the-error-log-and-service-status">Step 1 — Check the error log and service status<a class="headerlink" href="#step-1-check-the-error-log-and-service-status" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Check if MySQL is running</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>mysqld<span class="w">   </span><span class="c1"># RHEL</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>systemctl<span class="w"> </span>status<span class="w"> </span>mysql<span class="w">    </span><span class="c1"># Ubuntu</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Error log location (RHEL)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/mysqld.log
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Error log location (Ubuntu)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/mysql/error.log
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># systemd journal (works on both)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>mysqld<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-100
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Watch error log in real time</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-f<span class="w"> </span>/var/log/mysqld.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s1">'error\|warning\|crash\|abort'</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Common error patterns:</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1">#   [ERROR] InnoDB: Detected table corruption — check disk health</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1">#   [ERROR] Table './db/table' is marked as crashed — run REPAIR TABLE</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1">#   Can't create a new thread — OS thread limit or ulimit issue</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1">#   Access denied for user — credential or privilege problem</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1">#   [ERROR] Disk is full — clear binary logs or add disk</span>
+<div class="admonition danger">
+<p class="admonition-title">Before you end a session</p>
+<p>Its work that isn't finished yet is <strong>undone</strong>. After a long change, that can take as long as the change itself, and everyone goes on waiting. Ask the owner of the application first. <strong>Never restart the server to make it faster:</strong> it undoes the same work before it opens again.</p>
+</div>
+<h2 id="1-error-log">1. Error Log<a class="headerlink" href="#1-error-log" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># The name of the service: mysqld (Red Hat), mysql (Ubuntu) or mariadb</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>systemctl<span class="w"> </span>status<span class="w"> </span>mysqld
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>mysqld<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/mysqld.log<span class="w">          </span><span class="c1"># Red Hat</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>sudo<span class="w"> </span>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/mysql/error.log<span class="w">     </span><span class="c1"># Ubuntu</span>
 </code></pre></div>
-<hr />
-<h2 id="step-2-check-active-connections-and-long-running-queries">Step 2 — Check active connections and long-running queries<a class="headerlink" href="#step-2-check-active-connections-and-long-running-queries" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">-- All active queries with full text</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">SHOW</span><span class="w"> </span><span class="k">FULL</span><span class="w"> </span><span class="n">PROCESSLIST</span><span class="p">;</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1">-- Columns: Id, User, Host, db, Command, Time, State, Info (full query)</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1">-- Look for: State = "Waiting for lock", "Sending data" for a long time</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1">-- Time column = seconds the query has been running</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1">-- Long-running transactions (&gt; 60 seconds)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">trx_id</span><span class="p">,</span><span class="w"> </span><span class="n">trx_started</span><span class="p">,</span><span class="w"> </span><span class="n">trx_state</span><span class="p">,</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">       </span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">trx_started</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">duration_sec</span><span class="p">,</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">       </span><span class="n">trx_mysql_thread_id</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">thread_id</span><span class="p">,</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">       </span><span class="k">left</span><span class="p">(</span><span class="n">trx_query</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">query</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">innodb_trx</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="k">WHERE</span><span class="w"> </span><span class="p">(</span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">trx_started</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">60</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">duration_sec</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c1">-- "idle in transaction" for &gt; 60 sec = common lock holder; consider killing</span>
+<p><strong>It says that data is damaged?</strong> Stop here. Copy the data folder before anyone repairs something, and call your database team.</p>
+<h2 id="2-who-blocks-whom">2. Who Blocks Whom?<a class="headerlink" href="#2-who-blocks-whom" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">-- MySQL</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">wait_age_secs</span><span class="p">,</span><span class="w"> </span><span class="n">locked_table_name</span><span class="p">,</span><span class="w"> </span><span class="n">waiting_pid</span><span class="p">,</span><span class="w"> </span><span class="n">waiting_query</span><span class="p">,</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">       </span><span class="n">blocking_pid</span><span class="p">,</span><span class="w"> </span><span class="n">blocking_query</span><span class="p">,</span><span class="w"> </span><span class="n">blocking_trx_age</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">innodb_lock_waits</span><span class="err">\</span><span class="k">G</span>
 </code></pre></div>
-<hr />
-<h2 id="step-3-find-and-resolve-lock-contention">Step 3 — Find and resolve lock contention<a class="headerlink" href="#step-3-find-and-resolve-lock-contention" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">-- Who is blocking whom (MySQL 8.0+)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">trx_id</span><span class="w">                   </span><span class="k">AS</span><span class="w"> </span><span class="n">waiting_trx</span><span class="p">,</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">       </span><span class="n">r</span><span class="p">.</span><span class="n">trx_mysql_thread_id</span><span class="w">      </span><span class="k">AS</span><span class="w"> </span><span class="n">waiting_thread</span><span class="p">,</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">       </span><span class="n">r</span><span class="p">.</span><span class="n">trx_query</span><span class="w">                </span><span class="k">AS</span><span class="w"> </span><span class="n">waiting_query</span><span class="p">,</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">       </span><span class="n">b</span><span class="p">.</span><span class="n">trx_id</span><span class="w">                   </span><span class="k">AS</span><span class="w"> </span><span class="n">blocking_trx</span><span class="p">,</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">       </span><span class="n">b</span><span class="p">.</span><span class="n">trx_mysql_thread_id</span><span class="w">      </span><span class="k">AS</span><span class="w"> </span><span class="n">blocking_thread</span><span class="p">,</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">       </span><span class="n">b</span><span class="p">.</span><span class="n">trx_query</span><span class="w">                </span><span class="k">AS</span><span class="w"> </span><span class="n">blocking_query</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">FROM</span><span class="w"> </span><span class="n">performance_schema</span><span class="p">.</span><span class="n">data_lock_waits</span><span class="w"> </span><span class="n">w</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">innodb_trx</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">trx_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">blocking_engine_transaction_id</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">innodb_trx</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">trx_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">requesting_engine_transaction_id</span><span class="p">;</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1">-- For MySQL 5.7 / MariaDB (older information_schema tables)</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">trx_id</span><span class="w"> </span><span class="n">waiting_trx</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">trx_id</span><span class="w"> </span><span class="n">blocking_trx</span><span class="p">,</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">       </span><span class="n">r</span><span class="p">.</span><span class="n">trx_mysql_thread_id</span><span class="w"> </span><span class="n">waiting_thread</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">trx_mysql_thread_id</span><span class="w"> </span><span class="n">blocking_thread</span><span class="p">,</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">       </span><span class="k">left</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">trx_query</span><span class="p">,</span><span class="w"> </span><span class="mi">80</span><span class="p">)</span><span class="w"> </span><span class="n">waiting_query</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">innodb_lock_waits</span><span class="w"> </span><span class="n">w</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">innodb_trx</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">trx_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">blocking_trx_id</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">innodb_trx</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">trx_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">requesting_trx_id</span><span class="p">;</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="c1">-- Cancel the blocking query (graceful — waits for a safe point)</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="n">KILL</span><span class="w"> </span><span class="n">QUERY</span><span class="w"> </span><span class="o">&lt;</span><span class="n">blocking_thread_id</span><span class="o">&gt;</span><span class="p">;</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="c1">-- Kill the blocking connection entirely (disconnects the client)</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="n">KILL</span><span class="w"> </span><span class="o">&lt;</span><span class="n">blocking_thread_id</span><span class="o">&gt;</span><span class="p">;</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="c1">-- Only use KILL CONNECTION if KILL QUERY does not release the lock within 30 seconds</span>
+<p><code>blocking_query</code> is <code>NULL</code>? Then the blocker is <strong>asleep</strong>, with work that was never finished. That's very common.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">-- Who is it? And which work has been open longest?</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">trx_mysql_thread_id</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">pid</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="k">user</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="k">host</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">command</span><span class="p">,</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">       </span><span class="n">TIMESTAMPDIFF</span><span class="p">(</span><span class="k">SECOND</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">trx_started</span><span class="p">,</span><span class="w"> </span><span class="n">NOW</span><span class="p">())</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">open_sec</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">trx_rows_modified</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">innodb_trx</span><span class="w"> </span><span class="n">t</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">processlist</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">trx_mysql_thread_id</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">open_sec</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
 </code></pre></div>
-<hr />
-<h2 id="step-4-check-innodb-engine-status">Step 4 — Check InnoDB engine status<a class="headerlink" href="#step-4-check-innodb-engine-status" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">-- Full InnoDB diagnostic dump</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">ENGINE</span><span class="w"> </span><span class="n">INNODB</span><span class="w"> </span><span class="n">STATUS</span><span class="err">\</span><span class="k">G</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1">-- Key sections to read:</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1">--   LATEST DETECTED DEADLOCK: shows the queries and locks involved in the last deadlock</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1">--   TRANSACTIONS: lists all active transactions and their lock state</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1">--   BUFFER POOL AND MEMORY: shows buffer pool hit rate</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1">-- Buffer pool hit rate (should be &gt; 99% in steady state)</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">STATUS</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'Innodb_buffer_pool_read%'</span><span class="p">;</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1">-- hit_rate % = (1 - Innodb_buffer_pool_reads / Innodb_buffer_pool_read_requests) * 100</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1">-- &lt; 99% = too much disk I/O; consider increasing innodb_buffer_pool_size</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1">-- Check current buffer pool size</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">VARIABLES</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'innodb_buffer_pool_size'</span><span class="p">;</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="c1">-- On a server only for the database: up to 80% of the memory. Less if it swaps</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="c1">-- Check for pending I/O operations</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">ENGINE</span><span class="w"> </span><span class="n">INNODB</span><span class="w"> </span><span class="n">STATUS</span><span class="err">\</span><span class="k">G</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="c1">-- Look for: "Pending normal aio reads" &gt; 0 = disk I/O bottleneck</span>
+<ul>
+<li><strong>Waiting for table metadata lock:</strong> someone wants to change a table, while an old session still uses it. Look at <code>sys.schema_table_lock_waits</code></li>
+<li><strong>Changes something:</strong> <code>KILL &lt;pid&gt;</code> ends the session and frees the locks</li>
+<li><code>KILL QUERY &lt;pid&gt;</code> only stops the query. <strong>The locks stay.</strong> The old page had this wrong</li>
+</ul>
+<details class="info">
+<summary>MariaDB: the same question</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">trx_mysql_thread_id</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">waiting_pid</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">trx_mysql_thread_id</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">blocking_pid</span><span class="p">,</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">       </span><span class="k">LEFT</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">trx_query</span><span class="p">,</span><span class="w"> </span><span class="mi">80</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">waiting_query</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">innodb_lock_waits</span><span class="w"> </span><span class="n">w</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">innodb_trx</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">trx_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">blocking_trx_id</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">innodb_trx</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">trx_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">requesting_trx_id</span><span class="p">;</span>
 </code></pre></div>
-<hr />
-<h2 id="step-5-enable-and-analyse-the-slow-query-log">Step 5 — Enable and analyse the slow query log<a class="headerlink" href="#step-5-enable-and-analyse-the-slow-query-log" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">-- Enable slow query log temporarily (no restart required)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">slow_query_log</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">ON</span><span class="p">;</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">long_query_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">       </span><span class="c1">-- log queries &gt; 1 second</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">log_queries_not_using_indexes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">ON</span><span class="p">;</span><span class="w">  </span><span class="c1">-- also log full scans</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1">-- Check current slow query log path</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">VARIABLES</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'slow_query_log_file'</span><span class="p">;</span>
+</details>
+<h2 id="3-space">3. Space<a class="headerlink" href="#3-space" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>df<span class="w"> </span>-h<span class="w"> </span>/var/lib/mysql
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>df<span class="w"> </span>-i<span class="w"> </span>/var/lib/mysql
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Analyse slow query log with Percona pt-query-digest</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># Install: yum install percona-toolkit (RHEL) or apt install percona-toolkit (Ubuntu)</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>pt-query-digest<span class="w"> </span>/var/log/mysql/slow.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-200
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Output: top queries ranked by total execution time</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Look for: highest "total" and "mean" execution times; "Rows examine" &gt;&gt; "Rows sent"</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># EXPLAIN a specific slow query</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"EXPLAIN SELECT * FROM db.table WHERE col = 'value'\G"</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Look for:</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1">#   type = ALL → full table scan (needs an index)</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="c1">#   type = index → full index scan (may still be slow on large tables)</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1">#   rows = high number → optimizer is scanning many rows</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1">#   Extra = Using filesort → sort is happening in memory/disk (costly)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1">-- Often the reason: old binary logs</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">SHOW</span><span class="w"> </span><span class="nb">BINARY</span><span class="w"> </span><span class="n">LOGS</span><span class="p">;</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">VARIABLES</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'binlog_expire_logs_seconds'</span><span class="p">;</span>
 </code></pre></div>
-<hr />
-<h2 id="step-6-check-replication-status">Step 6 — Check replication status<a class="headerlink" href="#step-6-check-replication-status" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1">-- Show replica status (MySQL 8.0+ uses REPLICA; 5.7 and MariaDB use SLAVE)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">REPLICA</span><span class="w"> </span><span class="n">STATUS</span><span class="err">\</span><span class="k">G</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1">-- Key fields:</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1">--   Replica_IO_Running:    Yes = IO thread connected to primary and reading binlog</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1">--   Replica_SQL_Running:   Yes = SQL thread applying events from relay log</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1">--   Seconds_Behind_Source: lag in seconds (0 = in sync; NULL = IO thread not running)</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1">--   Last_IO_Error:         why the IO thread stopped (e.g., can't connect to primary)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1">--   Last_SQL_Error:        why the SQL thread stopped (e.g., duplicate key, row not found)</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1">--   Relay_Log_File, Relay_Log_Pos: current relay log position being applied</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1">-- If SQL thread stopped with a specific error and you need to skip one event (use rarely)</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">SQL_REPLICA_SKIP_COUNTER</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="k">START</span><span class="w"> </span><span class="n">REPLICA</span><span class="w"> </span><span class="n">SQL_THREAD</span><span class="p">;</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="c1">-- Only skip if the event is genuinely safe to skip (e.g., non-critical duplicate insert)</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="c1">-- Check binary log status on the primary</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="k">SHOW</span><span class="w"> </span><span class="nb">BINARY</span><span class="w"> </span><span class="n">LOG</span><span class="w"> </span><span class="n">STATUS</span><span class="err">\</span><span class="k">G</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="c1">-- Shows: current binlog file and position; share this with replica for position verification</span>
+<div class="admonition danger">
+<p class="admonition-title">Never delete these files with rm</p>
+<p>Not the binary logs, and not <code>ib_logfile</code> or <code>#innodb_redo</code> either. For binary logs there is <code>PURGE BINARY LOGS</code>, and only after <strong>all replicas and the backup</strong> have read them.</p>
+</div>
+<h2 id="4-slow-queries">4. Slow Queries<a class="headerlink" href="#4-slow-queries" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1">-- MySQL: the ones that take the most time. Needs no switching on</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">LEFT</span><span class="p">(</span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="n">exec_count</span><span class="p">,</span><span class="w"> </span><span class="n">total_latency</span><span class="p">,</span><span class="w"> </span><span class="n">avg_latency</span><span class="p">,</span><span class="w"> </span><span class="n">rows_examined_avg</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">statement_analysis</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1">-- How will it run? This only plans it</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">EXPLAIN</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="p">...;</span>
 </code></pre></div>
-<hr />
-<h2 id="step-7-collect-diagnostic-snapshot-for-escalation">Step 7 — Collect diagnostic snapshot for escalation<a class="headerlink" href="#step-7-collect-diagnostic-snapshot-for-escalation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Save the results in a new private file. Errors and prompts stay on the screen, so</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># check them. The file can contain query text and data, so review it before sharing.</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="nv">out</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/mysql-diag.XXXXXX"</span><span class="k">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== MySQL version ==="</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT VERSION();"</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Active processes ==="</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">  </span>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW FULL PROCESSLIST;"</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Long-running transactions ==="</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">  </span>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT trx_id, trx_state, now()-trx_started AS dur_sec, trx_query FROM information_schema.innodb_trx ORDER BY dur_sec DESC;"</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== InnoDB status ==="</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">  </span>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW ENGINE INNODB STATUS\G"</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Replication status ==="</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="w">  </span>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW REPLICA STATUS\G"</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="w">    </span>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW SLAVE STATUS\G"</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Binary log list ==="</span>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="w">  </span>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW BINARY LOGS;"</span>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Disk usage ==="</span>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="w">  </span>df<span class="w"> </span>-h<span class="w"> </span>/var/lib/mysql
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"=== Error log (last 100 lines) ==="</span>
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="w">  </span>sudo<span class="w"> </span>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/mysqld.log<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="w">    </span>sudo<span class="w"> </span>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/mysql/error.log
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="o">}</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$out</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Results: </span><span class="nv">$out</span><span class="s2"> (check the screen for errors)"</span>
+<ul>
+<li><strong><code>type: ALL</code></strong> on a large table: an index is missing</li>
+<li><strong>Changes something:</strong> the slow query log. <code>SET GLOBAL slow_query_log = ON;</code> and <code>SET GLOBAL long_query_time = 1;</code>. Switch it off afterwards, because it fills the disk</li>
+<li><code>EXPLAIN ANALYZE</code> <strong>really runs</strong> the query</li>
+</ul>
+<h2 id="5-replicas">5. Replicas<a class="headerlink" href="#5-replicas" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1">-- On the replica. Older versions and MariaDB: SHOW SLAVE STATUS</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">SHOW</span><span class="w"> </span><span class="n">REPLICA</span><span class="w"> </span><span class="n">STATUS</span><span class="err">\</span><span class="k">G</span>
 </code></pre></div>
-<hr />
-<h2 id="log-locations">Log locations<a class="headerlink" href="#log-locations" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Source</th>
-<th>Path / Command</th>
-<th>What to look for</th>
+<th>Field</th>
+<th>Good</th>
+<th>Otherwise</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Error log (RHEL)</td>
-<td><code>/var/log/mysqld.log</code></td>
-<td>Service errors, crash, InnoDB issues</td>
+<td><code>Replica_IO_Running</code></td>
+<td>Yes</td>
+<td>it can't reach the source. See <code>Last_IO_Error</code></td>
 </tr>
 <tr>
-<td>Error log (Ubuntu)</td>
-<td><code>/var/log/mysql/error.log</code></td>
-<td>Same</td>
+<td><code>Replica_SQL_Running</code></td>
+<td>Yes</td>
+<td>a change doesn't fit. See <code>Last_SQL_Error</code></td>
 </tr>
 <tr>
-<td>Slow query log</td>
-<td>Configured path (<code>SHOW VARIABLES LIKE 'slow_query_log_file'</code>)</td>
-<td>Queries exceeding long_query_time</td>
-</tr>
-<tr>
-<td>Binary logs</td>
-<td><code>/var/lib/mysql/mysql-bin.*</code></td>
-<td>Replication position, DML history</td>
-</tr>
-<tr>
-<td>systemd journal</td>
-<td><code>journalctl -u mysqld --since "1h ago"</code></td>
-<td>Service start/stop, OOM events</td>
+<td><code>Seconds_Behind_Source</code></td>
+<td>small</td>
+<td><code>NULL</code> means that it stands still</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<div class="admonition danger">
+<p class="admonition-title">Don't skip errors</p>
+<p>The old page showed <code>SQL_REPLICA_SKIP_COUNTER</code>. After that, <strong>the two servers are no longer the same</strong>, and nobody notices. With GTID it doesn't work at all. Find out why the data differ. If in doubt, build the replica again from a backup.</p>
+</div>
+<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Nobody waits for a lock any more</li>
+<li>There's enough free space, and the reason for the growth is known</li>
+<li>The replica catches up</li>
+<li>The user confirms it</li>
+</ul>
+<p>Sources: <a href="https://dev.mysql.com/doc/refman/8.4/en/sys-innodb-lock-waits.html">Lock waits</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/replication-administration-skip.html">Skipping transactions</a>.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../common-issues/">MySQL — Common Issues</a></li>
-<li><a href="../escalation/">MySQL — Escalation</a></li>
+<li><a href="../escalation/">MySQL — Escalation</a>: what to collect</li>
 <li><a href="../../operations/health-checks/">MySQL — Health Checks</a></li>
-</ul>
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>SHOW FULL PROCESSLIST</code> shows no sessions with State = "Waiting for lock" for more than a few seconds</li>
-<li><code>SHOW ENGINE INNODB STATUS\G</code> buffer pool hit rate &gt; 99%</li>
-<li><code>SHOW REPLICA STATUS\G</code> shows <code>Replica_IO_Running: Yes</code>, <code>Replica_SQL_Running: Yes</code>, <code>Seconds_Behind_Source: 0</code></li>
-<li>The original slow query now returns within expected time; <code>EXPLAIN</code> shows Index Scan, not ALL</li>
-<li>No new ERROR or PANIC entries in the error log in the last 15 minutes</li>
 </ul>
 
 
@@ -8410,7 +8270,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 21:22:18 UTC"><span class="timeago" datetime="2027-01-01T21:22:18+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 21:22:18 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 06:40:04 UTC"><span class="timeago" datetime="2027-01-02T06:40:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 06:40:04 UTC">2027-01-02</span>
   </span>
 
     
