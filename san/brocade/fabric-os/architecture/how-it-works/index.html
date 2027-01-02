@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How a Brocade fabric works: sign-in of devices, the name server, zoning, trunks between switches, virtual fabrics, MAPS and FCIP.">
+        <meta name="description" content="How a Brocade fabric works, in simple words: how a server signs in and finds its storage, zones, trunks between switches, virtual fabrics, MAPS and long distance.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade Fabric OS — How It Works", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How a Brocade fabric works: sign-in of devices, the name server, zoning, trunks between switches, virtual fabrics, MAPS and FCIP.", "dateModified": "2027-01-01", "datePublished": "2026-05-15"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Brocade Fabric OS — How It Works", "url": "https://chrisanastasiadis.com/san/brocade/fabric-os/architecture/how-it-works/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How a Brocade fabric works, in simple words: how a server signs in and finds its storage, zones, trunks between switches, virtual fabrics, MAPS and long distance.", "dateModified": "2027-01-02", "datePublished": "2026-05-15"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Brocade Fabric OS — How It Works - Chris KB" />
-<meta property="og:description" content="How a Brocade fabric works: sign-in of devices, the name server, zoning, trunks between switches, virtual fabrics, MAPS and FCIP." />
+<meta property="og:description" content="How a Brocade fabric works, in simple words: how a server signs in and finds its storage, zones, trunks between switches, virtual fabrics, MAPS and long distance." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/fabric-os/architecture/how-it-works.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/san/brocade/fabric-os/architecture/how-it-works/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Brocade Fabric OS — How It Works - Chris KB" />
-<meta property="twitter:description" content="How a Brocade fabric works: sign-in of devices, the name server, zoning, trunks between switches, virtual fabrics, MAPS and FCIP." />
+<meta property="twitter:description" content="How a Brocade fabric works, in simple words: how a server signs in and finds its storage, zones, trunks between switches, virtual fabrics, MAPS and long distance." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/san/brocade/fabric-os/architecture/how-it-works.png" />
 </head>
   
@@ -2008,10 +2008,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#the-main-idea" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        The Main Idea
       
     </span>
   </a>
@@ -2019,10 +2019,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#san-fabric-topology" class="md-nav__link">
+  <a href="#from-the-cable-to-the-disk" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SAN Fabric Topology
+        From the Cable to the Disk
       
     </span>
   </a>
@@ -2030,10 +2030,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#fc-fabric-login-sequence" class="md-nav__link">
+  <a href="#zones" class="md-nav__link">
     <span class="md-ellipsis">
       
-        FC Fabric Login Sequence
+        Zones
       
     </span>
   </a>
@@ -2041,32 +2041,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#name-server-and-fabric-services" class="md-nav__link">
+  <a href="#trunks-between-switches" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Name Server and Fabric Services
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#zoning" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Zoning
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#isl-trunking" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ISL Trunking
+        Trunks Between Switches
       
     </span>
   </a>
@@ -2085,10 +2063,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#maps-monitoring-and-alerting-policy-suite" class="md-nav__link">
+  <a href="#maps-the-switch-watches-itself" class="md-nav__link">
     <span class="md-ellipsis">
       
-        MAPS — Monitoring and Alerting Policy Suite
+        MAPS: The Switch Watches Itself
       
     </span>
   </a>
@@ -2096,10 +2074,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#fcip-fibre-channel-over-ip" class="md-nav__link">
+  <a href="#long-distance-over-ip" class="md-nav__link">
     <span class="md-ellipsis">
       
-        FCIP — Fibre Channel over IP
+        Long Distance over IP
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
       
     </span>
   </a>
@@ -7656,158 +7645,102 @@
 
 <h1 id="brocade-fabric-os-how-it-works">Brocade Fabric OS — How It Works<a class="headerlink" href="#brocade-fabric-os-how-it-works" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How a Brocade fabric works: sign-in of devices, the name server, zoning, trunks between switches, virtual fabrics, MAPS and FCIP.</p>
+<p>What happens between plugging in a cable and seeing a disk, and the parts that make up a fabric.</p>
 <p><em>Applies to: Brocade FOS 9.x</em></p>
-<p><em>Last checked: 28 December 2026</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<p><img alt="Brocade Fabric OS — How It Works diagram" src="kroki-generated-8c8ffa01-aa69-3b7f-9ddf-8a574b3fd8ea.svg" /></p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Fabric OS (FOS) runs on Brocade/Broadcom SAN switches. Fabrics are deployed in a core-edge topology with ISLs (trunked) connecting edge switches to core directors. One switch per fabric is elected as the <strong>principal switch</strong>, which owns the fabric name server and manages domain ID assignments.</p>
-<h2 id="san-fabric-topology">SAN Fabric Topology<a class="headerlink" href="#san-fabric-topology" title="Permanent link">&para;</a></h2>
-<h2 id="fc-fabric-login-sequence">FC Fabric Login Sequence<a class="headerlink" href="#fc-fabric-login-sequence" title="Permanent link">&para;</a></h2>
-<p>The sequence below shows the complete login flow from a cold HBA to active SCSI I/O. WWN assignment happens at FLOGI; the fabric controller (principal switch) records the mapping in the distributed Name Server before the initiator can discover or contact any target.</p>
-<p><img alt="FC Fabric Login Sequence diagram" src="kroki-generated-ac87a3e5-3a98-37ef-bc42-b2b87b90e483.svg" /></p>
-<table>
-<thead>
-<tr>
-<th>Login Phase</th>
-<th>Frame Type</th>
-<th>Key Data Exchanged</th>
-<th>Result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>FLOGI</td>
-<td>ELS (Extended Link Service)</td>
-<td>WWPN, WWNN, BB_Credit request</td>
-<td>FCID assigned by fabric</td>
-</tr>
-<tr>
-<td>PLOGI to NS</td>
-<td>ELS</td>
-<td>Port login to 0xFFFFFC</td>
-<td>Name Server session open</td>
-</tr>
-<tr>
-<td>RFT_ID / RPN_ID</td>
-<td>FC-GS (Generic Services)</td>
-<td>FC-4 type + WWPN binding</td>
-<td>WWN registered in Name Server</td>
-</tr>
-<tr>
-<td>GID_FT</td>
-<td>FC-GS query</td>
-<td>Request target FCIDs</td>
-<td>Initiator learns reachable targets</td>
-</tr>
-<tr>
-<td>PLOGI to target</td>
-<td>ELS</td>
-<td>Buffer credits, data field size</td>
-<td>Per-port session established</td>
-</tr>
-<tr>
-<td>PRLI</td>
-<td>ELS</td>
-<td>FCP service parameters, task retry</td>
-<td>Target ready for SCSI commands</td>
-</tr>
-<tr>
-<td>FCP_CMND / FCP_RSP</td>
-<td>FCP (FC-4 layer)</td>
-<td>SCSI CDB, data, status</td>
-<td>I/O completed</td>
-</tr>
-</tbody>
-</table>
-<h2 id="name-server-and-fabric-services">Name Server and Fabric Services<a class="headerlink" href="#name-server-and-fabric-services" title="Permanent link">&para;</a></h2>
-<p>When a device logs into the fabric, it registers its WWPN, WWNN, and FC4 type with the name server. Other devices query the name server to discover targets.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nsshow<span class="w">        </span><span class="c1"># devices registered in local name server</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nsallshow<span class="w">     </span><span class="c1"># name server across entire fabric (all domains)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nodefind<span class="w"> </span>&lt;wwpn&gt;
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>portloginshow<span class="w"> </span><span class="c1"># FLOGI database — all logged-in devices</span>
+<p><img alt="Brocade Fabric OS — How It Works diagram: Server with two ports, Fabric A, Fabric B, Storage with ports in both" src="kroki-generated-fc325449-854a-30fb-8609-bec49b179dba.svg" /></p>
+<h2 id="the-main-idea">The Main Idea<a class="headerlink" href="#the-main-idea" title="Permanent link">&para;</a></h2>
+<p>You build <strong>two separate fabrics</strong>, A and B. They are never connected to each other. If one fails, or somebody makes a mistake in it, the other still works.</p>
+<p>A <strong>fabric</strong> is one or more switches that work as one. One of them, the <strong>principal switch</strong>, gives each switch its number (the <em>domain ID</em>). Each number may exist only once.</p>
+<h2 id="from-the-cable-to-the-disk">From the Cable to the Disk<a class="headerlink" href="#from-the-cable-to-the-disk" title="Permanent link">&para;</a></h2>
+<p><img alt="From the Cable to the Disk diagram: 1. Server signs in and gets an address, 2. Server registers with the name server, 3. Server asks: which storage is there?" src="kroki-generated-a56a90a5-d95d-3670-a2fe-c267332429e4.svg" />
+| Step | Name | What can go wrong |
+|---|---|---|
+| 1 | FLOGI | cable, SFP, speed, port switched off |
+| 2, 3, 4 | name server | <strong>zone</strong> is missing or not active |
+| 5 | PLOGI, PRLI | zone, or the storage port |
+| 6 | SCSI or NVMe | the storage doesn't know this server (LUN masking) |</p>
+<p>So a server that is signed in but sees no disk: look at the zone first, and then at the storage.</p>
+<p>Each port has a fixed name (<strong>WWPN</strong>), and gets an address when it signs in. If something changes, the switch tells the others in the same zone. That message is called <em>RSCN</em>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>switchshow                  ports, and who is connected
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>portloginshow &lt;port&gt;        who signed in on this port
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nsshow                      devices on this switch
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>nsallshow                   addresses in the whole fabric
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>nodefind &lt;wwpn&gt;             where is this device?
 </code></pre></div>
-<h2 id="zoning">Zoning<a class="headerlink" href="#zoning" title="Permanent link">&para;</a></h2>
+<h2 id="zones">Zones<a class="headerlink" href="#zones" title="Permanent link">&para;</a></h2>
+<p>A zone says who may talk to whom. Without a common zone, two devices <strong>don't see</strong> each other.</p>
 <table>
 <thead>
 <tr>
-<th>Zone Type</th>
-<th>Definition</th>
-<th>Use Case</th>
+<th>Kind</th>
+<th>Members</th>
+<th>Use it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Soft zoning (WWN)</td>
-<td>Zone membership by WWPN</td>
-<td>Preferred for production — portable across port moves</td>
+<td>By name</td>
+<td>WWPN</td>
+<td><strong>Normal.</strong> The cable can move to another port</td>
 </tr>
 <tr>
-<td>Hard zoning (port-based)</td>
-<td>Zone membership by domain ID + port</td>
-<td>Use only when WWN flexibility not required</td>
+<td>By port</td>
+<td>switch number, port number</td>
+<td>special cases</td>
 </tr>
 <tr>
 <td>Peer zone</td>
-<td>Multiple initiators share targets without seeing each other</td>
-<td>Multi-host shared-target environments</td>
+<td>one side sees all, the others don't see each other</td>
+<td>many servers with one array</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Single-initiator zone model (required):</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">Zone</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">esxi01_hba0__pure_ct0_p0</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">Member</span><span class="nt">: esxi01_hba0   (WWPN</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10:00:00:00:c9:12:34:56)   ← one initiator only</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">Member</span><span class="nt">: pure_ct0_p0   (WWPN</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">52:4a:93:7c:00:00:00:01)   ← one or more targets</span>
-</code></pre></div></p>
-<p>Never place two initiator WWPNs in the same zone. This creates a blast radius risk.</p>
-<h2 id="isl-trunking">ISL Trunking<a class="headerlink" href="#isl-trunking" title="Permanent link">&para;</a></h2>
-<p>Multiple physical ISL ports between the same pair of switches are grouped into a trunk (single logical high-bandwidth link). All links in a trunk must be same speed and between the same switch pair.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>islshow<span class="w">                    </span><span class="c1"># show ISL status</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>trunkshow<span class="w">                  </span><span class="c1"># show trunk group membership and master port</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>portperfshow<span class="w">               </span><span class="c1"># show ISL throughput</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>porttrunkarea<span class="w"> </span>--enable<span class="w"> </span>&lt;slot/port&gt;
+<ul>
+<li><strong>One server port per zone</strong>, with the storage ports that it needs. Or use a peer zone</li>
+<li>Don't mix names and ports. On Gen 6 switches, the hardware then only checks the sign-in, and no longer each frame (<a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-2-x/Administering-Advanced-Zoning-AG/v26773425.html">Broadcom</a>)</li>
+<li>"By name" is <strong>not</strong> less safe. The hardware checks both kinds</li>
+</ul>
+<p>A change only counts when it's <strong>active</strong> (<code>cfgenable</code>). That replaces the active rules in the whole fabric. So look at the difference first: <a href="../../operations/procedures/">Procedures</a>.</p>
+<h2 id="trunks-between-switches">Trunks Between Switches<a class="headerlink" href="#trunks-between-switches" title="Permanent link">&para;</a></h2>
+<p>Several cables between two switches can work as <strong>one</strong> thick line. The traffic spreads over all of them, and if one cable fails, the rest go on.</p>
+<p>Needed: a license on many models, the same speed, and ports of the same port group. Trunking is switched on for each port with <code>portcfgtrunkport</code>. When you change it, the port can go down for a moment.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>islshow          lines between switches
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>trunkshow        which cables form a trunk
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>portperfshow     traffic on each port
 </code></pre></div>
+<p><code>porttrunkarea</code> is something else: it's for trunks to a device, such as an Access Gateway, and not between normal switches.</p>
 <h2 id="virtual-fabrics">Virtual Fabrics<a class="headerlink" href="#virtual-fabrics" title="Permanent link">&para;</a></h2>
-<p>Virtual Fabrics (VF) partition a single physical chassis into multiple independent logical switches, each with its own Fabric ID (FID). Ports are assigned to exactly one logical switch at a time.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>lscfg<span class="w"> </span>--show<span class="w">               </span><span class="c1"># list logical switches and their FIDs</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>setContext<span class="w"> </span>&lt;fid&gt;<span class="w">           </span><span class="c1"># switch CLI context to a specific FID</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>lscfg<span class="w"> </span>--config<span class="w"> </span>&lt;fid&gt;<span class="w"> </span>-port<span class="w"> </span>&lt;slot/port&gt;<span class="w">   </span><span class="c1"># assign port to logical switch</span>
+<p>One big switch can be split into several logical ones. Each has its own number (<strong>FID</strong>), its own zones and its own ports. A port belongs to only one of them.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>lscfg --show          logical switches and their ports
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>setcontext &lt;fid&gt;      work in another one
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error: port &lt;slot/port&gt; already assigned to FID &lt;fid&gt;</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h2 id="maps-monitoring-and-alerting-policy-suite">MAPS — Monitoring and Alerting Policy Suite<a class="headerlink" href="#maps-monitoring-and-alerting-policy-suite" title="Permanent link">&para;</a></h2>
-<p>MAPS provides threshold-based automated health monitoring. It monitors port error counters, ISL utilization, C3 discard rates, BB credit zero (slow drain), switch environment, fabric events, and security events.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>mapsdb<span class="w"> </span>--show<span class="w">           </span><span class="c1"># overall health, and the rules that were triggered</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>mapspolicy<span class="w"> </span>--show<span class="w">       </span><span class="c1"># active MAPS policy</span>
+<p>Look at <strong>which one you are in</strong> before you change something. Moving a port to another logical switch interrupts it.</p>
+<h2 id="maps-the-switch-watches-itself">MAPS: The Switch Watches Itself<a class="headerlink" href="#maps-the-switch-watches-itself" title="Permanent link">&para;</a></h2>
+<p>MAPS compares counters with limits, and sends an alarm: bad cables, full lines, hot parts, or a device that takes its data too slowly.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>mapsdb --show                 health, and which rules reacted
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>mapspolicy --show -summary    which policy is active
 </code></pre></div>
-<h2 id="fcip-fibre-channel-over-ip">FCIP — Fibre Channel over IP<a class="headerlink" href="#fcip-fibre-channel-over-ip" title="Permanent link">&para;</a></h2>
-<p>FCIP extends a Fibre Channel fabric over an IP WAN connection for long-distance replication (SRDF, RecoverPoint). Brocade 7810/7840 extension platforms provide FCIP gateway functionality. Target IP network latency: &lt;5 ms one-way for synchronous replication.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>fciptunnel<span class="w"> </span>--show<span class="w">       </span><span class="c1"># FCIP tunnel status</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>fcipcircuit<span class="w"> </span>--show<span class="w">      </span><span class="c1"># FCIP circuit status</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>fcipcircuit<span class="w"> </span>--show<span class="w"> </span>-perf
+<p>A device that is too slow can hold up <strong>others</strong> on the same line. So don't ignore these alarms.</p>
+<h2 id="long-distance-over-ip">Long Distance over IP<a class="headerlink" href="#long-distance-over-ip" title="Permanent link">&para;</a></h2>
+<p>Extension switches, such as the 7810 and 7850, send Fibre Channel through an IP network to another site. This is often used for replication such as SRDF.</p>
+<ul>
+<li>A <strong>tunnel</strong> contains one or more <strong>circuits</strong>. Use two circuits over two lines</li>
+<li>Ask the maker of the <strong>storage</strong> how much delay is allowed. It depends on the kind of replication, not only on the switch</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>portshow fciptunnel -c        tunnels and their circuits
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>portshow fcipcircuit          circuits only
 </code></pre></div>
-<hr />
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Broadcom: <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-2-x/Administering-Advanced-Zoning-AG/v26773425.html">Zoning enforcement</a>, <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-2-x/Administering-Advanced-Zoning-AG/v26773885.html">Peer zoning</a>, <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/portShow_922.html">portShow</a>, <a href="https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/trunkShow.html">trunkShow</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../design-standards/">Fabric Os — Design Standards</a></li>
-<li><a href="../integrations/">Fabric Os — Integrations</a></li>
-<li><a href="../../deploy/">Fabric Os — Deploy</a></li>
+<li><a href="../design-standards/">Design Standards</a></li>
+<li><a href="../integrations/">Integrations</a></li>
+<li><a href="../../deploy/">Install</a></li>
 </ul>
 
 
@@ -7831,7 +7764,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 10:04:00 UTC"><span class="timeago" datetime="2027-01-02T10:04:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 10:04:00 UTC">2027-01-02</span>
   </span>
 
     

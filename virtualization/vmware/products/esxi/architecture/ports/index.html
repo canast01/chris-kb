@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Firewall port reference for VMware ESXi hosts. Covers management, VM console, vMotion, Fault Tolerance, storage, and NSX overlay traffic.">
+        <meta name="description" content="Firewall ports for ESXi hosts: vCenter, consoles, backup, vMotion, HA, Fault Tolerance, vSAN, storage and NSX, with the heartbeat port that is often forgotten.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall port reference for VMware ESXi hosts. Covers management, VM console, vMotion, Fault Tolerance, storage, and NSX overlay traffic.", "dateModified": "2027-01-02", "datePublished": "2026-06-14"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Ports and Network Requirements", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/architecture/ports/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Firewall ports for ESXi hosts: vCenter, consoles, backup, vMotion, HA, Fault Tolerance, vSAN, storage and NSX, with the heartbeat port that is often forgotten.", "dateModified": "2027-01-02", "datePublished": "2026-06-14"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ESXi — Ports and Network Requirements - Chris KB" />
-<meta property="og:description" content="Firewall port reference for VMware ESXi hosts. Covers management, VM console, vMotion, Fault Tolerance, storage, and NSX overlay traffic." />
+<meta property="og:description" content="Firewall ports for ESXi hosts: vCenter, consoles, backup, vMotion, HA, Fault Tolerance, vSAN, storage and NSX, with the heartbeat port that is often forgotten." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/architecture/ports.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/esxi/architecture/ports/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ESXi — Ports and Network Requirements - Chris KB" />
-<meta property="twitter:description" content="Firewall port reference for VMware ESXi hosts. Covers management, VM console, vMotion, Fault Tolerance, storage, and NSX overlay traffic." />
+<meta property="twitter:description" content="Firewall ports for ESXi hosts: vCenter, consoles, backup, vMotion, HA, Fault Tolerance, vSAN, storage and NSX, with the heartbeat port that is often forgotten." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/architecture/ports.png" />
 </head>
   
@@ -1896,10 +1896,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#inbound-management-traffic-to-esxi" class="md-nav__link">
+  <a href="#vcenter-and-hosts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Inbound — Management Traffic to ESXi
+        vCenter and Hosts
       
     </span>
   </a>
@@ -1907,10 +1907,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#outbound-esxi-to-infrastructure" class="md-nav__link">
+  <a href="#people-and-tools" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Outbound — ESXi to Infrastructure
+        People and Tools
       
     </span>
   </a>
@@ -1918,10 +1918,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vmotion-esxi-to-esxi" class="md-nav__link">
+  <a href="#services-the-host-needs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vMotion (ESXi to ESXi)
+        Services the Host Needs
       
     </span>
   </a>
@@ -1929,10 +1929,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#fault-tolerance-esxi-to-esxi" class="md-nav__link">
+  <a href="#between-hosts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Fault Tolerance (ESXi to ESXi)
+        Between Hosts
       
     </span>
   </a>
@@ -1940,32 +1940,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#vsan-traffic-esxi-to-esxi" class="md-nav__link">
+  <a href="#storage" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vSAN Traffic (ESXi to ESXi)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#nsx-overlay-esxi-as-transport-node" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        NSX Overlay (ESXi as Transport Node)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#storage-protocols" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Storage Protocols
+        Storage
       
     </span>
   </a>
@@ -1984,10 +1962,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#firewall-zone-summary" class="md-nav__link">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Firewall Zone Summary
+        Verify
       
     </span>
   </a>
@@ -1995,10 +1973,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#verify" class="md-nav__link">
+  <a href="#sources" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Verify
+        Sources
       
     </span>
   </a>
@@ -9240,27 +9218,6 @@
         <span class="md-tag">ports</span>
       
     
-      
-      
-      
-      
-        <span class="md-tag">vsphere</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">vsphere-7</span>
-      
-    
-      
-      
-      
-      
-        <span class="md-tag">vsphere-8</span>
-      
-    
   </nav>
 
 
@@ -9270,399 +9227,258 @@
 
 <h1 id="esxi-ports-and-network-requirements">ESXi — Ports and Network Requirements<a class="headerlink" href="#esxi-ports-and-network-requirements" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Firewall port reference for VMware ESXi hosts. Covers management, VM console, vMotion, Fault Tolerance, storage, and NSX overlay traffic. Use this when building firewall change requests for host onboarding or network re-segmentation.</p>
-<p><em>Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)</em></p>
+<p>The ports that an ESXi host needs, sorted by what they are for.</p>
+<p><em>Applies to: ESX 9.x · ESXi 8.0 and 7.0</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
+</div>
+<p><img alt="ESXi — Ports and Network Requirements diagram: vCenter, ESXi host, Other hosts, Storage, TCP 443, 902, UDP 902 heartbeat, vMotion, HA, vSAN, iSCSI, NFS, NVMe" src="kroki-generated-f2c4e3e4-6b6c-3bf3-a566-012ea92e2583.svg" /></p>
+<div class="admonition warning">
+<p class="admonition-title">Often forgotten: UDP 902 from the host to vCenter</p>
+<p>The host sends a sign of life every 10 seconds. If vCenter gets none for 60 seconds, it shows the host as <strong>disconnected</strong>, although the VMs still run (<a href="https://knowledge.broadcom.com/external/article/323612/esxi-host-disconnects-from-vcenter-serve.html">Broadcom</a>).</p>
 </div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li>ESXi has a built-in stateful firewall managed by <code>esxcli network firewall</code>; port table below reflects permitted directions from ESXi's perspective</li>
-<li>Each VMkernel adapter (management, vMotion, vSAN, FT, NSX TEP) should be on a dedicated VLAN</li>
-<li>Firewall rules between ESXi hosts (vMotion, FT, vSAN) are typically on a trusted internal network with no perimeter firewall — document any L3 boundary explicitly in the CR</li>
+<li>These are the ports of the firewall <strong>between</strong> networks. The host also has its own firewall: <code>esxcli network firewall ruleset list</code></li>
+<li>Keep vMotion, vSAN and storage in their own networks. Then most of these rules aren't needed at all</li>
+<li>The full list, for each version: <a href="https://ports.broadcom.com/home/vSphere">ports.broadcom.com</a></li>
 </ul>
-<hr />
-<h2 id="inbound-management-traffic-to-esxi">Inbound — Management Traffic to ESXi<a class="headerlink" href="#inbound-management-traffic-to-esxi" title="Permanent link">&para;</a></h2>
+<h2 id="vcenter-and-hosts">vCenter and Hosts<a class="headerlink" href="#vcenter-and-hosts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Purpose</th>
+<th>Direction</th>
+<th>What for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>vCenter Server</td>
-<td>vCenter → ESXi HTTPS API (host management)</td>
+<td>TCP 443</td>
+<td>vCenter → host</td>
+<td>management</td>
 </tr>
 <tr>
-<td>902</td>
-<td>TCP</td>
-<td>vCenter Server</td>
-<td>vmware-authd — required for vCenter to manage the host</td>
+<td>TCP 902</td>
+<td>vCenter → host</td>
+<td>management, console in the browser</td>
 </tr>
 <tr>
-<td>902</td>
-<td>TCP</td>
-<td>Backup proxies</td>
-<td>VADP — vStorage API for Data Protection</td>
+<td><strong>UDP 902</strong></td>
+<td><strong>host → vCenter</strong></td>
+<td>sign of life</td>
 </tr>
 <tr>
-<td>903</td>
-<td>TCP</td>
-<td>Admin workstations</td>
-<td>VM Remote Console (VMRC)</td>
+<td>TCP 80, 9000, 9084</td>
+<td>between both</td>
+<td>updates with Lifecycle Manager</td>
 </tr>
 <tr>
-<td>22</td>
-<td>TCP</td>
-<td>Jump hosts</td>
-<td>SSH — disable in production unless actively needed</td>
-</tr>
-<tr>
-<td>161</td>
-<td>UDP</td>
-<td>Monitoring systems</td>
-<td>SNMP polling</td>
-</tr>
-<tr>
-<td>5988</td>
-<td>TCP</td>
-<td>IPMI/monitoring</td>
-<td>CIM/WBEM (hardware monitoring — read-only)</td>
-</tr>
-<tr>
-<td>5989</td>
-<td>TCP</td>
-<td>IPMI/monitoring</td>
-<td>CIM/WBEM over HTTPS</td>
-</tr>
-<tr>
-<td>80</td>
-<td>TCP</td>
-<td>Clients</td>
-<td>HTTP — redirects to 443</td>
+<td>TCP 9080</td>
+<td>between both</td>
+<td>I/O filters</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="outbound-esxi-to-infrastructure">Outbound — ESXi to Infrastructure<a class="headerlink" href="#outbound-esxi-to-infrastructure" title="Permanent link">&para;</a></h2>
+<p>Don't switch off port 80 on the host. It only sends you on to 443, and <a href="https://knowledge.broadcom.com/external/article/415427/is-http-port-80-required-for-vsphere-esx.html">Broadcom says to keep it</a>.</p>
+<h2 id="people-and-tools">People and Tools<a class="headerlink" href="#people-and-tools" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Destination</th>
-<th>Purpose</th>
+<th>Direction</th>
+<th>What for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>123</td>
-<td>UDP</td>
-<td>NTP servers</td>
-<td>Time synchronisation</td>
+<td>TCP 443</td>
+<td>admin → host</td>
+<td>Host Client, Remote Console 11 and later</td>
 </tr>
 <tr>
-<td>514</td>
-<td>UDP/TCP</td>
-<td>Syslog server</td>
-<td>Log forwarding</td>
+<td>TCP 902</td>
+<td>admin → host</td>
+<td>console in the Host Client</td>
 </tr>
 <tr>
-<td>162</td>
-<td>UDP</td>
-<td>SNMP trap receiver</td>
-<td>SNMP traps</td>
+<td>TCP 902</td>
+<td>backup proxy → host</td>
+<td>backup over the network</td>
 </tr>
 <tr>
-<td>902</td>
-<td>UDP</td>
-<td>vCenter Server</td>
-<td>Heartbeat every 10 seconds. If it is blocked, vCenter shows <em>Not responding</em> after 60 seconds</td>
+<td>TCP 22</td>
+<td>jump server → host</td>
+<td>SSH. Normally off</td>
 </tr>
 <tr>
-<td>443</td>
-<td>TCP</td>
-<td>vCenter Server</td>
-<td>Host → vCenter (reverse agent channel, vSAN witness, etc.)</td>
+<td>UDP 161</td>
+<td>monitoring → host</td>
+<td>SNMP questions</td>
+</tr>
+<tr>
+<td>UDP 162</td>
+<td>host → monitoring</td>
+<td>SNMP alarms</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="vmotion-esxi-to-esxi">vMotion (ESXi to ESXi)<a class="headerlink" href="#vmotion-esxi-to-esxi" title="Permanent link">&para;</a></h2>
-<p>vMotion traffic moves live VMs between hosts. Must traverse the vMotion VMkernel network, not the management network.</p>
+<p>The browser console goes <strong>through vCenter</strong>. So normal users don't need a way to the hosts.</p>
+<p>Port 903 is only for versions before 6.5. CIM (5988, 5989) and SLP (427) are old, and Broadcom is removing them. Open them only if a hardware tool still needs them.</p>
+<h2 id="services-the-host-needs">Services the Host Needs<a class="headerlink" href="#services-the-host-needs" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
+<th>What for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>8000</td>
-<td>TCP</td>
-<td>ESXi hosts (vMotion VMkernel)</td>
-<td>vMotion — VM memory and state transfer</td>
+<td>UDP and TCP 53</td>
+<td>DNS</td>
+</tr>
+<tr>
+<td>UDP 123</td>
+<td>time</td>
+</tr>
+<tr>
+<td>UDP or TCP 514, TCP 1514</td>
+<td>logs. 1514 is with encryption</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="fault-tolerance-esxi-to-esxi">Fault Tolerance (ESXi to ESXi)<a class="headerlink" href="#fault-tolerance-esxi-to-esxi" title="Permanent link">&para;</a></h2>
+<h2 id="between-hosts">Between Hosts<a class="headerlink" href="#between-hosts" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
+<th>What for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>8100, 8200, 8300</td>
-<td>TCP/UDP</td>
-<td>ESXi hosts (FT VMkernel)</td>
-<td>FT logging — continuous synchronisation between primary and secondary VMs</td>
+<td>TCP 8000</td>
+<td>vMotion</td>
+</tr>
+<tr>
+<td>TCP 902</td>
+<td>copy a VM that is switched off</td>
+</tr>
+<tr>
+<td>TCP and UDP 8182</td>
+<td>vSphere HA. <strong>Both directions</strong></td>
+</tr>
+<tr>
+<td>TCP and UDP 8100, 8200, 8300</td>
+<td>Fault Tolerance</td>
+</tr>
+<tr>
+<td>UDP 6081</td>
+<td>NSX overlay, also to the Edge nodes</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="vsan-traffic-esxi-to-esxi">vSAN Traffic (ESXi to ESXi)<a class="headerlink" href="#vsan-traffic-esxi-to-esxi" title="Permanent link">&para;</a></h2>
-<p>vSAN requires a dedicated VMkernel adapter. If vSAN traffic crosses L3 (stretched cluster, witness), open these ports on intervening firewalls.</p>
+<p>If HA can't use 8182, hosts can't see each other, although everything else works.</p>
+<p><strong>vSAN:</strong></p>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
+<th>What for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>12321</td>
-<td>UDP</td>
-<td>vSAN VMkernel adapters</td>
-<td>Cluster membership and heartbeat</td>
+<td>TCP 2233</td>
+<td>the data</td>
 </tr>
 <tr>
-<td>12345, 23451</td>
-<td>UDP</td>
-<td>vSAN VMkernel adapters</td>
-<td>Cluster service. Broadcom's pages disagree if they are still needed, so open them</td>
+<td>UDP 12321</td>
+<td>members of the cluster</td>
 </tr>
 <tr>
-<td>2233</td>
-<td>TCP</td>
-<td>vSAN VMkernel adapters</td>
-<td>RDT — Reliable Datagram Transport (vSAN I/O)</td>
+<td>UDP 12345, 23451</td>
+<td>the same, older. Broadcom's pages disagree if they are still needed, so open them</td>
+</tr>
+<tr>
+<td>TCP 8080</td>
+<td>storage policies</td>
 </tr>
 </tbody>
 </table>
-<p>See <a href="../../../vsan/architecture/ports/">vSAN — Ports</a> for witness appliance and stretched cluster port requirements.</p>
-<hr />
-<h2 id="nsx-overlay-esxi-as-transport-node">NSX Overlay (ESXi as Transport Node)<a class="headerlink" href="#nsx-overlay-esxi-as-transport-node" title="Permanent link">&para;</a></h2>
-<p>When ESXi hosts participate in NSX-T as transport nodes, TEP (Tunnel Endpoint) traffic uses:</p>
+<p>Witness and stretched clusters: <a href="../../../vsan/architecture/ports/">vSAN ports</a>. NSX Manager: <a href="../../../nsx/architecture/ports/">NSX ports</a>.</p>
+<h2 id="storage">Storage<a class="headerlink" href="#storage" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Between</th>
-<th>Purpose</th>
+<th>What for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>6081</td>
-<td>UDP</td>
-<td>TEP VMkernel to TEP VMkernel</td>
-<td>Geneve encapsulation — overlay network traffic</td>
+<td>TCP 3260</td>
+<td>iSCSI</td>
+</tr>
+<tr>
+<td>TCP 2049</td>
+<td>NFS 3 and 4.1</td>
+</tr>
+<tr>
+<td>TCP and UDP 111, and the mount ports of your array</td>
+<td>only NFS 3</td>
+</tr>
+<tr>
+<td>TCP 4420, 8009</td>
+<td>NVMe over TCP. 8009 is for discovery</td>
 </tr>
 </tbody>
 </table>
-<p>TEP VMkernel adapters must be on a routed network (or same L2) that reaches other TEPs and NSX Edge TEPs.</p>
-<hr />
-<h2 id="storage-protocols">Storage Protocols<a class="headerlink" href="#storage-protocols" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Port</th>
-<th>Protocol</th>
-<th>Source</th>
-<th>Destination</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>3260</td>
-<td>TCP</td>
-<td>ESXi iSCSI VMkernel</td>
-<td>iSCSI target (SAN)</td>
-<td>iSCSI block storage</td>
-</tr>
-<tr>
-<td>2049</td>
-<td>TCP</td>
-<td>ESXi NFS VMkernel</td>
-<td>NAS server</td>
-<td>NFS v3/v4 datastore</td>
-</tr>
-<tr>
-<td>111</td>
-<td>TCP/UDP</td>
-<td>ESXi NFS VMkernel</td>
-<td>NAS server</td>
-<td>rpcbind (NFS portmapper)</td>
-</tr>
-<tr>
-<td>4420</td>
-<td>TCP</td>
-<td>ESXi NVMe VMkernel</td>
-<td>NVMe-oF/TCP target</td>
-<td>NVMe over TCP (ESXi 7.0+)</td>
-</tr>
-</tbody>
-</table>
-<hr />
 <h2 id="vsphere-replication">vSphere Replication<a class="headerlink" href="#vsphere-replication" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Port</th>
-<th>Protocol</th>
-<th>Source/Destination</th>
-<th>Purpose</th>
+<th>Direction</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>31031</td>
-<td>TCP</td>
-<td>Source ESXi host → target vSphere Replication server</td>
-<td>Legacy replication</td>
+<td>TCP 31031</td>
+<td>source host → replication server, old way</td>
 </tr>
 <tr>
-<td>32032</td>
-<td>TCP</td>
-<td>Source ESXi host → target vSphere Replication server</td>
-<td>Encrypted legacy replication</td>
+<td>TCP 32032</td>
+<td>the same, with encryption</td>
 </tr>
 <tr>
-<td>31031 and 32032</td>
-<td>TCP</td>
-<td>Source ESXi hosts → ESXi hosts in the cluster with the target datastore</td>
-<td>Enhanced replication</td>
+<td>TCP 31031 and 32032</td>
+<td>source hosts → hosts at the target, <em>Enhanced</em></td>
 </tr>
 </tbody>
 </table>
-<p>Site Recovery's reprotect needs both Enhanced ports open <strong>in both directions</strong>. Check
-<a href="../../../vsphere-replication/architecture/ports/#replication-traffic">vSphere Replication ports</a>
-before you change your firewall.</p>
-<hr />
-<h2 id="firewall-zone-summary">Firewall Zone Summary<a class="headerlink" href="#firewall-zone-summary" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>From</th>
-<th>To</th>
-<th>Ports</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vCenter</td>
-<td>ESXi hosts</td>
-<td>902, 443</td>
-<td>Core management — required everywhere</td>
-</tr>
-<tr>
-<td>Admin clients</td>
-<td>ESXi</td>
-<td>903, 22</td>
-<td>VMRC and SSH — jump host only</td>
-</tr>
-<tr>
-<td>Backup proxies</td>
-<td>ESXi</td>
-<td>902</td>
-<td>VADP for backup</td>
-</tr>
-<tr>
-<td>ESXi hosts</td>
-<td>ESXi hosts (vMotion)</td>
-<td>8000</td>
-<td>Dedicated VLAN, typically no firewall</td>
-</tr>
-<tr>
-<td>ESXi hosts</td>
-<td>ESXi hosts (FT)</td>
-<td>8100, 8200, 8300 TCP/UDP</td>
-<td>Dedicated VLAN</td>
-</tr>
-<tr>
-<td>ESXi hosts</td>
-<td>ESXi hosts (vSAN)</td>
-<td>12321, 12345, 23451 UDP; 2233 TCP</td>
-<td>Dedicated VLAN; add to CR if L3</td>
-</tr>
-<tr>
-<td>ESXi TEP</td>
-<td>ESXi/Edge TEP</td>
-<td>6081 UDP</td>
-<td>NSX overlay; all transport nodes</td>
-</tr>
-<tr>
-<td>ESXi iSCSI vmk</td>
-<td>iSCSI SAN</td>
-<td>3260</td>
-<td>Per iSCSI VLAN</td>
-</tr>
-<tr>
-<td>ESXi NFS vmk</td>
-<td>NAS</td>
-<td>2049, 111</td>
-<td>Per NFS VLAN</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<p>To go back with Site Recovery, <em>Enhanced</em> needs both ports in <strong>both directions</strong>. See <a href="../../../vsphere-replication/architecture/ports/#replication-traffic">vSphere Replication ports</a>.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># From vCenter or jump host — test management ports on ESXi host</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>esxi01.corp.local<span class="w"> </span><span class="m">443</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nc<span class="w"> </span>-zv<span class="w"> </span>esxi01.corp.local<span class="w"> </span><span class="m">902</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># From ESXi SSH — test NTP</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>connection<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="m">123</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>ntpq<span class="w"> </span>-p
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># From ESXi SSH — view ESXi firewall rules</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>get
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>list
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># From ESXi SSH — test iSCSI target reachability</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>networkportal<span class="w"> </span>list
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;iscsi-target-ip&gt;<span class="w"> </span><span class="m">3260</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># From ESXi SSH — test vMotion connectivity</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk1<span class="w"> </span>&lt;destination-esxi-vmk1-ip&gt;
+<p>From another computer:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;host&gt;<span class="w"> </span><span class="m">443</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>&lt;host&gt;<span class="w"> </span><span class="m">902</span>
 </code></pre></div>
-<hr />
+<p>On the host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>get
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span>list
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>nc<span class="w"> </span>-z<span class="w"> </span>&lt;iscsi-address&gt;<span class="w"> </span><span class="m">3260</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>&lt;vmotion-vmk&gt;<span class="w"> </span>&lt;other-host-vmotion-address&gt;
+</code></pre></div>
+<p><code>nc</code> <strong>can't prove a UDP port</strong>: no answer looks the same as success. For UDP 902, look in vCenter if the host stays connected. A test of <strong>TCP</strong> 902 from host to vCenter fails, and that is normal.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Broadcom: <a href="https://knowledge.broadcom.com/external/article?legacyId=2039095">ESXi 7 and 8 ports</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-vsphere-networking/securing-the-network-with-firewalls/connecting-to-the-virtual-machine-console-through-a-firewall.html">VM console through a firewall</a></li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../vcenter/architecture/ports/">vCenter — Ports</a></li>
-<li><a href="../../../vsan/architecture/ports/">vSAN — Ports</a></li>
-<li><a href="../../../nsx/architecture/ports/">NSX — Ports</a></li>
-<li><a href="../how-it-works/">ESXi — Architecture</a></li>
-<li><a href="../../deploy/">ESXi — Deploy</a></li>
+<li><a href="../../../vcenter/architecture/ports/">vCenter ports</a></li>
+<li><a href="../../../vsan/architecture/ports/">vSAN ports</a></li>
+<li><a href="../../../nsx/architecture/ports/">NSX ports</a></li>
 </ul>
 
 
@@ -9686,7 +9502,7 @@ before you change your firewall.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 05:19:04 UTC"><span class="timeago" datetime="2027-01-02T05:19:04+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 05:19:04 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 10:04:00 UTC"><span class="timeago" datetime="2027-01-02T10:04:00+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 10:04:00 UTC">2027-01-02</span>
   </span>
 
     
