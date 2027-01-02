@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Manager (vLCM) image-based and baseline-based management, cluster images, Quick Boot, Secure Boot.">
+        <meta name="description" content="Update ESXi hosts with one image, use Quick Boot and Secure Boot, and manage host profiles, Quickstart and the Content Library.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Lifecycle Management", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-lifecycle/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Manager (vLCM) image-based and baseline-based management, cluster images, Quick Boot, Secure Boot.", "dateModified": "2027-01-01", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Lifecycle Management", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-lifecycle/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Update ESXi hosts with one image, use Quick Boot and Secure Boot, and manage host profiles, Quickstart and the Content Library.", "dateModified": "2027-01-02", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSphere Lifecycle Management - Chris KB" />
-<meta property="og:description" content="Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Manager (vLCM) image-based and baseline-based management, cluster images, Quick Boot, Secure Boot." />
+<meta property="og:description" content="Update ESXi hosts with one image, use Quick Boot and Secure Boot, and manage host profiles, Quickstart and the Content Library." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/internals/vsphere-lifecycle/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-lifecycle/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSphere Lifecycle Management - Chris KB" />
-<meta property="twitter:description" content="Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Manager (vLCM) image-based and baseline-based management, cluster images, Quick Boot, Secure Boot." />
+<meta property="twitter:description" content="Update ESXi hosts with one image, use Quick Boot and Secure Boot, and manage host profiles, Quickstart and the Content Library." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/internals/vsphere-lifecycle/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vsphere-lifecycle-management-vlcm-host-profiles-and-upgrades" class="md-skip">
+        <a href="#vsphere-lifecycle-management" class="md-skip">
           Skip to content
         </a>
       
@@ -8218,382 +8218,157 @@
   
 
 
-<h1 id="vsphere-lifecycle-management-vlcm-host-profiles-and-upgrades">vSphere Lifecycle Management — vLCM, Host Profiles, and Upgrades<a class="headerlink" href="#vsphere-lifecycle-management-vlcm-host-profiles-and-upgrades" title="Permanent link">&para;</a></h1>
+<h1 id="vsphere-lifecycle-management">vSphere Lifecycle Management<a class="headerlink" href="#vsphere-lifecycle-management" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Reference for managing ESXi host lifecycle at scale. Covers vSphere Lifecycle Manager (vLCM) image-based and baseline-based management, cluster images, Quick Boot, Secure Boot, host profiles and compliance, Content Library for VM templates, and the Cluster Quickstart workflow. Includes upgrade planning with Update Planner.</p>
+<p>Update hosts with one image for each cluster, plus Quick Boot, Secure Boot, host profiles and templates.</p>
 <p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p><em>Last checked: 1 January 2027</em></p>
 </div>
-<hr />
-<h2 id="vsphere-lifecycle-manager-vlcm">vSphere Lifecycle Manager (vLCM)<a class="headerlink" href="#vsphere-lifecycle-manager-vlcm" title="Permanent link">&para;</a></h2>
-<p>vSphere Lifecycle Manager (vLCM), introduced in vSphere 7.0, replaces the older Update Manager (VUM) baseline approach with a <strong>desired state model</strong> for cluster-level management. vLCM ensures every host in a cluster runs the same software image.</p>
-<h3 id="image-based-vs-baseline-based-management">Image-Based vs Baseline-Based Management<a class="headerlink" href="#image-based-vs-baseline-based-management" title="Permanent link">&para;</a></h3>
+<p><img alt="vSphere Lifecycle Management diagram: Save the old image, Set the new image, Check: do the hosts fit? Is the cluster healthy?, Update host by host, Check again" src="kroki-generated-73f87f57-ef9f-3767-a4a9-6dfa24adc3e4.svg" /></p>
+<h2 id="one-image-for-each-cluster">One Image for Each Cluster<a class="headerlink" href="#one-image-for-each-cluster" title="Permanent link">&para;</a></h2>
+<p>You say what every host should have. Lifecycle Manager makes it so.</p>
 <table>
 <thead>
 <tr>
-<th>Aspect</th>
-<th>Image-Based (vLCM)</th>
-<th>Baseline-Based (Legacy VUM)</th>
+<th>Part of the image</th>
+<th>Needed?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Scope</td>
-<td>Per cluster — all hosts share one image</td>
-<td>Per host or group — baselines applied individually</td>
+<td>ESXi version</td>
+<td><strong>Yes</strong></td>
 </tr>
 <tr>
-<td>Desired state</td>
-<td>Yes — vLCM enforces the image</td>
-<td>No — baselines define what <em>should</em> be applied</td>
+<td>Add-on of the server maker: drivers, tools</td>
+<td>Recommended</td>
 </tr>
 <tr>
-<td>Firmware management</td>
-<td>Yes — with a firmware add-on and the server maker's hardware support manager</td>
-<td>No — separate firmware tooling required</td>
+<td>Firmware</td>
+<td>If the server maker has a plug-in for it</td>
 </tr>
 <tr>
-<td>Vendor add-ons</td>
-<td>Supported natively</td>
-<td>Supported via VIB bundles only</td>
-</tr>
-<tr>
-<td>Rollback</td>
-<td>No one-click rollback. Export the image before you change it</td>
-<td>Limited</td>
-</tr>
-<tr>
-<td>Cluster-level remediation</td>
-<td>Yes — sequential host remediation</td>
-<td>Yes — but less integrated</td>
-</tr>
-<tr>
-<td>Versions</td>
-<td>vSphere 7.0 and later</td>
-<td>Deprecated in vSphere 8.0, removed in 9.0</td>
+<td>Single extra packages</td>
+<td>Rarely</td>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> <strong>Image-based management (vLCM) cannot coexist with baseline-based management on the same cluster.</strong> When you switch a cluster to vLCM image-based mode, baselines are removed from that cluster. Additionally, vLCM image-based mode requires that all hosts in the cluster run a <strong>consistent image</strong> — hosts with non-standard VIBs may fail compliance checks.</p>
-</blockquote>
-<h3 id="depot-sources">Depot Sources<a class="headerlink" href="#depot-sources" title="Permanent link">&para;</a></h3>
-<p>vCenter gets its updates from one of these:</p>
-<ul>
-<li><strong>VMware's online depot.</strong> Since 2025, the address is different for each customer and contains a download token. See <a href="https://knowledge.broadcom.com/external/article/390121">Broadcom KB 390121</a>.</li>
-<li><strong>Extra online depots</strong> from server makers such as Dell, HPE and Lenovo.</li>
-<li><strong>A UMDS repository</strong> on your own network, if vCenter has no internet access.</li>
-<li><strong>An offline bundle</strong> (ZIP file) that you import by hand.</li>
-</ul>
-<p>See <a href="../vlcm-mechanics/">Lifecycle Manager Mechanics</a> for how to choose and set these up.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># PowerCLI: list the ESXi versions vCenter has available</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-LcmImage</span> <span class="n">-Type</span> <span class="s1">'BaseImage'</span>
-</code></pre></div>
-<hr />
-<h2 id="cluster-images">Cluster Images<a class="headerlink" href="#cluster-images" title="Permanent link">&para;</a></h2>
-<p>A <strong>cluster image</strong> defines the complete software specification for all hosts in a vLCM-managed cluster:</p>
+<p><strong>Still using baselines?</strong> They are deprecated in 8.0, and <strong>gone in 9.0</strong>. Change to images before you upgrade. A cluster can't use both, and you can't go back.</p>
+<h3 id="update-a-cluster">Update a Cluster<a class="headerlink" href="#update-a-cluster" title="Permanent link">&para;</a></h3>
 <ol>
-<li><strong>ESXi base image</strong> — the specific ESXi version (e.g., 8.0 Update 2)</li>
-<li><strong>Vendor add-on</strong> — hardware-specific components (drivers, patches and management tools)</li>
-<li><strong>Firmware and drivers add-on</strong> — firmware for the server type. It needs the server maker's hardware support manager plug-in</li>
-<li><strong>Components</strong> — single extra packages, such as a third-party driver</li>
+<li><strong>Save the old image.</strong> There's no undo button.</li>
+<li>Cluster → <strong>Updates → Image</strong>. Set the new version, and check it against the <a href="https://compatibilityguide.broadcom.com/">Compatibility Guide</a>.</li>
+<li>Run <strong>Check Compliance</strong> and the <strong>Pre-check</strong>. Fix everything.</li>
+<li><em>Stage</em> loads the files before the maintenance window.</li>
+<li><strong>Remediate.</strong> Hosts restart, one after the other.</li>
+<li>Check compliance again.</li>
 </ol>
-<p>Only the base image is required.</p>
-<h3 id="vlcm-remediation-workflow">vLCM Remediation Workflow<a class="headerlink" href="#vlcm-remediation-workflow" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Action</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1. Define image</td>
-<td>Set ESXi version, vendor add-on, firmware</td>
-<td>Done once per cluster</td>
-</tr>
-<tr>
-<td>2. Check recommended</td>
-<td>vLCM queries depot for newer recommended images</td>
-<td>Optional — surfaces available updates</td>
-</tr>
-<tr>
-<td>3. Run pre-checks</td>
-<td>Compatibility check against HCL, VMs on host</td>
-<td>Identifies issues before remediation begins</td>
-</tr>
-<tr>
-<td>4. Stage (optional)</td>
-<td>Download update packages to hosts</td>
-<td>Reduces maintenance window duration</td>
-</tr>
-<tr>
-<td>5. Remediate</td>
-<td>Hosts enter maintenance mode → apply image → reboot</td>
-<td>Sequential per host (respects DRS evacuation)</td>
-</tr>
-<tr>
-<td>6. Verify compliance</td>
-<td>vLCM checks all hosts match the desired image</td>
-<td>Non-compliant hosts flagged for re-remediation</td>
-</tr>
-</tbody>
-</table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Read-only: check whether the hosts match the cluster's image</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-Cluster</span> <span class="s2">"Production-Cluster"</span> <span class="p">|</span> <span class="nb">Test-LcmClusterCompliance</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Read-only: check whether the cluster is healthy enough to update</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Get-Cluster</span> <span class="s2">"Production-Cluster"</span> <span class="p">|</span> <span class="nb">Test-LcmClusterHealth</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c"># Save a copy of the current image before you change it</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">Get-Cluster</span> <span class="s2">"Production-Cluster"</span> <span class="p">|</span> <span class="nb">Export-LcmClusterDesiredState</span> <span class="n">-Destination</span> <span class="s1">'./image-backup'</span>
+<details class="info">
+<summary>PowerCLI: save the image and check</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Get-Cluster</span> <span class="s2">"Production-Cluster"</span> <span class="p">|</span> <span class="nb">Export-LcmClusterDesiredState</span> <span class="n">-Destination</span> <span class="s1">'./image-backup'</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-Cluster</span> <span class="s2">"Production-Cluster"</span> <span class="p">|</span> <span class="nb">Test-LcmClusterCompliance</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Get-Cluster</span> <span class="s2">"Production-Cluster"</span> <span class="p">|</span> <span class="nb">Test-LcmClusterHealth</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># ESXi versions that vCenter knows</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Get-LcmImage</span> <span class="n">-Type</span> <span class="s1">'BaseImage'</span>
 </code></pre></div>
-<div class="admonition danger">
-<p class="admonition-title">Remediation restarts hosts</p>
-<p><code>Set-Cluster -Remediate</code> updates <strong>every</strong> host in the cluster that doesn't match the image, and hosts can restart. Use it only in an approved maintenance window, after both checks above pass and you have backups. It also needs <code>-AcceptEULA</code>. <strong>Don't add <code>-Confirm:$false</code>.</strong></p>
-</div>
-<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/power-cli/latest/powercli/managing-vsphere-with-powercl/managing-vsphere-lifecycle-manager-with-powercli/creating-and-managing-vlcm-clusters-with-powercli.html">Managing vLCM Clusters with PowerCLI</a>.</p>
-<hr />
-<h2 id="update-planner">Update Planner<a class="headerlink" href="#update-planner" title="Permanent link">&para;</a></h2>
-<p>Update Planner helps you plan a <strong>vCenter</strong> update or upgrade. It doesn't update ESXi hosts. That's Lifecycle Manager's job.</p>
+<p><code>Set-Cluster -Remediate</code> updates <strong>every</strong> host that is different. Use it only in a maintenance window, and keep the confirmation question.</p>
+</details>
+<h3 id="where-the-updates-come-from">Where the Updates Come From<a class="headerlink" href="#where-the-updates-come-from" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Report</th>
-<th>What it tells you</th>
-<th>Where to find it</th>
+<th>Source</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Current compatibility</td>
-<td>Whether your other VMware products work with your current vCenter version</td>
-<td>vCenter → <strong>Monitor → Interoperability</strong></td>
+<td>Online depot</td>
+<td>Needs your own download token since 2025 (<a href="https://knowledge.broadcom.com/external/article/390121">KB 390121</a>)</td>
 </tr>
 <tr>
-<td>Target compatibility</td>
-<td>Whether they'll work with the new version</td>
-<td>vCenter → <strong>Updates → Update → Target Version → Product Interoperability</strong></td>
+<td>Depots of Dell, HPE, Lenovo</td>
+<td>Drivers and tools</td>
 </tr>
 <tr>
-<td>Pre-update checks</td>
-<td>Problems that could stop the update</td>
-<td>vCenter → <strong>Updates → Update → Target Version → Source Pre-Checks</strong></td>
+<td>Your own server (UMDS)</td>
+<td>vCenter without internet</td>
+</tr>
+<tr>
+<td>ZIP file</td>
+<td>By hand</td>
 </tr>
 </tbody>
 </table>
+<p>More: <a href="../vlcm-mechanics/">Lifecycle Manager Mechanics</a>.</p>
+<h2 id="before-you-update-vcenter">Before You Update vCenter<a class="headerlink" href="#before-you-update-vcenter" title="Permanent link">&para;</a></h2>
+<p>vCenter → <strong>Updates → Update</strong>, choose the version, then:</p>
 <ul>
-<li><strong>The compatibility reports need the Customer Experience Improvement Program (CEIP) turned on.</strong> This sends usage data to VMware, so check your company's rules first. Otherwise, use the <a href="https://interopmatrix.broadcom.com/Interoperability">Product Interoperability Matrix</a>.</li>
-<li>If a VMware product is missing from the report, add it by hand.</li>
-<li>Fix everything the pre-update report lists, and take a tested backup before you update.</li>
+<li><strong>Source Pre-Checks:</strong> problems that stop the update. Fix all</li>
+<li><strong>Product Interoperability:</strong> do your other VMware products fit? It needs the customer program (CEIP), which sends data to VMware. If you don't want that, use the <a href="https://interopmatrix.broadcom.com/Interoperability">online list</a></li>
 </ul>
-<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-upgrade/managing-vcenter-server-updates-and-upgrades/interoperability-report-for-vcenter-server.html">interoperability report</a> and <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-upgrade/managing-vcenter-server-updates-and-upgrades/generate-pre-update-reports.html">pre-update reports</a>.</p>
-<hr />
+<p>Make a backup, and test it. This tool doesn't update hosts.</p>
 <h2 id="quick-boot">Quick Boot<a class="headerlink" href="#quick-boot" title="Permanent link">&para;</a></h2>
-<p><strong>Quick Boot</strong> restarts ESXi without restarting the server hardware. The host skips the long hardware checks, so it spends less time in maintenance mode.</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Normal restart</th>
-<th>Quick Boot</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>ESXi restarts</td>
-<td>Yes</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>Hardware restarts and runs its checks</td>
-<td>Yes</td>
-<td><strong>No</strong></td>
-</tr>
-<tr>
-<td>Works on all servers</td>
-<td>Yes</td>
-<td>No. The server model and its drivers must support it</td>
-</tr>
-</tbody>
-</table>
-<h3 id="what-can-stop-quick-boot">What can stop Quick Boot<a class="headerlink" href="#what-can-stop-quick-boot" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>ESXi version</th>
-<th>Quick Boot doesn't work if</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>All versions</td>
-<td>The server model or a device driver isn't supported, or the server has DPUs</td>
-</tr>
-<tr>
-<td>8.0 and earlier</td>
-<td>The TPM is on, passthrough devices are in use, or persistent memory is installed</td>
-</tr>
-<tr>
-<td>8.0 Update 1 and later</td>
-<td>Intel TXT is on</td>
-</tr>
-</tbody>
-</table>
-<p>If a check fails, the host does a normal restart instead.</p>
-<p><strong>Don't turn off the TPM just to get Quick Boot.</strong> From ESXi 7.0 Update 2, turning off a TPM that was in use can stop the host from starting.</p>
-<p>Check a host over SSH. This command only reads:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>/usr/lib/vmware/loadesx/bin/loadESXCheckCompat.py
+<p>ESXi starts again, but the server doesn't check its hardware. That saves minutes for each host.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Can this host do it? Only reading</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>/usr/lib/vmware/loadesx/bin/loadESXCheckCompat.py
 </code></pre></div>
-<div class="highlight"><span class="filename">Example output (Broadcom KB 312153)</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>This system is compatible with Quick Boot.
-</code></pre></div>
-<p>If the host isn't compatible, the script lists the reasons.</p>
-<p>Sources: <a href="https://knowledge.broadcom.com/external/article/312153/understanding-esxi-quick-boot-compatibil.html">Understanding ESXi Quick Boot Compatibility</a> and <a href="https://knowledge.broadcom.com/external/article/425234/esxi-quick-boot-is-not-supported-when-in.html">Quick Boot and Intel TXT</a>.</p>
-<hr />
+<p><strong>If it can't,</strong> the host does a normal restart. Reasons: server or driver not supported, or the server has DPUs. Up to 8.0 also: TPM on, passthrough devices, persistent memory. Since 8.0 U1: Intel TXT on.</p>
+<p><strong>Don't turn off the TPM for this.</strong> The host may not start any more.</p>
+<p>Source: <a href="https://knowledge.broadcom.com/external/article/312153">KB 312153</a>.</p>
 <h2 id="secure-boot-for-esxi">Secure Boot for ESXi<a class="headerlink" href="#secure-boot-for-esxi" title="Permanent link">&para;</a></h2>
-<p>Secure Boot ensures that ESXi only loads cryptographically signed code, preventing unauthorized modifications to the hypervisor at boot time.</p>
-<h3 id="secure-boot-chain">Secure Boot Chain<a class="headerlink" href="#secure-boot-chain" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>UEFI Firmware
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    │  validates signature of
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    ▼
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>ESXi Bootloader (mboot.efi)
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    │  validates signature of
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    ▼
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>VMkernel (vmkernel64.gz)
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    │  validates signature of
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    ▼
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>All VIBs and modules loaded into VMkernel
+<p>Each part checks the signature of the next one: firmware, bootloader, kernel, packages. <strong>One wrong signature, and the host doesn't start.</strong> So:</p>
+<ol>
+<li>
+<p>Check the host:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># -s: is it on?  -c: could it be on?</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>/usr/lib/vmware/secureboot/bin/secureBoot.py<span class="w"> </span>-s
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>/usr/lib/vmware/secureboot/bin/secureBoot.py<span class="w"> </span>-c
 </code></pre></div>
-<p>Every component in the chain must be signed and validated. If any component fails signature verification, the host halts.</p>
-<div class="admonition danger">
-<p class="admonition-title">Secure Boot commands removed</p>
-<p>We couldn't confirm the old <code>esxcli system secureboot</code> commands. One was meant to turn on Secure Boot, and an error fix said to <strong>take the host out of maintenance mode</strong> first. As this page says, a host stops starting if any part fails its signature check. <strong>So turning on Secure Boot on a host with an unsigned VIB could stop it from starting.</strong> If a change may have started, don't restart the host or change its firmware settings again. Keep the logs and any working sessions. Contact the VMware team, Broadcom and the hardware vendor. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># View only: is Secure Boot on?</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>/usr/lib/vmware/secureboot/bin/secureBoot.py<span class="w"> </span>-s
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># View only: could Secure Boot be turned on?</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>/usr/lib/vmware/secureboot/bin/secureBoot.py<span class="w"> </span>-c
-</code></pre></div>
-<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>-s   Enabled or Disabled
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>-c   "Secure boot can be enabled" or "Secure boot CANNOT be enabled"
-</code></pre></div>
-<p>If it can't be turned on, find out which VIBs are the cause before you change anything. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/esx-upgrade/upgrading-esxi-hosts-upgrade/after-upgrading-or-migrating-hosts-upgrade/enable-secure-boot-on-an-upgraded-esxi-host-upgrade.html">Broadcom's validation script guide</a>.</p>
-<p><strong>Before turning on Secure Boot</strong>, check every VIB with Broadcom's guide for your version. Ask the hardware vendor which firmware settings to use. Plan the change for <strong>one host</strong>, including maintenance mode, a restart and how to recover. Get approval, and keep a tested way to reach the host's console.</p>
-<p><strong>Requirements:</strong>
-- UEFI firmware with Secure Boot support
-- All installed VIBs must be VMware-signed or from a trusted vendor
-- Third-party VIBs that are unsigned will prevent Secure Boot from functioning</p>
-<hr />
+</li>
+<li>
+<p><em>"CANNOT be enabled"</em>? Find the package it names, and who uses it. Don't just remove it.</p>
+</li>
+<li>Take <strong>one</strong> host: maintenance mode, then turn on Secure Boot in the firmware of the server.</li>
+<li>Start it, and run <code>-s</code> again. Then the next host.</li>
+</ol>
+<p><strong>Way back:</strong> turn it off again in the firmware. If the host has a TPM, save its <a href="../../products/esxi/deploy/">recovery key</a> before.</p>
 <h2 id="host-profiles">Host Profiles<a class="headerlink" href="#host-profiles" title="Permanent link">&para;</a></h2>
-<p>Host Profiles capture the configuration of a <strong>reference host</strong> and allow that configuration to be applied consistently to other hosts. This enforces standard configurations across a cluster.</p>
-<h3 id="what-host-profiles-capture">What Host Profiles Capture<a class="headerlink" href="#what-host-profiles-capture" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Networking (vSwitch, port groups, VMkernel IP settings)</li>
-<li>Storage (iSCSI initiator IQNs, NFS datastores)</li>
-<li>Security (lockdown mode, firewall rules, user accounts)</li>
-<li>Time configuration (NTP servers, timezone)</li>
-<li>Authentication (AD domain membership)</li>
-<li>Advanced host settings</li>
-</ul>
-<h3 id="host-profile-workflow">Host Profile Workflow<a class="headerlink" href="#host-profile-workflow" title="Permanent link">&para;</a></h3>
+<p>Copy the settings of one good host to others: network, storage, time, security.</p>
+<ol>
+<li>Set up one host, and choose <strong>Extract Host Profile</strong>.</li>
+<li>Attach the profile to <strong>one</strong> test host. <strong>Check compliance</strong>, and read every difference.</li>
+<li>Get approval, then remediate this one host. It may need maintenance mode.</li>
+<li>Check its access, network, storage and machines. Only then the next one.</li>
+</ol>
+<p><strong>Settings that are different on each host,</strong> such as addresses, are in the <em>answer file</em> (host customizations).</p>
+<p><em>Compliant</em> only means that the settings are the same. It doesn't mean that the host is healthy.</p>
+<p>In vSphere 8, <strong>Configuration Profiles</strong> do the same for a whole cluster with an image.</p>
+<h2 id="quickstart-for-a-new-cluster">Quickstart for a New Cluster<a class="headerlink" href="#quickstart-for-a-new-cluster" title="Permanent link">&para;</a></h2>
+<p>Cluster → <strong>Configure → Quickstart</strong>: choose HA, DRS and vSAN, add the hosts, and set up the network. Hosts need ESXi 6.7 U2 or later. If you skip it, it doesn't come back for this cluster. Licenses are separate.</p>
+<h2 id="templates-in-the-content-library">Templates in the Content Library<a class="headerlink" href="#templates-in-the-content-library" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Step</th>
-<th>Action</th>
+<th>Library</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1. Configure reference host</td>
-<td>Set up one ESXi host with the desired configuration</td>
+<td>Local</td>
+<td>Only for this vCenter</td>
 </tr>
 <tr>
-<td>2. Extract profile</td>
-<td>vCenter: <strong>Host Profiles → Extract host profile from host</strong></td>
+<td>Published</td>
+<td>Others can read it</td>
 </tr>
 <tr>
-<td>3. Edit profile</td>
-<td>Adjust policies, set answer file prompts for host-specific values</td>
-</tr>
-<tr>
-<td>4. Attach to one test host</td>
-<td>Check the exact host first. Attach the profile to more hosts only after the test passes and you have approval</td>
-</tr>
-<tr>
-<td>5. Check compliance</td>
-<td>vCenter generates a compliance report — non-compliant items listed</td>
-</tr>
-<tr>
-<td>6. Change one host</td>
-<td>Review every difference and get approval. Change one host and check it before changing another. This may need maintenance mode</td>
+<td>Subscribed</td>
+<td>Gets its content from a published one. You can't change it. <em>When needed</em> saves space</td>
 </tr>
 </tbody>
 </table>
-<div class="admonition danger">
-<p class="admonition-title">Host profile command removed</p>
-<p>The old block used an outdated command to apply a profile <strong>without asking</strong>. Its error advice also said to put the host in maintenance mode without first checking its VMs or storage. <strong>If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.</strong> Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a <strong>separate</strong> session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. <strong>If someone may have got in without permission, let the security team lead.</strong> The safety steps are general guidance, not a vendor procedure.</p>
-</div>
-<p><strong>To use a host profile safely:</strong></p>
-<ol>
-<li>Check the profile against <strong>one host</strong>. Review every difference with the VMware, network, storage and security teams. Applying a profile can change network and storage settings, and may need maintenance mode.</li>
-<li>Save the host's settings and check its backups. Test emergency access, vSAN health and data protection, and make sure there's enough spare capacity.</li>
-<li>Plan for maintenance mode, a possible restart and a failed change. Agree when to stop, then get approval.</li>
-<li>Follow <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/administration-sdks-cli-and-tools/introduction-to-vmware-vsphere-powercli/managing-vsphere-with-powercl/vcenter-server-and-host-management/apply-a-host-profile-to-a-host-on-vsphere.html">Broadcom's host profile steps</a> for your exact version. The current PowerCLI command is <code>Invoke-VMHostProfile</code>. <strong>Don't use <code>-Confirm:$false</code>.</strong></li>
-<li>Change one host, then check its access, networks, storage, vSAN and VMs. <strong>Stop if anything is wrong or unclear.</strong> Get separate approval before changing another host.</li>
-</ol>
-<p><strong>A "compliant" result only compares settings. It doesn't prove that the host is healthy or that you can still get in.</strong></p>
-<h3 id="answer-files">Answer Files<a class="headerlink" href="#answer-files" title="Permanent link">&para;</a></h3>
-<p>Some host profile settings are <strong>host-specific</strong> — for example, the management VMkernel IP address, which is different on every host. These values are stored in an <strong>Answer File</strong> associated with each host.</p>
-<p>The Answer File allows the same host profile to be applied to all hosts while still accommodating per-host values. When you remediate without a populated answer file, vCenter prompts for the host-specific values interactively.</p>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> <strong>Answer files</strong> store host-specific values (IP addresses, IQNs, hostnames) that differ between hosts. Without an answer file, Host Profile remediation requires interactive input. Answer files are separate from the profile itself — one profile can be shared across all hosts, with individual answer files per host.</p>
-</blockquote>
-<hr />
-<h2 id="cluster-quickstart-workflow">Cluster Quickstart Workflow<a class="headerlink" href="#cluster-quickstart-workflow" title="Permanent link">&para;</a></h2>
-<p><strong>Cluster Quickstart</strong> is a vCenter wizard that streamlines the process of adding hosts to a new cluster and configuring cluster services (HA, DRS, vSAN) in a guided workflow.</p>
-<h3 id="quickstart-steps">Quickstart Steps<a class="headerlink" href="#quickstart-steps" title="Permanent link">&para;</a></h3>
-<ol>
-<li><strong>Add hosts</strong> — provide credentials for ESXi hosts to add to the cluster</li>
-<li><strong>Configure cluster</strong> — set up HA, DRS, and vSAN parameters in a single workflow</li>
-<li><strong>Configure hosts</strong> — apply networking, storage, and profile settings to all added hosts simultaneously</li>
-<li><strong>Verify</strong> — Quickstart validates configuration and reports issues</li>
-</ol>
-<p><strong>Limitations:</strong>
-- Hosts need ESXi 6.7 Update 2 or later
-- You assign licenses separately
-- If you skip Quickstart, you can't bring it back for that cluster (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-and-host-management/organizing-your-inventory/creating-and-configuring-clusters/use-quickstart-to-configure-a-cluster.html">Broadcom</a>)
-- Hosts with existing configuration may not be compatible with Quickstart networking configuration
-- Quickstart cannot configure advanced networking (PVLAN, custom NIOC profiles) — these require post-Quickstart manual configuration</p>
-<hr />
-<h2 id="content-library-for-vm-templates">Content Library for VM Templates<a class="headerlink" href="#content-library-for-vm-templates" title="Permanent link">&para;</a></h2>
-<p><strong>Content Library</strong> provides a centralized repository for VM templates, ISO images, OVF/OVA files, and scripts. It supports replication between vCenter instances.</p>
-<h3 id="library-types">Library Types<a class="headerlink" href="#library-types" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Type</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Local Library</strong></td>
-<td>Stores content locally in vCenter. Not shared externally.</td>
-</tr>
-<tr>
-<td><strong>Published Library</strong></td>
-<td>Stores content locally but makes it available for subscription by other vCenter instances via HTTPS</td>
-</tr>
-<tr>
-<td><strong>Subscribed Library</strong></td>
-<td>Syncs content from a published library. Can be set to sync immediately or on-demand.</td>
-</tr>
-</tbody>
-</table>
-<h3 id="two-kinds-of-template">Two Kinds of Template<a class="headerlink" href="#two-kinds-of-template" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -8604,42 +8379,50 @@
 </thead>
 <tbody>
 <tr>
-<td>What it is</td>
-<td>A set of files you can export</td>
-<td>A real template that also appears in the vCenter inventory</td>
+<td>Copied to others</td>
+<td>By synchronizing</td>
+<td>You must publish it</td>
 </tr>
 <tr>
-<td>How subscribers get it</td>
-<td>They synchronize it</td>
-<td>You <strong>publish</strong> it to them. Synchronizing doesn't copy VM templates</td>
-</tr>
-<tr>
-<td>Edit with check out and check in</td>
+<td>Check out, change, check in</td>
 <td>No</td>
-<td>Yes</td>
+<td><strong>Yes</strong></td>
 </tr>
 </tbody>
 </table>
-<h3 id="update-a-vm-template">Update a VM Template<a class="headerlink" href="#update-a-vm-template" title="Permanent link">&para;</a></h3>
-<ol>
-<li><strong>Check out</strong> a VM from the template. Others can still deploy from the template while you work.</li>
-<li>Make your changes, then power off the VM.</li>
-<li><strong>Check in</strong> the VM. This creates a new version of the template.</li>
-</ol>
-<h3 id="deploy-a-vm">Deploy a VM<a class="headerlink" href="#deploy-a-vm" title="Permanent link">&para;</a></h3>
-<p>In the vSphere Client, open the library, right-click the template and choose <strong>New VM from This Template</strong>. Test the first VM before you create more.</p>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> A <strong>published</strong> library shares its content, and a <strong>subscribed</strong> library receives it. You can't add or remove content in a subscribed library. With <strong>when needed</strong>, it downloads only the item list at first. With <strong>immediately</strong>, it downloads everything.</p>
-</blockquote>
-<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-virtual-machine-administration-guide-8-0/using-content-librariesvsphere-vm-admin/manage-vm-templates-in-a-content-libraryvsphere-vm-admin.html">Manage VM Templates</a>, <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-virtual-machine-administration-guide-8-0/using-content-librariesvsphere-vm-admin/create-and-edit-a-content-libraryvsphere-vm-admin.html">Create a Content Library</a> and <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/synchronize-a-library-item-h5-and-flex.html">Synchronize a Library Item</a>.</p>
-<hr />
-<h2 id="related-pages">Related Pages<a class="headerlink" href="#related-pages" title="Permanent link">&para;</a></h2>
+<p><strong>Change a template:</strong> <em>Check Out</em>, start and change the machine, turn it off, <em>Check In</em>. Others can go on using the old version.</p>
+<h2 id="for-the-exam">For the Exam<a class="headerlink" href="#for-the-exam" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Image and baselines in one cluster?</td>
+<td>No</td>
+</tr>
+<tr>
+<td>What does an image need at least?</td>
+<td>The ESXi version</td>
+</tr>
+<tr>
+<td>Where are the addresses in a host profile?</td>
+<td>In the answer file</td>
+</tr>
+<tr>
+<td>Who shares, who receives?</td>
+<td>Published shares, subscribed receives</td>
+</tr>
+</tbody>
+</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../vsphere-networking/">vSphere Networking Concepts</a></li>
-<li><a href="../cluster-services/">Cluster Services — DRS, HA, and FT</a></li>
-<li><a href="../vsphere-security/">vSphere Security Concepts</a></li>
-<li><a href="../../products/esxi/">ESXi Host Operations</a></li>
-<li><a href="../../products/vcenter/architecture/">vCenter Architecture</a></li>
+<li><a href="../vlcm-mechanics/">Lifecycle Manager Mechanics</a></li>
+<li><a href="../vsphere-security/">vSphere Security</a></li>
+<li><a href="../../products/esxi/operations/install-upgrade/">ESXi — Install &amp; Upgrade</a></li>
 </ul>
 
 
@@ -8663,7 +8446,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 03:21:50 UTC"><span class="timeago" datetime="2027-01-02T03:21:50+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 03:21:50 UTC">2027-01-02</span>
   </span>
 
     

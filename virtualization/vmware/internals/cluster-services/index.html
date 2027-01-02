@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="vSphere HA, DRS, Fault Tolerance and vCLS: what each one does, what happens when a host fails, and the settings to choose.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>vSphere Cluster Services — DRS, HA, FT, and vCLS - Chris KB</title>
+        <title>vSphere Cluster Services - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Cluster Services — DRS, HA, FT, and vCLS", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/cluster-services/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2026-12-22", "datePublished": "2026-06-04"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Cluster Services", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/cluster-services/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSphere HA, DRS, Fault Tolerance and vCLS: what each one does, what happens when a host fails, and the settings to choose.", "dateModified": "2027-01-02", "datePublished": "2026-06-04"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="vSphere Cluster Services — DRS, HA, FT, and vCLS - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:title" content="vSphere Cluster Services - Chris KB" />
+<meta property="og:description" content="vSphere HA, DRS, Fault Tolerance and vCLS: what each one does, what happens when a host fails, and the settings to choose." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/internals/cluster-services/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/internals/cluster-services/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="vSphere Cluster Services — DRS, HA, FT, and vCLS - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:title" content="vSphere Cluster Services - Chris KB" />
+<meta property="twitter:description" content="vSphere HA, DRS, Fault Tolerance and vCLS: what each one does, what happens when a host fails, and the settings to choose." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/internals/cluster-services/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vsphere-cluster-services-drs-ha-ft-and-vcls" class="md-skip">
+        <a href="#vsphere-cluster-services" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              vSphere Cluster Services — DRS, HA, FT, and vCLS
+              vSphere Cluster Services
             
           </span>
         </div>
@@ -8218,460 +8218,18 @@
   
 
 
-<h1 id="vsphere-cluster-services-drs-ha-ft-and-vcls">vSphere Cluster Services — DRS, HA, FT, and vCLS<a class="headerlink" href="#vsphere-cluster-services-drs-ha-ft-and-vcls" title="Permanent link">&para;</a></h1>
-<p>vSphere cluster services are the group of features that collectively make a cluster of ESXi hosts behave as a resilient, self-managing compute platform. vSphere High Availability (HA), Distributed Resource Scheduler (DRS), Fault Tolerance (FT), and vSphere Cluster Services (vCLS) are complementary — each addresses a different failure scenario or resource management goal. Understanding how they interact is essential for both day-to-day administration and for the VCP-DCV 8 exam.</p>
-<hr />
-<h2 id="overview-how-the-services-relate">Overview — How the Services Relate<a class="headerlink" href="#overview-how-the-services-relate" title="Permanent link">&para;</a></h2>
+<h1 id="vsphere-cluster-services">vSphere Cluster Services<a class="headerlink" href="#vsphere-cluster-services" title="Permanent link">&para;</a></h1>
+<div class="kb-summary">
+<p>HA restarts machines, DRS balances them, and FT runs a second copy. What each one can do, and what to set.</p>
+<p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p><em>Last checked: 1 January 2027</em></p>
+</div>
+<p><img alt="vSphere Cluster Services diagram: A host fails, Machine with FT: the copy takes over, no outage, All others: HA restarts them, a few minutes" src="kroki-generated-b69d1f5e-416a-34f0-9da4-6f7408ccbf32.svg" /></p>
+<h2 id="who-does-what">Who Does What?<a class="headerlink" href="#who-does-what" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Feature</th>
-<th>What it solves</th>
-<th>Recovery time</th>
-<th>Workload impact</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>HA</td>
-<td>Host or VM failure</td>
-<td>Minutes (VM restart)</td>
-<td>Brief outage</td>
-</tr>
-<tr>
-<td>DRS</td>
-<td>Resource imbalance</td>
-<td>None (live vMotion)</td>
-<td>Zero (fully automated)</td>
-</tr>
-<tr>
-<td>FT</td>
-<td>Continuous availability</td>
-<td>Zero (instant failover)</td>
-<td>Small overhead always</td>
-</tr>
-<tr>
-<td>vCLS</td>
-<td>Keeps DRS working in vSphere 7 and 8</td>
-<td>N/A</td>
-<td>Minimal (small system VMs)</td>
-</tr>
-</tbody>
-</table>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> HA and DRS are cluster-level settings configured on the cluster object in vCenter. FT is configured per VM. vCLS is on by default from vSphere 7.0 Update 1. An administrator can remove its VMs with retreat mode.</p>
-</blockquote>
-<hr />
-<h2 id="vsphere-ha">vSphere HA<a class="headerlink" href="#vsphere-ha" title="Permanent link">&para;</a></h2>
-<p>vSphere HA monitors ESXi hosts and VMs in a cluster and automatically restarts VMs on surviving hosts when a host fails. It is the foundational resilience feature for any vSphere cluster.</p>
-<h3 id="failure-detection-heartbeats">Failure Detection — Heartbeats<a class="headerlink" href="#failure-detection-heartbeats" title="Permanent link">&para;</a></h3>
-<p>HA uses two heartbeat mechanisms to determine whether a host has failed:</p>
-<p><strong>Network heartbeats:</strong> the primary host and the secondary hosts contact each other every second over the management network.</p>
-<p><strong>Datastore heartbeats:</strong> if the network heartbeats stop, the primary host also checks shared datastores. That shows whether the host has really failed or has only lost its network. HA picks two datastores by default.</p>
-<table>
-<thead>
-<tr>
-<th>What the primary host sees</th>
-<th>What it means</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>No network heartbeats, no ping reply, no datastore heartbeats</td>
-<td>The host has <strong>failed</strong>. Its VMs restart on other hosts</td>
-</tr>
-<tr>
-<td>No network heartbeats, but datastore heartbeats continue</td>
-<td>The host is <strong>isolated</strong> or <strong>partitioned</strong>. It's still running</td>
-</tr>
-</tbody>
-</table>
-<p><strong>How long it takes:</strong> by default, a host counts as failed after about 15 seconds without heartbeats or a ping reply. The VMs then still have to start, so expect an outage of a few minutes. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere-sdks-tools/8-0/web-services-sdk-programming-guide/resource-management/managing-ha-clusters/failure-detection-and-host-network-isolation.html">Failure Detection and Host Network Isolation</a>.</p>
-<h3 id="admission-control">Admission Control<a class="headerlink" href="#admission-control" title="Permanent link">&para;</a></h3>
-<p>Admission control reserves cluster capacity to guarantee that HA can restart VMs after a host failure. vCenter will block VM power-ons that would exceed reserved capacity.</p>
-<p><strong>Policy options:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Policy</th>
-<th>How it works</th>
-<th>Best for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Cluster resource percentage</td>
-<td>Reserves a share of the total CPU and memory</td>
-<td>Most clusters</td>
-</tr>
-<tr>
-<td>Slot policy</td>
-<td>Reserves enough slots to cover the failure of N hosts</td>
-<td>Clusters where VMs have similar reservations</td>
-</tr>
-<tr>
-<td>Dedicated failover hosts</td>
-<td>Named hosts held in reserve, not used for VMs</td>
-<td>Regulatory requirements</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Slot-based calculation:</strong></p>
-<p>A slot is big enough for any powered-on VM in the cluster:
-- Slot CPU = highest VM CPU reservation (32 MHz if a VM has none)
-- Slot Memory = highest VM memory reservation + memory overhead</p>
-<p>Total slots = sum of slots available on all hosts. HA admission control uses this to enforce a minimum number of free slots.</p>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> The slot size is set by the LARGEST reservation across all VMs in the cluster. A single VM with a large reservation inflates the slot size and reduces available slots for all others. You can cap the slot size via an advanced HA setting (<code>das.slotCpuInMHz</code>, <code>das.slotMemInMB</code>).</p>
-</blockquote>
-<h3 id="restart-priority-and-vm-monitoring">Restart Priority and VM Monitoring<a class="headerlink" href="#restart-priority-and-vm-monitoring" title="Permanent link">&para;</a></h3>
-<p><strong>Restart priority</strong> controls which VMs HA restarts first when host capacity is limited:</p>
-<ul>
-<li>Highest → High → Medium → Low → Disabled</li>
-<li>Disabled means HA will NOT restart that VM</li>
-</ul>
-<p><strong>VM Monitoring</strong> — HA can also restart individual VMs that have crashed (without the host failing):
-- Monitors VMware Tools heartbeats from within the guest
-- If heartbeats stop for a configurable period → VM restart
-- <strong>VM and Application Monitoring</strong> — goes further; custom heartbeats from inside the application</p>
-<h3 id="network-partitions-and-isolation-response">Network Partitions and Isolation Response<a class="headerlink" href="#network-partitions-and-isolation-response" title="Permanent link">&para;</a></h3>
-<p><strong>Partition</strong> — the cluster splits into two groups that cannot communicate with each other. Each partition elects its own primary host, which looks after the VMs in that partition. This is not a failure state — it is a degraded state.</p>
-<p><strong>Isolation</strong> — a host is still running, but it can't reach any other host or its isolation addresses over the management network.</p>
-<p><strong>Isolation response</strong> options:</p>
-<table>
-<thead>
-<tr>
-<th>Setting</th>
-<th>Behavior</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Power off and restart VMs</td>
-<td>VMs powered off immediately; HA restarts them on other hosts</td>
-</tr>
-<tr>
-<td>Shut down and restart VMs</td>
-<td>Clean guest OS shutdown; takes longer</td>
-</tr>
-<tr>
-<td>Disabled (leave powered on)</td>
-<td>VMs keep running on the isolated host</td>
-</tr>
-</tbody>
-</table>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> By default, the isolated host leaves its VMs running. If that host also loses its storage, two copies of a VM can end up running (split-brain), although only one can write to the disks. VM Component Protection helps prevent that. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/how-vsphere-ha-works/determining-responses-to-host-issues.html">Determining Responses to Host Issues</a>.</p>
-</blockquote>
-<hr />
-<h2 id="vsphere-drs">vSphere DRS<a class="headerlink" href="#vsphere-drs" title="Permanent link">&para;</a></h2>
-<p>DRS balances CPU and memory load across the hosts in a cluster by live-migrating (vMotion) VMs to less-loaded hosts. Since vSphere 7, DRS runs every minute and checks how well each VM runs on its host. It moves a VM, or suggests a move, when the benefit is big enough for the migration threshold.</p>
-<h3 id="automation-levels">Automation Levels<a class="headerlink" href="#automation-levels" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Level</th>
 <th>What happens</th>
-<th>Admin action required</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Manual</td>
-<td>DRS generates recommendations only</td>
-<td>Admin must apply each recommendation</td>
-</tr>
-<tr>
-<td>Partially Automated</td>
-<td>DRS automatically places VMs at power-on; recommendations for running VMs</td>
-<td>Admin applies running-VM recommendations</td>
-</tr>
-<tr>
-<td>Fully Automated</td>
-<td>DRS automatically places and migrates VMs</td>
-<td>None</td>
-</tr>
-</tbody>
-</table>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> "Partially Automated" only auto-places VMs at initial power-on. Once running, it still requires manual approval for migrations. Fully Automated is the recommended setting for most production clusters.</p>
-</blockquote>
-<h3 id="drs-score-and-migration-threshold">DRS Score and Migration Threshold<a class="headerlink" href="#drs-score-and-migration-threshold" title="Permanent link">&para;</a></h3>
-<p><strong>DRS Score</strong> (vSphere 7.0+) — each VM is assigned a score from 1-100 representing how well its resource needs are being met on its current host. A score of 100 means ideal placement.</p>
-<ul>
-<li>Cluster DRS score = average of all VM DRS scores</li>
-<li>DRS tries to maximise the cluster score with each migration decision</li>
-</ul>
-<p><strong>Migration threshold</strong> — a slider from 1 (Conservative) to 5 (Aggressive):
-- Conservative → DRS only makes moves that must happen, such as following rules or emptying a host for maintenance
-- Aggressive → DRS moves VMs for smaller improvements</p>
-<p><img alt="DRS Score and Migration Threshold diagram: DRS runs every minute, vSphere 7 and later, Is a move worth it at this threshold?, Leave the VM where it is" src="kroki-generated-8b46f3f8-e52c-3715-9180-e67d0e26ec40.svg" /></p>
-<h3 id="affinity-and-anti-affinity-rules">Affinity and Anti-Affinity Rules<a class="headerlink" href="#affinity-and-anti-affinity-rules" title="Permanent link">&para;</a></h3>
-<p><strong>VM-VM rules</strong> — define whether two VMs should run on the same host or different hosts:
-- "Keep together" (affinity) — useful for latency-sensitive VM pairs
-- "Separate" (anti-affinity) — used for HA pairs (e.g., two domain controllers should never be on the same host)</p>
-<p><strong>VM-Host rules</strong> — define which hosts a group of VMs can run on:
-- "Must run on" — hard rule; DRS enforces it and HA respects it
-- "Should run on" — soft rule; DRS tries to comply but HA can override on failover</p>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> Hard rules ("Must") are enforced even at the cost of leaving a VM powered off if no compliant host is available. Soft rules ("Should") are a preference — HA can violate them to restart a VM. Prefer soft rules unless there is a strict licensing or security requirement.</p>
-</blockquote>
-<h3 id="resource-pool-hierarchy">Resource Pool Hierarchy<a class="headerlink" href="#resource-pool-hierarchy" title="Permanent link">&para;</a></h3>
-<p>Resource pools allow you to partition cluster resources and apply them to groups of VMs. They sit in a tree below the cluster root resource pool.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Cluster Root Pool
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── Production Pool  (High shares, 16 GHz reservation)
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│   ├── Web VMs
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│   └── DB VMs
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>├── Dev Pool         (Normal shares, no reservation)
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│   └── Dev VMs
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>└── DMZ Pool         (Low shares, 100 MHz limit)
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    └── Bastion VMs
-</code></pre></div>
-<p><strong>Resource pool attributes:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Attribute</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Shares</td>
-<td>Relative priority when there is contention; Low/Normal/High or custom</td>
-</tr>
-<tr>
-<td>Reservation</td>
-<td>Guaranteed minimum CPU/memory; carved from parent pool</td>
-</tr>
-<tr>
-<td>Limit</td>
-<td>Hard cap; VM cannot use more even if resources are idle</td>
-</tr>
-<tr>
-<td>Expandable reservation</td>
-<td>Whether child pools can draw from parent's unreserved capacity</td>
-</tr>
-</tbody>
-</table>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> Limits are dangerous on VMs because they prevent the VM from using idle host resources. Use limits on resource pools, not individual VMs, unless you have a specific reason. Reservations on child pools reduce the parent pool's available capacity even when not used.</p>
-</blockquote>
-<h3 id="proactive-ha">Proactive HA<a class="headerlink" href="#proactive-ha" title="Permanent link">&para;</a></h3>
-<p>Proactive HA integrates with hardware monitoring (via vSphere APIs for Health / IPMI) to detect degraded hardware (failed PSU, failing disk controller) before the host goes down. When degradation is detected, DRS evacuates VMs from that host before the failure occurs.</p>
-<p>Requires:
-- A monitoring solution that exposes hardware state via vCenter (e.g., Dell OMIVV, HP OneView)
-- DRS Fully Automated or admin approval</p>
-<hr />
-<h2 id="fault-tolerance-ft">Fault Tolerance (FT)<a class="headerlink" href="#fault-tolerance-ft" title="Permanent link">&para;</a></h2>
-<p>FT provides zero-downtime protection for individual VMs by running a live shadow copy (secondary VM) on a separate host. If the primary host fails, the secondary takes over instantly with no VM restart.</p>
-<h3 id="how-ft-works">How FT Works<a class="headerlink" href="#how-ft-works" title="Permanent link">&para;</a></h3>
-<p>Since vSphere 6.0, FT uses <strong>Fast Checkpointing</strong>. The older vLockstep method, which replayed every CPU event, is gone.</p>
-<ol>
-<li>The primary VM does the work.</li>
-<li>Its changes are sent to the secondary VM on another host many times a second, over the FT logging network.</li>
-<li>Each VM has its own copy of the disks. Disk writes go to both.</li>
-<li>If the primary's host fails, the secondary takes over at once, with the same network identity.</li>
-<li>FT then creates a new secondary on another host.</li>
-</ol>
-<p><strong>FT doesn't protect against problems inside the VM.</strong> A crash, a bad update or a deleted file affects both copies.</p>
-<p>Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/providing-fault-tolerance-for-virtual-machines/how-fault-tolerance-works.html">How Fault Tolerance Works</a> and <a href="https://www.vmware.com/docs/vmware-vsphere6-ft-arch-perf">VMware's FT architecture paper</a>.</p>
-<h3 id="ft-requirements-and-limitations">FT Requirements and Limitations<a class="headerlink" href="#ft-requirements-and-limitations" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Requirement</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Maximum vCPUs</td>
-<td>8 per VM with Enterprise Plus, 2 with Standard (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-availability/providing-fault-tolerance-for-virtual-machines/fault-tolerance-requirements-limits-and-licensing.html">vSphere 7 licensing</a>)</td>
-</tr>
-<tr>
-<td>Default limits per host</td>
-<td>4 FT VMs and 8 FT vCPUs. You can raise both</td>
-</tr>
-<tr>
-<td>Maximum memory</td>
-<td>128 GB per FT-protected VM</td>
-</tr>
-<tr>
-<td>Snapshots</td>
-<td>Not supported, except the disk-only snapshots that backup software takes</td>
-</tr>
-<tr>
-<td>Storage vMotion</td>
-<td>Not supported. Turn FT off first</td>
-</tr>
-<tr>
-<td>Memory reservation</td>
-<td>Set to the VM's full memory size</td>
-</tr>
-<tr>
-<td>Dedicated NIC</td>
-<td>A dedicated 10 Gb NIC for FT logging traffic is strongly recommended</td>
-</tr>
-<tr>
-<td>Storage</td>
-<td>VM must not use physical RDMs</td>
-</tr>
-<tr>
-<td>vSphere replication</td>
-<td>Cannot be used alongside FT</td>
-</tr>
-<tr>
-<td>vSAN</td>
-<td>Supported</td>
-</tr>
-</tbody>
-</table>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> FT does not support snapshots. If you need a snapshot, you must first disable FT, take the snapshot, then re-enable FT. This is a common exam distractor — Backup software that uses disk-only snapshots (VADP) still works. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/providing-fault-tolerance-for-virtual-machines/fault-tolerance-interoperability/vsphere-features-not-supported-with-fault-tolerance.html">unsupported features</a>.</p>
-</blockquote>
-<h3 id="ft-vs-ha-when-to-use-each">FT vs HA — When to Use Each<a class="headerlink" href="#ft-vs-ha-when-to-use-each" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Scenario</th>
-<th>Use HA</th>
-<th>Use FT</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Most production VMs</td>
-<td>Yes</td>
-<td>No (too much overhead)</td>
-</tr>
-<tr>
-<td>Stateful transaction processing (payments, PBX)</td>
-<td>No</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>Small, well-defined critical VM (up to 8 vCPU)</td>
-<td>No</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>Large VM (more than 8 vCPU or 128 GB RAM)</td>
-<td>Yes</td>
-<td>Cannot use FT</td>
-</tr>
-<tr>
-<td>VMs requiring snapshots</td>
-<td>Yes</td>
-<td>No</td>
-</tr>
-<tr>
-<td>Application-level clustering (Oracle RAC, WSFC)</td>
-<td>Yes</td>
-<td>Not needed</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="vsphere-cluster-services-vcls">vSphere Cluster Services (vCLS)<a class="headerlink" href="#vsphere-cluster-services-vcls" title="Permanent link">&para;</a></h2>
-<p>vCLS was introduced in vSphere 7.0 Update 1 as a first step towards running cluster services without depending on vCenter. It runs small agent VMs inside the cluster. <strong>DRS still needs vCenter</strong>: while vCenter is offline, DRS doesn't balance the cluster. HA still restarts VMs after a host failure, because the HA agents on the hosts do that work, but you need vCenter to configure HA. See <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-and-host-management/vsphere-concepts-and-features-host-management/vsphere-cluster-services-vcls-host-management.html">vSphere Cluster Services</a>.</p>
-<h3 id="agent-vms">Agent VMs<a class="headerlink" href="#agent-vms" title="Permanent link">&para;</a></h3>
-<p>vCLS automatically deploys up to three small agent VMs per cluster (one per host, up to three). These VMs:
-- Run on the cluster's datastores (selected automatically or configured manually)
-- Keep cluster services healthy; in vSphere 7 and 8, DRS doesn't run without them
-- Cannot be managed like normal VMs (they are system VMs)
-- Consume minimal resources (~1 vCPU, 128 MB RAM each)</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>vCenter Server
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>         │
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>         │  Runs DRS, deploys the vCLS VMs
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>         ▼
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  ┌───────────────────────────────────────────────────────────────────────────────────────────────────────┐
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  │           vSphere Cluster            │
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  │                                      │
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  │  ┌──────────┐ ┌──────────┐ ┌──────┐  │
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  │  │ Host A   │ │ Host B   │ │ HostC│  │
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  │  │          │ │          │ │      │  │
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  │  │ [vCLS-1] │ │ [vCLS-2] │ │      │  │
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  │  └──────────┘ └──────────┘ └──────┘  │
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  │                                      │
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  │  vCLS VMs keep cluster services      │
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>  │  healthy. DRS still needs vCenter.   │
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  └───────────────────────────────────────────────────────────────────────────────────────────────────────┘
-</code></pre></div>
-<h3 id="retreat-mode">Retreat Mode<a class="headerlink" href="#retreat-mode" title="Permanent link">&para;</a></h3>
-<p>An administrator turns on <strong>retreat mode</strong> to remove the vCLS VMs from a cluster, for example before datastore maintenance. In vSphere 7 and 8, while retreat mode is on:</p>
-<ul>
-<li>DRS stops working on that cluster, so VMs don't move off a host by themselves when you put it in maintenance mode</li>
-<li>HA <strong>Optimal Placement</strong> (the enhanced placement logic that uses DRS) is disabled</li>
-<li>Basic HA restart functionality continues to work</li>
-<li>In vSphere 9.0 and later, DRS and HA no longer need vCLS, so retreat mode doesn't affect them. See <a href="https://knowledge.broadcom.com/external/article/316514/disable-vcls-on-a-cluster-via-retreat-mo.html">Broadcom KB 316514</a></li>
-</ul>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> Retreat mode does NOT mean HA stops working. VMs still restart after host failures. What stops is DRS-driven optimisation and HA's use of DRS for initial placement (called "HA Optimal Placement"). The cluster degrades gracefully, it does not fail.</p>
-</blockquote>
-<h3 id="managing-vcls-agent-vms">Managing vCLS Agent VMs<a class="headerlink" href="#managing-vcls-agent-vms" title="Permanent link">&para;</a></h3>
-<p>You cannot delete vCLS VMs through normal vCenter UI actions — they are automatically re-created. To relocate them (e.g., to a specific datastore):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>vSphere Client:
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  Cluster → Configure → vSphere Cluster Services → Datastores
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  → Select allowed datastores for vCLS VMs
-</code></pre></div>
-<p>To remove the vCLS VMs from a cluster, use retreat mode. Follow the steps for your version in <a href="https://knowledge.broadcom.com/external/article/316514/disable-vcls-on-a-cluster-via-retreat-mo.html">Broadcom KB 316514</a>.</p>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> Know that vCLS VMs are managed by the system, that they are created again if you delete them, and that DRS in vSphere 7 and 8 depends on them.</p>
-</blockquote>
-<hr />
-<h2 id="resource-pools-detailed-reference">Resource Pools — Detailed Reference<a class="headerlink" href="#resource-pools-detailed-reference" title="Permanent link">&para;</a></h2>
-<h3 id="shares-explained">Shares Explained<a class="headerlink" href="#shares-explained" title="Permanent link">&para;</a></h3>
-<p>Shares only matter during contention. When the cluster has idle resources, all VMs get what they need regardless of shares. When resources are scarce:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Pool A: High shares (4000)   → gets 4000/(4000+2000+1000) = 57% of contested resources
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Pool B: Normal shares (2000) → gets 2000/7000 = 29%
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Pool C: Low shares (1000)    → gets 1000/7000 = 14%
-</code></pre></div>
-<h3 id="sample-resource-pool-configuration">Sample Resource Pool Configuration<a class="headerlink" href="#sample-resource-pool-configuration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Cluster: PROD-CLUSTER-01
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  Resource Pool: PROD-CRITICAL
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    Shares: High
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    CPU Reservation: 20 GHz
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    CPU Limit: Unlimited
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    Mem Reservation: 64 GB
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    Mem Limit: Unlimited
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    Expandable: No
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    ├── VM: DB-01 (8 vCPU, 32 GB)
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    └── VM: APP-01 (4 vCPU, 16 GB)
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>  Resource Pool: PROD-STANDARD
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    Shares: Normal
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>    CPU Reservation: 0
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>    CPU Limit: Unlimited
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>    Mem Reservation: 0
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>    Mem Limit: Unlimited
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>    Expandable: Yes
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>    └── VM: WEB-01 (2 vCPU, 4 GB)
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>  Resource Pool: DEV
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>    Shares: Low
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>    CPU Reservation: 0
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>    CPU Limit: 8 GHz
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>    Mem Reservation: 0
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>    Mem Limit: 32 GB
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>    Expandable: Yes
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>    └── VM: DEV-01 (4 vCPU, 8 GB)
-</code></pre></div>
-<blockquote>
-<p><strong>VCP-DCV Exam Note:</strong> An Expandable Reservation on a child pool means it can borrow from its parent pool's unreserved capacity when its own reservation is exhausted. Setting Expandable to "No" strictly caps the child pool at its own reservation. The root resource pool's reservation is the total cluster capacity.</p>
-</blockquote>
-<h3 id="over-commitment-risks">Over-Commitment Risks<a class="headerlink" href="#over-commitment-risks" title="Permanent link">&para;</a></h3>
-<p>Over-committing CPU is usually acceptable (VMs rarely use 100% simultaneously). Over-committing <strong>memory</strong> is riskier because:
-- ESXi must use balloon driver, swap, or transparent page sharing (TPS) to reclaim memory
-- Ballooning causes guest OS pressure and can trigger swap-to-disk in the guest
-- Swap-to-disk in the hypervisor (host-level swap) causes severe I/O latency</p>
-<p>Always monitor the cluster memory utilization metric <code>mem.usage.average</code> and the balloon/swap counters in vCenter performance charts.</p>
-<hr />
-<h2 id="ha-vs-drs-vs-ft-use-case-comparison">HA vs DRS vs FT — Use Case Comparison<a class="headerlink" href="#ha-vs-drs-vs-ft-use-case-comparison" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Scenario</th>
 <th>HA</th>
 <th>DRS</th>
 <th>FT</th>
@@ -8679,107 +8237,240 @@
 </thead>
 <tbody>
 <tr>
-<td>Host loses power unexpectedly</td>
-<td>Restarts VMs on surviving hosts</td>
-<td>Cannot prevent failure</td>
-<td>Secondary takes over instantly</td>
+<td>A host fails</td>
+<td>Restarts the machines</td>
+<td></td>
+<td>The copy takes over at once</td>
 </tr>
 <tr>
-<td>Cluster is imbalanced (one host at 90% CPU)</td>
-<td>No action</td>
-<td>Migrates VMs to less-loaded host</td>
-<td>No action</td>
+<td>One host is too full</td>
+<td></td>
+<td>Moves machines</td>
+<td></td>
 </tr>
 <tr>
-<td>VM OS crashes or hangs</td>
-<td>VM Monitoring restarts VM</td>
-<td>No action</td>
-<td>No action (secondary also in same state)</td>
+<td>The guest crashes</td>
+<td>Restarts it, with <em>VM Monitoring</em></td>
+<td></td>
+<td><strong>Doesn't help.</strong> The copy crashes too</td>
 </tr>
 <tr>
-<td>Host hardware degrades (PSU failure)</td>
-<td>Reacts after failure</td>
-<td>Proactive HA evacuates before failure</td>
-<td>Secondary takes over if primary fails</td>
+<td>Hardware gets weak</td>
+<td></td>
+<td>Empties the host, with <em>Proactive HA</em></td>
+<td></td>
 </tr>
 <tr>
-<td>Need zero RPO and zero RTO</td>
-<td>Not sufficient</td>
-<td>Not applicable</td>
-<td>Yes, this is FT's purpose</td>
-</tr>
-<tr>
-<td>Application uses multiple large VMs</td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Cannot (max 8 vCPU per FT VM)</td>
-</tr>
-<tr>
-<td>vCenter goes offline</td>
-<td>Still restarts VMs; you can't change its settings</td>
-<td>Stops until vCenter is back</td>
-<td>Continues independently</td>
+<td><strong>vCenter is down</strong></td>
+<td>Still works</td>
+<td>Stops</td>
+<td>Still works</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="quick-reference-key-settings-and-defaults">Quick Reference — Key Settings and Defaults<a class="headerlink" href="#quick-reference-key-settings-and-defaults" title="Permanent link">&para;</a></h2>
+<p><strong>In short:</strong> turn on HA and DRS in every cluster. Use FT only for a few small machines that may never stop.</p>
+<h2 id="ha-restart-after-a-failure">HA: Restart After a Failure<a class="headerlink" href="#ha-restart-after-a-failure" title="Permanent link">&para;</a></h2>
+<p>Hosts contact each other every second. After about <strong>15 seconds</strong> without an answer, a host counts as failed. Then the machines must start, so plan for a few minutes.</p>
+<p>HA also looks at two shared datastores. So it can tell a dead host from one that only lost its network:</p>
 <table>
 <thead>
 <tr>
-<th>Setting</th>
-<th>Default</th>
-<th>Location</th>
+<th>No network, and</th>
+<th>Then the host is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>HA heartbeat interval</td>
-<td>1 second</td>
-<td>Fixed</td>
+<td>no sign on the datastores</td>
+<td><strong>Failed.</strong> HA restarts its machines</td>
 </tr>
 <tr>
-<td>Time until HA treats a host as failed</td>
-<td>About 15 seconds</td>
-<td>Built in</td>
-</tr>
-<tr>
-<td>DRS run interval</td>
-<td>1 minute (vSphere 7.0 and later)</td>
-<td>Fixed</td>
-</tr>
-<tr>
-<td>DRS migration threshold</td>
-<td>3 (middle)</td>
-<td>Cluster DRS settings</td>
-</tr>
-<tr>
-<td>FT max vCPU</td>
-<td>8 (Enterprise Plus)</td>
-<td>Depends on the license</td>
-</tr>
-<tr>
-<td>FT max RAM</td>
-<td>128 GB</td>
-<td>Fixed (product limit)</td>
-</tr>
-<tr>
-<td>vCLS agent VMs per cluster</td>
-<td>Up to 3</td>
-<td>Automatic</td>
-</tr>
-<tr>
-<td>HA isolation response default</td>
-<td>Disabled (VMs stay powered on)</td>
-<td>Cluster HA settings</td>
-</tr>
-<tr>
-<td>Admission control default</td>
-<td>Cluster resource percentage, 1 host failure</td>
-<td>Cluster HA settings</td>
+<td>still a sign on the datastores</td>
+<td><strong>Isolated</strong>, or the cluster is split. The machines still run</td>
 </tr>
 </tbody>
 </table>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/creating-and-using-vsphere-ha-clusters/how-vsphere-ha-works/host-failure-types-and-detection.html">Failure detection</a>.</p>
+<h3 id="what-to-set">What to Set<a class="headerlink" href="#what-to-set" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Choose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Admission control</strong></td>
+<td><em>Cluster resource percentage</em>, for 1 failed host. It keeps room free, and stops you from starting too much</td>
+</tr>
+<tr>
+<td><strong>Restart priority</strong></td>
+<td>Highest for domain controllers, DNS and databases. Then High, Medium, Low, Lowest. <em>Disabled</em> means: never restart</td>
+</tr>
+<tr>
+<td><strong>Isolation response</strong></td>
+<td>Default: leave the machines on. With vSAN: <em>Power off and restart</em></td>
+</tr>
+<tr>
+<td><strong>VM Component Protection</strong></td>
+<td>On, if the storage is on a network. It helps when a host loses its storage</td>
+</tr>
+<tr>
+<td><strong>VM Monitoring</strong></td>
+<td>On for machines that often hang. It needs VMware Tools</td>
+</tr>
+</tbody>
+</table>
+<details class="info">
+<summary>Slots, the old way to count</summary>
+<p><em>Slot policy</em> divides the cluster into equal pieces. One piece fits the <strong>largest</strong> reservation: CPU (at least 32 MHz), and memory with overhead. One machine with a large reservation makes all slots large, so few machines can start. <code>das.slotCpuInMHz</code> and <code>das.slotMemInMB</code> set an upper limit.</p>
+<p><em>Dedicated failover hosts</em> stay empty until something fails.</p>
+</details>
+<h2 id="drs-balances-the-load">DRS Balances the Load<a class="headerlink" href="#drs-balances-the-load" title="Permanent link">&para;</a></h2>
+<p>Since vSphere 7, it checks every minute how well each machine runs. That's the <strong>DRS score</strong>, where 100% is best.</p>
+<table>
+<thead>
+<tr>
+<th>Automation</th>
+<th>At the start</th>
+<th>Later</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Manual</td>
+<td>You decide</td>
+<td>You decide</td>
+</tr>
+<tr>
+<td>Partially automated</td>
+<td>DRS</td>
+<td>You decide</td>
+</tr>
+<tr>
+<td><strong>Fully automated</strong></td>
+<td>DRS</td>
+<td>DRS. <strong>Best for most</strong></td>
+</tr>
+</tbody>
+</table>
+<p>How often it moves machines: <a href="../vsphere-resource-management/#drs-levels">levels 1 to 5</a>. Level 3 is fine.</p>
+<h3 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Separate</strong> machines</td>
+<td>Two domain controllers, or two nodes of a cluster</td>
+</tr>
+<tr>
+<td><strong>Keep together</strong></td>
+<td>Machines that talk a lot</td>
+</tr>
+<tr>
+<td><strong>Should</strong> run on these hosts</td>
+<td>Almost always the better one. HA may ignore it</td>
+</tr>
+<tr>
+<td><strong>Must</strong> run on these hosts</td>
+<td>Only for licenses. HA obeys it too. <strong>If none of these hosts is left, the machine stays off</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Proactive HA</strong> empties a host when the server reports weak hardware, such as a dead power supply. It needs a plug-in from the server maker.</p>
+<h2 id="fault-tolerance">Fault Tolerance<a class="headerlink" href="#fault-tolerance" title="Permanent link">&para;</a></h2>
+<p>A second copy runs on another host, and gets every change many times a second. If the first host fails, the copy goes on without a break.</p>
+<p><strong>It doesn't protect against errors inside:</strong> a bad update or a deleted file is in both copies. You still need backups.</p>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Virtual CPUs</td>
+<td>8 with Enterprise Plus, 2 with Standard</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>128 GB, all reserved</td>
+</tr>
+<tr>
+<td>On each host</td>
+<td>4 machines and 8 CPUs, by default</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>Its own, with 10 Gbit/s</td>
+</tr>
+<tr>
+<td>Doesn't work with</td>
+<td>Snapshots, Storage vMotion, physical RDM, vSphere Replication</td>
+</tr>
+</tbody>
+</table>
+<p>Backup software still works, because its snapshots hold only the disks. Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-availability/providing-fault-tolerance-for-virtual-machines/how-fault-tolerance-works.html">How FT works</a>.</p>
+<p><strong>For databases,</strong> the cluster of the application (WSFC, Oracle RAC) is often better. It also helps when the software fails.</p>
+<h2 id="vcls-the-small-helper-machines">vCLS: the Small Helper Machines<a class="headerlink" href="#vcls-the-small-helper-machines" title="Permanent link">&para;</a></h2>
+<p>vCenter adds them to each cluster: up to 3, or 2 since 8.0 U3. <strong>In vSphere 7 and 8, DRS needs them.</strong> You can't delete them for good, because vCenter makes new ones.</p>
+<ul>
+<li><strong>Wrong datastore?</strong> Cluster → <strong>Configure → vSphere Cluster Services → Datastores</strong></li>
+<li><strong>Must they go for a while?</strong> Use <a href="../vsphere-monitoring/#the-small-vcls-machines">retreat mode</a>. DRS stops during that time, and HA still works</li>
+<li><strong>vSphere 9:</strong> DRS and HA don't need them any more (<a href="https://knowledge.broadcom.com/external/article/316514">KB 316514</a>)</li>
+</ul>
+<h2 id="for-the-exam">For the Exam<a class="headerlink" href="#for-the-exam" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where do you turn on HA, DRS and FT?</td>
+<td>HA and DRS for the cluster, FT for each machine</td>
+</tr>
+<tr>
+<td>What sets the slot size?</td>
+<td>The <strong>largest</strong> reservation</td>
+</tr>
+<tr>
+<td><em>Partially automated</em>?</td>
+<td>DRS places machines at the start only</td>
+</tr>
+<tr>
+<td><em>Must</em> rule, no host left</td>
+<td>The machine stays off, also with HA</td>
+</tr>
+<tr>
+<td>Default isolation response</td>
+<td>Machines stay on</td>
+</tr>
+<tr>
+<td>Retreat mode</td>
+<td>DRS stops. HA works, without the best placement</td>
+</tr>
+<tr>
+<td>Snapshot of an FT machine</td>
+<td>Turn FT off first</td>
+</tr>
+</tbody>
+</table>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../ha-deep-dive/">HA in Depth</a></li>
+<li><a href="../vsphere-resource-management/">vSphere Resource Management</a></li>
+<li><a href="../vsphere-monitoring/">vSphere Monitoring</a></li>
+</ul>
 
 
 
@@ -8802,7 +8493,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 22, 2026 09:41:05 UTC"><span class="timeago" datetime="2026-12-22T09:41:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 22, 2026 09:41:05 UTC">2026-12-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 03:21:50 UTC"><span class="timeago" datetime="2027-01-02T03:21:50+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 03:21:50 UTC">2027-01-02</span>
   </span>
 
     

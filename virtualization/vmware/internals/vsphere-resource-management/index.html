@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="vSphere resource management controls how CPU and memory are allocated to VMs competing for physical capacity.">
+        <meta name="description" content="How vSphere shares CPU and memory between machines: reservations, limits, shares, resource pools, NUMA and DRS levels.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>vSphere Resource Management — Scheduling, Reservations, Pools, and NUMA - Chris KB</title>
+        <title>vSphere Resource Management - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Resource Management — Scheduling, Reservations, Pools, and NUMA", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-resource-management/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSphere resource management controls how CPU and memory are allocated to VMs competing for physical capacity.", "dateModified": "2027-01-01", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSphere Resource Management", "url": "https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-resource-management/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How vSphere shares CPU and memory between machines: reservations, limits, shares, resource pools, NUMA and DRS levels.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="vSphere Resource Management — Scheduling, Reservations, Pools, and NUMA - Chris KB" />
-<meta property="og:description" content="vSphere resource management controls how CPU and memory are allocated to VMs competing for physical capacity." />
+<meta property="og:title" content="vSphere Resource Management - Chris KB" />
+<meta property="og:description" content="How vSphere shares CPU and memory between machines: reservations, limits, shares, resource pools, NUMA and DRS levels." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/internals/vsphere-resource-management/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/internals/vsphere-resource-management/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="vSphere Resource Management — Scheduling, Reservations, Pools, and NUMA - Chris KB" />
-<meta property="twitter:description" content="vSphere resource management controls how CPU and memory are allocated to VMs competing for physical capacity." />
+<meta property="twitter:title" content="vSphere Resource Management - Chris KB" />
+<meta property="twitter:description" content="How vSphere shares CPU and memory between machines: reservations, limits, shares, resource pools, NUMA and DRS levels." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/internals/vsphere-resource-management/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#vsphere-resource-management-scheduling-reservations-pools-and-numa" class="md-skip">
+        <a href="#vsphere-resource-management" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              vSphere Resource Management — Scheduling, Reservations, Pools, and NUMA
+              vSphere Resource Management
             
           </span>
         </div>
@@ -8186,7 +8186,7 @@
 
     
     <a href="../vsphere-security/" class="kb-topnav__link kb-topnav__link--next" id="kb-next-link">
-      <span class="kb-topnav__title">vSphere Security — Encryption, Identity, and VM Hardening</span>
+      <span class="kb-topnav__title">vSphere Security</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8218,48 +8218,53 @@
   
 
 
-<h1 id="vsphere-resource-management-scheduling-reservations-pools-and-numa">vSphere Resource Management — Scheduling, Reservations, Pools, and NUMA<a class="headerlink" href="#vsphere-resource-management-scheduling-reservations-pools-and-numa" title="Permanent link">&para;</a></h1>
+<h1 id="vsphere-resource-management">vSphere Resource Management<a class="headerlink" href="#vsphere-resource-management" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>vSphere resource management controls how CPU and memory are allocated to VMs competing for physical capacity. This page covers the full scheduling model: shares, reservations, limits, resource pools, NUMA topology, memory reclamation techniques (ballooning, swapping, compression, TPS), and the operational patterns that prevent noisy-neighbor and capacity cliff problems in production clusters.</p>
+<p>How vSphere shares CPU and memory, which settings help, and which ones do harm.</p>
 <p><em>Applies to: vSphere 7.x / 8.x</em></p>
+<p><em>Last checked: 1 January 2027</em></p>
 </div>
-<hr />
-<h2 id="the-resource-scheduling-model">The Resource Scheduling Model<a class="headerlink" href="#the-resource-scheduling-model" title="Permanent link">&para;</a></h2>
-<p>vSphere uses a proportional-share scheduler for CPU and memory. Every VM has three control knobs per resource:</p>
+<p><img alt="vSphere Resource Management diagram: Is the host full?, Everyone gets what they ask for, First: the reservations, Then: the rest, by shares" src="kroki-generated-7f5c171d-9bd7-3a83-a390-c890da61cba3.svg" /></p>
+<h2 id="in-short">In Short<a class="headerlink" href="#in-short" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Most machines need no settings.</strong> Leave them on the defaults</li>
+<li><strong>Avoid limits.</strong> They slow a machine down even on an empty host</li>
+<li><strong>Don't use resource pools as folders.</strong> It makes sharing unfair</li>
+<li><strong>Give a machine only the CPUs it uses.</strong> More can make it slower</li>
+</ul>
+<h2 id="the-three-settings">The Three Settings<a class="headerlink" href="#the-three-settings" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Control</th>
-<th>What it does</th>
+<th>Setting</th>
+<th>Meaning</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Reservation</strong></td>
-<td>Hard guarantee — the VM always gets at least this much, even under contention</td>
-<td>0 (none)</td>
+<td>This much is always guaranteed</td>
+<td>0</td>
 </tr>
 <tr>
 <td><strong>Limit</strong></td>
-<td>Hard cap — the VM never gets more than this, even if resources are idle</td>
+<td>Never more than this</td>
 <td>Unlimited</td>
 </tr>
 <tr>
 <td><strong>Shares</strong></td>
-<td>Relative priority when resources are <em>over-committed</em>. Only apply under contention</td>
-<td>Normal (1,000 per vCPU, and 10 per MB of memory)</td>
+<td>Who gets more when there isn't enough</td>
+<td>Normal</td>
 </tr>
 </tbody>
 </table>
-<p>Key operational insight: <strong>shares only matter when the host is overcommitted</strong>. On an idle host all VMs get what they request regardless of share values. Shares become the scheduling currency the moment demand exceeds capacity.</p>
-<h3 id="share-levels">Share Levels<a class="headerlink" href="#share-levels" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Level</th>
-<th>CPU shares per vCPU</th>
-<th>Memory shares per MB</th>
+<th>Shares</th>
+<th>For each virtual CPU</th>
+<th>For each MB of memory</th>
 </tr>
 </thead>
 <tbody>
@@ -8270,478 +8275,227 @@
 </tr>
 <tr>
 <td>Normal</td>
-<td>1000</td>
+<td>1,000</td>
 <td>10</td>
 </tr>
 <tr>
 <td>High</td>
-<td>2000</td>
+<td>2,000</td>
 <td>20</td>
 </tr>
-<tr>
-<td>Custom</td>
-<td>User-specified</td>
-<td>User-specified</td>
-</tr>
 </tbody>
 </table>
-<p>A 4-vCPU VM at High shares has 4 × 2000 = 8000 CPU shares. A 2-vCPU VM at Normal has 2000. If both VMs want more CPU than the host has, the first can get up to 4 times as much as the second.</p>
-<hr />
-<h2 id="cpu-reservations-limits-and-overhead">CPU Reservations, Limits, and Overhead<a class="headerlink" href="#cpu-reservations-limits-and-overhead" title="Permanent link">&para;</a></h2>
-<h3 id="reservations">Reservations<a class="headerlink" href="#reservations" title="Permanent link">&para;</a></h3>
-<p>A CPU reservation is expressed in MHz (or GHz). When you set a reservation of 2000 MHz on a VM, vCenter will only power on that VM on a host where 2000 MHz of unreserved capacity is available. Other VMs can use reserved CPU while this VM is idle. <strong>Memory is different:</strong> once the VM has used its reserved memory, ESXi doesn't take it back.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Read the current settings first</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-VM</span> <span class="s2">"DB-PROD01"</span> <span class="p">|</span> <span class="nb">Get-VMResourceConfiguration</span> <span class="p">|</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">CpuReservationMhz</span><span class="p">,</span> <span class="n">CpuLimitMhz</span><span class="p">,</span> <span class="n">CpuSharesLevel</span><span class="p">,</span> <span class="n">MemReservationGB</span><span class="p">,</span> <span class="n">MemLimitGB</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># Set a CPU reservation (add -WhatIf to test it first)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">Get-VM</span> <span class="s2">"DB-PROD01"</span> <span class="p">|</span> <span class="nb">Get-VMResourceConfiguration</span> <span class="p">|</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  <span class="nb">Set-VMResourceConfiguration</span> <span class="n">-CpuReservationMhz</span> <span class="n">2000</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c"># Find every VM that has a CPU or memory limit. -1 means no limit</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-VMResourceConfiguration</span> <span class="p">|</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CpuLimitMhz</span> <span class="o">-ne</span> <span class="p">-</span><span class="n">1</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="n">MemLimitGB</span> <span class="o">-ne</span> <span class="p">-</span><span class="n">1</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">CpuLimitMhz</span><span class="p">,</span> <span class="n">MemLimitGB</span>
+<p><strong>Example:</strong> 4 CPUs with <em>High</em> are 8,000 shares. 2 CPUs with <em>Normal</em> are 2,000. On a full host, the first machine can get 4 times as much.</p>
+<p><strong>Use a reservation</strong> only for machines that must stay fast, or if the software maker asks for it. A machine can only start on, or move to, a host with that much left. Memory that a machine has used from its reservation stays with it. CPU is given back when it's idle.</p>
+<details class="info">
+<summary>PowerCLI: see and change the settings</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Every machine with a limit. -1 means no limit</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-VMResourceConfiguration</span> <span class="p">|</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CpuLimitMhz</span> <span class="o">-ne</span> <span class="p">-</span><span class="n">1</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="n">MemLimitGB</span> <span class="o">-ne</span> <span class="p">-</span><span class="n">1</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">CpuLimitMhz</span><span class="p">,</span> <span class="n">MemLimitGB</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c"># One machine: look first, then set. -WhatIf only shows what would happen</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">Get-VM</span> <span class="s2">"DB-PROD01"</span> <span class="p">|</span> <span class="nb">Get-VMResourceConfiguration</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">Get-VM</span> <span class="s2">"DB-PROD01"</span> <span class="p">|</span> <span class="nb">Get-VMResourceConfiguration</span> <span class="p">|</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  <span class="nb">Set-VMResourceConfiguration</span> <span class="n">-CpuReservationMhz</span> <span class="n">2000</span> <span class="n">-WhatIf</span>
 </code></pre></div>
-<p><strong>Operational concern:</strong> Excessive reservations fragment capacity. For example, 20 VMs that each reserve 1 GHz take 20 GHz of a 48 GHz host. That's 42% of what the host can promise, even if the VMs are idle. DRS cannot migrate a VM away from a host unless the destination has enough unreserved capacity to satisfy the reservation.</p>
-<h3 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h3>
-<p>CPU limits create hard caps. A VM with a 1000 MHz limit will not run faster than 1000 MHz even if the physical host has spare cycles. Limits are almost never appropriate except for:</p>
+</details>
+<h2 id="when-the-cpu-is-short">When the CPU Is Short<a class="headerlink" href="#when-the-cpu-is-short" title="Permanent link">&para;</a></h2>
+<p>Look at <strong>CPU Ready</strong> for each virtual CPU: below 5% is normal, above 10% users notice it. How to read and convert it: <a href="../vsphere-monitoring/#cpu-ready-in-vcenter">Monitoring</a>.</p>
 <ul>
-<li>Dev/test VMs that must not impact production</li>
-<li>VMs billing by the CPU-hour where a cap is contractually required</li>
-<li>Throttling a batch job that is known to saturate CPUs</li>
+<li><strong>Limit set?</strong> <code>%MLMTD</code> in esxtop is above 0. The waiting for a limit also counts as Ready time</li>
+<li><strong>Too many virtual CPUs?</strong> All CPUs of a machine must run at about the same pace. If not, ESXi stops some of them (<code>%CSTP</code>)</li>
 </ul>
-<blockquote>
-<p><strong>Never set CPU limits on production VMs without deliberate intent.</strong> A VM that hits its CPU limit is identical (from an application's perspective) to a host that is 100 % CPU saturated. <code>%RDY</code> goes up, because it <strong>includes</strong> the time the VM waits on its limit. Look at <code>%MLMTD</code> in esxtop to see that part. If it's above 0, the limit is the cause.</p>
-</blockquote>
-<h3 id="cpu-ready-and-rdy">CPU Ready and %RDY<a class="headerlink" href="#cpu-ready-and-rdy" title="Permanent link">&para;</a></h3>
-<p>CPU Ready (<code>%RDY</code>) is the share of time a vCPU was ready to run but had to wait for a physical core. <strong>The values below are for one vCPU.</strong> esxtop shows the total for the whole VM, so divide by the number of vCPUs, or press <code>e</code> to see each one.</p>
+<h2 id="when-the-memory-is-short">When the Memory Is Short<a class="headerlink" href="#when-the-memory-is-short" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>%RDY value</th>
-<th>Interpretation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>&lt; 5 %</td>
-<td>Normal</td>
-</tr>
-<tr>
-<td>5–10 %</td>
-<td>Moderate contention — investigate</td>
-</tr>
-<tr>
-<td>&gt; 10 %</td>
-<td>Significant contention — remediate</td>
-</tr>
-</tbody>
-</table>
-<p>On the host, run <code>esxtop</code> and press <code>c</code> for the CPU view. Look at <code>%RDY</code>, <code>%CSTP</code> and <code>%MLMTD</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># CPU Ready for the last hour, as a percentage for each vCPU</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$vm</span> <span class="p">=</span> <span class="nb">Get-VM</span> <span class="s2">"APP-01"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Get-Stat</span> <span class="n">-Entity</span> <span class="nv">$vm</span> <span class="n">-Stat</span> <span class="n">cpu</span><span class="p">.</span><span class="n">ready</span><span class="p">.</span><span class="n">summation</span> <span class="n">-Realtime</span> <span class="n">-Instance</span> <span class="s2">""</span> <span class="p">|</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  <span class="nb">Select-Object</span> <span class="n">Timestamp</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'ReadyPctPerVcpu'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="no">[math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Value</span> <span class="p">/</span> <span class="p">(</span><span class="nv">$_</span><span class="p">.</span><span class="n">IntervalSecs</span> <span class="p">*</span> <span class="n">1000</span><span class="p">)</span> <span class="p">*</span> <span class="n">100</span> <span class="p">/</span> <span class="nv">$vm</span><span class="p">.</span><span class="n">NumCpu</span><span class="p">,</span> <span class="n">2</span><span class="p">)</span> <span class="p">}}</span>
-</code></pre></div>
-<p>vCenter stores Ready time in <strong>milliseconds</strong>, not as a percentage. In a 20-second real-time sample, <strong>1,000 ms is 5%</strong> for one vCPU. See <a href="../vsphere-monitoring/">vSphere Monitoring</a> for more.</p>
-<p><strong>Co-Stop (%CSTP):</strong> The vCPUs of one VM must run at about the same pace. If some get too far ahead, ESXi stops them until the others catch up. That wait is co-stop. <strong>VMs with more vCPUs than they need have more of it</strong>, and so do VMs with snapshots on slow storage. Extra vCPUs don't make a single-threaded program faster.</p>
-<hr />
-<h2 id="memory-reservations-and-overhead">Memory Reservations and Overhead<a class="headerlink" href="#memory-reservations-and-overhead" title="Permanent link">&para;</a></h2>
-<h3 id="memory-overhead">Memory Overhead<a class="headerlink" href="#memory-overhead" title="Permanent link">&para;</a></h3>
-<p>Every VM has a memory overhead that is consumed by ESXi on behalf of the VM — not visible inside the guest OS. This overhead grows with vCPU count and enabled features (vTPM, 3D video, FT).</p>
-<p><strong>There's no fixed number you can use for every VM.</strong> It depends on the vCPUs, memory, devices, hardware version and ESXi version. To see the real value:</p>
-<ul>
-<li>In the vSphere Client, check the VM's memory use on its <strong>Monitor</strong> tab.</li>
-<li>On the host, look in the VM's log for the amount reserved at power-on:</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>grep<span class="w"> </span>VMMEM<span class="w"> </span>/vmfs/volumes/&lt;datastore&gt;/&lt;vm&gt;/vmware.log
-</code></pre></div>
-<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Lines with the overhead memory reserved for this VM.
-</code></pre></div>
-<p>When you plan capacity, add up the VMs' memory and their overhead, and <strong>leave room for a host failure</strong>.</p>
-<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-resource-management-8-0/administering-memory-resources/administering-memory-resources.html">Administering memory resources</a>.</p>
-<h3 id="memory-balloon-driver-vmmemctl">Memory Balloon Driver (vmmemctl)<a class="headerlink" href="#memory-balloon-driver-vmmemctl" title="Permanent link">&para;</a></h3>
-<p>ESXi takes memory back from VMs in steps as free memory runs low:</p>
-<table>
-<thead>
-<tr>
-<th>Host memory state</th>
+<th>State of the host</th>
 <th>What ESXi does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>High</td>
-<td>Nothing. There's enough free memory</td>
+<td>Nothing</td>
 </tr>
 <tr>
 <td>Clear</td>
-<td>Splits large memory pages into small ones, so page sharing can find duplicates</td>
+<td>Splits large pages, to share the same ones</td>
 </tr>
 <tr>
 <td>Soft</td>
-<td><strong>Ballooning</strong></td>
+<td><strong>Balloon:</strong> asks the guest to give memory back</td>
 </tr>
 <tr>
 <td>Hard</td>
-<td><strong>Compression and swapping</strong></td>
+<td><strong>Compresses and swaps.</strong> Machines get slow</td>
 </tr>
 <tr>
 <td>Low</td>
-<td>Compression and swapping, and it can also stop VMs from taking more memory</td>
+<td>The same, and can stop machines that want more</td>
 </tr>
 </tbody>
 </table>
-<p>To see the state, run <code>esxtop</code>, press <code>m</code> and read the top lines. Source: <a href="https://knowledge.broadcom.com/external/article/374743">Broadcom KB 374743</a>.</p>
-<p>The <strong>balloon driver</strong> is a VMware Tools kernel module installed inside each guest. ESXi inflates the balloon by asking the driver to allocate memory inside the guest OS. The guest OS is forced to page out its own least-used pages to guest-level swap (pagefile/swapfile). ESXi then reclaims the physical pages holding the balloon and gives them to another VM.</p>
-<p><strong>Key operational points:</strong></p>
+<p>To see it: <code>esxtop</code>, key <code>m</code>, top lines (<a href="https://knowledge.broadcom.com/external/article/374743">KB 374743</a>).</p>
 <ul>
-<li>Ballooning is cooperative — the guest OS chooses what to page out</li>
-<li>A VM with no VMware Tools has no balloon driver — ESXi must use compression or host swap instead (much worse)</li>
-<li>Watch the <code>mem.vmmemctl.average</code> counter. If it stays above 0, the host is short of memory, or <strong>the VM or its resource pool has a memory limit</strong></li>
-<li>Guest applications will see memory pressure (page faults) during ballooning — it is not transparent</li>
+<li><strong>No VMware Tools means no balloon.</strong> Then ESXi must swap, and that's much worse</li>
+<li><strong>Balloon above 0?</strong> The host is short of memory, or the machine or its pool has a limit</li>
+<li><strong>The swap file</strong> is as large as the memory minus the reservation. Plan the space</li>
+<li><strong>Page sharing between machines</strong> is off for security. Leave it off (<a href="https://knowledge.broadcom.com/external/article/323624">KB 323624</a>)</li>
+<li>Each machine also needs a little memory for itself. Plan that too, and keep room for <strong>one failed host</strong></li>
 </ul>
-<h3 id="host-swap-vswp-file">Host Swap (vswp File)<a class="headerlink" href="#host-swap-vswp-file" title="Permanent link">&para;</a></h3>
-<p>When ballooning is insufficient, ESXi swaps VM pages directly to a <code>.vswp</code> file on the datastore. This is the worst-case reclamation path:</p>
-<ul>
-<li>Reading from a datastore is <strong>thousands of times slower</strong> than reading from memory</li>
-<li>A VM hitting host swap will see severe performance degradation</li>
-<li>The <code>.vswp</code> file size equals the VM's configured memory minus its memory reservation (reason to set reservations on critical VMs)</li>
-</ul>
-<p>On the host, run <code>esxtop</code> and press <code>m</code>. <code>MCTLSZ</code> is the balloon size, <code>SWCUR</code> is memory in swap now, and <code>SWR/s</code> and <code>SWW/s</code> are swap reads and writes.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">Get-Stat</span> <span class="n">-Entity</span> <span class="p">(</span><span class="nb">Get-VM</span> <span class="s2">"DB-PROD01"</span><span class="p">)</span> <span class="n">-Realtime</span> <span class="n">-MaxSamples</span> <span class="n">15</span> <span class="p">`</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  <span class="n">-Stat</span> <span class="n">mem</span><span class="p">.</span><span class="n">vmmemctl</span><span class="p">.</span><span class="n">average</span><span class="p">,</span> <span class="n">mem</span><span class="p">.</span><span class="n">swapped</span><span class="p">.</span><span class="n">average</span><span class="p">,</span> <span class="n">mem</span><span class="p">.</span><span class="n">swapinRate</span><span class="p">.</span><span class="n">average</span> <span class="p">|</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  <span class="nb">Sort-Object</span> <span class="n">MetricId</span><span class="p">,</span> <span class="n">Timestamp</span>
-</code></pre></div>
-<p><strong>Memory in swap doesn't always mean there's a problem now.</strong> Pages can stay in swap long after the shortage ends, until the VM needs them. If <code>mem.swapinRate.average</code> is above 0, the VM is being slowed down right now.</p>
-<p>The swap file is stored with the VM by default. You can choose a datastore for each host instead, but if other hosts can't see that datastore, vMotion takes longer.</p>
-<h3 id="transparent-page-sharing-tps">Transparent Page Sharing (TPS)<a class="headerlink" href="#transparent-page-sharing-tps" title="Permanent link">&para;</a></h3>
-<p>TPS scans VM memory pages and deduplicates identical content. Identical pages are merged into a single copy-on-write page, freeing the duplicates. Sharing <strong>between</strong> VMs is off by default for security reasons (<a href="https://knowledge.broadcom.com/external/article/323624">Broadcom KB 323624</a>). ESXi also uses large pages when it can, and it doesn't share those until memory runs low.</p>
-<p><strong>Current behaviour:</strong></p>
-<table>
-<thead>
-<tr>
-<th>TPS scope</th>
-<th>Default state</th>
-<th>Override</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Intra-VM (within one VM)</td>
-<td>Enabled</td>
-<td>Always active</td>
-</tr>
-<tr>
-<td>Inter-VM (across VMs)</td>
-<td>Disabled (salted pages)</td>
-<td><code>Mem.ShareForceSalting = 0</code> (not recommended for production)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="resource-pools">Resource Pools<a class="headerlink" href="#resource-pools" title="Permanent link">&para;</a></h2>
-<p>Resource pools allow you to partition cluster or host compute resources into a hierarchy. Each pool has its own shares, reservation, and limit, which apply to the aggregate of all VMs and nested pools within it.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Cluster: PROD-CLUSTER  (total: 96 GHz CPU, 768 GB RAM)
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  │
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  ├── Resource Pool: GOLD           (reservation: 40 GHz, High shares)
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  │     ├── VM: DB-PROD01
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  │     └── VM: DB-PROD02
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>  │
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  ├── Resource Pool: SILVER         (reservation: 20 GHz, Normal shares)
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  │     ├── VM: APP-PROD01
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  │     └── VM: APP-PROD02
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  │
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>  └── Resource Pool: DEV            (reservation: 0, Low shares, limit: 10 GHz)
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>        ├── VM: DEV-01
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>        └── VM: DEV-02
-</code></pre></div>
-<h3 id="resource-pool-inheritance">Resource Pool Inheritance<a class="headerlink" href="#resource-pool-inheritance" title="Permanent link">&para;</a></h3>
-<ul>
-<li>A VM inside a pool cannot receive more than the pool's limit allows, even if the pool has spare capacity</li>
-<li>A pool's reservation is drawn from its parent (cluster or parent pool) — it must not exceed parent available</li>
-<li>Shares at pool level compete with sibling pools; shares at VM level compete within the pool</li>
-</ul>
-<h3 id="pools-and-shares-a-common-trap">Pools and Shares: a Common Trap<a class="headerlink" href="#pools-and-shares-a-common-trap" title="Permanent link">&para;</a></h3>
-<p>A pool gets <strong>one set of shares for everything inside it</strong>. A new pool gets the shares of one VM with 4 vCPUs and 16 GB of memory.</p>
-<p>For example, pool GOLD has High shares and 50 VMs. Pool DEV has Low shares and 2 VMs. GOLD gets 4 times as much as DEV, but divides it between 25 times as many VMs. <strong>Each GOLD VM ends up with less than each DEV VM.</strong></p>
-<p>To avoid this:</p>
-<ul>
-<li><strong>Don't use pools as folders.</strong> Use VM folders or tags to organize VMs.</li>
-<li>Don't put VMs next to pools at the top level. They compete with whole pools for shares.</li>
-<li>Set the shares for the number of VMs, or turn on <strong>Scale Descendant's Shares</strong> (vSphere 7.0 and later).</li>
-</ul>
-<h3 id="expandable-reservations">Expandable Reservations<a class="headerlink" href="#expandable-reservations" title="Permanent link">&para;</a></h3>
-<p>This setting is only about <strong>reservations</strong>. It doesn't limit how much CPU or memory the VMs can use.</p>
-<ul>
-<li><strong>On (default):</strong> if the pool has no reservation left for a VM, it borrows from its parent.</li>
-<li><strong>Off:</strong> if the pool has no reservation left, <strong>a VM that needs one can't power on</strong>.</li>
-</ul>
-<p>VMs can always use more than the pool's reservation if the host has it free. <strong>To cap a pool, set a limit.</strong></p>
-<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-resource-management/managing-resource-pools.html">Managing resource pools</a>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c"># PowerCLI — create a resource pool</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">New-ResourcePool</span> <span class="n">-Name</span> <span class="s2">"GOLD"</span> <span class="p">`</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  <span class="n">-Location</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"PROD-CLUSTER"</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  <span class="n">-CpuSharesLevel</span> <span class="n">High</span> <span class="p">`</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>  <span class="n">-CpuReservationMhz</span> <span class="n">40000</span> <span class="p">`</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>  <span class="n">-MemSharesLevel</span> <span class="n">High</span> <span class="p">`</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>  <span class="n">-MemReservationGB</span> <span class="n">200</span> <span class="p">`</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>  <span class="n">-MemExpandableReservation</span> <span class="nv">$false</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c"># Move a VM into a resource pool</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="nb">Move-VM</span> <span class="n">-VM</span> <span class="s2">"DB-PROD01"</span> <span class="n">-Destination</span> <span class="p">(</span><span class="nb">Get-ResourcePool</span> <span class="s2">"GOLD"</span><span class="p">)</span>
-</code></pre></div>
-<h3 id="keep-pools-simple">Keep Pools Simple<a class="headerlink" href="#keep-pools-simple" title="Permanent link">&para;</a></h3>
-<p>Nesting resource pools more than two levels deep creates unpredictable scheduling behaviour and makes capacity planning nearly impossible. Flat or two-level hierarchies (cluster → pool → VMs) are the operational standard.</p>
-<hr />
-<h2 id="numa-topology-and-vnuma">NUMA Topology and vNUMA<a class="headerlink" href="#numa-topology-and-vnuma" title="Permanent link">&para;</a></h2>
-<p>In a server with several CPU sockets, each socket has its own memory. A socket and its memory are a <strong>NUMA node</strong>. A CPU core reaches its own node's memory faster than another node's memory.</p>
-<table>
-<thead>
-<tr>
-<th>Example host: 2 nodes, each with 24 cores and 384 GB</th>
-<th>Fits in one node?</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VM with 16 vCPUs and 256 GB</td>
-<td><strong>Yes.</strong> All its memory can be local</td>
-</tr>
-<tr>
-<td>VM with 32 vCPUs and 256 GB</td>
-<td>No. It has more vCPUs than one node has cores</td>
-</tr>
-<tr>
-<td>VM with 16 vCPUs and 512 GB</td>
-<td>No. It has more memory than one node</td>
-</tr>
-</tbody>
-</table>
-<p>Some CPUs can be set in the BIOS to show <strong>more than one node per socket</strong>. Check the real number of nodes on your host.</p>
-<h3 id="how-vsphere-handles-numa">How vSphere Handles NUMA<a class="headerlink" href="#how-vsphere-handles-numa" title="Permanent link">&para;</a></h3>
-<p>ESXi's NUMA scheduler attempts to fit each VM entirely within a single NUMA node. If the VM is too large, it splits the VM across nodes and uses <strong>vNUMA</strong> to expose virtual NUMA topology to the guest OS.</p>
-<p>vNUMA turns on by itself for VMs with <strong>more than 8 vCPUs</strong>. The guest can then keep each program close to its memory.</p>
-<ul>
-<li><strong>Leave the topology on automatic</strong> unless the application maker tells you to change it.</li>
-<li><strong>CPU Hot Add normally turns vNUMA off.</strong> Leave it off for large VMs.</li>
-<li>In vSphere 8, VMs with hardware version 20 get a better automatic topology.</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Number of NUMA nodes and total memory on this host</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>esxcli<span class="w"> </span>hardware<span class="w"> </span>memory<span class="w"> </span>get
-</code></pre></div>
-<div class="highlight"><span class="filename">What to look for</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>"NUMA Node Count". Divide the host's cores and memory by it to get the size of one node.
-</code></pre></div>
-<p>Source: <a href="https://www.vmware.com/docs/vsphere-esxi-vcenter-server-80U3-performance-best-practices">Performance Best Practices for vSphere 8.0 Update 3</a>.</p>
-<h3 id="numa-aware-vm-sizing-guidelines">NUMA-Aware VM Sizing Guidelines<a class="headerlink" href="#numa-aware-vm-sizing-guidelines" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Guideline</th>
-<th>Reason</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Size VMs to fit within one NUMA node</td>
-<td>Eliminates remote memory access penalty</td>
-</tr>
-<tr>
-<td>Don't give a VM more vCPUs than it uses</td>
-<td>A 48-vCPU VM on a 2×24-core host always spans both nodes</td>
-</tr>
-<tr>
-<td>Keep CPU Hot Add off for VMs with more than 8 vCPUs</td>
-<td>It turns vNUMA off</td>
-</tr>
-<tr>
-<td>Don't pin VMs with <code>numa.nodeAffinity</code></td>
-<td>It stops ESXi from balancing the nodes</td>
-</tr>
-<tr>
-<td>Monitor NUMA migrations in esxtop</td>
-<td>Column <code>N%L</code> shows % of memory accesses that are local</td>
-</tr>
-</tbody>
-</table>
-<p>To check a running VM, run <code>esxtop</code>, press <code>m</code>, then <code>f</code>, and turn on the NUMA fields. <code>N%L</code> is the share of the VM's memory that's local. <strong>Look into it if it stays below 80%.</strong></p>
-<hr />
-<h2 id="drs-and-resource-management-integration">DRS and Resource Management Integration<a class="headerlink" href="#drs-and-resource-management-integration" title="Permanent link">&para;</a></h2>
-<p>DRS (Distributed Resource Scheduler) uses the share/reservation/limit values to make migration decisions. Key interactions:</p>
-<ul>
-<li>DRS checks the cluster <strong>every minute</strong> and gives each VM a <strong>DRS score</strong>. It moves a VM if another host would run it better, after counting the cost of the move</li>
-<li>Shares, reservations and limits decide how much each VM is entitled to when resources are short</li>
-<li>A VM can only move to a host that has enough unreserved capacity for its reservation</li>
-<li>The <strong>automation level</strong> decides whether DRS moves VMs itself or only suggests it</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c"># See the current suggestions</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">Get-DrsRecommendation</span> <span class="n">-Cluster</span> <span class="s2">"PROD-CLUSTER"</span> <span class="n">-Refresh</span> <span class="p">|</span> <span class="nb">Format-List</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c"># Apply only the most important ones. This moves VMs</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="nb">Get-DrsRecommendation</span> <span class="n">-Cluster</span> <span class="s2">"PROD-CLUSTER"</span> <span class="n">-Priority</span> <span class="n">1</span><span class="p">,</span><span class="n">2</span> <span class="p">|</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>  <span class="nb">Invoke-DrsRecommendation</span> <span class="n">-Confirm</span>
-</code></pre></div>
-<p>If DRS is fully automated, this list is normally empty because the moves are already done.</p>
-<h3 id="drs-threshold-migration-aggressiveness">DRS Threshold (Migration Aggressiveness)<a class="headerlink" href="#drs-threshold-migration-aggressiveness" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Level</th>
-<th>What DRS does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1 (Conservative)</td>
-<td>Only moves it <strong>must</strong> make, for rules or maintenance mode. <strong>It doesn't balance load</strong></td>
-</tr>
-<tr>
-<td>2</td>
-<td>Moves VMs only when the cluster is at or near its limit</td>
-</tr>
-<tr>
-<td>3 (Default)</td>
-<td>Suits mostly stable workloads</td>
-</tr>
-<tr>
-<td>4</td>
-<td>Suits workloads with sudden peaks</td>
-</tr>
-<tr>
-<td>5 (Aggressive)</td>
-<td>Suits workloads that change all the time. Makes the most moves</td>
-</tr>
-</tbody>
-</table>
-<p>Source: <a href="https://www.vmware.com/docs/vsphere-esxi-vcenter-server-80U3-performance-best-practices">Performance Best Practices for vSphere 8.0 Update 3</a>.</p>
-<hr />
-<h2 id="memory-counters-reference">Memory Counters Reference<a class="headerlink" href="#memory-counters-reference" title="Permanent link">&para;</a></h2>
+<details class="info">
+<summary>The counters in vCenter</summary>
 <table>
 <thead>
 <tr>
 <th>Counter</th>
 <th>Meaning</th>
-<th>Threshold to watch</th>
+<th>Look closer</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>mem.active.average</code></td>
-<td>Memory actively used by guest (working set)</td>
-<td>—</td>
+<td>Used a short time ago. An estimate</td>
+<td></td>
 </tr>
 <tr>
 <td><code>mem.consumed.average</code></td>
-<td>Host memory the VM is using, without its overhead</td>
-<td>—</td>
+<td>Memory of the host that it uses</td>
+<td></td>
 </tr>
 <tr>
 <td><code>mem.overhead.average</code></td>
-<td>ESXi overhead for this VM</td>
-<td>—</td>
+<td>What ESXi needs for this machine</td>
+<td></td>
 </tr>
 <tr>
 <td><code>mem.vmmemctl.average</code></td>
-<td>Balloon driver inflation (guest-reclaimed pages)</td>
-<td>&gt; 0 indicates host pressure</td>
-</tr>
-<tr>
-<td><code>mem.swapped.average</code></td>
-<td>Memory in host swap now</td>
-<td>&gt; 0 means the host was short of memory at some point</td>
+<td>Balloon</td>
+<td>Above 0</td>
 </tr>
 <tr>
 <td><code>mem.compressed.average</code></td>
-<td>Pages in ESXi compression cache</td>
-<td>&gt; 0 indicates host pressure</td>
+<td>Compressed</td>
+<td>Above 0</td>
+</tr>
+<tr>
+<td><code>mem.swapped.average</code></td>
+<td>In swap. Can be old</td>
+<td>Above 0</td>
 </tr>
 <tr>
 <td><code>mem.swapinRate.average</code></td>
-<td>Speed of reading swapped memory back from disk</td>
-<td>&gt; 0 means the VM is slowed down now</td>
+<td>Read from swap <strong>now</strong></td>
+<td>Above 0: it's slow now</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="operational-checklist-resource-management-health">Operational Checklist — Resource Management Health<a class="headerlink" href="#operational-checklist-resource-management-health" title="Permanent link">&para;</a></h2>
-<ol>
-<li><strong>CPU wait:</strong> in <code>esxtop</code>, press <code>c</code>. Look for <code>%RDY</code> above 5% for each vCPU.</li>
-<li><strong>CPU limits:</strong> in the same view, look for <code>%MLMTD</code> above 0.</li>
-<li><strong>Memory shortage:</strong> press <code>m</code>. Look for <code>MCTLSZ</code> or <code>SWR/s</code> above 0.</li>
-<li><strong>NUMA:</strong> in the memory view, look for <code>N%L</code> below 80%.</li>
-<li><strong>Pools and VMs:</strong> run the commands below.</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c"># Pool settings, with the number of VMs in each pool</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nb">Get-ResourcePool</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">CpuSharesLevel</span><span class="p">,</span> <span class="n">CpuReservationMHz</span><span class="p">,</span> <span class="n">CpuLimitMHz</span><span class="p">,</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>  <span class="n">MemReservationGB</span><span class="p">,</span> <span class="n">MemLimitGB</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'VMs'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span> <span class="p">(</span><span class="nv">$_</span> <span class="p">|</span> <span class="nb">Get-VM</span><span class="p">).</span><span class="n">Count</span> <span class="p">}}</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c"># VMs with a CPU or memory limit. -1 means no limit</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-VMResourceConfiguration</span> <span class="p">|</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>  <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">CpuLimitMhz</span> <span class="o">-ne</span> <span class="p">-</span><span class="n">1</span> <span class="o">-or</span> <span class="nv">$_</span><span class="p">.</span><span class="n">MemLimitGB</span> <span class="o">-ne</span> <span class="p">-</span><span class="n">1</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>  <span class="nb">Select-Object</span> <span class="n">VM</span><span class="p">,</span> <span class="n">CpuLimitMhz</span><span class="p">,</span> <span class="n">MemLimitGB</span>
+</details>
+<h2 id="resource-pools">Resource Pools<a class="headerlink" href="#resource-pools" title="Permanent link">&para;</a></h2>
+<p>A pool is a group of machines that shares a reservation, a limit and <strong>one</strong> set of shares.</p>
+<div class="admonition warning">
+<p class="admonition-title">The common trap</p>
+<p>Pool GOLD has <em>High</em> shares and 50 machines. Pool DEV has <em>Low</em> shares and 2. GOLD gets 4 times as much, but divides it by 25 times as many. <strong>Each GOLD machine gets less than each DEV machine.</strong></p>
+</div>
+<ul>
+<li>To sort machines, use <strong>folders or tags</strong></li>
+<li>Don't put machines next to pools. They compete with a whole pool</li>
+<li>Two levels are enough</li>
+<li>Turn on <strong>Scale Descendant's Shares</strong> (since 7.0), so that the number of machines counts</li>
+</ul>
+<p><strong>Expandable reservation</strong> (on by default): a pool can borrow from above when its own reservation is used up. If it's off, a machine that needs a reservation <strong>can't start</strong>. It has nothing to do with a limit.</p>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-resource-management/managing-resource-pools.html">Resource pools</a>.</p>
+<details class="info">
+<summary>PowerCLI: see and create pools</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Get-ResourcePool</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">CpuSharesLevel</span><span class="p">,</span> <span class="n">CpuReservationMHz</span><span class="p">,</span> <span class="n">CpuLimitMHz</span><span class="p">,</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  <span class="n">MemReservationGB</span><span class="p">,</span> <span class="n">MemLimitGB</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'VMs'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span> <span class="p">(</span><span class="nv">$_</span> <span class="p">|</span> <span class="nb">Get-VM</span><span class="p">).</span><span class="n">Count</span> <span class="p">}}</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">New-ResourcePool</span> <span class="n">-Name</span> <span class="s2">"GOLD"</span> <span class="n">-Location</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"PROD-CLUSTER"</span><span class="p">)</span> <span class="p">`</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  <span class="n">-CpuSharesLevel</span> <span class="n">High</span> <span class="n">-CpuReservationMhz</span> <span class="n">40000</span> <span class="n">-MemSharesLevel</span> <span class="n">High</span> <span class="n">-MemReservationGB</span> <span class="n">200</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nb">Move-VM</span> <span class="n">-VM</span> <span class="s2">"DB-PROD01"</span> <span class="n">-Destination</span> <span class="p">(</span><span class="nb">Get-ResourcePool</span> <span class="s2">"GOLD"</span><span class="p">)</span>
 </code></pre></div>
-<p><strong>Most VMs don't need a reservation.</strong> Use one for VMs that must stay fast when the host is short of memory, or when the software maker asks for it.</p>
-<hr />
-<h2 id="quick-reference-key-values">Quick Reference — Key Values<a class="headerlink" href="#quick-reference-key-values" title="Permanent link">&para;</a></h2>
+</details>
+<h2 id="large-machines-numa">Large Machines: NUMA<a class="headerlink" href="#large-machines-numa" title="Permanent link">&para;</a></h2>
+<p>Each processor has its own memory. Memory of the other processor is slower. So a machine should <strong>fit into one processor and its memory</strong>.</p>
+<p><strong>Example:</strong> a host with 2 processors, each 24 cores and 384 GB:</p>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Default / Threshold</th>
-<th>Notes</th>
+<th>Machine</th>
+<th>Fits?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>CPU Ready to look into</td>
-<td>5% for each vCPU</td>
-<td>Above 10%, users usually notice</td>
+<td>16 CPUs, 256 GB</td>
+<td><strong>Yes</strong></td>
 </tr>
 <tr>
-<td>Memory balloon counter</td>
-<td><code>mem.vmmemctl</code> &gt; 0</td>
-<td>The host is short of memory, or a limit is set</td>
+<td>32 CPUs, 256 GB</td>
+<td>No, too many CPUs</td>
 </tr>
 <tr>
-<td>Memory swap counter</td>
-<td><code>mem.swapinRate</code> &gt; 0</td>
-<td>The VM is being slowed down now</td>
-</tr>
-<tr>
-<td>Share levels (CPU)</td>
-<td>Low 500 / Normal 1000 / High 2000 per vCPU</td>
-<td>Relative, not absolute MHz</td>
-</tr>
-<tr>
-<td>Host swap file location</td>
-<td>Same datastore as VM</td>
-<td>Size = configured RAM minus reservation</td>
-</tr>
-<tr>
-<td>vNUMA auto-enable threshold</td>
-<td>VMs with &gt; 8 vCPUs</td>
-<td>Exposes virtual NUMA to guest OS</td>
-</tr>
-<tr>
-<td>DRS threshold</td>
-<td>Level 3</td>
-<td>Level 1 doesn't balance load</td>
-</tr>
-<tr>
-<td>Expandable reservation default</td>
-<td>Enabled</td>
-<td>Pools can borrow from parent</td>
+<td>16 CPUs, 512 GB</td>
+<td>No, too much memory</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="related-pages">Related Pages<a class="headerlink" href="#related-pages" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../cluster-services/">Cluster Services — DRS, HA, and vSAN</a></li>
+<li>Find the size: <code>esxcli hardware memory get</code> shows <em>NUMA Node Count</em>. Divide the cores and the memory by it</li>
+<li>With <strong>more than 8 virtual CPUs</strong>, the guest sees the NUMA layout by itself. Leave it on automatic</li>
+<li><strong>CPU Hot Add turns this off.</strong> Keep it off for large machines</li>
+<li>Don't tie machines to a node with <code>numa.nodeAffinity</code></li>
+<li>Check it: <code>esxtop</code>, key <code>m</code>, field <code>N%L</code>. Look closer below 80%</li>
+</ul>
+<p>Source: <a href="https://www.vmware.com/docs/vsphere-esxi-vcenter-server-80U3-performance-best-practices">VMware best practices</a>.</p>
+<h2 id="drs-levels">DRS Levels<a class="headerlink" href="#drs-levels" title="Permanent link">&para;</a></h2>
+<p>DRS looks at the cluster <strong>every minute</strong>, and moves a machine if it runs better elsewhere.</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Only what it <strong>must</strong>: rules and maintenance. <strong>No balancing</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Only when the cluster is almost full</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>Default. Good for most</td>
+</tr>
+<tr>
+<td>4</td>
+<td>For loads with sudden peaks</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Moves the most</td>
+</tr>
+</tbody>
+</table>
+<p>More: <a href="../cluster-services/#drs-balances-the-load">Cluster Services</a>.</p>
+<h2 id="monthly-check">Monthly Check<a class="headerlink" href="#monthly-check" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No forgotten limits (command above)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> CPU Ready below 5% for each CPU</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>MCTLSZ</code> and <code>SWR/s</code> are 0</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>N%L</code> is above 80%</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The cluster still has room for one failed host</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
 <li><a href="../vsphere-monitoring/">vSphere Monitoring</a></li>
-<li><a href="../vsphere-storage/">vSphere Storage Concepts</a></li>
+<li><a href="../cluster-services/">Cluster Services</a></li>
+<li><a href="../vsphere-storage/">vSphere Storage</a></li>
 </ul>
 
 
@@ -8765,7 +8519,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 20:03:59 UTC"><span class="timeago" datetime="2027-01-01T20:03:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 20:03:59 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 03:21:50 UTC"><span class="timeago" datetime="2027-01-02T03:21:50+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 03:21:50 UTC">2027-01-02</span>
   </span>
 
     
@@ -8813,7 +8567,7 @@
 
     
     <a href="../vsphere-security/" class="kb-topnav__link kb-topnav__link--next">
-      <span class="kb-topnav__title">vSphere Security — Encryption, Identity, and VM Hardening</span>
+      <span class="kb-topnav__title">vSphere Security</span>
       <span class="kb-topnav__arrow">&#8594;</span>
     </a>
     
@@ -8832,7 +8586,7 @@
     </a>
 
     
-    <a href="../vsphere-security/" class="kb-mobile-nav__btn" title="Next: vSphere Security — Encryption, Identity, and VM Hardening">
+    <a href="../vsphere-security/" class="kb-mobile-nav__btn" title="Next: vSphere Security">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
     </a>
     
@@ -8871,13 +8625,13 @@
         
         
           
-          <a href="../vsphere-security/" class="md-footer__link md-footer__link--next" aria-label="Next: vSphere Security — Encryption, Identity, and VM Hardening">
+          <a href="../vsphere-security/" class="md-footer__link md-footer__link--next" aria-label="Next: vSphere Security">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                vSphere Security — Encryption, Identity, and VM Hardening
+                vSphere Security
               </div>
             </div>
             <div class="md-footer__button md-icon">
