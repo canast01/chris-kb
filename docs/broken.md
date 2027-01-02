@@ -110,6 +110,8 @@ Many alarms at once? They often have **one** cause. See [Alert storm](virtualiza
 ## Nobody can sign in { #login }
 
 - [Sign-in to vCenter fails](virtualization/vmware/operations/troubleshooting/login-access-issue.md)
+- [The root password of vCenter or ESXi is lost](virtualization/vmware/topics/scenarios/forgotten-root-password.md)
+- [The root password of a Linux server is lost](compute/linux/operations/runbooks/forgotten-root-password.md)
 - [Windows or domain sign-in fails](security/troubleshooting/authentication-failures/index.md)
 - [SSH to a Linux server fails](compute/linux/troubleshooting/common-issues/index.md#i-cant-log-in-with-ssh)
 - [Remote Desktop doesn't connect](compute/windows-server/troubleshooting/common-issues/index.md#remote-desktop-doesnt-connect)

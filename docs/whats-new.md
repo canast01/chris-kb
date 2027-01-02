@@ -18,6 +18,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — New: what to do when a root password is lost
+
+- [vCenter and ESXi](virtualization/vmware/topics/scenarios/forgotten-root-password.md): often without a restart. Only an ESXi host outside vCenter needs a new installation
+- [Linux](compute/linux/operations/runbooks/forgotten-root-password.md): RHEL and Ubuntu, with the SELinux step that people forget
+- Both are also on the [Something is broken](broken.md) page
+
 ### 2027-01-02 — The search understands you much better
 
 - **Old names** work: search for *Isilon*, *vROps*, *CloudIQ* or *Azure AD*, and you get the page with the new name

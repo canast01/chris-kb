@@ -4906,4 +4906,5 @@ RULES = [{'pattern': '\\bget tunnel (?:status|endpoints)\\b',
  {'scope': 'virtualization/', 'pattern': '\\| 903 \\| TCP \\|', 'wrong': '\\| 903 \\| TCP \\|', 'right': 'Port 903 is only for vSphere before 6.5. VMRC 11 and later uses 443', 'source': 'https://knowledge.broadcom.com/external/article?articleNumber=304715'},
  # support mnu1, 2027-01-01
  # support mnu2, 2027-01-01
+ # support pwd1, 2027-01-01
 ]

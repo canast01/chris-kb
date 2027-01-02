@@ -46,6 +46,11 @@ Cross-product VMware scenarios: reactive troubleshooting and planned operational
   <span>VMs first, then network, port 902, time, agents.</span>
 </a>
 
+<a class="kb-card" href="forgotten-root-password/">
+  <strong>Forgotten Root Password</strong>
+  <span>Back into vCenter or ESXi, without a new installation.</span>
+</a>
+
 <a class="kb-card" href="vcenter-down/">
   <strong>vCenter Down / Unreachable</strong>
   <span>What still works, and which layer failed.</span>

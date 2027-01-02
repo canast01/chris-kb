@@ -7,15 +7,16 @@ description: "Short runbooks for a full disk, a planned restart of a Linux serve
 # Linux — Operational Runbooks
 
 <div class="kb-summary">
-Short, safe steps for the three most common jobs on a Linux server.
+Short, safe steps for the most common jobs on a Linux server.
 
 *Applies to: RHEL and Rocky 8, 9 and 10; Ubuntu 22.04, 24.04 and 26.04 LTS*
 </div>
 
-<div class="kb-grid kb-grid-3">
+<div class="kb-grid kb-grid-4">
 <a class="kb-card" href="service-restart/"><strong>Service Restart</strong><span>Check why it failed, reload or restart it, and prove that it works.</span></a>
 <a class="kb-card" href="disk-space-cleanup/"><strong>Disk Space Cleanup</strong><span>Find what fills the disk, and free space without losing data.</span></a>
 <a class="kb-card" href="server-reboot/"><strong>Server Reboot</strong><span>Check first, restart in the agreed time, and check again.</span></a>
+<a class="kb-card" href="forgotten-root-password/"><strong>Forgotten Root Password</strong><span>Set a new one, with or without a restart.</span></a>
 </div>
 
 ```d2
@@ -36,6 +37,7 @@ q -> c: "A restart is waiting"
 | A service in `systemctl --failed` | [Service restart](service-restart.md) |
 | A file system over 80% in `df -h` | [Disk space cleanup](disk-space-cleanup.md) |
 | `dnf needs-restarting -r` or `/run/reboot-required` asks for a restart | [Server reboot](server-reboot.md) |
+| Nobody knows the root password | [Forgotten root password](forgotten-root-password.md) |
 
 For other jobs:
 

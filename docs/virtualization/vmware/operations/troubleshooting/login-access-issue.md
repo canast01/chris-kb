@@ -77,6 +77,8 @@ The logs are `websso.log` (web login) and `vmware-identity-sts.log` (API login),
 3. Choose **3** (*Reset account password*), and enter the full name, for example `administrator@vsphere.local`.
 4. Log in with the password that it shows, and change it at once.
 
+**Is the password of `root` lost?** See [Forgotten Root Password](../../topics/scenarios/forgotten-root-password.md).
+
 **It locks again?** Then some script or product still uses the old password. Find it before you reset again.
 
 ## Only domain users can't log in
