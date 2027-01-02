@@ -5,348 +5,194 @@ tags:
   - vmware
   - vsphere-8
 search:
-  boost: 2
-description: "Common ESXi problems: lost storage (APD and PDL), slow processor, too little memory and more, with causes and fixes."
+  boost: 1.5
+description: "Common ESXi problems: lost storage, slow processor, too little memory, a purple screen, wrong time and stuck snapshots, with the first check and fix."
 ---
 # ESXi — Common Issues
 
 <div class="kb-summary">
-Common ESXi problems: lost storage (APD and PDL), slow processor, too little memory and more, with causes and fixes.
+Find your problem in the table, run one check, and do the first fix. Every part links to the full steps.
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
 
-ESXi Common Issue Resolution Paths
-
-2. **Check for clock skew** — certificate validation fails if the host clock is more than 5 minutes off:
-
-```bash
-esxcli system ntp get
-date
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "1. One host,\nor all hosts?"
+o: "One: look at its\ncables, cards, paths"
+m: "All: look at storage,\nnetwork or vCenter"
+c: "2. What changed\nlast?"
+f: "3. Change one thing,\nthen look again"
+a -> o
+a -> m
+o -> c
+m -> c
+c -> f
 ```
 
-3. **Check for certificate mismatch** — if the host was recently reinstalled or had its cert replaced, vCenter may not trust the new cert. Reconnect via vCenter: **Right-click host → Reconnect**
-
-4. **Check management network connectivity** — confirm vmk0 IP is reachable from vCenter:
-
-```bash
-ping <vmk0-ip>
-esxcli network ip interface ipv4 get
-```
-
-5. **Don't use `services.sh restart`.** It restarts all services, also those for storage and network. Broadcom warns against it on hosts with vSAN, NSX, LACP or shared graphics ([KB 320280](https://knowledge.broadcom.com/external/article/320280)). Still not connected? Follow [Host disconnected](../../../operations/troubleshooting/host-disconnected.md).
-
----
-
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
+| You see | Go to |
+|---|---|
+| The host is *not responding* or *disconnected* | [Host](#the-host-is-not-responding) |
+| A datastore is gone or grey | [Storage](#the-storage-is-gone-apd-and-pdl) |
+| Machines are slow, the processor is busy | [CPU](#high-cpu-ready-time) |
+| Machines are slow, the memory is full | [Memory](#too-little-memory) |
+| A purple screen | [Purple Screen](#purple-screen-psod) |
+| *Consolidation is needed* | [Snapshots](#a-snapshot-doesnt-go-away) |
+| Wrong time, or sign-in fails | [Time](#the-time-is-wrong) |
+| vCenter doesn't trust the host | [Certificate](#vcenter-doesnt-trust-the-host) |
 
 ## Before you begin
 
-- **Access:** SSH to vCenter Shell and ESXi hosts; vSphere Client read access
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **SSH** to the host as `root`, and the vSphere Client
+- Write down the exact message, the time, and what changed last
+- **Don't restart the host first.** It stops all its machines, and can delete traces of the cause
 
----
+## The Host Is Not Responding
 
-## All Paths Down (APD) — Storage
-
-APD (All Paths Down) occurs when all storage paths to a LUN become unavailable. VMs using that LUN pause with I/O timeout errors.
-
-### Diagnosis
+Its machines usually go on running. Look at them first: do they answer?
 
 ```bash
-# Check for dead paths
+# On the host
+/etc/init.d/hostd status
+/etc/init.d/vpxa status
+df -h
+```
+
+**First fix:** right-click the host → **Connection → Connect**. Then check the network between vCenter and the host: TCP 443, and TCP and UDP 902.
+
+**Never use** `services.sh restart` with vSAN, NSX, LACP or shared graphics cards ([KB 320280](https://knowledge.broadcom.com/external/article/320280)).
+
+Full steps: [Host Disconnected](../../../topics/scenarios/esxi-host-disconnected.md)
+
+## The Storage Is Gone (APD and PDL)
+
+```bash
 esxcli storage core path list | grep "State: dead"
-esxcli storage core path list | grep -c "State: dead"
-
-# Check for APD state
-grep -i "APD\|all path\|PDL" /var/log/vmkernel.log | tail -20
+grep -iE "APD|PDL|permanently inaccessible" /var/log/vmkernel.log | tail -20
 ```
 
-| State | Meaning | Action |
+| | APD: all paths down | PDL: device lost for good |
 |---|---|---|
-| APD (All Paths Down) | Temporary — paths expected to return | Wait; ESXi will recover automatically when paths return |
-| PDL (Permanent Device Loss) | Permanent — the LUN is gone | Power off VMs; storage remediation required |
+| **Why** | A cable, switch or port failed | The storage says: this volume doesn't exist any more |
+| **The host** | Tries again. After 140 seconds it gives up, but machines go on trying | Stops at once |
+| **First fix** | Repair the path | Ask the storage team. Was the volume removed by mistake? |
 
-### Resolution — APD
+**After a long APD,** a host can stay stuck, even when the storage is back. Then it needs a restart ([KB 318850](https://knowledge.broadcom.com/external/article/318850)). Plan this: moving machines away often doesn't work in this state.
 
-```bash
-# Check HBA status
-esxcli storage san fc list
-esxcli storage san fc stats get -A vmhba0
-
-# Rescan storage after fixing the underlying issue
-esxcli storage core adapter rescan --all
-
-# Verify paths are active again
-esxcli storage core path list | grep -c "State: active"
-```
-
-Investigate the root cause: SAN fabric zoning, HBA driver, storage array port failure, or cable issue.
-
-### Resolution — PDL
-
-If the LUN is permanently lost (confirmed with the storage team), power off affected VMs and unregister them. Do not attempt to start VMs that have I/O to a PDL device — the disk writes will be lost.
-
----
+Full steps: [Datastore Inaccessible](../../../topics/scenarios/storage-apd-datastore-inaccessible.md)
 
 ## High CPU Ready Time
 
-CPU Ready (`%RDY` in esxtop) indicates VM vCPUs waiting for a physical CPU to become available. Values above 10% per vCPU cause perceptible VM performance degradation.
+*Ready* means: the machine wants to work, but waits for a free processor.
 
-### Diagnosis with esxtop
+Start `esxtop`, and press `c`. Divide the value of a machine by its number of CPUs:
 
-```bash
-esxtop
-# Press 'c' for CPU view
-# Key columns: %RDY (ready), %CSTP (co-stop), %WAIT (waiting), %USED (actual CPU usage)
-```
+| Column | Good | Look closer | Bad |
+|---|---|---|---|
+| `%RDY` per CPU | Under 5% | 5–10% | Over 10% |
+| `%CSTP` per CPU | Under 3% | Over 3% for a long time | |
+| `%MLMTD` | 0 | Over 0: somebody set a CPU limit | |
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ESXTOP: Unable to open /proc/uptime` | **Don't run `services.sh restart` or restart the host to fix this.** That restarts every management service, and a host restart stops its VMs. If vSAN is involved, it could also make data unavailable. Check the host and its VMs in vCenter, and follow Broadcom's guide to restart **one** management agent, with approval. If it still fails, contact Broadcom support. |
+**First fix,** in this order:
 
-| Column | Normal | Investigate |
+1. `%MLMTD` over 0? Remove the limit of this machine.
+2. `%CSTP` high? Give the machine **fewer** CPUs.
+3. Many machines wait? Move some to another host, or switch on DRS.
+
+**In the charts of vCenter,** Ready is in milliseconds. In the *Real-time* chart, divide by 200 to get percent, then by the number of CPUs. So 1,000 is 5% for a machine with one CPU ([KB 306576](https://knowledge.broadcom.com/external/article/306576)).
+
+Full steps: [CPU and Memory Contention](../../../topics/scenarios/vm-cpu-memory-contention.md)
+
+## Too Little Memory
+
+Start `esxtop`, and press `m`:
+
+| Column | Meaning | |
 |---|---|---|
-| `%RDY` per vCPU | < 5% | > 10% |
-| `%CSTP` | ~0% | > 3% — vCPU co-scheduling issue |
-| `%MLMTD` | 0% | > 0% — CPU limit configured on VM |
+| `MCTLSZ` | Memory that guests gave back (ballooning) | A little is fine |
+| `SWCUR` | Memory on disk now | May be left over from before |
+| `SWR/s`, `SWW/s` | Reading and writing it **now** | Over 0: machines are slow |
 
-### Common Causes and Fixes
+**First fix:** move machines to another host. Then look for machines with far too much memory.
 
-| Cause | Fix |
-|---|---|
-| Too many vCPUs on VM | Right-size the VM — reduce vCPUs to actual workload need |
-| NUMA boundary crossing | Place VM on host with enough free NUMA node capacity; check NUMA topology |
-| CPU limit set on VM | Remove the CPU limit in VM settings (limits cause artificial starvation) |
-| Host overcommit | DRS migration or add hosts to cluster |
-| Co-stop (CSTP) high | Reduce vCPU count — VMs with many vCPUs need simultaneous scheduling |
+Full steps: [CPU and Memory Contention](../../../topics/scenarios/vm-cpu-memory-contention.md)
 
-```powershell
-# Find VMs with CPU ready > 10% via PowerCLI
-Get-VM | Get-Stat -Stat cpu.ready.summation -Instance "" -Start (Get-Date).AddHours(-1) |
-    Select-Object Entity, Value |
-    Where-Object { $_.Value -gt 1000 } |    # 1000ms per 20s = ~5% ready
-    Sort-Object Value -Descending
-```
+## Purple Screen (PSOD)
 
----
+The host has stopped. With HA, its machines start on other hosts.
 
-## High Memory Ballooning or Swapping
+1. **Take a picture** of the whole screen, in iDRAC or iLO.
+2. **Wait** until it says *Disk Dump Successful*. It can take up to an hour ([KB 337182](https://knowledge.broadcom.com/external/article/337182)).
+3. Restart the host, and keep it in maintenance mode.
+4. Collect the logs with `vm-support`, and open a [case](escalation.md).
 
-Memory balloon (`MCTLSZ` in esxtop) and swap (`SWR/s`, `SWW/s`) indicate memory overcommitment on the host.
+Full steps: [Purple Screen](../../../topics/scenarios/psod-esxi-kernel-panic.md)
 
-### Diagnosis
+## A Snapshot Doesn't Go Away
 
-```bash
-esxtop
-# Press 'm' for Memory view
-# Key columns: MCTLSZ (balloon driver active), SWR/s, SWW/s (swap activity)
-# SWCUR (current swap used by VM), SWTGT (swap target)
-```
+*Virtual machine disks consolidation is needed* usually means: the backup program still holds the disk, or the datastore is full.
 
-### Memory Reclamation Hierarchy
+1. Is a backup running? Wait until it ends.
+2. Is there free space on the datastore?
+3. Right-click the machine → **Snapshots → Consolidate**.
+4. *Failed to lock the file?* Look at the backup proxy. Is a disk of this machine still attached there? Remove it, but **never** choose *Delete files from datastore* ([KB 321295](https://knowledge.broadcom.com/external/article/321295)).
 
-ESXi uses memory reclamation in this order (least impactful to most impactful):
+!!! danger "Never delete -delta or -00000x.vmdk files by hand"
+    They hold the newest data of the machine. Without them, it's lost.
 
-1. **Page sharing:** keeps equal memory once. By default only inside one VM
-2. **Ballooning:** a driver from VMware Tools (`vmmemctl`) asks the guest system to give memory back
-3. **Compression:** makes memory pages smaller, so they needn't go to disk
-4. **Swap:** writes the VM's memory to its `.vswp` file on disk
+Full steps: [Snapshot Consolidation](../../../topics/scenarios/vm-snapshot-consolidation-required.md)
 
-Ballooning is expected and acceptable. Active host swapping (non-zero SWR/s, SWW/s) is a performance problem requiring immediate attention.
-
-### Resolution
+## The Time Is Wrong
 
 ```bash
-# Host physical memory (ESXCLI has no memory-statistics command; use esxtop memory view for ballooning/swap)
-esxcli hardware memory get
-
-# Identify which VMs are ballooning most
-# In esxtop: sort by MCTLSZ descending (key: shift+S → column name)
-```
-
-Official help: [Broadcom, esxcli hardware](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_hardware.html).
-
-Options:
-- Migrate VMs off the host with DRS
-- Add memory to host (requires maintenance mode)
-- Set memory reservation on critical VMs (prevents ballooning for those VMs)
-- Remove memory overcommit by reducing total vRAM allocated across cluster
-
----
-
-## PSOD (Purple Screen of Death)
-
-PSOD is an ESXi kernel panic. The host halts and displays a purple screen with a backtrace.
-
-### Immediate Actions
-
-1. If IPMI/iDRAC is available: take a screenshot of the PSOD screen — the backtrace is needed for support
-2. Reboot the host (physical power cycle or IPMI reboot)
-3. After reboot, collect the core dump:
-
-```bash
-# Core dumps are stored here
-ls -lh /var/core/
-ls -lh /vmfs/volumes/<scratch-datastore>/vmkdump/
-
-# Identify the most recent vmkernel dump
-find /vmfs/volumes/ -name "*.dumpFile" -newer /etc -ls 2>/dev/null | tail -5
-```
-
-4. Generate a support bundle before further investigation:
-
-```bash
-vm-support -w /tmp/
-```
-
-5. Open a P1 case with Broadcom Support, providing:
-   - PSOD screenshot (exact panic string, offset, and module)
-   - vmkernel core dump file
-   - ESXi support bundle
-   - Hardware model and recent driver/firmware changes
-
-### Common PSOD Causes
-
-| Panic String Pattern | Likely Cause |
-|---|---|
-| `NMI IPI` | Hardware error (CPU, memory, PCIe) |
-| `ASSERT` in NMP / storage module | Storage driver bug |
-| `ASSERT` in network module | NIC driver bug |
-| `Out of memory` | Memory leak in driver or kernel module |
-| No panic string (black screen reset) | Hardware fault, IPMI |
-
-After a PSOD, compare recent hardware changes, driver updates, or VIB installations.
-
----
-
-## VMFS Datastore Inaccessible
-
-### Scenarios
-
-| Scenario | Symptom | First Check |
-|---|---|---|
-| APD | Datastore greyed out; VMs paused | `esxcli storage core path list \| grep dead` |
-| Mount failure | Datastore missing after reboot | `esxcli storage vmfs extent list` |
-| Snapshot delta chain corruption | Consolidation error | `vim-cmd vmsvc/snapshot.get <vmid>` |
-| VMFS header corruption | Datastore UUID mismatch | `vmkfstools -P /vmfs/volumes/<ds>` |
-
-### Rescan and Remount
-
-```bash
-# Rescan all adapters
-esxcli storage core adapter rescan --all
-
-# List VMFS filesystems and mount state
-esxcli storage filesystem list | grep -v "^Name"
-
-# Mount a VMFS volume that appears unmounted
-esxcli storage filesystem mount -u <volume-uuid>
-```
-
-Official help: [Broadcom, esxcli storage](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_storage.html). One row per mounted/unmounted volume; mount returns no output on success.
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Volume is already mounted at /vmfs/volumes/<datastore-name>` | The volume is already mounted; use `esxcli storage filesystem unmount -u <volume-uuid>` first if you need to remount it. |
-
-### Recover from Snapshot Consolidation Failure
-
-```bash
-# Check snapshot chain
-vim-cmd vmsvc/snapshot.get <vmid>
-
-# Remove all snapshots (destructive — only if the snapshot content is no longer needed)
-vim-cmd vmsvc/snapshot.removeall <vmid>
-
-# If snapshots cannot be removed via API, check for orphaned delta files
-find /vmfs/volumes/<datastore>/<vm-folder>/ -name "*-delta.vmdk" -o -name "*-0000*.vmdk"
-```
-
----
-
-## NTP Drift Causing Authentication Failures
-
-Clock skew causes certificate validation failures, SSO authentication errors, and AD join failures.
-
-### Check NTP Status
-
-```bash
-# NTP service state
-esxcli system ntp get
-
-# Current NTP peer status (ntpq)
-ntpq -p
-# Look for '*' (synced peer) or '+' (candidate)
-# offset column: drift in milliseconds — should be < 500ms
-
-# Host clock
 date
+esxcli system ntp get
+ntpq -pn
 ```
 
-### Fix NTP Configuration
+- `reach` is **377**, and one line starts with `*`: all is well
+- `reach` is **0**: no answer. Look for a firewall on UDP 123, or a wrong address
+- After a restart, wait 15 minutes before you judge
+
+**First fix:**
 
 ```bash
-# Set NTP servers (replace with your NTP infrastructure)
-esxcli system ntp set --server=ntp1.example.local --server=ntp2.example.local --enabled=true
-
-# Restart NTP daemon
-/etc/init.d/ntpd restart
-
-# Force time synchronisation immediately
-ntpdate ntp1.example.local
-
-# Verify
-ntpq -p
+esxcli system ntp set --server=ntp1.example.com --server=ntp2.example.com
+esxcli system ntp set --enabled=true
+esxcli system ntp test
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `command not found: ntpq` | Use `esxcli system ntp test` (NTP service operational status) and `esxcli system ntp stats get` (ntpd operational state) instead. |
-    | `ntpd: unrecognized service` | Stop and start the NTP agent with `esxcli system ntp set --enabled false` followed by `esxcli system ntp set --enabled true` (`--enabled` starts or stops ntpd). |
+Full steps: [Wrong Time and Sign-In](../../../topics/scenarios/ntp-drift-sso-certificate.md). Source: [KB 312204](https://knowledge.broadcom.com/external/article/312204).
 
-If the ESXi host is a VM guest (rare in production), disable host-time synchronisation in the VM settings and use NTP independently.
+## vCenter Doesn't Trust the Host
 
----
+This happens after you installed the host again, or changed its certificate.
 
-## Certificate Thumbprint Mismatch
+1. Do you know why the certificate changed? If not, **stop**, and ask. Another machine could be using this address.
+2. Right-click the host → **Connection → Connect**.
+3. Compare the thumbprint with the one on the host, then accept it:
 
-After re-deploying a host or replacing its SSL certificate, vCenter may refuse to reconnect due to a thumbprint mismatch.
+```bash
+openssl x509 -in /etc/vmware/ssl/rui.crt -noout -fingerprint -sha256
+```
 
-### Resolution
-
-1. In vCenter: **Right-click host → Reconnect**
-2. When prompted about the new thumbprint, review and accept
-3. Or remove and re-add the host: **Right-click host → Remove** → **Add Host** (preserves VMs if in the same datacenter)
-
-To find disconnected hosts with PowerCLI, run `Get-VMHost | Where-Object {$_.ConnectionState -eq "Disconnected"}`, then reconnect them from vCenter (steps above).
-
-For bulk certificate replacement across all hosts, use vCenter Certificate Manager or vSphere Lifecycle Manager certificate remediation.
-
----
-
-## See also
-
-- [Cluster Services — Internals](../../../../internals/cluster-services/)
-- [HA Deep Dive — Internals](../../../../internals/ha-deep-dive/)
-- [Scenarios — ESXi Host Disconnected](../../../../topics/scenarios/esxi-host-disconnected/)
-
----
+**Don't remove the host from vCenter** as a quick fix. You lose its place in the inventory, its permissions and its history.
 
 ## Verify resolution
 
-- **Alarms cleared:** Home → Alarms — the triggering alarm is no longer active
-- **Event log:** confirm no new related error events in the last 5 minutes
-- **Safe check:** check the status without changing anything. Don't repeat a recovery, failover, deletion or other live change just to prove the fix worked
-- **Monitor:** leave the vSphere Client open for 10 minutes and confirm the issue does not recur
+- [ ] The host is *Connected*, without a warning
+- [ ] `esxcli storage core path list | grep -c "State: dead"` shows 0
+- [ ] `ntpq -pn` shows a line with `*`
+- [ ] The machines answer, tested by a person who uses them
+- [ ] The host isn't in maintenance mode any more
+
+## See also
+
+- [ESXi — Diagnostics](diagnostics.md)
+- [ESXi — Escalation](escalation.md)
+- [Known Issues](known-issues.md)
+- [HA Deep Dive](../../../internals/ha-deep-dive/index.md)

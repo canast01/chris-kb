@@ -5,384 +5,234 @@ tags:
   - vmware
   - vsphere-8
 search:
-  boost: 2
-description: "Common vCenter problems: a service that does not start, certificate errors, lost hosts and more, with fixes."
+  boost: 1.5
+description: "vCenter does not start, certificates expired, hosts are not responding, sign-in fails, or an update stopped: what to check first and how to fix it."
 ---
 # vCenter Troubleshooting — Common Issues
 
 <div class="kb-summary">
-Common vCenter problems: a service that does not start, certificate errors, lost hosts and more, with fixes.
+Find your problem in the table, check it with commands that only read, then fix it.
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
-
-
-## vpxd Service Failure
-
-### Resolution
-
-```bash
-# Is /storage/log full? These only read. Delete nothing before you have a backup of vCenter
-df -h /storage/log
-du -a /storage/log | sort -n -r | head -20
-find /storage/log -xdev -type f -name "*.tgz" -mtime +7 -exec ls -lh {} +
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+q: "vCenter doesn't open"
+d: "1. Is a disk full?\ndf -h"
+c: "2. Is a certificate\nexpired?"
+s: "3. Which service\nis stopped?"
+f: "4. Fix that one,\nthen start the services"
+q -> d -> c -> s -> f
 ```
 
-!!! danger "Look before you delete"
-    Broadcom warns that deleting the wrong files can stop vCenter from working, and that you need a good backup first ([KB 313077](https://knowledge.broadcom.com/external/article/313077)). Old log bundles (`*.tgz`) can go, once you've checked that nobody needs them ([KB 318953](https://knowledge.broadcom.com/external/article/318953)). Old logs may be the only trace of the cause, so copy them away first. **Never delete a log that is in use.**
+**Your machines go on running** when vCenter is down. So there's time to do it right.
 
-When there's enough free space:
-
-```bash
-# Start the database, then vCenter Server (service names per KB 344633)
-service-control --start vmware-vpostgres
-service-control --start vmware-vpxd
-service-control --status vmware-vpxd
-
-# If vpxd still fails, attempt a full restart of all services
-service-control --stop --all
-service-control --start --all
-```
-
-Official help: [Broadcom KB 344633](https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html).
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vmware-vpxd` fails to start | Check database service state with `service-control --status vmware-vpostgres` and review `/var/log/vmware/vpxd/vpxd.log`. |
-
-**Log location:** `/var/log/vmware/vpxd/vpxd.log`
-
----
-
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
+| You see | Go to |
+|---|---|
+| *no healthy upstream*, or *503* | [vCenter Doesn't Open](#vcenter-doesnt-open) |
+| A certificate warning, or sign-in hangs | [Certificates](#certificates-expired) |
+| *Not responding* or *Disconnected* | [Hosts](#a-host-is-not-responding) |
+| *Incorrect credentials* | [Sign-In](#sign-in-fails) |
+| Port 5480 doesn't open | [Management Page](#the-management-page-port-5480-doesnt-open) |
+| *No management network redundancy* | [HA Warning](#ha-warns-about-the-network) |
+| An update stopped | [Update](#an-update-stopped) |
+| A datastore alarm | [Datastores](#a-datastore-is-full-or-gone) |
+| Too many alarms | [Alarms](#too-many-alarms) |
 
 ## Before you begin
 
-- **Access:** SSH to vCenter Shell and ESXi hosts; vSphere Client read access
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **SSH** to vCenter as `root`. No SSH? Use the console of the machine
+- **Before every change:** a backup, or a snapshot with vCenter **off**. Several linked vCenters? Turn **all** off together, then take the snapshots ([KB 313886](https://knowledge.broadcom.com/external/article/313886))
+- Write down what you change
 
----
-
-## Certificate Errors
-
-### Symptoms
-- Browser shows SSL certificate warning or ERR_CERT_AUTHORITY_INVALID
-- ESXi agents cannot connect to vCenter
-- PowerCLI `Connect-VIServer` throws certificate-related exceptions
-- VAMI shows certificate status as Expired
-
-### Check Certificate Expiry
+## vCenter Doesn't Open
 
 ```bash
-# Check Machine SSL certificate expiry from outside VCSA
-echo | openssl s_client -connect <vcenter-fqdn>:443 -servername <vcenter-fqdn> 2>/dev/null \
-  | openssl x509 -noout -dates
-
-# List certificates in VECS store on VCSA (SSH)
-/usr/lib/vmware-vmafd/bin/vecs-cli entry list --store MACHINE_SSL_CERT --text \
-  | grep -E "Alias|Not After"
+# 1. Is a disk full? Look for 100%
+df -h
+# 2. What is stopped?
+service-control --status --all
+# 3. Why does the main service not start?
+tail -100 /var/log/vmware/vpxd/vpxd.log
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `error in x509 lookup routine:X509_LIB` | The openssl s_client connection succeeded but returned invalid certificate data; restart the vSphere Client service on the VCSA with `service-control --stop vsphere-ui && service-control --start vsphere-ui` (KB 344633). |
-
-### Resolution — Renew Machine SSL (VMCA-signed)
+**A disk is full:** find the large files first.
 
 ```bash
-# From VCSA SSH: launch certificate manager
-/usr/lib/vmware-vmca/bin/certificate-manager
-
-# Select option 3: Replace Machine SSL certificate with VMCA Certificate
-# Option 4 makes a new VMCA root and replaces ALL certificates. Only use it if you must
+du -a /storage/log | sort -n -r | head -20
 ```
 
-After renewal, restart services and verify:
+!!! danger "Don't just delete"
+    The wrong file, and vCenter never starts again. Old log bundles (`*.tgz`) can go, after you copied them. **Never** delete anything from the database folder. Steps: [KB 318953](https://knowledge.broadcom.com/external/article/318953).
+
+**The disks are fine:** check the [certificates](#certificates-expired). They are the second most common cause.
+
+**Then** start the services. It takes up to 15 minutes:
 
 ```bash
 service-control --stop --all
 service-control --start --all
-
-# Re-check certificate
-echo | openssl s_client -connect <vcenter-fqdn>:443 2>/dev/null \
-  | openssl x509 -noout -dates
 ```
 
-**Log location:** `/var/log/vmware/vmcad/certificate-manager.log`
+Source: [KB 322158](https://knowledge.broadcom.com/external/article/322158).
 
----
+## Certificates Expired
 
-## ESXi Host Disconnected or Not Responding
-
-### Symptoms
-- Host shows "Disconnected" or "Not Responding" in vSphere Client
-- `Get-VMHost | Where-Object {$_.ConnectionState -ne "Connected"}` returns host(s)
-- VMs on that host still running but unmanaged
-
-### Diagnostic Steps
+Two matter most: **Machine SSL** (for the web page) and **STS** (for every sign-in).
 
 ```bash
-# PowerCLI: list all non-connected hosts
-Get-VMHost | Select Name, ConnectionState, PowerState | Where-Object {$_.ConnectionState -ne "Connected"}
-
-# PowerCLI: get recent events for the disconnected host
-Get-VIEvent -Entity (Get-VMHost "esxi-hostname") -MaxSamples 50 | Select CreatedTime, FullFormattedMessage
-
-# From VCSA SSH: check vpxd log for host connection errors
-grep "esxi-hostname" /var/log/vmware/vpxd/vpxd.log | tail -50
-
-# From ESXi host (SSH): check hostd is running
-/etc/init.d/hostd status
-/etc/init.d/vpxa status
+# All stores, with the end dates. Only reading
+for store in $(/usr/lib/vmware-vmafd/bin/vecs-cli store list | grep -v TRUSTED_ROOT_CRLS); do
+  echo "== $store"
+  /usr/lib/vmware-vmafd/bin/vecs-cli entry list --store $store --text | grep -ie "Alias" -ie "Not After"
+done
 ```
 
-### Resolution
+The STS certificate isn't in this list. See it under **Administration → Certificates → Certificate Management**, or with vCert.
+
+**Still valid?** Renew it on that page, before the end date.
+
+**Already expired?** Use **vCert**, the tool from Broadcom:
+
+1. Turn vCenter off, take a snapshot, and turn it on. Linked vCenters: all of them.
+2. Download vCert, and copy it to vCenter ([KB 385107](https://knowledge.broadcom.com/external/article/385107)).
+3. Choose **1** to see what is expired.
+4. One certificate: choose **3**. Several: choose **6**, which resets all.
+5. Delete the snapshot after a few days without problems.
+
+**Your own certificates?** Option 6 replaces them with certificates from vCenter. Put yours back later.
+
+**Scheduled tasks:** after a new STS certificate, you may have to create them again ([KB 394899](https://knowledge.broadcom.com/external/article/394899)). Source: [KB 344201](https://knowledge.broadcom.com/external/article/344201).
+
+## A Host Is Not Responding
+
+| State | Meaning |
+|---|---|
+| **Not responding** | vCenter heard nothing for 60 seconds. It comes back by itself when the cause is gone |
+| **Disconnected** | It stays like this, until you choose **Connect** |
+
+Do these steps in this order ([KB 344682](https://knowledge.broadcom.com/external/article/344682)):
+
+1. **Is the server on?** Look in iDRAC or iLO. A purple screen? [Go here](../../../topics/scenarios/psod-esxi-kernel-panic.md).
+2. Right-click the host → **Connection → Connect**.
+3. Test the network from vCenter: `ping <host>`, and the name in DNS.
+4. **Goes away every 60 seconds?** Then a firewall blocks **UDP 902 from the host to vCenter** ([KB 318647](https://knowledge.broadcom.com/external/article/318647)).
+5. On the host, restart the two services. Machines go on running:
+
+    ```bash
+    /etc/init.d/hostd restart
+    /etc/init.d/vpxa restart
+    ```
+
+**Don't use** `services.sh restart` with vSAN, NSX, LACP or vGPU ([KB 320280](https://knowledge.broadcom.com/external/article/320280)). More help: [Host disconnected](../../../topics/scenarios/esxi-host-disconnected.md).
+
+## Sign-In Fails
+
+**Who can't sign in?**
+
+| Who | Probably |
+|---|---|
+| Nobody | The STS certificate, or a stopped service |
+| Only people from Active Directory | The connection to AD, its certificate, or the service password |
+| Only `administrator@vsphere.local` | The account is locked. Wait 5 minutes, or unlock it as another administrator |
+| One person | Their account, or they have [no permission](../../../internals/vsphere-permissions/index.md) |
 
 ```bash
-# PowerCLI: attempt reconnect
-(Get-VMHost "esxi-hostname").ExtensionData.ReconnectHost_Task($null)
-
-# If agent is stuck on ESXi host, restart it (SSH to ESXi)
-/etc/init.d/vpxa restart
-/etc/init.d/hostd restart
-```
-
-**Log locations:**
-- VCSA: `/var/log/vmware/vpxd/vpxd.log`
-- ESXi: `/var/log/vmware/vpxa.log`, `/var/log/vmware/hostd.log`
-
----
-
-## SSO / Authentication Failures
-
-### Symptoms
-- Login to vSphere Client fails with "incorrect credentials" despite correct password
-- AD/LDAP users cannot authenticate; local SSO accounts still work (or vice versa)
-- `vmware-stsd` (Security Token Service) stopped
-- Audit log shows repeated failed login attempts
-
-### Diagnostic Steps
-
-```bash
-# Check SSO/STS service on VCSA
 service-control --status vmware-stsd
-
-# Check SSO log for auth errors (log names per KB 310254)
-tail -100 /var/log/vmware/sso/vmware-identity-sts.log | grep -i "error\|fail\|bind"
-
-# Check if the AD identity source is reachable from VCSA
-nslookup <ad-domain> <dns-server>
-ldapsearch -x -H ldap://<dc-fqdn> -b "dc=domain,dc=com" "(objectClass=*)" -D "bind-user@domain.com" -W
+date
+tail -100 /var/log/vmware/sso/vmware-identity-sts.log
+# Does the domain controller answer, with its certificate?
+openssl s_client -connect <domain-controller>:636 </dev/null | openssl x509 -noout -dates
 ```
 
-Official help: [Broadcom KB 310254](https://knowledge.broadcom.com/external/article/310254/enabling-debug-logging-for-sso-and-authe.html). Service-control SSO log files.
+**The password of `administrator@vsphere.local` is lost?** On vCenter, as `root`, start `/usr/lib/vmware-vmdir/bin/vdcadmintool`. Choose **3**, and change the new password at once ([KB 326186](https://knowledge.broadcom.com/external/article/326186)).
 
-### Resolution
-
-```bash
-# Start the Security Token Service if it is stopped (KB 344633)
-service-control --start vmware-stsd
-
-# administrator@vsphere.local locked (KB 326186): unlock it from the vSphere Client as another
-# SSO administrator (Administration > Single Sign-On > Users and Groups > Users > More > Unlock).
-# If no other SSO admin exists or the password is forgotten, reset it from the Bash shell:
-/usr/lib/vmware-vmdir/bin/vdcadmintool
-# Select option 3 (Reset account password), enter the UPN, then log in with the temporary password and change it
-```
-
-Official help: [Broadcom KB 326186](https://knowledge.broadcom.com/external/article/326186/resetting-forgotten-or-locked-vcenter-se.html). Vdcadmintool prints a menu and a generated temporary password.
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to connect to directory service on localhost:389` | Verify the directory and authentication services with `service-control --status vmdird` and `service-control --status vmafdd` (KB 344633) and start them if needed. |
-
-**Log location:** `/var/log/vmware/sso/vmware-identity-sts.log`, `/var/log/vmware/sso/ssoAdminServer.log` ([KB 310254](https://knowledge.broadcom.com/external/article/310254/enabling-debug-logging-for-sso-and-authe.html))
-
----
-
-## VAMI Inaccessible (Port 5480)
-
-### Symptoms
-- `https://<vcenter>:5480` returns connection refused or times out
-- Cannot access appliance management UI for backups, updates, certificates
-
-### Diagnostic Steps
+## The Management Page (Port 5480) Doesn't Open
 
 ```bash
-# SSH to VCSA as root
-
-# Check applmgmt service
 service-control --status applmgmt
-
-# Check if port 5480 is listening
-ss -tlnp | grep 5480
-
-# Check applmgmt log
+service-control --start applmgmt
 tail -50 /var/log/vmware/applmgmt/applmgmt.log
 ```
 
-### Resolution
+Still nothing? Look for a full disk, or a firewall between you and port 5480.
+
+## HA Warns About the Network
+
+*This host currently has no management network redundancy* means: **one** cable fails, and HA can't see the host any more.
+
+1. Give the switch of the management network a **second network card**. Both active, or one standby. Best on another physical switch.
+2. Right-click the host → **Reconfigure for vSphere HA**.
+
+A second adapter in the **same** port group doesn't help. Source: [KB 317612](https://knowledge.broadcom.com/external/article/317612).
+
+## An Update Stopped
+
+| When | Do |
+|---|---|
+| During the check | Nothing has changed. Fix what it says, often a full disk |
+| During the installation | **Don't restart.** Read the log, and open a [case](escalation.md) |
+| It's broken, and work must go on | Go back to the snapshot or backup. [All steps](../../../topics/scenarios/vcenter-upgrade-failure.md) |
 
 ```bash
-# Start the applmgmt service
-service-control --start applmgmt
-
-# Verify port is now open
-ss -tlnp | grep 5480
-```
-
-If SSH itself is inaccessible, use the VCSA VM console in ESXi direct UI to log in as root.
-
----
-
-## Datastore Alarms — Inaccessible or Over-Committed
-
-### Symptoms
-- Red alarm: "Datastore is inaccessible" or "Thin-provisioned disk overcommitment"
-- VMs on affected datastore may pause or fail I/O
-
-### Diagnostic Steps
-
-```bash
-# PowerCLI: list all datastores with free space
-Get-Datastore | Select Name, CapacityGB, FreeSpaceGB, @{N="UsedPct";E={[math]::Round((1-($_.FreeSpaceGB/$_.CapacityGB))*100,1)}} | Sort UsedPct -Descending
-
-# Check datastore accessibility state
-Get-Datastore | Where-Object {$_.State -ne "Available"} | Select Name, State
-
-# For NFS datastores: verify NFS export is reachable from all hosts mounting it
-# SSH to ESXi: esxcli storage nfs list
-```
-
----
-
-## DRS / HA Configuration Warnings
-
-### Symptoms
-- Cluster shows yellow or red warning icon
-- HA configuration issue: "Host has no management network redundancy"
-
-### Diagnostic Steps
-
-```bash
-# PowerCLI: check cluster HA and DRS state
-Get-Cluster | Select Name, DrsEnabled, DrsAutomationLevel, HAEnabled, HAAdmissionControlEnabled
-
-# Check recent cluster events for HA/DRS errors
-Get-Cluster "cluster-name" | Get-VIEvent -MaxSamples 50 | Where-Object {$_.FullFormattedMessage -match "HA|DRS"} | Select CreatedTime, FullFormattedMessage
-```
-
-### Resolution
-
-Most HA config warnings are resolved by:
-1. Reconfiguring HA on the affected host: right-click **the host** → Reconfigure for vSphere HA
-2. Checking management network redundancy: each host should have at least two vmknics in the management portgroup
-
----
-
-## vCenter Upgrade Failures
-
-### Symptoms
-- VAMI → Update shows upgrade failed mid-process
-- `applmgmt.log` shows precheck failure
-- vCenter reverted to previous build (if precheck failed before stage 2)
-
-### Diagnostic Steps
-
-```bash
-# Check upgrade log on VCSA
-tail -200 /var/log/vmware/applmgmt/applmgmt.log | grep -i "error\|fail\|precheck"
-
-# Check disk space — common precheck failure cause
 df -h
+tail -200 /var/log/vmware/applmgmt/software-packages.log
 ```
 
-### Resolution
-
-1. If precheck failed (before stage 2 installs): the system is unchanged. Free disk space, then retry.
-2. If stage 2 failed: do not reboot until you understand the state. Review `applmgmt.log` and open a VMware Support request if services are partially upgraded.
-3. Restore from VAMI backup or snapshot if the environment is non-functional.
-
-**Log locations:**
-- `/var/log/vmware/applmgmt/applmgmt.log`
-- `/var/log/vmware/applmgmt/software-packages.log`
-
-## Alarms and Events
-
-### Finding the Right Alarm or Event
-
-vCenter alarms are visible under the **Alarms** tab on any inventory object (datacenter, cluster, host, VM). Triggered alarms surface the affected object, the alarm definition, and the time of the trigger.
-
-
-!!! danger "Command that acknowledged every alarm removed"
-    The old block listed alarms, then **acknowledged every alarm on a host**. That could hide real problems from the people who need to act on them. It also used PowerShell's reserved name `$host`, so that part may have failed. If alarms may have been acknowledged, tell the monitoring team. Check each one, and find out whether anyone acted on it. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.
+## A Datastore Is Full or Gone
 
 ```powershell
-# View only: list VMs with triggered alarms
-Get-VM -Server $conn | Where-Object { $_.ExtensionData.TriggeredAlarmState.Count -gt 0 } |
-    Select-Object Name, @{N="AlarmCount";E={$_.ExtensionData.TriggeredAlarmState.Count}}
+Get-Datastore | Sort-Object FreeSpaceGB | Select-Object Name, State, CapacityGB, FreeSpaceGB
 ```
 
-**No output, or an error?** Then this check hasn't passed.
+- **Full:** look for old snapshots first. Then move machines away. [All steps](../../../topics/scenarios/datastore-full-capacity-alarm.md)
+- **Gone on one host:** look at the cables and paths of this host
+- **Gone on all hosts:** look at the storage, or the network to it. [All steps](../../../topics/scenarios/storage-apd-datastore-inaccessible.md)
 
-**Acknowledge an alarm only after its owner has checked it**, one at a time in vCenter.
+More: [ESXi — Common Issues](../../esxi/troubleshooting/common-issues.md).
 
+## Too Many Alarms
 
-### Filtering Events by Type and Time
+**Never acknowledge all alarms with a script.** Nobody sees the real ones then.
 
-```powershell
-# All error-level events in the last 24 hours
-Get-VIEvent -Start (Get-Date).AddHours(-24) |
-    Where-Object { $_.GetType().Name -match "Error|Fault" } |
-    Select-Object CreatedTime, UserName, FullFormattedMessage |
-    Sort-Object CreatedTime -Descending
-
-# Events for a specific cluster
-Get-VIEvent -Entity (Get-Cluster "CL-LON-PROD") -MaxSamples 200 |
-    Select-Object CreatedTime, UserName, FullFormattedMessage
-
-# Login/logout events
-Get-VIEvent -MaxSamples 500 |
-    Where-Object { $_.GetType().Name -match "Login|Logout" } |
-    Select-Object CreatedTime, UserName, FullFormattedMessage
-```
-
-### Common Alarm Noise and Tuning
-
-| Alarm | Common False Positive Cause | Tuning Action |
+| Alarm | Often harmless when | Better |
 |---|---|---|
-| Host memory usage > threshold | Memory balloon during low activity | Raise threshold to 85% or add host-level override |
-| Datastore disk usage > threshold | Snapshot growth or thin-provisioning | Set threshold to 80%; alert on trend not point-in-time |
-| Virtual machine CPU ready > threshold | Low-vCPU-count VMs in high-density clusters | Tune threshold per workload type |
-| SSH enabled on host | Break-glass or maintenance | Add suppression or use alarm action to auto-disable SSH after X hours |
+| Memory of a host | It's shortly above the limit | Look if it [swaps](../../../internals/vsphere-resource-management/index.md#when-the-memory-is-short) |
+| Datastore usage | A backup makes snapshots | Warn at 80%, and look at the trend |
+| SSH is on | Somebody works there | Turn SSH off afterwards |
 
-Alarm definitions are managed at **vCenter → Configure → Alarm Definitions**. Each alarm has configurable thresholds, trigger conditions, and actions (send email, run script, send SNMP trap).
+Change them at vCenter → **Configure → Alarm Definitions**.
 
----
+??? info "PowerCLI: find alarms and events"
 
-## See also
-
-- [vCenter HA — Internals](../../../../internals/vcha-internals/)
-- [Certificate Chain — Internals](../../../../internals/certificate-chain/)
-- [Scenarios — vCenter Down](../../../../topics/scenarios/vcenter-down/)
-
----
+    ```powershell
+    # Machines with alarms
+    Get-VM | Where-Object { $_.ExtensionData.TriggeredAlarmState.Count -gt 0 } |
+      Select-Object Name, @{N='Alarms';E={$_.ExtensionData.TriggeredAlarmState.Count}}
+    # Errors of the last 24 hours
+    Get-VIEvent -Start (Get-Date).AddHours(-24) -Types Error -MaxSamples 500 |
+      Select-Object CreatedTime, UserName, FullFormattedMessage
+    # What happened to one host
+    Get-VIEvent -Entity (Get-VMHost "esxi01.example.com") -MaxSamples 50 |
+      Select-Object CreatedTime, FullFormattedMessage
+    ```
 
 ## Verify resolution
 
-- **Alarms cleared:** Home → Alarms — the triggering alarm is no longer active
-- **Event log:** confirm no new related error events in the last 5 minutes
-- **Safe check:** check the status without changing anything. Don't repeat a recovery, failover, deletion or other live change just to prove the fix worked
-- **Monitor:** leave the vSphere Client open for 10 minutes and confirm the issue does not recur
+- [ ] `service-control --status --all` shows nothing important under *Stopped*
+- [ ] You can sign in, also with an account from Active Directory
+- [ ] All hosts are *Connected*
+- [ ] The next backup of vCenter works
+- [ ] No snapshot of vCenter is left over
+
+## See also
+
+- [vCenter Is Down](../../../topics/scenarios/vcenter-down.md)
+- [vCenter — Diagnostics](diagnostics.md)
+- [vCenter — Escalation](escalation.md)
+- [Certificate Chain](../../../internals/certificate-chain/index.md)

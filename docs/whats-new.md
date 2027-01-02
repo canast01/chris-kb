@@ -18,6 +18,15 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — vCenter and ESXi problems, and Linux support, easier to use
+
+- [vCenter — Common Issues](virtualization/vmware/products/vcenter/troubleshooting/common-issues.md): starts with a table, so you find your problem at once. New: expired certificates with the tool **vCert**
+- **Corrected:** the network warning of HA goes away with a second **network card**, not with a second adapter in the same port group
+- [Linux — Escalation](compute/linux/troubleshooting/escalation/index.md): the answer times of Red Hat and Canonical
+- [ESXi — Common Issues](virtualization/vmware/products/esxi/troubleshooting/common-issues.md): the same kind of table, with one check and one fix for each problem
+- **Corrected for ESXi:** a *CPU ready* value of 1,000 in the real-time chart is 5%, not 10%. After a long storage failure (APD), a host may need a restart
+- **Corrected for Ubuntu:** `apport-collect` sends data to a **public** bug tracker. Use `sos report` for a case
+
 ### 2027-01-01 — Support pages for databases and Active Directory
 
 - [PostgreSQL](compute/linux/postgresql/troubleshooting/escalation.md): **corrected:** when transaction numbers run out, run a plain `VACUUM`. The old page said `VACUUM FREEZE`, and the PostgreSQL manual says not to
