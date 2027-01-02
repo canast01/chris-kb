@@ -56,7 +56,7 @@
     
       <link rel="stylesheet" href="../../../../../css/timeago.css">
     
-      <link rel="stylesheet" href="../../../../../stylesheets/extra.css?v=9f8408e127">
+      <link rel="stylesheet" href="../../../../../stylesheets/extra.css?v=09839dcc09">
     
     <script>__md_scope=new URL("../../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -8144,33 +8144,33 @@
 <li>Choose an <strong>LTS</strong> version: 8.4 or 9.7.</li>
 </ul>
 <h2 id="high-availability">High availability<a class="headerlink" href="#high-availability" title="Permanent link">&para;</a></h2>
-<table>
+<table class="kb-stack" role="table">
 <thead>
-<tr>
-<th>Choice</th>
-<th>Failover</th>
-<th>Can you lose commits?</th>
-<th>Know this first</th>
+<tr role="row">
+<th role="columnheader">Choice</th>
+<th role="columnheader">Failover</th>
+<th role="columnheader">Can you lose commits?</th>
+<th role="columnheader">Know this first</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>Asynchronous replication</td>
-<td>By hand</td>
-<td><strong>Yes</strong>, the last ones</td>
-<td>The default. Simple</td>
+<tr role="row">
+<td role="cell" data-label="Choice"><div>Asynchronous replication</div></td>
+<td role="cell" data-label="Failover"><div>By hand</div></td>
+<td role="cell" data-label="Can you lose commits?"><div><strong>Yes</strong>, the last ones</div></td>
+<td role="cell" data-label="Know this first"><div>The default. Simple</div></td>
 </tr>
-<tr>
-<td>Semisynchronous replication</td>
-<td>By hand</td>
-<td>Less likely</td>
-<td><strong>If no replica answers in time (10 seconds by default), it goes back to asynchronous by itself</strong></td>
+<tr role="row">
+<td role="cell" data-label="Choice"><div>Semisynchronous replication</div></td>
+<td role="cell" data-label="Failover"><div>By hand</div></td>
+<td role="cell" data-label="Can you lose commits?"><div>Less likely</div></td>
+<td role="cell" data-label="Know this first"><div><strong>If no replica answers in time (10 seconds by default), it goes back to asynchronous by itself</strong></div></td>
 </tr>
-<tr>
-<td>InnoDB Cluster</td>
-<td>Automatic</td>
-<td>Not after a commit that most servers have accepted, unless you lose most of the servers</td>
-<td>Three servers or more, InnoDB tables with a primary key, and a fast network</td>
+<tr role="row">
+<td role="cell" data-label="Choice"><div>InnoDB Cluster</div></td>
+<td role="cell" data-label="Failover"><div>Automatic</div></td>
+<td role="cell" data-label="Can you lose commits?"><div>Not after a commit that most servers have accepted, unless you lose most of the servers</div></td>
+<td role="cell" data-label="Know this first"><div>Three servers or more, InnoDB tables with a primary key, and a fast network</div></td>
 </tr>
 </tbody>
 </table>
@@ -8182,39 +8182,39 @@
 <li><strong>Fence the old primary before you promote a replica by hand.</strong> Two servers that both accept changes are hard to join again.</li>
 </ul>
 <h2 id="memory-and-important-settings">Memory and important settings<a class="headerlink" href="#memory-and-important-settings" title="Permanent link">&para;</a></h2>
-<table>
+<table class="kb-stack" role="table">
 <thead>
-<tr>
-<th>Setting</th>
-<th>Default</th>
-<th>Start with</th>
-<th>Why</th>
+<tr role="row">
+<th role="columnheader">Setting</th>
+<th role="columnheader">Default</th>
+<th role="columnheader">Start with</th>
+<th role="columnheader">Why</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>innodb_buffer_pool_size</code></td>
-<td>128 MB</td>
-<td>50–75% of memory on a dedicated server</td>
-<td>The most important setting. Leave room for connections and the operating system</td>
+<tr role="row">
+<td role="cell" data-label="Setting"><div><code>innodb_buffer_pool_size</code></div></td>
+<td role="cell" data-label="Default"><div>128 MB</div></td>
+<td role="cell" data-label="Start with"><div>50–75% of memory on a dedicated server</div></td>
+<td role="cell" data-label="Why"><div>The most important setting. Leave room for connections and the operating system</div></td>
 </tr>
-<tr>
-<td><code>innodb_flush_log_at_trx_commit</code></td>
-<td>1</td>
-<td><strong>Keep 1</strong></td>
-<td>Other values can lose about a second of commits in a crash</td>
+<tr role="row">
+<td role="cell" data-label="Setting"><div><code>innodb_flush_log_at_trx_commit</code></div></td>
+<td role="cell" data-label="Default"><div>1</div></td>
+<td role="cell" data-label="Start with"><div><strong>Keep 1</strong></div></td>
+<td role="cell" data-label="Why"><div>Other values can lose about a second of commits in a crash</div></td>
 </tr>
-<tr>
-<td><code>sync_binlog</code></td>
-<td>1</td>
-<td><strong>Keep 1</strong></td>
-<td>Other values can lose binary log entries, and replicas then differ</td>
+<tr role="row">
+<td role="cell" data-label="Setting"><div><code>sync_binlog</code></div></td>
+<td role="cell" data-label="Default"><div>1</div></td>
+<td role="cell" data-label="Start with"><div><strong>Keep 1</strong></div></td>
+<td role="cell" data-label="Why"><div>Other values can lose binary log entries, and replicas then differ</div></td>
 </tr>
-<tr>
-<td><code>max_connections</code></td>
-<td>151</td>
-<td>What the app really needs</td>
-<td>Every connection uses memory. Use a pool in the app</td>
+<tr role="row">
+<td role="cell" data-label="Setting"><div><code>max_connections</code></div></td>
+<td role="cell" data-label="Default"><div>151</div></td>
+<td role="cell" data-label="Start with"><div>What the app really needs</div></td>
+<td role="cell" data-label="Why"><div>Every connection uses memory. Use a pool in the app</div></td>
 </tr>
 </tbody>
 </table>

@@ -56,7 +56,7 @@
     
       <link rel="stylesheet" href="../../../../../../css/timeago.css">
     
-      <link rel="stylesheet" href="../../../../../../stylesheets/extra.css?v=9f8408e127">
+      <link rel="stylesheet" href="../../../../../../stylesheets/extra.css?v=09839dcc09">
     
     <script>__md_scope=new URL("../../../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -9114,272 +9114,272 @@ replication</strong> to clear a symptom. A blank or failed result isn't a pass: 
 </div>
 <h2 id="common-issues-reference">Common Issues Reference<a class="headerlink" href="#common-issues-reference" title="Permanent link">&para;</a></h2>
 <h3 id="block-storage-fc-iscsi">Block Storage (FC / iSCSI)<a class="headerlink" href="#block-storage-fc-iscsi" title="Permanent link">&para;</a></h3>
-<table>
+<table class="kb-stack" role="table">
 <thead>
-<tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>Check</th>
-<th>What to do</th>
+<tr role="row">
+<th role="columnheader">Symptom</th>
+<th role="columnheader">Likely Cause</th>
+<th role="columnheader">Check</th>
+<th role="columnheader">What to do</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>LUN not visible to an FC host</td>
-<td>Initiators not registered, zoning, or no host access to the LUN</td>
-<td><code>uemcli /remote/initiator show</code>; <code>uemcli /remote/host/hlu -host &lt;host_id&gt; show</code>; <code>uemcli /net/port/fc show</code></td>
-<td>Check zoning includes the host's ports and the SP ports. Registering initiators or giving the host access is a change: do it in Unisphere with approval</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>LUN not visible to an FC host</div></td>
+<td role="cell" data-label="Likely Cause"><div>Initiators not registered, zoning, or no host access to the LUN</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /remote/initiator show</code>; <code>uemcli /remote/host/hlu -host &lt;host_id&gt; show</code>; <code>uemcli /net/port/fc show</code></div></td>
+<td role="cell" data-label="What to do"><div>Check zoning includes the host's ports and the SP ports. Registering initiators or giving the host access is a change: do it in Unisphere with approval</div></td>
 </tr>
-<tr>
-<td>LUN not visible to an iSCSI host</td>
-<td>Initiator not registered, iSCSI interface unreachable, or CHAP mismatch</td>
-<td><code>uemcli /remote/initiator show</code>; <code>uemcli /net/if show</code>; <code>uemcli /net/iscsi/node show</code>; the host's iSCSI log</td>
-<td>Check the host can reach the iSCSI interface addresses and that CHAP settings match on both sides</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>LUN not visible to an iSCSI host</div></td>
+<td role="cell" data-label="Likely Cause"><div>Initiator not registered, iSCSI interface unreachable, or CHAP mismatch</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /remote/initiator show</code>; <code>uemcli /net/if show</code>; <code>uemcli /net/iscsi/node show</code>; the host's iSCSI log</div></td>
+<td role="cell" data-label="What to do"><div>Check the host can reach the iSCSI interface addresses and that CHAP settings match on both sides</div></td>
 </tr>
-<tr>
-<td>LUN lost from a host (no planned change)</td>
-<td>An SP or path problem</td>
-<td><code>uemcli /env/sp show</code>; <code>uemcli /sys/general show -detail</code>; <code>uemcli /event/alert/hist show</code></td>
-<td>Check multipathing on the host. If an SP isn't <code>Mode = Normal</code> and OK (5), open a Dell support case</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>LUN lost from a host (no planned change)</div></td>
+<td role="cell" data-label="Likely Cause"><div>An SP or path problem</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /env/sp show</code>; <code>uemcli /sys/general show -detail</code>; <code>uemcli /event/alert/hist show</code></div></td>
+<td role="cell" data-label="What to do"><div>Check multipathing on the host. If an SP isn't <code>Mode = Normal</code> and OK (5), open a Dell support case</div></td>
 </tr>
-<tr>
-<td>Host sees the LUN but gets I/O errors</td>
-<td>Pool or drive problem, or a path problem</td>
-<td><code>uemcli /stor/config/pool show -detail</code>; <code>uemcli /env/disk show</code>; <code>uemcli /event/alert/hist show</code></td>
-<td>Don't expand or change the pool while it isn't OK (5). Contact Dell Support</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>Host sees the LUN but gets I/O errors</div></td>
+<td role="cell" data-label="Likely Cause"><div>Pool or drive problem, or a path problem</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /stor/config/pool show -detail</code>; <code>uemcli /env/disk show</code>; <code>uemcli /event/alert/hist show</code></div></td>
+<td role="cell" data-label="What to do"><div>Don't expand or change the pool while it isn't OK (5). Contact Dell Support</div></td>
 </tr>
-<tr>
-<td>Can't expand a LUN</td>
-<td>Not enough space in the pool</td>
-<td><code>uemcli /stor/config/pool show -detail</code> (<code>Remaining space</code>)</td>
-<td>Find out what's using the space, and plan more space with the storage team. Don't delete LUNs or snapshots just to free space</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>Can't expand a LUN</div></td>
+<td role="cell" data-label="Likely Cause"><div>Not enough space in the pool</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /stor/config/pool show -detail</code> (<code>Remaining space</code>)</div></td>
+<td role="cell" data-label="What to do"><div>Find out what's using the space, and plan more space with the storage team. Don't delete LUNs or snapshots just to free space</div></td>
 </tr>
-<tr>
-<td>LUN delete fails</td>
-<td>The LUN still has host access or snapshots</td>
-<td><code>uemcli /remote/host/hlu -host &lt;host_id&gt; show</code>; <code>uemcli /prot/snap -source &lt;lun_id&gt; show</code></td>
-<td><strong>Stop. Don't remove host access or delete snapshots to clear the way.</strong> Find out who uses the LUN and what depends on it, then ask its owner</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>LUN delete fails</div></td>
+<td role="cell" data-label="Likely Cause"><div>The LUN still has host access or snapshots</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /remote/host/hlu -host &lt;host_id&gt; show</code>; <code>uemcli /prot/snap -source &lt;lun_id&gt; show</code></div></td>
+<td role="cell" data-label="What to do"><div><strong>Stop. Don't remove host access or delete snapshots to clear the way.</strong> Find out who uses the LUN and what depends on it, then ask its owner</div></td>
 </tr>
 </tbody>
 </table>
 <h3 id="nas-file-storage">NAS / File Storage<a class="headerlink" href="#nas-file-storage" title="Permanent link">&para;</a></h3>
-<table>
+<table class="kb-stack" role="table">
 <thead>
-<tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>Check</th>
-<th>What to do</th>
+<tr role="row">
+<th role="columnheader">Symptom</th>
+<th role="columnheader">Likely Cause</th>
+<th role="columnheader">Check</th>
+<th role="columnheader">What to do</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>NFS mount fails with "No route to host"</td>
-<td>The client can't reach the NAS server interface</td>
-<td><code>uemcli /net/nas/if show</code>; <code>uemcli /net/port/eth show</code></td>
-<td>Check the interface address, the port's Health state, and the VLAN and routing between client and NAS server</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>NFS mount fails with "No route to host"</div></td>
+<td role="cell" data-label="Likely Cause"><div>The client can't reach the NAS server interface</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /net/nas/if show</code>; <code>uemcli /net/port/eth show</code></div></td>
+<td role="cell" data-label="What to do"><div>Check the interface address, the port's Health state, and the VLAN and routing between client and NAS server</div></td>
 </tr>
-<tr>
-<td>NFS mount fails with "Permission denied"</td>
-<td>The share doesn't give the client access</td>
-<td><code>uemcli /stor/prov/fs/nfs show -detail</code>: read <code>Default access</code>, <code>Read-only hosts</code>, <code>Read/write hosts</code>, <code>Root hosts</code>, <code>No access hosts</code></td>
-<td>Changing share access is a change: get the share owner's approval</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>NFS mount fails with "Permission denied"</div></td>
+<td role="cell" data-label="Likely Cause"><div>The share doesn't give the client access</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /stor/prov/fs/nfs show -detail</code>: read <code>Default access</code>, <code>Read-only hosts</code>, <code>Read/write hosts</code>, <code>Root hosts</code>, <code>No access hosts</code></div></td>
+<td role="cell" data-label="What to do"><div>Changing share access is a change: get the share owner's approval</div></td>
 </tr>
-<tr>
-<td>NFS "stale file handle" after maintenance</td>
-<td>The file system or NAS server changed while clients had it mounted</td>
-<td><code>uemcli /net/nas/server show</code>; <code>uemcli /stor/prov/fs show</code></td>
-<td>Remount on the affected clients using your client procedure. Use the NAS server's DNS name, not an address</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>NFS "stale file handle" after maintenance</div></td>
+<td role="cell" data-label="Likely Cause"><div>The file system or NAS server changed while clients had it mounted</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /net/nas/server show</code>; <code>uemcli /stor/prov/fs show</code></div></td>
+<td role="cell" data-label="What to do"><div>Remount on the affected clients using your client procedure. Use the NAS server's DNS name, not an address</div></td>
 </tr>
-<tr>
-<td>SMB share can't be reached</td>
-<td>The NAS server lost contact with Active Directory or DNS</td>
-<td><code>uemcli /net/nas/cifs show</code>; <code>uemcli /net/dns/config show</code>; <code>uemcli /net/nas/server show -detail</code></td>
-<td>Check DNS and domain controller reachability from the NAS server's network. Re-joining the domain is a change: plan it with the AD team</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>SMB share can't be reached</div></td>
+<td role="cell" data-label="Likely Cause"><div>The NAS server lost contact with Active Directory or DNS</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /net/nas/cifs show</code>; <code>uemcli /net/dns/config show</code>; <code>uemcli /net/nas/server show -detail</code></div></td>
+<td role="cell" data-label="What to do"><div>Check DNS and domain controller reachability from the NAS server's network. Re-joining the domain is a change: plan it with the AD team</div></td>
 </tr>
-<tr>
-<td>File system full</td>
-<td>The file system reached its size</td>
-<td><code>uemcli /stor/prov/fs show -detail</code></td>
-<td>Find out what's using the space. Check free space in the pool, then get approval to expand the file system</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>File system full</div></td>
+<td role="cell" data-label="Likely Cause"><div>The file system reached its size</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /stor/prov/fs show -detail</code></div></td>
+<td role="cell" data-label="What to do"><div>Find out what's using the space. Check free space in the pool, then get approval to expand the file system</div></td>
 </tr>
-<tr>
-<td>NAS server not responding after an SP problem</td>
-<td>The NAS server's SP or interfaces are affected</td>
-<td><code>uemcli /net/nas/server show</code> (<code>SP</code>); <code>uemcli /env/sp show</code>; <code>uemcli /net/nas/if show</code></td>
-<td>Check the SP's Mode and Health state. Open a Dell support case if the SP isn't OK</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>NAS server not responding after an SP problem</div></td>
+<td role="cell" data-label="Likely Cause"><div>The NAS server's SP or interfaces are affected</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /net/nas/server show</code> (<code>SP</code>); <code>uemcli /env/sp show</code>; <code>uemcli /net/nas/if show</code></div></td>
+<td role="cell" data-label="What to do"><div>Check the SP's Mode and Health state. Open a Dell support case if the SP isn't OK</div></td>
 </tr>
-<tr>
-<td>SMB access denied with correct credentials</td>
-<td>Clock difference between clients, NAS server and domain controllers (Kerberos allows 5 minutes by default)</td>
-<td><code>uemcli /sys/time show</code>; <code>uemcli /net/ntp/server show</code></td>
-<td>Use the same NTP source for the array, clients and domain controllers</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>SMB access denied with correct credentials</div></td>
+<td role="cell" data-label="Likely Cause"><div>Clock difference between clients, NAS server and domain controllers (Kerberos allows 5 minutes by default)</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /sys/time show</code>; <code>uemcli /net/ntp/server show</code></div></td>
+<td role="cell" data-label="What to do"><div>Use the same NTP source for the array, clients and domain controllers</div></td>
 </tr>
 </tbody>
 </table>
 <h3 id="replication">Replication<a class="headerlink" href="#replication" title="Permanent link">&para;</a></h3>
-<table>
+<table class="kb-stack" role="table">
 <thead>
-<tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>Check</th>
-<th>What to do</th>
+<tr role="row">
+<th role="columnheader">Symptom</th>
+<th role="columnheader">Likely Cause</th>
+<th role="columnheader">Check</th>
+<th role="columnheader">What to do</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>Session health isn't OK</td>
-<td>Network problem, or the other system can't be reached</td>
-<td><code>uemcli /prot/rep/session -id &lt;id&gt; show -detail</code>; <code>uemcli /remote/sys show</code>; <code>uemcli /remote/sys -id &lt;id&gt; verify</code> (connection test)</td>
-<td><strong>Stop. Don't resume, sync, fail over or fail back yet.</strong> Protect both copies, find the cause and check which copy is correct. If the source is damaged, replication could copy that damage. Then contact the storage team and Dell support</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>Session health isn't OK</div></td>
+<td role="cell" data-label="Likely Cause"><div>Network problem, or the other system can't be reached</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /prot/rep/session -id &lt;id&gt; show -detail</code>; <code>uemcli /remote/sys show</code>; <code>uemcli /remote/sys -id &lt;id&gt; verify</code> (connection test)</div></td>
+<td role="cell" data-label="What to do"><div><strong>Stop. Don't resume, sync, fail over or fail back yet.</strong> Protect both copies, find the cause and check which copy is correct. If the source is damaged, replication could copy that damage. Then contact the storage team and Dell support</div></td>
 </tr>
-<tr>
-<td>Session paused</td>
-<td>Paused by an operator, or a problem at the destination</td>
-<td><code>uemcli /prot/rep/session show -detail</code></td>
-<td><strong>Stop. Don't resume, sync, fail over or fail back yet.</strong> Protect both copies, find the cause and check which copy is correct. If the source is damaged, replication could copy that damage. Then contact the storage team and Dell support</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>Session paused</div></td>
+<td role="cell" data-label="Likely Cause"><div>Paused by an operator, or a problem at the destination</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /prot/rep/session show -detail</code></div></td>
+<td role="cell" data-label="What to do"><div><strong>Stop. Don't resume, sync, fail over or fail back yet.</strong> Protect both copies, find the cause and check which copy is correct. If the source is damaged, replication could copy that damage. Then contact the storage team and Dell support</div></td>
 </tr>
-<tr>
-<td>Last sync is older than the RPO</td>
-<td>Not enough bandwidth, or more writes than the link can carry</td>
-<td><code>uemcli /prot/rep/session -id &lt;id&gt; show -detail</code> (<code>RPO</code>, <code>Time of last sync</code>, <code>Sync status</code>)</td>
-<td>Check the link between the systems and review the RPO with the application owner</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>Last sync is older than the RPO</div></td>
+<td role="cell" data-label="Likely Cause"><div>Not enough bandwidth, or more writes than the link can carry</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /prot/rep/session -id &lt;id&gt; show -detail</code> (<code>RPO</code>, <code>Time of last sync</code>, <code>Sync status</code>)</div></td>
+<td role="cell" data-label="What to do"><div>Check the link between the systems and review the RPO with the application owner</div></td>
 </tr>
-<tr>
-<td>Can't create a session</td>
-<td>No connection to the other system, or no licence</td>
-<td><code>uemcli /remote/sys show</code>; <code>uemcli /sys/lic show</code></td>
-<td>Creating a replication connection is a change: plan it with the storage team</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>Can't create a session</div></td>
+<td role="cell" data-label="Likely Cause"><div>No connection to the other system, or no licence</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /remote/sys show</code>; <code>uemcli /sys/lic show</code></div></td>
+<td role="cell" data-label="What to do"><div>Creating a replication connection is a change: plan it with the storage team</div></td>
 </tr>
-<tr>
-<td>Destination can't be used after a failover</td>
-<td>The failover isn't complete, or the state is unclear</td>
-<td><code>uemcli /prot/rep/session show -detail</code></td>
-<td><strong>Stop. Don't run another failover.</strong> Check that the source is stopped, or fully cut off from users and storage. Losing contact with it doesn't prove this. Protect both copies and contact Dell support</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>Destination can't be used after a failover</div></td>
+<td role="cell" data-label="Likely Cause"><div>The failover isn't complete, or the state is unclear</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /prot/rep/session show -detail</code></div></td>
+<td role="cell" data-label="What to do"><div><strong>Stop. Don't run another failover.</strong> Check that the source is stopped, or fully cut off from users and storage. Losing contact with it doesn't prove this. Protect both copies and contact Dell support</div></td>
 </tr>
 </tbody>
 </table>
 <h3 id="pool-and-capacity">Pool and Capacity<a class="headerlink" href="#pool-and-capacity" title="Permanent link">&para;</a></h3>
-<table>
+<table class="kb-stack" role="table">
 <thead>
-<tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>Check</th>
-<th>What to do</th>
+<tr role="row">
+<th role="columnheader">Symptom</th>
+<th role="columnheader">Likely Cause</th>
+<th role="columnheader">Check</th>
+<th role="columnheader">What to do</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>Pool health isn't OK</td>
-<td>A drive has failed</td>
-<td><code>uemcli /env/disk show</code>; <code>uemcli /stor/config/dg show</code>; <code>uemcli /stor/config/pool show -detail</code></td>
-<td>Find the failed drive and arrange the replacement with Dell. Follow the rebuild in Unisphere</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>Pool health isn't OK</div></td>
+<td role="cell" data-label="Likely Cause"><div>A drive has failed</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /env/disk show</code>; <code>uemcli /stor/config/dg show</code>; <code>uemcli /stor/config/pool show -detail</code></div></td>
+<td role="cell" data-label="What to do"><div>Find the failed drive and arrange the replacement with Dell. Follow the rebuild in Unisphere</div></td>
 </tr>
-<tr>
-<td>Pool subscription is high</td>
-<td>Thin LUNs and file systems can promise more than the pool holds</td>
-<td><code>uemcli /stor/config/pool show -detail</code> (<code>Subscription</code>, <code>Subscription percent</code>, <code>Remaining space</code>)</td>
-<td><strong>Don't delete LUNs, data or snapshots just to free space.</strong> Find out what's using it, and plan more space. Get help from the storage team and Dell support. If the pool is almost full, say it's urgent</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>Pool subscription is high</div></td>
+<td role="cell" data-label="Likely Cause"><div>Thin LUNs and file systems can promise more than the pool holds</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /stor/config/pool show -detail</code> (<code>Subscription</code>, <code>Subscription percent</code>, <code>Remaining space</code>)</div></td>
+<td role="cell" data-label="What to do"><div><strong>Don't delete LUNs, data or snapshots just to free space.</strong> Find out what's using it, and plan more space. Get help from the storage team and Dell support. If the pool is almost full, say it's urgent</div></td>
 </tr>
-<tr>
-<td>Pool above its alert threshold</td>
-<td>Snapshots or data growing faster than expected</td>
-<td><code>uemcli /stor/config/pool show -detail</code> (<code>Alert threshold</code>, <code>Remaining space</code>); <code>uemcli /prot/snap show</code></td>
-<td><strong>Don't delete LUNs, data or snapshots just to free space.</strong> Find out what's using it, and plan more space. Get help from the storage team and Dell support. If the pool is almost full, say it's urgent</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>Pool above its alert threshold</div></td>
+<td role="cell" data-label="Likely Cause"><div>Snapshots or data growing faster than expected</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /stor/config/pool show -detail</code> (<code>Alert threshold</code>, <code>Remaining space</code>); <code>uemcli /prot/snap show</code></div></td>
+<td role="cell" data-label="What to do"><div><strong>Don't delete LUNs, data or snapshots just to free space.</strong> Find out what's using it, and plan more space. Get help from the storage team and Dell support. If the pool is almost full, say it's urgent</div></td>
 </tr>
-<tr>
-<td>FAST Cache problem</td>
-<td>A FAST Cache drive has failed</td>
-<td><code>uemcli /env/disk show -detail</code> (<code>Used by FAST Cache</code>, <code>Health state</code>)</td>
-<td>Arrange the drive replacement with Dell Support</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>FAST Cache problem</div></td>
+<td role="cell" data-label="Likely Cause"><div>A FAST Cache drive has failed</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /env/disk show -detail</code> (<code>Used by FAST Cache</code>, <code>Health state</code>)</div></td>
+<td role="cell" data-label="What to do"><div>Arrange the drive replacement with Dell Support</div></td>
 </tr>
 </tbody>
 </table>
 <h3 id="storage-processors-and-hardware">Storage Processors and Hardware<a class="headerlink" href="#storage-processors-and-hardware" title="Permanent link">&para;</a></h3>
-<table>
+<table class="kb-stack" role="table">
 <thead>
-<tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>Check</th>
-<th>What to do</th>
+<tr role="row">
+<th role="columnheader">Symptom</th>
+<th role="columnheader">Likely Cause</th>
+<th role="columnheader">Check</th>
+<th role="columnheader">What to do</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>One SP not OK</td>
-<td>Dell's guide lists: SP faulted, missing or not responding (Major failure, 20)</td>
-<td><code>uemcli /env/sp show -detail</code>; <code>uemcli /event/alert/hist show</code></td>
-<td>Open a Dell support case. Check the other SP is <code>Mode = Normal</code> and OK (5) before any planned work</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>One SP not OK</div></td>
+<td role="cell" data-label="Likely Cause"><div>Dell's guide lists: SP faulted, missing or not responding (Major failure, 20)</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /env/sp show -detail</code>; <code>uemcli /event/alert/hist show</code></div></td>
+<td role="cell" data-label="What to do"><div>Open a Dell support case. Check the other SP is <code>Mode = Normal</code> and OK (5) before any planned work</div></td>
 </tr>
-<tr>
-<td>SP shows Degraded/Warning (10)</td>
-<td>Dell's guide lists: write cache disabled on the SP, the SP is starting, or the SP is in Service mode</td>
-<td><code>uemcli /env/sp show -detail</code> (<code>Health details</code>)</td>
-<td>Read Health details. If it doesn't clear, open a Dell support case</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>SP shows Degraded/Warning (10)</div></td>
+<td role="cell" data-label="Likely Cause"><div>Dell's guide lists: write cache disabled on the SP, the SP is starting, or the SP is in Service mode</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /env/sp show -detail</code> (<code>Health details</code>)</div></td>
+<td role="cell" data-label="What to do"><div>Read Health details. If it doesn't clear, open a Dell support case</div></td>
 </tr>
-<tr>
-<td>Both SPs down</td>
-<td>Power loss or a wider fault</td>
-<td>Power: UPS, PDUs, power supplies; management network</td>
-<td>Restore power with the data centre team and open a top-priority Dell support case</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>Both SPs down</div></td>
+<td role="cell" data-label="Likely Cause"><div>Power loss or a wider fault</div></td>
+<td role="cell" data-label="Check"><div>Power: UPS, PDUs, power supplies; management network</div></td>
+<td role="cell" data-label="What to do"><div>Restore power with the data centre team and open a top-priority Dell support case</div></td>
 </tr>
-<tr>
-<td>Temperature alert</td>
-<td>Airflow or room temperature</td>
-<td><code>uemcli /event/alert/hist show</code>; hardware view in Unisphere</td>
-<td>Check cooling and airflow with the data centre team</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>Temperature alert</div></td>
+<td role="cell" data-label="Likely Cause"><div>Airflow or room temperature</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /event/alert/hist show</code>; hardware view in Unisphere</div></td>
+<td role="cell" data-label="What to do"><div>Check cooling and airflow with the data centre team</div></td>
 </tr>
-<tr>
-<td>Battery alert</td>
-<td>Battery fault or end of life</td>
-<td><code>uemcli /env/bat show</code></td>
-<td>Arrange the replacement with Dell Support</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>Battery alert</div></td>
+<td role="cell" data-label="Likely Cause"><div>Battery fault or end of life</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /env/bat show</code></div></td>
+<td role="cell" data-label="What to do"><div>Arrange the replacement with Dell Support</div></td>
 </tr>
-<tr>
-<td>Power supply or fan alert</td>
-<td>Hardware fault</td>
-<td><code>uemcli /env/ps show</code>; <code>uemcli /env/fan show</code></td>
-<td>Arrange the replacement with Dell Support</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>Power supply or fan alert</div></td>
+<td role="cell" data-label="Likely Cause"><div>Hardware fault</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /env/ps show</code>; <code>uemcli /env/fan show</code></div></td>
+<td role="cell" data-label="What to do"><div>Arrange the replacement with Dell Support</div></td>
 </tr>
 </tbody>
 </table>
 <h3 id="management-and-connectivity">Management and Connectivity<a class="headerlink" href="#management-and-connectivity" title="Permanent link">&para;</a></h3>
-<table>
+<table class="kb-stack" role="table">
 <thead>
-<tr>
-<th>Symptom</th>
-<th>Likely Cause</th>
-<th>Check</th>
-<th>What to do</th>
+<tr role="row">
+<th role="columnheader">Symptom</th>
+<th role="columnheader">Likely Cause</th>
+<th role="columnheader">Check</th>
+<th role="columnheader">What to do</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>Unisphere can't be reached</td>
-<td>Management network or service problem</td>
-<td>Ping the management address; check the management VLAN</td>
-<td>Try the other approved management address, and check the network. Don't restart services or storage processors. Check that hosts can still reach their storage, then contact Dell support</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>Unisphere can't be reached</div></td>
+<td role="cell" data-label="Likely Cause"><div>Management network or service problem</div></td>
+<td role="cell" data-label="Check"><div>Ping the management address; check the management VLAN</div></td>
+<td role="cell" data-label="What to do"><div>Try the other approved management address, and check the network. Don't restart services or storage processors. Check that hosts can still reach their storage, then contact Dell support</div></td>
 </tr>
-<tr>
-<td><code>uemcli</code> can't connect</td>
-<td>Wrong address or port, network, or certificate</td>
-<td>Check the address and port 443 (or your <code>-port</code>); check the certificate warning</td>
-<td>Check the certificate with the array's owner before you accept it. Don't switch to <code>-sslPolicy accept</code></td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div><code>uemcli</code> can't connect</div></td>
+<td role="cell" data-label="Likely Cause"><div>Wrong address or port, network, or certificate</div></td>
+<td role="cell" data-label="Check"><div>Check the address and port 443 (or your <code>-port</code>); check the certificate warning</div></td>
+<td role="cell" data-label="What to do"><div>Check the certificate with the array's owner before you accept it. Don't switch to <code>-sslPolicy accept</code></div></td>
 </tr>
-<tr>
-<td>Sign-in fails</td>
-<td>Wrong user name format or password, or a locked account</td>
-<td>Use the <code>Local/&lt;user&gt;</code> form for local accounts</td>
-<td>Check the account in Unisphere with an administrator</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>Sign-in fails</div></td>
+<td role="cell" data-label="Likely Cause"><div>Wrong user name format or password, or a locked account</div></td>
+<td role="cell" data-label="Check"><div>Use the <code>Local/&lt;user&gt;</code> form for local accounts</div></td>
+<td role="cell" data-label="What to do"><div>Check the account in Unisphere with an administrator</div></td>
 </tr>
-<tr>
-<td>No connection to Dell (remote support)</td>
-<td>Network path to Dell blocked</td>
-<td><code>uemcli /sys/support/connectivityservices show</code>; <code>uemcli /sys/support/esrsc show</code> (older set-ups)</td>
-<td>Check the firewall rules against Dell's connectivity documentation for your OE version</td>
+<tr role="row">
+<td role="cell" data-label="Symptom"><div>No connection to Dell (remote support)</div></td>
+<td role="cell" data-label="Likely Cause"><div>Network path to Dell blocked</div></td>
+<td role="cell" data-label="Check"><div><code>uemcli /sys/support/connectivityservices show</code>; <code>uemcli /sys/support/esrsc show</code> (older set-ups)</div></td>
+<td role="cell" data-label="What to do"><div>Check the firewall rules against Dell's connectivity documentation for your OE version</div></td>
 </tr>
 </tbody>
 </table>
