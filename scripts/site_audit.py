@@ -2124,6 +2124,41 @@ try:
 except Exception as e:
     issues.append(f'hooks/nav_titles.py: {e}')
 
+# ── Check 94: search finds old names, commands and error messages ────────────
+# hooks/search_trim.py prepares the index and the search program of the theme.
+issues = check(94, 'Search: old names, commands and errors are found (hooks/search_trim.py)')
+try:
+    import runpy as _rp94, json as _js94, shutil as _sh94, subprocess as _sp94
+    _s = _rp94.run_path('hooks/search_trim.py')
+    _ix = _s['better_index']({'config': {'separator': ' ', 'fields': {'tags': {'boost': 1}}}, 'docs': [
+        {'location': 'a/', 'title': 'A', 'text': 'x'},
+        {'location': 'a/#b', 'title': 'B', 'text': '<p>x</p><pre><code># note\nesxcli storage core path list\nX=1\nmount: access denied by server\n</code></pre>'},
+        {'location': 'a/#see-also', 'title': 'See also', 'text': 'x'},
+        {'location': 'x/release-notes/', 'title': 'R', 'text': 'x'}]})['docs']
+    if [d['location'] for d in _ix] != ['a/', 'a/#b', 'x/release-notes/']:
+        issues.append('hooks/search_trim.py: the "See also" lists are back in the search')
+    if 'esxcli storage core path list' not in _ix[1]['text'] or 'access denied by server' not in _ix[1]['text'] or 'X=1' in _ix[1]['text']:
+        issues.append('hooks/search_trim.py: commands or error messages are not searchable')
+    if _ix[2].get('boost', 1) >= 1:
+        issues.append('hooks/search_trim.py: release notes come before the pages that help')
+    _w = _js94.load(open('hooks/search_words.json', encoding='utf-8'))
+    for _a, _b in _w.items():
+        if _a != _a.lower() or '-' in _a or not _b.strip() or _a == _b:
+            issues.append(f'hooks/search_words.json: "{_a}" must be small letters without "-", and lead to another word')
+    _q = _s['query_program']()
+    if '__ALIAS__' in _q or 'isilon' not in _q:
+        issues.append('hooks/search_query.js: the list of old names is not put in')
+    if _sh94.which('node'):
+        _t = ('var seen=[],fn;var self={addEventListener:function(t,f){fn=f},postMessage:function(){}};' + _q +
+              ';self.addEventListener("message",function(e){seen.push(e.data.data)});'
+              'fn({data:{type:2,data:"Isilon not working"}});fn({data:{type:2,data:"ls --color \\"x y"}});console.log(JSON.stringify(seen))')
+        _r = _sp94.run(['node', '-e', _t], capture_output=True, text=True, timeout=30)
+        _o = _js94.loads(_r.stdout) if _r.returncode == 0 else ['', '']
+        if '+powerscal' not in _o[0] or 'working' in _o[0] or '"' in _o[1] or '--' in _o[1]:
+            issues.append('hooks/search_query.js: a question is not prepared well: ' + (_r.stderr[:120] or str(_o)))
+except Exception as e:
+    issues.append(f'hooks/search_trim.py: {e}')
+
 # ── Report ────────────────────────────────────────────────────────────────────
 print('\n' + '='*70)
 print('KB SITE AUDIT REPORT')

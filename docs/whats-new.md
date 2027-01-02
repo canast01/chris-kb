@@ -18,6 +18,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — The search understands you much better
+
+- **Old names** work: search for *Isilon*, *vROps*, *CloudIQ* or *Azure AD*, and you get the page with the new name
+- **Error messages and commands** are found now. Paste one into the search
+- Words such as *not* or *my* don't count any more. *Host not responding* used to lead to release notes
+- Pages with **all** your words come first
+
 ### 2027-01-02 — VxRail, Keystone and Evergreen got shorter menus too
 
 - [VxRail](virtualization/vmware/products/vxrail/index.md) had 19 entries in its menu. Now it has seven. [Keystone](storage/products/netapp/keystone/index.md) and [Evergreen](storage/products/pure/evergreen/index.md) are shorter too
