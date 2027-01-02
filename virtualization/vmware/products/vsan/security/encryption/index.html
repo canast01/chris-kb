@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="vSAN supports two complementary encryption modes: data-at-rest encryption (D@RE) and data-in-transit encryption. Both are optional and independently configurable.">
+        <meta name="description" content="vSAN encryption for data on disk and on the network: what each one needs, how to switch it on, and what happens without the key.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Encryption", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSAN supports two complementary encryption modes: data-at-rest encryption (D@RE) and data-in-transit encryption. Both are optional and independently configurable.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Encryption", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSAN encryption for data on disk and on the network: what each one needs, how to switch it on, and what happens without the key.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSAN — Encryption - Chris KB" />
-<meta property="og:description" content="vSAN supports two complementary encryption modes: data-at-rest encryption (D@RE) and data-in-transit encryption. Both are optional and independently configurable." />
+<meta property="og:description" content="vSAN encryption for data on disk and on the network: what each one needs, how to switch it on, and what happens without the key." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/security/encryption.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vsan/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSAN — Encryption - Chris KB" />
-<meta property="twitter:description" content="vSAN supports two complementary encryption modes: data-at-rest encryption (D@RE) and data-in-transit encryption. Both are optional and independently configurable." />
+<meta property="twitter:description" content="vSAN encryption for data on disk and on the network: what each one needs, how to switch it on, and what happens without the key." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/security/encryption.png" />
 </head>
   
@@ -2734,152 +2734,46 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#encryption-architecture" class="md-nav__link">
+  <a href="#two-kinds" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Encryption Architecture
+        Two Kinds
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Encryption Architecture">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#data-at-rest-encryption-dre" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Data-at-Rest Encryption (D@RE)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#kms-setup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        KMS Setup
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#kms-redundancy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        KMS Redundancy
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#enabling-data-at-rest-encryption" class="md-nav__link">
+  <a href="#choose-the-key-provider" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Enabling Data-at-Rest Encryption
+        Choose the Key Provider
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Enabling Data-at-Rest Encryption">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#enable-via-vcenter-ui" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Enable via vCenter UI
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#enable-via-powercli" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Enable via PowerCLI
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#verify-encryption-status" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify Encryption Status
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#enabling-data-in-transit-encryption" class="md-nav__link">
+  <a href="#switch-on-data-on-disk" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Enabling Data-in-Transit Encryption
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Enabling Data-in-Transit Encryption">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#enable-via-vcenter-ui_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Enable via vCenter UI
+        Switch On: Data on Disk
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#with-powercli" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#switch-on-network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        With PowerCLI
+        Switch On: Network
       
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#verify-in-transit-encryption" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verify In-Transit Encryption
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -2892,30 +2786,13 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Key Rotation">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#rotate-keks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Rotate KEKs
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
-  <a href="#encryption-and-deduplication-compression" class="md-nav__link">
+  <a href="#when-the-key-provider-is-down" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Encryption and Deduplication / Compression
+        When the Key Provider Is Down
       
     </span>
   </a>
@@ -2923,63 +2800,24 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#operational-considerations" class="md-nav__link">
+  <a href="#old-disks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Operational Considerations
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Operational Considerations">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#kms-unavailability" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        KMS Unavailability
+        Old Disks
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#secure-drive-erase-on-disk-removal" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Secure Drive Erase on Disk Removal
+        Verify
       
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#audit-and-compliance" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Audit and Compliance
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#troubleshooting-encryption-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Troubleshooting Encryption Issues
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -9395,221 +9233,149 @@
 
 <h1 id="vsan-encryption">vSAN — Encryption<a class="headerlink" href="#vsan-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>vSAN supports two complementary encryption modes: data-at-rest encryption (D@RE) and data-in-transit encryption. Both are optional and independently configurable. This page covers architecture, KMS integration, enabling procedures, and operational considerations.</p>
-<p><em>Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)</em></p>
+<p>Encrypt the data on the disks, on the network, or both. What you need first, and what can go wrong.</p>
+<p><em>Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<hr />
+<p><img alt="vSAN — Encryption diagram: Key provider, Host A: disks encrypted, Host B: disks encrypted, key, encrypted traffic, hosts make the keys" src="kroki-generated-95ce3fb3-db34-3058-b034-3d1c0aa47e63.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> the <em>Administrator</em> role on the cluster and its hosts</li>
-<li><strong>Way back:</strong> save the current settings first, and keep a second way to sign in. Security settings can lock you out</li>
+<li><strong>Access:</strong> the <em>Administrator</em> role</li>
+<li><strong>Way back:</strong> save the current settings, and keep a second way to sign in</li>
 <li><strong>Test:</strong> try it on one test system first, and get approval for the real one</li>
 </ul>
-<hr />
-<h2 id="encryption-architecture">Encryption Architecture<a class="headerlink" href="#encryption-architecture" title="Permanent link">&para;</a></h2>
-<h3 id="data-at-rest-encryption-dre">Data-at-Rest Encryption (D@RE)<a class="headerlink" href="#data-at-rest-encryption-dre" title="Permanent link">&para;</a></h3>
-<p>vSAN D@RE encrypts all data written to disk at the disk group level, below the storage policy layer. Encryption is transparent to VMs and storage policies — no changes to guest OS or VMDK files are required.</p>
-<p><strong>Key hierarchy:</strong></p>
-<h3 id="kms-setup">KMS Setup<a class="headerlink" href="#kms-setup" title="Permanent link">&para;</a></h3>
-<p><strong>From vCenter UI:</strong>
-vSphere Client → vCenter → Configure → Key Providers → Add Standard Key Provider</p>
-<p><strong>Required KMS configuration:</strong></p>
-<ol>
-<li>Create a KMIP client certificate in vCenter (vCenter → Configure → Key Providers → the provider → Download certificate).</li>
-<li>Import that certificate into the KMS as a trusted client.</li>
-<li>Verify the trust: in vCenter, the KMS status shows "Normal" (green check).</li>
-</ol>
-<p><strong>KMS connectivity requirements:</strong></p>
+<h2 id="two-kinds">Two Kinds<a class="headerlink" href="#two-kinds" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Source</th>
-<th>Destination</th>
-<th>Port</th>
-<th>Protocol</th>
+<th></th>
+<th>On disk (<em>at rest</em>)</th>
+<th>On the network (<em>in transit</em>)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>vCenter</td>
-<td>KMS</td>
-<td>5696</td>
-<td>TCP (KMIP/TLS)</td>
+<td>Protects when</td>
+<td>a disk is stolen or sold</td>
+<td>someone listens</td>
 </tr>
 <tr>
-<td>ESXi hosts</td>
-<td>KMS</td>
-<td>5696</td>
-<td>TCP (KMIP/TLS) — required at startup</td>
+<td>Needs a key provider</td>
+<td><strong>yes</strong></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Rewrites all data</td>
+<td><strong>yes</strong></td>
+<td>no</td>
+</tr>
+<tr>
+<td>New keys</td>
+<td>you decide</td>
+<td>by itself, every day by default</td>
 </tr>
 </tbody>
 </table>
-<p>If ESXi hosts cannot reach the KMS at startup, encrypted disk groups cannot be mounted and VMs will not power on.</p>
-<h3 id="kms-redundancy">KMS Redundancy<a class="headerlink" href="#kms-redundancy" title="Permanent link">&para;</a></h3>
-<p>A single KMS server is a critical single point of failure. Always configure:</p>
+<p>You can use one, or both. Machines keep running, and notice nothing.</p>
+<h2 id="choose-the-key-provider">Choose the Key Provider<a class="headerlink" href="#choose-the-key-provider" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>KMS cluster:</strong> Minimum two KMS nodes with active-active or active-passive replication.</li>
-<li><strong>Two KMS clusters in vCenter:</strong> Add a primary and a secondary KMS. vCenter will fail over automatically.</li>
-<li><strong>Key backup:</strong> Export and securely store a copy of all KEKs offline per vendor procedure.</li>
+<li><strong>Native Key Provider:</strong> part of vCenter, and the hosts keep the key. Good for most</li>
+<li><strong>Your own key server (KMS):</strong> when a rule asks for it. Hosts and vCenter must reach it on TCP 5696</li>
 </ul>
-<hr />
 <div class="admonition danger">
-<p class="admonition-title">Enabling encryption re-encrypts all existing data</p>
-<p>Once enabled, vSAN re-encrypts every object on the datastore. This is a long-running background operation (hours to days on large clusters) with significant I/O overhead. It <strong>cannot be cancelled</strong> once started. Ensure vSAN capacity is below 70%, KMS is redundant, and a maintenance window is scheduled before proceeding.</p>
+<p class="admonition-title">The key server must not be on the vSAN that it protects</p>
+<p>After a power failure, the hosts need the key to open the disks. If the key is on those disks, <strong>nothing starts</strong>. The same goes for the only copy of the key backup.</p>
 </div>
-<h2 id="enabling-data-at-rest-encryption">Enabling Data-at-Rest Encryption<a class="headerlink" href="#enabling-data-at-rest-encryption" title="Permanent link">&para;</a></h2>
-<p><strong>Prerequisites:</strong>
-- KMS is configured in vCenter and showing Normal status.
-- All hosts in the cluster are running ESXi 6.2 or later.
-- vSAN cluster is healthy (no degraded objects, no active resync).
-- Maintenance window is scheduled — enabling encryption triggers a full disk format, which causes all disk groups to be rebuilt.</p>
-<p><strong>Enabling encryption triggers a rolling disk group reformat.</strong> All data is evacuated from each disk group before it is reformatted and rebuilt. This is equivalent to a full cluster resync and can take several hours to days depending on cluster size. Do not enable encryption during production hours.</p>
-<h3 id="enable-via-vcenter-ui">Enable via vCenter UI<a class="headerlink" href="#enable-via-vcenter-ui" title="Permanent link">&para;</a></h3>
+<p>With a KMS, use at least two servers. Hosts with a TPM can <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/virtual-machine-encryption/key-peristence-overview.html">keep the keys over a restart</a>.</p>
+<h2 id="switch-on-data-on-disk">Switch On: Data on Disk<a class="headerlink" href="#switch-on-data-on-disk" title="Permanent link">&para;</a></h2>
+<p><strong>Best on a new, empty cluster.</strong> On a full one, vSAN rewrites every disk, one after another. That can take hours or days, and makes it slower.</p>
 <ol>
-<li>vSphere Client → Cluster → Configure → vSAN → Services → Data Services</li>
-<li>Enable <strong>vSAN Encryption</strong> → select the KMS cluster → click Apply.</li>
-<li>vCenter initiates the rolling disk group reformat. Monitor progress in Recent Tasks.</li>
+<li>Back up the key provider, and the machines</li>
+<li>Check vSAN health: no errors, and nothing is resyncing</li>
+<li>Check the free space. Keep at least 30% free</li>
+<li><strong>Cluster → Configure → vSAN → Services → Data Services → Edit</strong></li>
+<li>Switch on <em>Data-At-Rest Encryption</em>, and choose the key provider</li>
+<li>Leave <em>Allow reduced redundancy</em> <strong>off</strong>. With it, a failed disk during the work can cost you data</li>
+<li>Wait until the task and all resyncing are finished</li>
 </ol>
-<h3 id="enable-via-powercli">Enable via PowerCLI<a class="headerlink" href="#enable-via-powercli" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Connect-VIServer</span> <span class="p">&lt;</span><span class="n">vcenter</span><span class="p">&gt;</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">$cluster</span> <span class="p">=</span> <span class="nb">Get-Cluster</span> <span class="s2">"VSAN-LON-01"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c"># "prod-kms" is the name of the key provider in vCenter</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">Start-VsanEncryptionConfiguration</span> <span class="n">-Cluster</span> <span class="nv">$cluster</span> <span class="n">-EncryptionEnabled</span> <span class="nv">$true</span> <span class="n">-KeyProvider</span> <span class="s2">"prod-kms"</span>
-</code></pre></div>
-<h3 id="verify-encryption-status">Verify Encryption Status<a class="headerlink" href="#verify-encryption-status" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># From ESXi host — check disk group encryption status</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>encrypt
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Or check LSOM encryption state</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>vsish<span class="w"> </span>-e<span class="w"> </span>get<span class="w"> </span>/vmkModules/lsom/disks/&lt;disk_uuid&gt;/info<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>encrypt
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># PowerCLI — verify encryption is enabled</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">Get-VsanClusterConfiguration</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"VSAN-LON-01"</span><span class="p">)</span> <span class="p">|</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nb">Select </span><span class="n">EncryptionEnabled</span><span class="p">,</span> <span class="n">EncryptionChanging</span><span class="p">,</span> <span class="n">KeyProvider</span>
-</code></pre></div>
-<hr />
-<h2 id="enabling-data-in-transit-encryption">Enabling Data-in-Transit Encryption<a class="headerlink" href="#enabling-data-in-transit-encryption" title="Permanent link">&para;</a></h2>
-<p>Data-in-transit encryption can be enabled independently of D@RE and does not require a KMS.</p>
-<p><strong>No disk reformat required</strong> — this setting takes effect without data migration.</p>
-<h3 id="enable-via-vcenter-ui_1">Enable via vCenter UI<a class="headerlink" href="#enable-via-vcenter-ui_1" title="Permanent link">&para;</a></h3>
-<ol>
-<li>vSphere Client → Cluster → Configure → vSAN → Services → Data Services</li>
-<li>Enable <strong>vSAN Data-In-Transit Encryption</strong> → click Apply.</li>
-</ol>
-<h3 id="with-powercli">With PowerCLI<a class="headerlink" href="#with-powercli" title="Permanent link">&para;</a></h3>
-<p><code>Set-VsanClusterConfiguration</code> <strong>has no option</strong> for this in <a href="https://developer.broadcom.com/powercli/latest/vmware.vimautomation.storage/commands/set-vsanclusterconfiguration">Broadcom's list</a>. Use the vSphere Client.</p>
-<h3 id="verify-in-transit-encryption">Verify In-Transit Encryption<a class="headerlink" href="#verify-in-transit-encryption" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># From ESXi host</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"encryption"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Check vSAN network config for encryption mode</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>encrypt
-</code></pre></div>
-<hr />
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>On a cluster with data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vSAN OSA</td>
+<td>on and off</td>
+</tr>
+<tr>
+<td>vSAN ESA 8.0, 8.0 U1</td>
+<td>no. Only when you create it</td>
+</tr>
+<tr>
+<td>vSAN ESA 8.0 U2</td>
+<td>on, but not off</td>
+</tr>
+<tr>
+<td>vSAN ESA 8.0 U3 and later</td>
+<td>on and off</td>
+</tr>
+</tbody>
+</table>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/understanding-vsphere-hardening-and-compliance/understanding-vsphere-security-configuration-guide/vsan-security-controls-reference.html">Broadcom</a>.</p>
+<h2 id="switch-on-network">Switch On: Network<a class="headerlink" href="#switch-on-network" title="Permanent link">&para;</a></h2>
+<p>The same place, <em>Data-In-Transit Encryption</em>. No data is rewritten. PowerCLI has no option for it.</p>
 <h2 id="key-rotation">Key Rotation<a class="headerlink" href="#key-rotation" title="Permanent link">&para;</a></h2>
-<p>Regular key rotation limits exposure if keys are compromised. Routine rotation is a shallow rekey (new KEK); a deep rekey (new DEKs) re-encrypts all disks and takes much longer.</p>
-<h3 id="rotate-keks">Rotate KEKs<a class="headerlink" href="#rotate-keks" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Rekey commands removed</p>
-<p>The old command started a shallow rekey without any safety checks. The page also gave a command for a deep rekey. <strong>If a rekey is running, or you aren't sure, contact the VMware storage and security teams and Broadcom support straight away.</strong> Say which cluster it is, what was run and when. <strong>Don't start another rekey, or try to cancel it yourself.</strong> Until support says it's safe, don't restart hosts, vCenter or services. Don't put hosts in maintenance mode, remove disks, turn encryption off, or change or delete any keys or key providers. Keep the key provider and its backups available, and keep the logs. If data or VMs aren't available, treat it as an emergency. The command options were checked for our <a href="../../../powercli/security/encryption/">PowerCLI encryption page</a>. The rest is general safety guidance.</p>
-</div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># View only. Connect to the right vCenter first, and use your exact cluster name</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">$conn</span> <span class="p">=</span> <span class="nb">Connect-VIServer</span> <span class="n">-Server</span> <span class="s1">'&lt;vcenter&gt;'</span> <span class="n">-NotDefault</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">$cluster</span> <span class="p">=</span> <span class="p">@(</span><span class="nb">Get-Cluster</span> <span class="n">-Name</span> <span class="s1">'&lt;cluster&gt;'</span> <span class="n">-Server</span> <span class="nv">$conn</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Name</span> <span class="o">-eq</span> <span class="s1">'&lt;cluster&gt;'</span><span class="p">)</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="k">if</span> <span class="p">(</span><span class="nv">$cluster</span><span class="p">.</span><span class="n">Count</span> <span class="o">-ne</span> <span class="n">1</span><span class="p">)</span> <span class="p">{</span> <span class="k">throw</span> <span class="s2">"Found </span><span class="p">$(</span><span class="nv">$cluster</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span><span class="s2"> clusters"</span> <span class="p">}</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">Get-VsanClusterConfiguration</span> <span class="n">-Cluster</span> <span class="nv">$cluster</span><span class="p">[</span><span class="n">0</span><span class="p">]</span> <span class="n">-Server</span> <span class="nv">$conn</span> <span class="p">|</span> <span class="nb">Format-List</span> <span class="p">*</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nb">Get-Help</span> <span class="nb">Start-VsanEncryptionConfiguration</span> <span class="n">-Full</span>
-</code></pre></div>
-<p><strong>No output, or an error?</strong> Then this check hasn't passed.</p>
-<p><strong>Before any rekey:</strong></p>
-<ol>
-<li>Have the security team choose <strong>one</strong> type. A shallow rekey changes the key encryption key and rewraps the data keys. A deep rekey <strong>re-encrypts every disk</strong> and can take a long time. <strong>Never run both as one task, or repeat a rekey in another tool.</strong></li>
-<li>Check vSAN health, free space, every host and all resyncing. <strong>Don't start if there's a problem or any data is still resyncing.</strong></li>
-<li>Check that every host and vCenter can reach the key provider. Check its backups, certificates and recovery plan. <strong>Keep the old keys available.</strong> Only the security team and support should decide when they're no longer needed.</li>
-<li>Back up the VMs to a <strong>separate</strong> system, and test a restore. Check that the backups don't depend on the same keys.</li>
-<li>Check the exact vCenter and cluster with a second person. Follow Broadcom's guide for your version. Get approval, agree when to stop, and have support contacts ready.</li>
-<li>Follow the task until it finishes. Then check vSAN health, resyncing, <strong>every host and disk</strong>, the key provider and the VMs. One "encrypted" result doesn't prove that the rekey finished. <strong>If anything fails or stops, contact support. Don't retry it.</strong></li>
-</ol>
-<p><strong>Don't run a deep rekey as routine maintenance.</strong> If keys may have been exposed, <strong>let the security team lead straight away</strong>, and plan the change with Broadcom support.</p>
-<hr />
-<h2 id="encryption-and-deduplication-compression">Encryption and Deduplication / Compression<a class="headerlink" href="#encryption-and-deduplication-compression" title="Permanent link">&para;</a></h2>
-<p>vSAN deduplication and compression must be evaluated alongside encryption:</p>
-<ul>
-<li><strong>OSA:</strong> Deduplication and compression are applied before encryption. Data is deduplicated, then compressed, then encrypted on disk. Space savings are preserved.</li>
-<li><strong>ESA:</strong> Inline compression is always active. Encryption is applied after inline compression. Space savings are preserved.</li>
-<li><strong>All-flash OSA:</strong> Deduplication operates at the cache layer. With encryption enabled, deduplication effectiveness is slightly reduced because identical blocks produce different ciphertext (cipher block chaining with unique IVs per block). However, deduplication operates on plaintext before encryption in vSAN's implementation, so deduplication ratios are not meaningfully impacted.</li>
-</ul>
-<hr />
-<h2 id="operational-considerations">Operational Considerations<a class="headerlink" href="#operational-considerations" title="Permanent link">&para;</a></h2>
-<h3 id="kms-unavailability">KMS Unavailability<a class="headerlink" href="#kms-unavailability" title="Permanent link">&para;</a></h3>
-<p>If the KMS becomes unreachable:</p>
-<ul>
-<li><strong>Running VMs:</strong> Continue running normally. DEKs are cached in host memory — no immediate impact.</li>
-<li><strong>Host reboot:</strong> If a host reboots and cannot reach the KMS, it cannot mount encrypted disk groups. VMs on that host will not power on until KMS is reachable.</li>
-<li><strong>vCenter restart:</strong> vCenter reconnects to KMS on startup. If unavailable, cluster management is reduced but existing VMs continue running.</li>
-</ul>
-<p><strong>Mitigation:</strong> Always configure a clustered, redundant KMS with at least two nodes and a secondary KMS cluster in vCenter.</p>
-<h3 id="secure-drive-erase-on-disk-removal">Secure Drive Erase on Disk Removal<a class="headerlink" href="#secure-drive-erase-on-disk-removal" title="Permanent link">&para;</a></h3>
-<div class="admonition danger">
-<p class="admonition-title">Erase steps removed: don't rely on them for disk disposal</p>
-<p>This page said that removing a disk group destroyed its key and met NIST 800-88. Its sample output had no source and <strong>doesn't prove that any data was erased</strong>. If disks were retired using these steps, tell your security team. Keep any you still have secure until they confirm what to do.</p>
-<p>Removing a disk group can also cause data loss. Before removing one, protect the data and contact Broadcom support. For disposal, use your security team's approved process and get proof for each disk. This is a general safety rule, not a vendor procedure.</p>
-</div>
-<h3 id="audit-and-compliance">Audit and Compliance<a class="headerlink" href="#audit-and-compliance" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Key operations (key creation, rotation, deletion) are logged in the KMS audit log.</li>
-<li>vSAN encryption events are logged in vCenter events: <strong>vSphere Client → Cluster → Monitor → Events</strong> — filter for "encryption".</li>
-<li>Include KMS audit logs in your SIEM or log aggregation platform.</li>
-<li>Document encryption enablement date and KMS configuration in the cluster's change record.</li>
-</ul>
-<h3 id="troubleshooting-encryption-issues">Troubleshooting Encryption Issues<a class="headerlink" href="#troubleshooting-encryption-issues" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Symptom</th>
-<th>Cause</th>
-<th>Resolution</th>
+<th></th>
+<th>Shallow rekey</th>
+<th>Deep rekey</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Disk group fails to mount after host reboot</td>
-<td>KMS unreachable at boot</td>
-<td>Restore KMS connectivity; restart hostd on ESXi host</td>
+<td>Changes</td>
+<td>the key that protects the other keys</td>
+<td>all keys</td>
 </tr>
 <tr>
-<td>vCenter shows KMS status "Error"</td>
-<td>Certificate trust broken</td>
-<td>Re-import vCenter client cert into KMS</td>
+<td>Rewrites all data</td>
+<td>no</td>
+<td><strong>yes</strong></td>
 </tr>
 <tr>
-<td>Encryption enable fails with "Cannot proceed"</td>
-<td>Active resync or degraded objects</td>
-<td>Resolve object health before enabling encryption</td>
-</tr>
-<tr>
-<td>KMS cluster shows "Untrusted"</td>
-<td>KMS server cert not trusted by vCenter</td>
-<td>Import KMS server certificate into vCenter trusted certs</td>
-</tr>
-<tr>
-<td>Key rotation stuck</td>
-<td>One host cannot reach KMS</td>
-<td>Check ESXi-to-KMS network path (port 5696, TLS)</td>
+<td>Use it</td>
+<td>as often as your rules say</td>
+<td>only if keys may have been stolen</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check KMS connectivity from ESXi host</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>nc<span class="w"> </span>-zv<span class="w"> </span>kms.example.com<span class="w"> </span><span class="m">5696</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Check encryption-related errors in VMkernel log</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"encrypt\|kmip\|kms"</span><span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
+<p><strong>Before either one:</strong> no errors, nothing resyncing, the key provider works, and it's backed up. <strong>Keep the old keys.</strong> Never run both together. If it stops halfway, call Broadcom support, and don't repeat it.</p>
+<h2 id="when-the-key-provider-is-down">When the Key Provider Is Down<a class="headerlink" href="#when-the-key-provider-is-down" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Running hosts</strong> go on working</li>
+<li><strong>A host that restarts</strong> can't open its disks, unless it kept the key</li>
+<li><strong>So:</strong> don't restart hosts until the key provider is back</li>
+</ul>
+<h2 id="old-disks">Old Disks<a class="headerlink" href="#old-disks" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Taking a disk out doesn't prove that it's erased</p>
+<p>An older version of this page said so, without a source. Use your security team's way of destroying disks, and get proof for each one.</p>
+</div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Only reading. This shows only the encryption on disk</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">Get-VsanClusterConfiguration</span> <span class="n">-Cluster</span> <span class="s1">'&lt;cluster&gt;'</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Cluster</span><span class="p">,</span> <span class="n">EncryptionEnabled</span><span class="p">,</span> <span class="n">KeyProvider</span>
 </code></pre></div>
+<p>For both kinds, look in the vSphere Client: <strong>Cluster → Monitor → vSAN → Skyline Health</strong>. All checks for encryption should be green.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../hardening/">vSAN — Hardening</a></li>
-<li><a href="../../operations/health-checks/">vSAN — Health Checks</a></li>
+<li><a href="../../../vcenter/security/encryption/">vCenter — Encryption</a></li>
+<li><a href="../../../esxi/security/encryption/">ESXi — Encryption</a></li>
 </ul>
 
 
@@ -9633,7 +9399,7 @@ vSphere Client → vCenter → Configure → Key Providers → Add Standard Key 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 05:58:28 UTC"><span class="timeago" datetime="2027-01-02T05:58:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 05:58:28 UTC">2027-01-02</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="vSAN does not have its own authentication system. All access to vSAN management functions is authenticated through vCenter Server.">
+        <meta name="description" content="vSAN has no sign-in of its own. It uses vCenter: accounts for people and programs, lockout, session time, and sign-in for scripts.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Authentication", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSAN does not have its own authentication system. All access to vSAN management functions is authenticated through vCenter Server.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Authentication", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/security/authentication/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vSAN has no sign-in of its own. It uses vCenter: accounts for people and programs, lockout, session time, and sign-in for scripts.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSAN — Authentication - Chris KB" />
-<meta property="og:description" content="vSAN does not have its own authentication system. All access to vSAN management functions is authenticated through vCenter Server." />
+<meta property="og:description" content="vSAN has no sign-in of its own. It uses vCenter: accounts for people and programs, lockout, session time, and sign-in for scripts." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/security/authentication.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vsan/security/authentication/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSAN — Authentication - Chris KB" />
-<meta property="twitter:description" content="vSAN does not have its own authentication system. All access to vSAN management functions is authenticated through vCenter Server." />
+<meta property="twitter:description" content="vSAN has no sign-in of its own. It uses vCenter: accounts for people and programs, lockout, session time, and sign-in for scripts." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/security/authentication.png" />
 </head>
   
@@ -2706,216 +2706,76 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#authentication-stack" class="md-nav__link">
+  <a href="#people" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Authentication Stack
+        People
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Authentication Stack">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#multi-factor-authentication" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Multi-Factor Authentication
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#service-accounts" class="md-nav__link">
+  <a href="#programs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Service Accounts
+        Programs
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Service Accounts">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#principles" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Principles
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#recommended-service-accounts" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Recommended Service Accounts
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#create-a-least-privilege-monitoring-account" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Create a Least-Privilege Monitoring Account
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#session-and-token-management" class="md-nav__link">
+  <a href="#wrong-passwords" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Session and Token Management
+        Wrong Passwords
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Session and Token Management">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#vcenter-session-tokens" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        vCenter Session Tokens
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#api-tokens-and-automation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        API Tokens and Automation
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#esxi-host-authentication" class="md-nav__link">
+  <a href="#session-time" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ESXi Host Authentication
+        Session Time
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="ESXi Host Authentication">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#ssh-access" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SSH Access
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#root-password-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Root Password Management
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#active-directory-for-esxi-host-access" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Active Directory for ESXi Host Access
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#certificate-based-authentication" class="md-nav__link">
+  <a href="#scripts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Certificate-Based Authentication
+        Scripts
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Certificate-Based Authentication">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#vsan-and-vmca" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        vSAN and VMCA
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#tls-configuration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        TLS Configuration
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#related-reference" class="md-nav__link">
+  <a href="#the-hosts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Related Reference
+        The Hosts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify
       
     </span>
   </a>
@@ -9362,239 +9222,103 @@
 
 <h1 id="vsan-authentication">vSAN — Authentication<a class="headerlink" href="#vsan-authentication" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>vSAN does not have its own authentication system. All access to vSAN management functions is authenticated through vCenter Server, which in turn delegates identity verification to the vSphere SSO domain and configured identity sources.</p>
-<p><em>Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)</em></p>
+<p>vSAN has no sign-in of its own. Everything goes through vCenter.</p>
+<p><em>Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<hr />
+<p><img alt="vSAN — Authentication diagram: Person or program, vCenter: who are you?, Role: what may you do?, vSAN cluster" src="kroki-generated-c4f41e72-985c-35d6-b0d4-05f6ebfffd2f.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> the <em>Administrator</em> role on the cluster and its hosts</li>
-<li><strong>Way back:</strong> save the current settings first, and keep a second way to sign in. Security settings can lock you out</li>
+<li><strong>Access:</strong> the <em>Administrator</em> role</li>
+<li><strong>Way back:</strong> save the current settings, and keep a second way to sign in</li>
 <li><strong>Test:</strong> try it on one test system first, and get approval for the real one</li>
 </ul>
-<hr />
-<h2 id="authentication-stack">Authentication Stack<a class="headerlink" href="#authentication-stack" title="Permanent link">&para;</a></h2>
-<h3 id="multi-factor-authentication">Multi-Factor Authentication<a class="headerlink" href="#multi-factor-authentication" title="Permanent link">&para;</a></h3>
-<p>vSAN has no sign-in of its own. It uses vCenter's, and vCenter gets MFA from an outside identity provider: AD FS, Okta, Microsoft Entra ID or PingFederate. The connection uses OpenID Connect, not SAML.</p>
-<p>The versions you need and the steps are in <a href="../../../../../../security/mfa/operations/#mfa-for-vcenter">MFA for vCenter</a>.</p>
-<p>Note: When an external IdP is configured, the vsphere.local domain remains available for break-glass access via the direct SSO login page at <code>https://vcenter/ui/</code>.</p>
-<hr />
-<h2 id="service-accounts">Service Accounts<a class="headerlink" href="#service-accounts" title="Permanent link">&para;</a></h2>
-<h3 id="principles">Principles<a class="headerlink" href="#principles" title="Permanent link">&para;</a></h3>
+<h2 id="people">People<a class="headerlink" href="#people" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Use dedicated service accounts for each integration (backup, monitoring, automation).</li>
-<li>Assign the minimum required vCenter role to each service account.</li>
-<li>Do not share service account credentials between systems.</li>
-<li>Rotate service account passwords on a defined schedule (90 days recommended, or per policy).</li>
-<li>Store credentials in a secrets manager (HashiCorp Vault, CyberArk, Azure Key Vault) rather than configuration files.</li>
+<li>Sign in with your <strong>company account</strong> and a second factor. vCenter gets both from Entra ID, Okta, AD FS or PingFederate: <a href="../../../../../../security/mfa/operations/#mfa-for-vcenter">MFA for vCenter</a></li>
+<li>Keep <code>administrator@vsphere.local</code> for <strong>emergencies</strong>. Put its password in a safe place, and check after each use who it was</li>
+<li>What people may do is on <a href="../access-control/">Access Control</a></li>
 </ul>
-<h3 id="recommended-service-accounts">Recommended Service Accounts<a class="headerlink" href="#recommended-service-accounts" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Account</th>
-<th>Purpose</th>
-<th>Required Role</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>svc-veeam-vcenter</code></td>
-<td>Veeam backup integration</td>
-<td>Veeam-defined custom role (backup operator)</td>
-</tr>
-<tr>
-<td><code>svc-aria-vcenter</code></td>
-<td>VCF Operations (formerly Aria Operations) monitoring</td>
-<td>Read Only + vSAN performance access</td>
-</tr>
-<tr>
-<td><code>svc-ansible-vcenter</code></td>
-<td>Ansible automation</td>
-<td>Custom role with required task permissions</td>
-</tr>
-<tr>
-<td><code>svc-vlcm-agent</code></td>
-<td>vLCM hardware manager</td>
-<td>Administrator (restricted to cluster scope)</td>
-</tr>
-</tbody>
-</table>
-<h3 id="create-a-least-privilege-monitoring-account">Create a Least-Privilege Monitoring Account<a class="headerlink" href="#create-a-least-privilege-monitoring-account" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Connect-VIServer</span> <span class="p">&lt;</span><span class="n">vcenter</span><span class="p">&gt;</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c"># Create a read-only role with vSAN performance access</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nv">$permissions</span> <span class="p">=</span> <span class="p">@(</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="s2">"System.Anonymous"</span><span class="p">,</span> <span class="s2">"System.Read"</span><span class="p">,</span> <span class="s2">"System.View"</span><span class="p">,</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="s2">"Global.VCServer"</span><span class="p">,</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="s2">"Performance.ModifyIntervals"</span><span class="p">,</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="s2">"VirtualMachine.State.CreateSnapshot"</span>  <span class="c"># required for Veeam-style tools</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">New-VIRole</span> <span class="n">-Name</span> <span class="s2">"vSAN-Monitor-RO"</span> <span class="n">-Privilege</span> <span class="p">(</span><span class="nb">Get-VIPrivilege</span> <span class="n">-Id</span> <span class="nv">$permissions</span><span class="p">)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c"># Assign the role to the monitoring service account on the cluster</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="nv">$principal</span> <span class="p">=</span> <span class="s2">"EXAMPLE\svc-aria-vcenter"</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="nb">New-VIPermission</span> <span class="n">-Entity</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"VSAN-LON-01"</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>                 <span class="n">-Principal</span> <span class="nv">$principal</span> <span class="p">`</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>                 <span class="n">-Role</span> <span class="s2">"vSAN-Monitor-RO"</span> <span class="p">`</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>                 <span class="n">-Propagate</span> <span class="nv">$true</span>
-</code></pre></div>
-<hr />
-<h2 id="session-and-token-management">Session and Token Management<a class="headerlink" href="#session-and-token-management" title="Permanent link">&para;</a></h2>
-<h3 id="vcenter-session-tokens">vCenter Session Tokens<a class="headerlink" href="#vcenter-session-tokens" title="Permanent link">&para;</a></h3>
-<p>vCenter issues session tokens after successful SSO authentication. Default session settings:</p>
+<h2 id="programs">Programs<a class="headerlink" href="#programs" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>One account for each program.</strong> Then you see who did what, and you can switch one off</li>
+<li><strong>Only the rights that its maker lists.</strong> For monitoring, start with the role <em>Read-only</em></li>
+<li>The password belongs in a vault, not in the script</li>
+<li>Never use <code>administrator@vsphere.local</code> for a program</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Did you create the role vSAN-Monitor-RO?</p>
+<p>An older version of this page called it read-only, but it could also <strong>create snapshots</strong>. Take that right away, or use <em>Read-only</em>.</p>
+</div>
+<h2 id="wrong-passwords">Wrong Passwords<a class="headerlink" href="#wrong-passwords" title="Permanent link">&para;</a></h2>
+<p>These are for accounts <strong>inside vCenter</strong> (<code>vsphere.local</code>). For company accounts, your own directory decides.</p>
 <table>
 <thead>
 <tr>
 <th>Setting</th>
 <th>Default</th>
-<th>Recommendation</th>
+<th>Stricter</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Session timeout</td>
-<td>30 minutes (inactivity)</td>
-<td>Keep at 30 minutes or reduce to 15 minutes for privileged roles</td>
-</tr>
-<tr>
-<td>Max login attempts before lockout</td>
-<td>Not limited by default</td>
-<td>Set via SSO policy — recommend 5 attempts</td>
-</tr>
-<tr>
-<td>Lockout duration</td>
-<td>N/A (not set)</td>
-<td>Configure 15-minute lockout after 5 failures</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Configure SSO lockout policy:</strong></p>
-<p>vSphere Client → vCenter → Administration → Single Sign-On → Configuration → Local Accounts → Lockout Policy</p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Recommended Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Maximum number of failed login attempts</td>
+<td>Wrong tries</td>
+<td>5</td>
 <td>5</td>
 </tr>
 <tr>
-<td>Time interval between failures (seconds)</td>
-<td>180</td>
+<td>Within</td>
+<td>3 minutes</td>
+<td>15 minutes</td>
 </tr>
 <tr>
-<td>Unlock time (seconds)</td>
-<td>900 (15 minutes)</td>
+<td>Locked for</td>
+<td>5 minutes</td>
+<td>0: an administrator must unlock it</td>
 </tr>
 </tbody>
 </table>
-<h3 id="api-tokens-and-automation">API Tokens and Automation<a class="headerlink" href="#api-tokens-and-automation" title="Permanent link">&para;</a></h3>
-<p>For automation with PowerCLI or REST API, use session tokens rather than embedding credentials in scripts:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Request a session token (avoids passing credentials in each call)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Connect-VIServer</span> <span class="p">&lt;</span><span class="n">vcenter</span><span class="p">&gt;</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">$session</span> <span class="p">=</span> <span class="nv">$global:DefaultVIServer</span><span class="p">.</span><span class="n">SessionId</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># Use the session token in API calls</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c"># PowerCLI maintains the session automatically during the script run</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nb">Disconnect-VIServer</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
+<p><strong>Administration → Single Sign On → Configuration → Local Accounts → Lockout Policy</strong></p>
+<p>The old page said that there's no lockout by default. That was wrong (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-vcenter-server-systems/vcenter-server-password-requirements-and-lockout-behavior.html">Broadcom</a>).</p>
+<h2 id="session-time">Session Time<a class="headerlink" href="#session-time" title="Permanent link">&para;</a></h2>
+<p>The vSphere Client signs you out after <strong>120 minutes</strong> without activity. 15 minutes is safer: <strong>Administration → Deployment → Client Configuration → Edit</strong>.</p>
+<h2 id="scripts">Scripts<a class="headerlink" href="#scripts" title="Permanent link">&para;</a></h2>
+<p>PowerCLI asks for the password, and keeps the session until you end it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Connect-VIServer</span> <span class="p">&lt;</span><span class="n">vcenter</span><span class="p">&gt;</span> <span class="n">-Credential</span> <span class="p">(</span><span class="nb">Get-Credential</span><span class="p">)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c"># ... your commands ...</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">Disconnect-VIServer</span> <span class="p">&lt;</span><span class="n">vcenter</span><span class="p">&gt;</span> <span class="n">-Confirm</span><span class="p">:</span><span class="nv">$false</span>
 </code></pre></div>
-<p>For REST API automation:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vcenter-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Authenticate and get a session token</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-s<span class="w"> </span>-u<span class="w"> </span>administrator@vsphere.local<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://vcenter/api/session"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-d<span class="w"> </span><span class="s1">'"'</span><span class="k">)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Use the token in subsequent calls</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"vmware-api-session-id: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="s2">"https://vcenter/api/vcenter/cluster"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.'</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Terminate the session when done</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"vmware-api-session-id: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">    </span>-X<span class="w"> </span>DELETE<span class="w"> </span><span class="s2">"https://vcenter/api/session"</span>
+<p>With <code>curl</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># The CA certificate of vCenter. Never switch the check off</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">CA</span><span class="o">=</span>/path/to/vcenter-ca.pem
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># curl asks for the password, so it isn't saved in the history</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-sS<span class="w"> </span>-u<span class="w"> </span><span class="s1">'&lt;user&gt;'</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://&lt;vcenter&gt;/api/session"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-d<span class="w"> </span><span class="s1">'"'</span><span class="k">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Read the clusters</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-sS<span class="w"> </span>-H<span class="w"> </span><span class="s2">"vmware-api-session-id: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="s2">"https://&lt;vcenter&gt;/api/vcenter/cluster"</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># End the session</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>curl<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-sS<span class="w"> </span>-H<span class="w"> </span><span class="s2">"vmware-api-session-id: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>DELETE<span class="w"> </span><span class="s2">"https://&lt;vcenter&gt;/api/session"</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="esxi-host-authentication">ESXi Host Authentication<a class="headerlink" href="#esxi-host-authentication" title="Permanent link">&para;</a></h2>
-<h3 id="ssh-access">SSH Access<a class="headerlink" href="#ssh-access" title="Permanent link">&para;</a></h3>
-<p>SSH to ESXi hosts is disabled by default and should remain disabled in production. Enable only when required for maintenance, then disable again.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Enable SSH from ESXi shell (local console)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>maintenanceMode<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enable<span class="w"> </span><span class="nb">true</span><span class="w">  </span><span class="c1"># if host needs to be in MM first</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>vim-cmd<span class="w"> </span>hostsvc/enable_ssh
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>vim-cmd<span class="w"> </span>hostsvc/start_ssh
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Disable SSH after maintenance</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>vim-cmd<span class="w"> </span>hostsvc/stop_ssh
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>vim-cmd<span class="w"> </span>hostsvc/disable_ssh
-</code></pre></div>
-<p><strong>Or from vCenter UI:</strong>
-Host → Configure → Services → SSH → Start / Stop</p>
-<h3 id="root-password-management">Root Password Management<a class="headerlink" href="#root-password-management" title="Permanent link">&para;</a></h3>
+<p><strong>Certificate problem?</strong> Don't skip the check. Make sure that it's the right server, and get its CA certificate from the person who runs it.</p>
+<h2 id="the-hosts">The Hosts<a class="headerlink" href="#the-hosts" title="Permanent link">&para;</a></h2>
+<p>vSAN hosts are normal ESXi hosts. So these pages are for them too:</p>
 <ul>
-<li>The ESXi root password should be managed through vCenter host profiles or a configuration management tool.</li>
-<li>Rotate root passwords on a schedule (90 days).</li>
-<li>Store root credentials in a privileged access management (PAM) system.</li>
-<li>Consider disabling direct root login via SSH and using named admin accounts with <code>su</code> — supported from ESXi 8.0.</li>
+<li><a href="../../../esxi/security/access-control/">ESXi — Access Control</a>: lockdown mode, SSH and the root password</li>
+<li><a href="../../../esxi/security/authentication/#esx-admins-group-security-note">ESX Admins</a>: a dangerous group, before 8.0 U3</li>
+<li><a href="../../../esxi/security/encryption/#certificates-of-the-hosts">Certificates of the hosts</a></li>
 </ul>
-<h3 id="active-directory-for-esxi-host-access">Active Directory for ESXi Host Access<a class="headerlink" href="#active-directory-for-esxi-host-access" title="Permanent link">&para;</a></h3>
-<p>ESXi hosts can be joined to Active Directory, allowing domain users to authenticate to the ESXi shell and DCUI.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># There is no esxcli command for this. Use vCenter:</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># vSphere Client → Host → Configure → System → Authentication Services → Join Domain</span>
-</code></pre></div>
-<p><strong>Before 8.0 U3, members of a group called <code>ESX Admins</code> become administrator on the host by themselves.</strong> Attackers can create that group. First read <a href="../../../esxi/security/authentication/#esx-admins-group-security-note">ESX Admins</a>.</p>
-<p><strong>Post-join verification:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>/opt/likewise/bin/lwsm<span class="w"> </span>status
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># lsass service should be running</span>
-</code></pre></div>
-<p><strong>Add AD groups to vCenter permissions after joining:</strong></p>
-<p>vSphere Client → vCenter → Permissions → Add → select identity source → search AD group → assign role</p>
-<hr />
-<h2 id="certificate-based-authentication">Certificate-Based Authentication<a class="headerlink" href="#certificate-based-authentication" title="Permanent link">&para;</a></h2>
-<h3 id="vsan-and-vmca">vSAN and VMCA<a class="headerlink" href="#vsan-and-vmca" title="Permanent link">&para;</a></h3>
-<p>vCenter's VMware Certificate Authority (VMCA) issues certificates to all ESXi hosts during cluster onboarding. These certificates authenticate host-to-host vSAN communications (CMMDS cluster membership protocol).</p>
-<p>Check a host's certificate in the vSphere Client: select the host, then <strong>Configure → System → Certificate</strong>. You see the issuer and the end date.</p>
-<p><strong>Certificates from your own CA:</strong> you can use them for vCenter and the hosts if your security policy requires it. Follow the <a href="../../../../operations/runbooks/certificate-rotation/">Certificate Rotation Runbook</a>.</p>
-<h3 id="tls-configuration">TLS Configuration<a class="headerlink" href="#tls-configuration" title="Permanent link">&para;</a></h3>
-<p>vSAN management traffic between vCenter and ESXi hosts uses TLS 1.2 minimum. TLS 1.0 and 1.1 are disabled by default from vSphere 7.0 onward.</p>
-<p>Verify TLS settings on VCSA:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># On VCSA shell</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>entry<span class="w"> </span>list<span class="w"> </span>--store<span class="w"> </span>MACHINE_SSL_CERT
-</code></pre></div>
-<p>Configure minimum TLS version in vCenter:
-vSphere Client → vCenter → Configure → Advanced Settings → <code>config.tls.minVersion</code> = <code>TLSv1.2</code></p>
-<hr />
-<h2 id="related-reference">Related Reference<a class="headerlink" href="#related-reference" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../../../../../../security/ldap-integration/">Standard LDAP Integration</a> — field reference, service account standards, TLS requirements, and connectivity testing</li>
-<li><a href="../../../../../../security/saml-configuration/">Standard SAML Configuration</a> — SP/IdP setup, Azure AD and Okta steps, attribute mapping, and security requirements</li>
+<p><strong>Leave SSH off.</strong> Switch it on only for the work, and then off again. You don't need maintenance mode for that.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Sign in with a company account, and the second factor is asked for</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A monitoring account <strong>can't</strong> change anything</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Five wrong tries lock a test account</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You know where the emergency password is</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../access-control/">vSAN — Access Control</a></li>
 <li><a href="../hardening/">vSAN — Hardening</a></li>
+<li><a href="../../../../../../security/ldap-integration/">LDAP Integration</a></li>
 </ul>
 
 
@@ -9618,7 +9342,7 @@ vSphere Client → vCenter → Configure → Advanced Settings → <code>config.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 00:52:43 UTC"><span class="timeago" datetime="2027-01-02T00:52:43+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 00:52:43 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 05:58:28 UTC"><span class="timeago" datetime="2027-01-02T05:58:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 05:58:28 UTC">2027-01-02</span>
   </span>
 
     

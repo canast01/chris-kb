@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base">
+        <meta name="description" content="Capacity planning with worked examples: processor cores, memory, vSAN and array space, snapshots, and network, and when to order more.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Capacity Planning Reference", "url": "https://chrisanastasiadis.com/reference/capacity-planning/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Christos Anastasiadis — Infrastructure Engineering Knowledge Base", "dateModified": "2027-01-01", "datePublished": "2026-06-21"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Capacity Planning Reference", "url": "https://chrisanastasiadis.com/reference/capacity-planning/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Capacity planning with worked examples: processor cores, memory, vSAN and array space, snapshots, and network, and when to order more.", "dateModified": "2027-01-02", "datePublished": "2026-06-21"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Capacity Planning Reference - Chris KB" />
-<meta property="og:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="og:description" content="Capacity planning with worked examples: processor cores, memory, vSAN and array space, snapshots, and network, and when to order more." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/reference/capacity-planning/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/reference/capacity-planning/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Capacity Planning Reference - Chris KB" />
-<meta property="twitter:description" content="Christos Anastasiadis — Infrastructure Engineering Knowledge Base" />
+<meta property="twitter:description" content="Capacity planning with worked examples: processor cores, memory, vSAN and array space, snapshots, and network, and when to order more." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/reference/capacity-planning/index.png" />
 </head>
   
@@ -6746,599 +6746,284 @@
 
 <h1 id="capacity-planning-reference">Capacity Planning Reference<a class="headerlink" href="#capacity-planning-reference" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Sizing formulas, rules of thumb, and worksheets for compute, storage, and network capacity planning.</p>
+<p>How many cores, how much memory and space do you need? Formulas with numbers worked out.</p>
+<p><em>Applies to: any vendor · vSAN 8.0 U3 and 9.x</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<div class="kb-grid">
-<div class="kb-card">
-<p><strong>Compute</strong> CPU and memory sizing formulas for mixed, VDI, and latency-sensitive workloads with HA headroom built in.</p>
+<p><img alt="Capacity Planning Reference diagram: Measure the busy weeks, Add growth for 3 years, Add one spare host, Order before it&#x27;s 70% full" src="kroki-generated-d3b15875-df55-33b9-8cca-eaf8d30a030e.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">Did you use this page before?</p>
+<p><strong>The old processor example was badly wrong.</strong> It said 8 hosts for a load that needs more than 50. It divided by the cores of a processor, and then called the result "cores". If you ordered hosts with it, work it out again.</p>
 </div>
-<div class="kb-card">
-<p><strong>Storage</strong> vSAN usable capacity tables, thin provisioning limits, snapshot overhead rules, and dedup/compression savings estimates.</p>
-</div>
-<div class="kb-card">
-<p><strong>Network</strong> Bandwidth estimates for vSAN, NFS/iSCSI, and FC/FCoE, with per-host and per-port rules of thumb.</p>
-</div>
-<div class="kb-card">
-<p><strong>Worksheet</strong> Blank-fillable table for current, 12-month, and 36-month projections across every resource dimension.</p>
-</div>
-</div>
-<hr />
-<h2 id="compute-capacity-vmware-vsphere">Compute Capacity (VMware vSphere)<a class="headerlink" href="#compute-capacity-vmware-vsphere" title="Permanent link">&para;</a></h2>
-<h3 id="cpu-sizing">CPU Sizing<a class="headerlink" href="#cpu-sizing" title="Permanent link">&para;</a></h3>
-<p><strong>Rules of thumb</strong></p>
+<h2 id="processor-cores">Processor Cores<a class="headerlink" href="#processor-cores" title="Permanent link">&para;</a></h2>
+<p><code>cores = all vCPUs × how busy they are ÷ how busy the hosts may be</code></p>
 <table>
 <thead>
 <tr>
-<th>Workload Type</th>
-<th>vCPU:pCPU Ratio</th>
+<th>Step</th>
+<th>Example</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Mixed enterprise workloads</td>
-<td>10:1</td>
+<td>All vCPUs</td>
+<td>1,000</td>
 </tr>
 <tr>
-<td>VDI (persistent/linked clone)</td>
-<td>4:1</td>
+<td>Busy, at the busiest time</td>
+<td>20%</td>
 </tr>
 <tr>
-<td>Real-time / latency-sensitive</td>
-<td>1:1</td>
+<td>That is</td>
+<td>200 cores of work</td>
 </tr>
 <tr>
-<td>Dev/test environments</td>
-<td>15:1 – 20:1</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Sizing formula</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Required pCPUs = (Total vCPUs × Avg_Utilisation%) ÷ (Target_pCPU_Utilisation% × Cores_per_Socket)
-</code></pre></div>
-<ul>
-<li><code>Total_vCPUs</code> — sum of all vCPUs assigned across all VMs in the cluster.</li>
-<li><code>Avg_Utilisation%</code> — measured from vCenter performance charts over a representative 30-day window (peak business hours, not average of averages).</li>
-<li><code>Target_pCPU_Utilisation%</code> — recommended <strong>60–70%</strong> for production; leaves room for burst and scheduled maintenance.</li>
-<li><code>Cores_per_Socket</code> — physical cores per socket (not logical threads; disable Hyper-Threading count if scheduling latency matters).</li>
-</ul>
-<p><strong>Worked example — 500-VM mixed estate</strong></p>
-<table>
-<thead>
-<tr>
-<th>Parameter</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Total vCPUs assigned</td>
-<td>4,000</td>
-</tr>
-<tr>
-<td>Measured avg utilisation</td>
-<td>35%</td>
-</tr>
-<tr>
-<td>Target pCPU utilisation</td>
+<td>Hosts may be busy up to</td>
 <td>65%</td>
 </tr>
 <tr>
-<td>Cores per socket</td>
-<td>20</td>
+<td><strong>Cores needed:</strong> 200 ÷ 0.65</td>
+<td><strong>308</strong></td>
 </tr>
 <tr>
-<td><strong>Required pCPUs</strong></td>
-<td><strong>(4,000 × 0.35) ÷ (0.65 × 20) = 1,400 ÷ 13 ≈ 108 cores</strong></td>
+<td>Hosts with 32 cores: 308 ÷ 32</td>
+<td>10</td>
 </tr>
 <tr>
-<td>Hosts required (20c/host)</td>
-<td>108 ÷ 20 = <strong>6 hosts</strong></td>
-</tr>
-<tr>
-<td>+N+1 HA buffer</td>
-<td><strong>7 hosts</strong> (one host failure tolerated)</td>
-</tr>
-<tr>
-<td>Recommended order</td>
-<td><strong>8 hosts</strong> (one spare + room for 12-month growth)</td>
+<td>One spare host</td>
+<td><strong>11</strong></td>
 </tr>
 </tbody>
 </table>
-<div class="admonition tip">
-<p class="admonition-title">vSphere DRS baseline</p>
-<p>Pull the <strong>Cluster Utilisation</strong> chart from vCenter → Monitor → Utilisation. Set the time range to 30 days and export to CSV. Calculate P95 utilisation, not average — average undersizes by 20–30%.</p>
-</div>
-<hr />
-<h3 id="memory-sizing">Memory Sizing<a class="headerlink" href="#memory-sizing" title="Permanent link">&para;</a></h3>
-<p><strong>Rules of thumb</strong></p>
-<table>
-<thead>
-<tr>
-<th>Scenario</th>
-<th>Max Overcommit Ratio</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Production VMs (any workload)</td>
-<td>1.5:1 (physical RAM vs. configured vRAM)</td>
-</tr>
-<tr>
-<td>Dev/test, disposable VMs</td>
-<td>2:1</td>
-</tr>
-<tr>
-<td>Latency-sensitive / real-time</td>
-<td>1:1 (no overcommit)</td>
-</tr>
-<tr>
-<td>VDI with linked clones</td>
-<td>1.25:1 with TPS enabled</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Formula with balloon/swap overhead</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Required_Physical_RAM = (Sum_vRAM × Overcommit_Ratio) + Balloon_Reserve + Swap_Reserve + VMkernel_Overhead
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Balloon_Reserve  ≈ 5% of total configured vRAM (worst-case balloon driver activation)
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Swap_Reserve     ≈ 0% target (swap = performance degradation; size to avoid it entirely)
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>VMkernel_Overhead ≈ 1 GB per host + ~100 MB per running VM (for VM executable overhead)
-</code></pre></div>
-<p><strong>N+1 HA memory sizing</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Minimum_Host_RAM_for_HA = (Total_Cluster_vRAM_Active) ÷ (Host_Count - 1)
-</code></pre></div>
-<p>Where <code>Total_Cluster_vRAM_Active</code> is the sum of memory actively consumed (not configured), measured at P95.</p>
-<div class="admonition warning">
-<p class="admonition-title">Swap kills performance</p>
-<p>vSphere memory swap to disk is a last resort. If any host reports non-zero <code>swapOut</code> in vCenter performance charts, add RAM immediately — I/O latency increases by 10–100× during swap events.</p>
-</div>
-<hr />
-<h3 id="vsan-capacity">vSAN Capacity<a class="headerlink" href="#vsan-capacity" title="Permanent link">&para;</a></h3>
-<p><strong>Formulas</strong></p>
-<table>
-<thead>
-<tr>
-<th>Policy</th>
-<th>Usable Capacity Formula</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>FTT=1 RAID-1 (Mirroring)</td>
-<td><code>Raw ÷ 2 × 0.70</code> (30% slack retained)</td>
-</tr>
-<tr>
-<td>FTT=1 RAID-5 (Erasure Coding, 4-host min)</td>
-<td><code>Raw × 0.75 × 0.70</code></td>
-</tr>
-<tr>
-<td>FTT=2 RAID-6 (Erasure Coding, 6-host min)</td>
-<td><code>Raw × 0.67 × 0.70</code></td>
-</tr>
-</tbody>
-</table>
-<p>The <strong>30% slack</strong> is a planning margin, not a hard limit. vSAN needs free space to repair data and to change policies. A disk between 80% and 95% full gives a warning, and VMs with data on a disk that is 99% full can't write (<a href="https://knowledge.broadcom.com/external/article/326603">KB 326603</a>). See <a href="../../virtualization/vmware/topics/scenarios/vsan-capacity-alarm/">vSAN capacity alarm</a>.</p>
-<p><strong>Raw → Usable reference table</strong></p>
-<table>
-<thead>
-<tr>
-<th>Raw Capacity</th>
-<th>RAID-1 Usable</th>
-<th>RAID-5 Usable</th>
-<th>RAID-6 Usable</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>10 TB</td>
-<td>3.5 TB</td>
-<td>5.25 TB</td>
-<td>4.69 TB</td>
-</tr>
-<tr>
-<td>50 TB</td>
-<td>17.5 TB</td>
-<td>26.25 TB</td>
-<td>23.45 TB</td>
-</tr>
-<tr>
-<td>100 TB</td>
-<td>35 TB</td>
-<td>52.5 TB</td>
-<td>46.9 TB</td>
-</tr>
-<tr>
-<td>500 TB</td>
-<td>175 TB</td>
-<td>262.5 TB</td>
-<td>234.5 TB</td>
-</tr>
-</tbody>
-</table>
-<div class="admonition note">
-<p class="admonition-title">All-Flash vs Hybrid</p>
-<p>All-Flash clusters benefit most from RAID-5/6 — the performance penalty of erasure coding is negligible on NVMe. Hybrid clusters should prefer RAID-1 to avoid cache-miss amplification during rebuild operations.</p>
-</div>
-<hr />
-<h2 id="storage-capacity-general">Storage Capacity (General)<a class="headerlink" href="#storage-capacity-general" title="Permanent link">&para;</a></h2>
-<h3 id="thin-provisioning-overhead">Thin Provisioning Overhead<a class="headerlink" href="#thin-provisioning-overhead" title="Permanent link">&para;</a></h3>
-<p><strong>Rule:</strong> Never provision more than <strong>2× physical raw capacity</strong> across all thin-provisioned volumes on a single aggregate/datastore. Beyond 2:1, the risk of a space exhaustion event causing simultaneous VM pause across multiple workloads increases sharply.</p>
-<p><strong>Aggregate overcommit formula (ONTAP)</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Overcommit_Ratio = Sum(Provisioned_Volume_Sizes) ÷ Aggregate_Physical_Capacity
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Safe threshold:  ≤ 2.0×
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Warning:         2.0× – 2.5×
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Critical:        &gt; 2.5×
-</code></pre></div>
-<p>To calculate available thin-provision headroom:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Available_to_Provision = (Aggregate_Physical × 2.0) - Sum(Already_Provisioned)
-</code></pre></div>
-<div class="admonition tip">
-<p class="admonition-title">ONTAP volume autogrow</p>
-<p>Enable <code>volume autogrow</code> with a ceiling to absorb bursts, but always set the aggregate-level autogrow limit lower than the physical capacity to prevent cascading space exhaustion.</p>
-</div>
-<hr />
-<h3 id="snapshot-space">Snapshot Space<a class="headerlink" href="#snapshot-space" title="Permanent link">&para;</a></h3>
-<p><strong>Rules of thumb</strong></p>
-<table>
-<thead>
-<tr>
-<th>Workload</th>
-<th>Recommended Snap Reserve</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>General VM workloads (moderate change rate)</td>
-<td>20% of volume size</td>
-</tr>
-<tr>
-<td>Databases (Oracle, SQL Server, PostgreSQL)</td>
-<td>50% of volume size</td>
-</tr>
-<tr>
-<td>VDI (high IOPS, frequent writes)</td>
-<td>30% of volume size</td>
-</tr>
-<tr>
-<td>Archive / cold data</td>
-<td>5–10% of volume size</td>
-</tr>
-</tbody>
-</table>
-<p><strong>ONTAP snap reserve formula</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Snap_Reserve_GB = Volume_Size_GB × (Change_Rate% ÷ 100) × Retention_Hours ÷ 24
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Example: 1 TB DB volume, 5% daily change rate, 7-day retention
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>= 1024 GB × 0.05 × 7 = 358 GB snap reserve (35% of volume)
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Snapshot spill</p>
-<p>When the snap reserve is exhausted, ONTAP borrows space from the active file system. This causes apparent free space to shrink without new data being written — a common source of "disk full" surprises. Always monitor <code>snap-reserve-used%</code> separately from <code>volume-used%</code>.</p>
-</div>
-<hr />
-<h3 id="dedupcompression-savings-estimates">Dedup/Compression Savings Estimates<a class="headerlink" href="#dedupcompression-savings-estimates" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Workload</th>
-<th>Expected Reduction</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VDI (linked clones)</td>
-<td>5:1 – 10:1</td>
-<td>Shared base image blocks deduplicate extremely well</td>
-</tr>
-<tr>
-<td>General VM workloads</td>
-<td>2:1 – 4:1</td>
-<td>Mixed OS + app data; compression adds ~1.5× on top</td>
-</tr>
-<tr>
-<td>Databases</td>
-<td>1.5:1 – 2:1</td>
-<td>Compression more effective than dedup on DB data</td>
-</tr>
-<tr>
-<td>Backup data</td>
-<td>3:1 – 6:1</td>
-<td>Dedup across similar backup streams; varies by source</td>
-</tr>
-<tr>
-<td>Media / unstructured</td>
-<td>1:1</td>
-<td>Already compressed; dedup/compression yields near-zero gain</td>
-</tr>
-</tbody>
-</table>
-<div class="admonition note">
-<p class="admonition-title">Measure, don't assume</p>
-<p>These are industry averages. Look at the real savings (<code>storage aggregate show-efficiency</code>) after 30 days of production use to validate actual ratios before sizing the next capacity increment.</p>
-</div>
-<hr />
-<h2 id="network-capacity">Network Capacity<a class="headerlink" href="#network-capacity" title="Permanent link">&para;</a></h2>
-<h3 id="vsan-network">vSAN Network<a class="headerlink" href="#vsan-network" title="Permanent link">&para;</a></h3>
-<p><strong>Minimum bandwidth per host</strong></p>
-<table>
-<thead>
-<tr>
-<th>vSAN Tier</th>
-<th>Minimum NIC</th>
-<th>Recommended</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Hybrid (HDD + SSD cache)</td>
-<td>10 GbE</td>
-<td>10 GbE</td>
-</tr>
-<tr>
-<td>All-Flash</td>
-<td>10 GbE</td>
-<td><strong>25 GbE</strong></td>
-</tr>
-<tr>
-<td>All-Flash, large cluster (16+ hosts)</td>
-<td>25 GbE</td>
-<td><strong>25 GbE × 2 (LACP)</strong></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Bandwidth estimate formula</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Required_vSAN_BW = Hosts × Avg_Disk_Throughput_per_Host × Replication_Factor
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>Example: 8 hosts, 2 GB/s disk throughput each, FTT=1 RAID-1 (factor = 2)
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>= 8 × 2 GB/s × 2 = 32 GB/s cluster-internal bandwidth
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>Each host needs: 32 ÷ 8 = 4 GB/s ≈ 40 Gbps → 2× 25 GbE
-</code></pre></div>
-<hr />
-<h3 id="storage-network-nfs-iscsi">Storage Network (NFS / iSCSI)<a class="headerlink" href="#storage-network-nfs-iscsi" title="Permanent link">&para;</a></h3>
-<p><strong>Rules of thumb</strong></p>
-<table>
-<thead>
-<tr>
-<th>Bandwidth</th>
-<th>Approximate IOPS</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1 Gbps</td>
-<td>~200 IOPS @ 4K random write</td>
-</tr>
-<tr>
-<td>10 Gbps</td>
-<td>~2,000 IOPS @ 4K random write</td>
-</tr>
-<tr>
-<td>25 Gbps</td>
-<td>~5,000 IOPS @ 4K random write</td>
-</tr>
-</tbody>
-</table>
-<p>These are conservative estimates for small-block random I/O. Sequential throughput saturates bandwidth before IOPS limits are reached — size for the dominant I/O profile of the workload.</p>
-<p><strong>NFS/iSCSI host port sizing</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Required_Ports = CEIL(Peak_IOPS ÷ IOPS_per_Port) × 2   (×2 for redundancy)
-</code></pre></div>
-<hr />
-<h3 id="san-fc-fcoe">SAN (FC / FCoE)<a class="headerlink" href="#san-fc-fcoe" title="Permanent link">&para;</a></h3>
-<p><strong>Rules of thumb</strong></p>
-<table>
-<thead>
-<tr>
-<th>FC Speed</th>
-<th>Sustained Throughput</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>8 Gbps FC port</td>
-<td>~600 MB/s usable (75% efficiency)</td>
-</tr>
-<tr>
-<td>16 Gbps FC port</td>
-<td>~1.2 GB/s usable</td>
-</tr>
-<tr>
-<td>32 Gbps FC port</td>
-<td>~2.4 GB/s usable</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Port sizing rule:</strong> 1 FC port per 8–10 Gbps of sustained aggregate throughput. Always plan in pairs (initiator + target path redundancy) and account for zoning overhead.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Required_FC_Ports_per_Host = CEIL(Host_Peak_Throughput_Gbps ÷ FC_Port_Speed_Gbps) × 2
-</code></pre></div>
-<hr />
-<h2 id="capacity-planning-worksheet">Capacity Planning Worksheet<a class="headerlink" href="#capacity-planning-worksheet" title="Permanent link">&para;</a></h2>
-<p>Use this table as a starting point for capacity reviews. Complete a new copy at each quarterly review cycle.</p>
-<table>
-<thead>
-<tr>
-<th>Parameter</th>
-<th>Current</th>
-<th>12-Month Projection</th>
-<th>36-Month Projection</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VM count</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>vCPU total (assigned)</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>vCPU total (active P95)</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>RAM configured (TB)</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>RAM active P95 (TB)</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Storage raw (TB)</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Storage usable (TB)</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>vSAN slack %</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Network bandwidth peak (Gbps)</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Backup data generated (TB/week)</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Backup repo used (TB)</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Snapshot reserve used (TB)</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>FC / NFS ports in use</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td><strong>Headroom CPU</strong></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td><strong>Headroom RAM</strong></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td><strong>Headroom Storage</strong></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<div class="admonition tip">
-<p class="admonition-title">Projection method</p>
-<p>Apply a <strong>CAGR (Compound Annual Growth Rate)</strong> to current figures: <code>Future = Current × (1 + Growth_Rate)^Years</code>. A conservative default for mixed enterprise environments is <strong>15–20% annual growth</strong> for compute and <strong>30–40%</strong> for storage.</p>
-</div>
-<hr />
-<h2 id="headroom-rules">Headroom Rules<a class="headerlink" href="#headroom-rules" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Resource</th>
-<th>Warning</th>
-<th>Critical</th>
-<th>Recommended Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>CPU (cluster avg utilisation)</td>
-<td>&gt;60%</td>
-<td>&gt;80%</td>
-<td>Add hosts; review VM right-sizing</td>
-</tr>
-<tr>
-<td>Memory (cluster avg active)</td>
-<td>&gt;70%</td>
-<td>&gt;85%</td>
-<td>Add RAM DIMMs or add hosts</td>
-</tr>
-<tr>
-<td>Datastore / volume used</td>
-<td>&gt;75%</td>
-<td>&gt;85%</td>
-<td>Expand datastore or add new DS</td>
-</tr>
-<tr>
-<td>vSAN free slack</td>
-<td>&lt;30%</td>
-<td>&lt;20%</td>
-<td>Add capacity disks or hosts</td>
-</tr>
-<tr>
-<td>Thin-provision overcommit ratio</td>
-<td>&gt;2.0×</td>
-<td>&gt;2.5×</td>
-<td>Expand aggregate or reclaim space</td>
-</tr>
-<tr>
-<td>Backup repository used</td>
-<td>&gt;80%</td>
-<td>&gt;90%</td>
-<td>Extend repo (add extent or new target)</td>
-</tr>
-<tr>
-<td>Snapshot reserve used</td>
-<td>&gt;80%</td>
-<td>&gt;100%</td>
-<td>Increase snap reserve; prune old snaps</td>
-</tr>
-<tr>
-<td>FC / NFS network utilisation</td>
-<td>&gt;65%</td>
-<td>&gt;80%</td>
-<td>Add ports or upgrade port speed</td>
-</tr>
-</tbody>
-</table>
-<div class="admonition warning">
-<p class="admonition-title">Act at Warning, not Critical</p>
-<p>Procurement and delivery lead times for servers and storage typically run 4–12 weeks. Triggering orders at the <strong>Warning</strong> threshold gives enough runway. Waiting for <strong>Critical</strong> means you are already operating at risk.</p>
-</div>
-<hr />
-<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../virtualization/vmware/products/vsan/">vSAN</a> — Detailed vSAN capacity, policy, and health-check procedures</li>
-<li><a href="../../storage/products/netapp/ontap/">ONTAP</a> — NetApp ONTAP storage capacity management and efficiency features</li>
-<li><a href="../../virtualization/vmware/products/vcenter/">vCenter</a> — Cluster monitoring, DRS configuration, and performance baselines</li>
+<li>Count <strong>real cores</strong>, not hyper-threads</li>
+<li>Take the <strong>busiest</strong> weeks, not the average of the year</li>
+<li>No numbers yet? Start with <strong>4 vCPUs per core</strong>, then measure <strong>CPU ready</strong>. Up to 5% for each vCPU is fine</li>
+</ul>
+<h2 id="memory">Memory<a class="headerlink" href="#memory" title="Permanent link">&para;</a></h2>
+<p><code>memory = memory of all machines + about 5%</code></p>
+<ul>
+<li>Plan production <strong>without sharing out more than you have</strong>. Then nothing gets slow when a host fails</li>
+<li><strong>Spare host:</strong> everything must fit on one host less. 10 hosts with 1 TB each: plan for 9 TB</li>
+<li><strong>Swapping</strong> on a host means that memory is short. Find out why, straight away</li>
+</ul>
+<h2 id="vsan-space">vSAN Space<a class="headerlink" href="#vsan-space" title="Permanent link">&para;</a></h2>
+<p>From 100 TB raw, with 30% kept free:</p>
+<table>
+<thead>
+<tr>
+<th>Protection</th>
+<th>Hosts, at least</th>
+<th>You can use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two copies (RAID 1)</td>
+<td>3</td>
+<td>35 TB</td>
+</tr>
+<tr>
+<td>RAID 5 (2+1), ESA with 3 to 5 hosts</td>
+<td>3</td>
+<td>47 TB</td>
+</tr>
+<tr>
+<td>RAID 5 (3+1), OSA</td>
+<td>4</td>
+<td>52 TB</td>
+</tr>
+<tr>
+<td>RAID 5 (4+1), ESA</td>
+<td>6</td>
+<td>56 TB</td>
+</tr>
+<tr>
+<td>RAID 6 (4+2)</td>
+<td>6</td>
+<td>47 TB</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>vSAN itself needs some space too, so you get <strong>a little less</strong>. Use Broadcom's vSAN sizing tool before you buy</li>
+<li>In <strong>vSAN 9.1</strong> with <em>Auto-RAID</em>, 3 to 5 hosts use RAID 5 (2+1), and larger clusters RAID 6</li>
+<li>vSAN moves data around when a disk is <strong>80%</strong> full. Stay below that (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/designing-and-sizing-a-virtual-san-cluster/sizing-a-virtual-san-datastore/planning-capacity-in-virtual-san.html">Broadcom</a>)</li>
+</ul>
+<p>Too full already? See <a href="../../virtualization/vmware/topics/scenarios/vsan-capacity-alarm/">vSAN capacity alarm</a>.</p>
+<h2 id="arrays-and-snapshots">Arrays and Snapshots<a class="headerlink" href="#arrays-and-snapshots" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Thin volumes:</strong> add up what you promised, and divide by the real space. <strong>Above 2</strong>, look at it every week. What counts is how full the <strong>real</strong> space is</li>
+<li><strong>Savings</strong> differ a lot: measure your own. Video, pictures and encrypted data hardly shrink</li>
+</ul>
+<p><code>snapshot space = size × change per day × days kept</code></p>
+<p>Example: 1,000 GB, 5% change each day, kept for 7 days = <strong>350 GB</strong>.</p>
+<h2 id="network-and-fibre-channel">Network and Fibre Channel<a class="headerlink" href="#network-and-fibre-channel" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Ethernet</th>
+<th>About, in one direction</th>
+<th>Small 4 KB requests, at most</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Gbit/s</td>
+<td>110 MB/s</td>
+<td>28,000 per second</td>
+</tr>
+<tr>
+<td>10 Gbit/s</td>
+<td>1,100 MB/s</td>
+<td>280,000</td>
+</tr>
+<tr>
+<td>25 Gbit/s</td>
+<td>2,800 MB/s</td>
+<td>700,000</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Fibre Channel</th>
+<th>In one direction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8 Gbit/s</td>
+<td>800 MB/s</td>
+</tr>
+<tr>
+<td>16</td>
+<td>1,600 MB/s</td>
+</tr>
+<tr>
+<td>32</td>
+<td>3,200 MB/s</td>
+</tr>
+<tr>
+<td>64</td>
+<td>6,400 MB/s</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>This is what the <strong>cable</strong> can do. The storage is usually the limit</li>
+<li><strong>Two ports, but plan for one.</strong> When one fails, the other has to carry everything</li>
+<li><strong>vSAN:</strong> 10 Gbit/s at least, and <strong>25</strong> for ESA</li>
+</ul>
+<p>An older version of this page said that 1 Gbit/s only does 200 requests per second. That was wrong by more than 100 times.</p>
+<h2 id="when-to-order">When to Order<a class="headerlink" href="#when-to-order" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Look at it</th>
+<th>Order now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Processors, whole cluster</td>
+<td>60%</td>
+<td>75%</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>70%</td>
+<td>85%</td>
+</tr>
+<tr>
+<td>Datastore or volume</td>
+<td>75%</td>
+<td>85%</td>
+</tr>
+<tr>
+<td>vSAN</td>
+<td>70%</td>
+<td>80%</td>
+</tr>
+<tr>
+<td>Backup storage</td>
+<td>80%</td>
+<td>90%</td>
+</tr>
+<tr>
+<td>Network port</td>
+<td>50%</td>
+<td>70%</td>
+</tr>
+</tbody>
+</table>
+<p>These are starting points. Delivery can take <strong>weeks or months</strong>, so count back from the day when it's full.</p>
+<p><code>full in days = free space ÷ growth per day</code></p>
+<details class="info">
+<summary>Sheet to fill in</summary>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Now</th>
+<th>In 1 year</th>
+<th>In 3 years</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Machines</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>vCPUs</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Cores needed</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Memory (TB)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Space used (TB)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Backup space (TB)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Busiest network port</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><code>later = now × (1 + growth) ^ years</code>. With 20% a year, 100 becomes 173 after 3 years.</p>
+</details>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../storage/storage-design/">Storage Design</a></li>
+<li><a href="../../virtualization/vmware/reference/design-decisions/">VMware Platform Design Decisions</a></li>
+<li><a href="../../virtualization/vmware/products/vsan/architecture/design-standards/">vSAN — Design Standards</a></li>
 </ul>
 
 
@@ -7362,7 +7047,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 01:28:05 UTC"><span class="timeago" datetime="2027-01-01T01:28:05+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 01:28:05 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 05:58:28 UTC"><span class="timeago" datetime="2027-01-02T05:58:28+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 05:58:28 UTC">2027-01-02</span>
   </span>
 
     
