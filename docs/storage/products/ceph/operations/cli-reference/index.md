@@ -2,274 +2,157 @@
 tags:
   - ceph
   - operations
-description: "Essential Ceph CLI commands: ceph status and health, OSD management, pool operations, PG management, RADOS object-level ops, RBD image management, radosgw-admin for S3, and cephadm orchestration."
+description: "The most important Ceph commands for daily work: health, disks, pools, PGs, images, S3 and services."
 ---
 # Ceph — CLI Reference
 
 <div class="kb-summary">
-Essential Ceph CLI commands: ceph status and health, OSD management, pool operations, PG management, RADOS object-level ops, RBD image management, radosgw-admin for S3, and cephadm orchestration.
+The commands that you need most, by topic.
 
-*Applies to: Ceph Reef / Squid*
+*Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm*
 </div>
 
 ```d2
-direction: right
-
-q: "What are you\nworking on?" {shape: diamond}
-a: "ceph" {shape: rectangle}
-b: "rados" {shape: rectangle}
-c: "rbd" {shape: rectangle}
-e: "radosgw-admin" {shape: rectangle}
-f: "ceph-volume" {shape: rectangle}
-g: "cephadm\nceph orch" {shape: rectangle}
-
-q -> a: "cluster, pools, OSDs"
-q -> b: "single objects"
-q -> c: "block images"
-q -> e: "object users, buckets"
-q -> f: "disks on one host"
-q -> g: "hosts and services"
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+q: "For" {shape: diamond}
+a: "disks\npools"
+b: "services"
+c: "images"
+e: "S3"
+a1: "ceph"
+b1: "ceph orch"
+c1: "rbd"
+e1: "radosgw-\nadmin"
+q -> a -> a1
+q -> b -> b1
+q -> c -> c1
+q -> e -> e1
 ```
-
 ## Before you begin
 
-- **Access:** a node with the admin keyring, or `cephadm shell`
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Access:** a node with the admin key, or `cephadm shell`
+- **Healthy first:** run `ceph health detail`. Don't start a change while data is missing or moving
 - **Notes:** save what you see before and after
 
----
-
-## Cluster Management
+## Health
 
 ```bash
-ceph -s                                              # status summary: health, OSDs, PGs, I/O
-ceph -w                                              # live event stream (watch cluster log)
-ceph health detail                                   # verbose health messages with error codes
-ceph log last 50                                     # 50 most recent cluster log events
-ceph config dump                                     # all non-default config values across cluster
-ceph config get osd.0 osd_max_backfills              # read single config key for specific daemon
-ceph config set global osd_recovery_op_priority 3   # runtime config change (no restart needed)
-
-# Daemon status
-ceph orch ps                                         # all daemon instances (cephadm-managed)
-ceph mon stat                                        # MON quorum + leader
-ceph mgr stat                                        # active MGR
-ceph osd stat                                        # OSD up/in counts
-
-# I/O and performance
-ceph osd perf                                        # per-OSD commit/apply latency
-ceph osd df                                          # per-OSD capacity and utilization
-ceph df                                              # pool-level capacity summary
+ceph -s                    # the most important one
+ceph health detail         # what exactly is wrong?
+ceph -w                    # follow live
+ceph log last 50
+ceph crash ls              # did a service crash?
+ceph crash info <id>
+ceph versions              # do all run the same version?
 ```
 
-## OSD Management
+## Space and Speed
 
 ```bash
-ceph osd ls                                          # list all OSD IDs
-ceph osd tree                                        # topology with weights and up/in state
-ceph osd stat                                        # up/in/down counts
-ceph osd find <id>                                   # which host an OSD lives on
-ceph osd dump | grep osd                             # full OSD map entries
-
-ceph osd set noout                                   # prevent OSDs going out during maintenance
-ceph osd unset noout
-ceph osd reweight <id> <weight>                      # adjust OSD weight (0.0–1.0); default 1.0
-ceph osd test-reweight-by-utilization                # preview only: changes nothing
-ceph osd out <id>                                    # mark OSD out — starts data migration away
-ceph osd in <id>                                     # mark OSD in — triggers rebalance back onto OSD
-ceph osd down <id>                                   # mark OSD down (stops it if running)
-ceph orch osd rm <id> --replace                      # starts now: see Procedures first
-
-# Config at runtime
-ceph config show osd.0
-ceph tell osd.0 config show
+ceph df                    # by pool
+ceph osd df tree           # by disk
+ceph osd perf              # slow disks
+ceph balancer status
 ```
 
-Official help: [Ceph, ceph](https://docs.ceph.com/en/latest/man/8/ceph/).
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EINVAL: invalid weight` | Ensure reweight values are between 0.0 and 1.0, Changing weights moves data, so check free space first. |
-
-## Pool Management
+## Disks (OSD)
 
 ```bash
-ceph osd pool ls detail                              # list pools with PG count, size, and flags
-ceph osd pool get <pool> all                         # all pool parameters
-ceph osd pool set <pool> size 3                      # replica count
-ceph osd pool set <pool> min_size 2                  # minimum replicas for I/O
-ceph osd pool set <pool> pg_autoscale_mode on        # enable automatic PG scaling
-ceph osd pool rename <old> <new>
-# Deleting a pool permanently deletes ALL of its data. Get approval and test a backup first.
-
-# PG count (manual — only increase; plan ahead)
-ceph osd pool set rbd pg_num 256
-ceph osd pool set rbd pgp_num 256
-
-# Quotas
-ceph osd pool set-quota rbd max_objects 10000
-ceph osd pool set-quota rbd max_bytes 10737418240    # 10 GiB
+ceph osd tree
+ceph osd find <id>                # on which server?
+ceph device ls-by-daemon osd.<id> # which disk, with serial number
+ceph osd ok-to-stop <id>
+ceph osd safe-to-destroy <id>
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EPERM: pool deletion not confirmed` | **Stop.** This check protects all of the pool's data. Check the name, owner and backups before going any further. |
+**These change something:** `ceph osd out <id>` moves all data away from the disk. `ceph osd in <id>` brings it back. To replace one, see [Procedures](../procedures/index.md#replace-a-failed-osd).
 
-## PG Management
+## Pools
 
 ```bash
-ceph pg stat                                         # PG count and state summary
-ceph pg dump_stuck                                   # list stuck/unclean PGs
-ceph pg <pgid> query                                 # detailed PG state, acting set, history
-rados list-inconsistent-obj <pgid> --format=json-pretty   # look first: see Procedures
-ceph pg scrub <pgid>                                 # scrub specific PG on demand
-
-ceph osd pool set <pool> noscrub 1                   # disable scrub for pool (maintenance)
-ceph osd pool set <pool> nodeep-scrub 1              # disable deep-scrub for pool
-
-# Cluster-wide scrub control
-ceph osd set noscrub
-ceph osd unset noscrub
-ceph osd set nodeep-scrub
-ceph osd unset nodeep-scrub
-
-# Autoscale status
-ceph osd pool autoscale-status
+ceph osd pool ls detail
+ceph osd pool get <pool> all
+ceph osd pool autoscale-status    # right number of PGs?
+ceph osd pool set-quota <pool> max_bytes <bytes>
 ```
 
-## rados (Object-Level)
+- Normal is `size 3` and `min_size 2`. **Never set `min_size 1`**: you can lose data
+- Leave the number of PGs to Ceph: `pg_autoscale_mode on`
+- **Deleting a pool deletes all its data.** Ceph's protection is there for a reason
+
+## PGs
 
 ```bash
-rados ls -p <pool>                                   # list all objects in a pool
-rados stat -p <pool> <object>                        # object metadata: size and mtime
-rados get -p <pool> <object> /tmp/out                # download object to file
-# rados put OVERWRITES an object that already exists. Only use it in a test pool.
-
-# Benchmarking
-rados bench -p <pool> 30 write --no-cleanup          # write benchmark for 30 seconds
-rados bench -p <pool> 30 seq                         # sequential read benchmark
-rados bench -p <pool> 30 rand                        # random read benchmark
-rados cleanup -p <pool>                              # remove bench objects after testing
+ceph pg stat
+ceph pg dump_stuck
+ceph pg <pgid> query
+ceph pg deep-scrub <pgid>         # check this one now
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: permission denied` | Ask the Ceph team to check the account and its approved access. **Don't give it more access just to clear the error.** |
+*Inconsistent?* [Look first, then repair](../procedures/index.md#repair-an-inconsistent-pg).
 
-## RBD (Block Storage)
+## Images (RBD)
 
 ```bash
-rbd ls -p <pool>                                     # list RBD images in pool
-rbd info <pool>/<image>                              # image metadata: features, size, format
+rbd ls -p <pool>
+rbd info <pool>/<image>
+rbd status <pool>/<image>         # who uses it?
+rbd du <pool>/<image>             # how full is it?
 rbd create <pool>/<image> --size 100G
 rbd resize <pool>/<image> --size 200G
-
-# Snapshots
-rbd snap create <pool>/<image>@<snapname>
+rbd snap create <pool>/<image>@<name>
 rbd snap ls <pool>/<image>
-# A rollback OVERWRITES the image: stop all clients first, or restore to a new image.
-# Deleting a snapshot can't be undone. Check that nothing needs it first.
-
-# Clone (thin provision from snapshot)
-rbd snap protect <pool>/<image>@<snapname>
-rbd clone <pool>/<image>@<snapname> <pool>/<clone>
-
-# Export / import
-rbd export <pool>/<image> /tmp/export.img
-rbd export-diff --from-snap <prev> <pool>/<image>@<snap> /tmp/diff.img
-rbd import /tmp/export.img <pool>/<new-image>
-rbd import-diff /tmp/diff.img <pool>/<new-image>
-
-# Deleting an image (rbd rm) permanently deletes its data. Get approval first.
-
-# Map on Linux
-rbd map <pool>/<image>                               # returns /dev/rbdX
-rbd unmap /dev/rbd0
-rbd showmapped
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `rbd: error: image still has 2 snapshots` | Don't delete them just to clear the error. Find out who needs the image and its snapshots first. |
+After `resize`, also make the file system in the VM larger. **Can't be undone:** `rbd rm`, `rbd snap rm`, `rbd snap rollback`, and making an image smaller.
 
-## radosgw-admin (Object Gateway)
-
-
-!!! danger "Commands that could show or change S3 keys removed"
-    `radosgw-admin user info`, `user create` and `key create` can **show S3 secret keys**, even when you only want to check an account. The old block also changed storage limits. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, **let them lead straight away**. Check any accounts and limits that were changed with their owners. Only run these commands on a secure admin computer, and don't save or share the output. This is general safety guidance. Use the guide for your exact Ceph version.
+## S3 (Object Gateway)
 
 ```bash
-# List S3 users, then one user's buckets
 radosgw-admin user list
 radosgw-admin bucket list --uid=<user>
 radosgw-admin bucket stats --bucket=<name>
+radosgw-admin sync status
 ```
 
-**No output, or an error?** Then this check hasn't passed.
+`radosgw-admin user info` **shows the secret key**. `bucket rm --purge-objects` deletes everything in the bucket, for good.
 
-!!! danger "bucket rm --purge-objects deletes all objects — irreversible"
-    `radosgw-admin bucket rm --purge-objects` permanently deletes every object in the bucket before removing it. There is no recycle bin or soft-delete. Confirm the bucket name and ensure no application is actively writing to it. Verify an offsite backup or snapshot exists before running.
-
-```bash
-radosgw-admin bucket rm --bucket=<name> --purge-objects
-```
-
-## cephadm Orchestration
+## Servers and Services
 
 ```bash
-# Service management
-ceph orch ls                                         # list all services
-ceph orch ps                                         # list all daemon instances
-ceph orch apply osd --all-available-devices          # deploy OSDs on all available disks
-ceph orch daemon restart osd.5
-ceph orch daemon stop osd.5
-ceph orch daemon add osd <hostname>:/dev/sdX         # add single OSD on specific device
-
-# Host management
 ceph orch host ls
-ceph orch host add new-node 10.0.1.20
-ceph orch host drain <hostname>                      # gracefully remove all daemons from host
-ceph orch host rm <hostname>
-
-# Upgrade
+ceph orch ls                      # services
+ceph orch ps                      # where does each one run?
+ceph orch device ls --wide        # disks
+ceph orch daemon restart <name>   # one at a time
 ceph orch upgrade status
-ceph orch upgrade start --image quay.io/ceph/ceph:v<version>   # read its release notes first
-
-# Crash reports
-ceph crash ls                                        # list recorded daemon crashes
-ceph crash info <crash-id>                           # full backtrace and context
-ceph crash archive <crash-id>                        # mark crash as acknowledged
-ceph crash archive-all                               # clear all crash alerts
+cephadm logs --name <name>        # on the server itself
 ```
 
-Official help: [Ceph, upgrade](https://docs.ceph.com/en/latest/cephadm/upgrade/).
+## Measure the Speed
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error EBUSY: host 'ceph-node-02' still has running daemons` | Run `ceph orch host drain <hostname>` before removing the host to gracefully migrate its daemons, then wait for `ceph orch ps <hostname>` to show none. |
+!!! warning "Only in a test pool"
+    This writes as fast as it can, and slows down everybody else.
 
-## Auth Management
+```bash
+rados bench -p <test-pool> 30 write --no-cleanup
+rados bench -p <test-pool> 30 rand
+rados cleanup -p <test-pool>
+```
 
-
-!!! danger "Commands that showed keys and changed accounts removed"
-    The old block **showed every key, including the main admin key**. It also created, changed and **deleted** accounts. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, **let them lead straight away**. Don't recreate accounts or guess at permissions to undo it. See [Ceph keys and permissions](../../security/authentication/). This is general safety guidance. Use the guide for your exact Ceph version.
-
----
-
-## See also
-
-- [Ceph — Procedures](../procedures/)
-- [Ceph — Scripts](../scripts/)
-- [Ceph — Health Checks](../health-checks/)
+**Accounts and keys:** some commands show secret keys. Read [Authentication](../../security/authentication/index.md) first.
 
 ## Verify
 
 - `ceph -s` shows `HEALTH_OK`, or only warnings that you know
-- All placement groups are `active+clean`
-- `ceph osd tree` shows no OSD that is unexpectedly down
+- All placement groups (PGs) are `active+clean`
+- `ceph osd tree` shows no OSD that is down
+
+## See also
+
+- [Ceph — Procedures](../procedures/index.md)
+- [Ceph's list of all commands](https://docs.ceph.com/en/latest/man/8/ceph/)

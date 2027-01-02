@@ -2,233 +2,179 @@
 tags:
   - ceph
   - operations
-description: "Ceph operational procedures: add/replace/decommission OSDs, reweight for capacity balance, scrub management, PG repair, and controlled cluster maintenance with noout/norebalance flags."
+description: "Ceph step by step: add or replace a disk, add or remove a server, repair a PG, balance the space and do maintenance."
 ---
 # Ceph — Procedures
 
 <div class="kb-summary">
-Ceph operational procedures: add/replace/decommission OSDs, reweight for capacity balance, scrub management, PG repair, and controlled cluster maintenance with noout/norebalance flags.
+Add or replace a disk, add or remove a server, and do maintenance, step by step.
 
-*Applies to: Ceph Reef / Squid*
+*Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm*
 </div>
 
 ```d2
-direction: right
-
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
 q: "What is\nthe task?" {shape: diamond}
-a: "Add an OSD\nReplace a failed OSD" {shape: rectangle}
-b: "Find the cause first\nthen repair" {shape: rectangle}
-c: "Set noout\nRemove it afterwards" {shape: rectangle}
-e: "Add a host or OSDs\nRebalance full OSDs" {shape: rectangle}
-f: "Drain the host first\nthen remove it" {shape: rectangle}
-
-q -> a: "disks"
-q -> b: "inconsistent PG"
-q -> c: "maintenance"
-q -> e: "running out of space"
-q -> f: "retire a host"
+a: "Disk: add\nor replace"
+b: "Server: add, remove,\nmaintenance"
+c: "PG is\ninconsistent"
+q -> a
+q -> b
+q -> c
 ```
-
 ## Before you begin
 
-- **Access:** a node with the admin keyring, or `cephadm shell`
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Access:** a node with the admin key, or `cephadm shell`
+- **Healthy first:** run `ceph health detail`. Don't start a change while data is missing or moving
 - **Notes:** save what you see before and after
 
----
+An **OSD** is the Ceph service for one disk. A **PG** is a group of objects that Ceph keeps together.
 
-## Add a New OSD (Single Device)
+## Add a Disk
 
-!!! danger "Zapping a disk erases it"
-    Don't zap a disk to clear an "already in use" error. It could hold data you need. Check
-    the host, serial number and current use first, and have someone else check too.
+!!! danger "Is the disk really empty?"
+    Never erase a disk (*zap*) just because Ceph says that it's in use. Check the server and the **serial number**, and let a second person look too.
 
 ```bash
-ceph orch device ls <hostname> --wide
-ceph orch daemon add osd <hostname>:/dev/sdX    # only after checking the serial number
+ceph orch device ls <host> --wide
+ceph orch daemon add osd <host>:/dev/sdX
 ceph osd tree
-ceph health detail
 ```
 
-Official help: [Ceph, osd](https://docs.ceph.com/en/latest/cephadm/services/osd/).
+!!! warning "`ceph orch apply osd --all-available-devices` goes on working"
+    It takes **every** empty disk on **every** server, also those that you add or erase later. Look first with `--dry-run`. To switch it off, run it again with `--unmanaged=true` ([source](https://docs.ceph.com/en/latest/cephadm/services/osd/)).
 
 ## Replace a Failed OSD
 
-!!! danger "Don't skip the safety checks"
-    `ceph osd purge ... --yes-i-really-mean-it` means the same as `--force`. It **skips the
-    safety check and can cause permanent data loss**. `ceph orch osd rm --force` also
-    skips the waits that protect your data. Don't use either to get past an error. See
-    [Removing OSDs](https://docs.ceph.com/en/latest/rados/operations/add-or-rm-osds/) and [cephadm OSDs](https://docs.ceph.com/en/latest/cephadm/services/osd/).
+!!! danger "Never force it to get past an error"
+    `ceph osd purge … --yes-i-really-mean-it` and `ceph orch osd rm --force` skip the checks that protect your data. **The data can then be gone for good.**
 
-Before you start, check that the other OSDs have enough space for the data that will move. If more than one disk has failed, or any data is unavailable, **stop and get help**. Keep the old disks, and don't erase them.
+**More than one disk failed, or data is missing?** Stop and [get help](../../troubleshooting/escalation/index.md). Keep the old disks.
 
-1. Match the OSD to the right host and disk **by serial number**. Device names like `/dev/sdb` can change.
-2. An OSD service spec can **automatically reuse an erased disk**. Set it to `unmanaged: true` first if you don't want that.
-3. Schedule the removal. **It starts straight away, without asking you to confirm.** `--replace` keeps the OSD ID for the new disk. **In some versions it also erases the old disk** (the release notes list the fix in 21.2.1), so don't count on that disk as a spare copy:
+1. Find the server and the disk **by serial number**. Names like `/dev/sdb` can change.
+2. Do the other disks have enough space? Look at `ceph osd df`.
+3. Does a rule take empty disks by itself? Set it to `unmanaged: true` if you don't want that.
+4. Start. **It doesn't ask again.** `--replace` keeps the number for the new disk. Some versions also erase the old disk.
+
+    ```bash
+    ceph orch osd rm <osd-id> --replace
+    ceph orch osd rm status
+    ```
+
+5. Wait until it's done. Does it hang? Find out why. To stop it: `ceph orch osd rm stop <osd-id>`.
+6. Check the serial number again. Change the disk, **in the same server**.
+7. Look at your rule with `--dry-run`, then apply it.
+8. Wait until the data is back: `ceph -s`.
+
+**Encrypted disk:** its key is deleted too. Nobody can read the old disk any more.
+
+## Add a Server
 
 ```bash
-ceph health detail
-ceph orch osd rm <osd-id> --replace
-ceph orch osd rm status
+ssh-copy-id -f -i /etc/ceph/ceph.pub root@<host>
+ceph orch host add <host> <address>
+ceph orch device ls <host> --wide
+ceph orch daemon add osd <host>:/dev/sdX
+ceph -s
 ```
 
-4. Wait for the removal to finish. Ceph moves the data, then checks that the OSD is safe to destroy. If it stays in the queue, **find out why, and don't force it**. To cancel a removal that hasn't finished, use `ceph orch osd rm stop <osd-id>`.
-5. Check the serial number again, then replace the disk **in the same host**.
-6. Preview your OSD spec with `--dry-run`. If it shows the right disk, apply it.
-7. Wait for recovery to finish, then check `ceph health detail` and `ceph osd tree`.
-
-**Encrypted OSDs:** destroying one removes its key, so **its data can never be read again**.
+Ceph then moves data to the new disks. That can take hours, and makes the cluster busier.
 
 ## Decommission a Host (Remove All Its OSDs)
 
-!!! danger "Don't skip the safety checks"
-    `ceph osd purge ... --yes-i-really-mean-it` means the same as `--force`. It **skips the
-    safety check and can cause permanent data loss**. `ceph orch osd rm --force` also
-    skips the waits that protect your data. Don't use either to get past an error. See
-    [Removing OSDs](https://docs.ceph.com/en/latest/rados/operations/add-or-rm-osds/) and [cephadm OSDs](https://docs.ceph.com/en/latest/cephadm/services/osd/).
+!!! danger "Never force it to get past an error"
+    `ceph osd purge … --yes-i-really-mean-it` and `ceph orch osd rm --force` skip the checks that protect your data. **The data can then be gone for good.**
 
-**Draining a host schedules all of its OSDs for removal.** First check that the other hosts have enough space, and that your CRUSH rules and monitors will still work without it. Don't use `--zap-osd-devices` unless you mean to **erase its disks**.
+First check: do the other servers have enough space? Do the monitors and your rules still work without it?
 
 ```bash
-ceph health detail
-ceph orch host drain <hostname>
+ceph orch host drain <host>
 ceph orch osd rm status
-ceph orch ps <hostname>
+ceph orch ps <host>
+# Only when nothing runs there any more
+ceph orch host rm <host>
 ```
 
-Official help: [Ceph, host management](https://docs.ceph.com/en/latest/cephadm/host-management/).
+Don't add `--zap-osd-devices` unless the disks may be erased. **Server broken, and never coming back?** That can cost data. Read [Ceph's steps](https://docs.ceph.com/en/latest/cephadm/host-management/#offline-host-removal) first.
 
-Wait until every OSD has been removed and `ceph orch ps` shows **no daemons** on the host. Then run `ceph orch host rm <hostname>`. If the host is offline and can't be recovered, follow the [offline host steps](https://docs.ceph.com/en/latest/cephadm/host-management/) carefully, because they can cause data loss.
+## Maintenance Mode
 
-## Reweight OSDs to Balance Capacity
+For a restart or a repair. **One server at a time**, and only when all is healthy.
 
 ```bash
-# Check current utilization per OSD
-ceph osd df tree
-
-# Sort to find most-full OSDs
-ceph osd df tree | sort -k8 -rn
-
-# Automatic reweight: move data off OSDs more than 115% of average utilization
-ceph osd reweight-by-utilization 115
-
-# Manual reweight for a single OSD (lower value = less data placed on it)
-ceph osd reweight <id> <0.0–1.0>
-
-# Changing weights moves data. Check free space first, and make small changes.
-ceph osd test-reweight-by-utilization 115   # preview only: run this first
-
-# Verify effect after rebalance
-ceph osd df tree | sort -k8 -rn
+ceph orch host ok-to-stop <host>
+ceph orch host maintenance enter <host>
+# … work, restart …
+ceph orch host maintenance exit <host>
+ceph -s
 ```
 
-Official help: [Ceph, control](https://docs.ceph.com/en/latest/rados/operations/control/).
-
-## Manage Scrub Operations
-
-```bash
-# Check scrub status across PGs
-ceph pg dump | grep scrub
-
-# Force immediate scrub on a specific PG
-ceph pg scrub <pgid>
-
-# Force scrub on all PGs in a pool
-ceph osd pool scrub <pool>
-ceph osd pool deep-scrub <pool>
-
-# Disable scrub during maintenance window
-ceph osd set noscrub
-ceph osd set nodeep-scrub
-
-# Re-enable after maintenance
-ceph osd unset noscrub
-ceph osd unset nodeep-scrub
-
-# Restrict automatic scrub to off-hours
-ceph config set osd osd_scrub_begin_hour 1
-ceph config set osd osd_scrub_end_hour 5
-
-# Per-pool scrub disable (does not affect other pools)
-ceph osd pool set <pool> noscrub 1
-ceph osd pool set <pool> nodeep-scrub 1
-```
+Ceph's services on this server stop, and Ceph doesn't start to copy the data. **Wait for `HEALTH_OK` before the next server.** Does `enter` refuse? Find out why, and don't force it.
 
 ## Repair an Inconsistent PG
 
-!!! danger "Find out what's wrong before you repair it"
-    If the copies don't match but none of them has an error, `ceph pg repair` keeps the
-    copy on the **primary OSD, which could be the damaged one**.
+!!! danger "First look, then repair"
+    The copies differ, but none shows an error? Then `ceph pg repair` keeps the copy on the first OSD. **That can be the bad one.**
 
 ```bash
 ceph health detail
 rados list-inconsistent-obj <pgid> --format=json-pretty
 ```
 
-Official help: [Ceph, troubleshooting pg](https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/).
+| You see | Do this |
+|---|---|
+| Read errors on one failing disk | [Replace the disk](#replace-a-failed-osd). Then `ceph pg deep-scrub <pgid>` |
+| Copies differ, without an error | Stop, and get help |
+| Something else | Read [Ceph's page](https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/), before `ceph pg repair <pgid>` |
 
-- **Read errors on one OSD with a failing disk:** you don't need `pg repair`. Replace the OSD, then run a deep scrub of the PG.
-- **Copies that don't match, with no errors:** stop and get help to find out which copy is right.
-- **Other errors:** read [Repairing an Inconsistent PG](https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/) before running `ceph pg repair <pgid>`. Save the results above first, because the list is empty while the repair runs.
+Never write an object back that you read from Ceph (`rados get`, then `rados put`). You could save the bad copy over the good ones.
 
-Our old steps used `rados get` and then `rados put` on the same object. Don't do that: nothing checks that the copy you read is good, so you could **overwrite the object with bad data**.
+## Some Disks Are Fuller Than Others
 
-## OSD Replacement (Original Procedure — ceph orch)
-
-Don't use our old steps: they forced the removal. Follow [Replace a Failed OSD](#replace-a-failed-osd) instead.
-
-## Add New Node
+Ceph's **balancer** does this by itself, and it's on by default.
 
 ```bash
-# 1. Prepare the new node: install dependencies, configure networking
-# 2. Copy SSH key
-ssh-copy-id -f -i /etc/ceph/ceph.pub root@new-node
-
-# 3. Add host to cluster
-ceph orch host add new-node 10.0.1.30
-
-# 4. Add OSDs from new node
-ceph orch daemon add osd new-node:/dev/sdb
-ceph orch daemon add osd new-node:/dev/sdc
-
-# 5. Monitor rebalancing (data redistributes to new OSDs)
-watch -n 10 ceph -s   # wait for HEALTH_OK
-
-# 6. Adjust CRUSH weight if needed (should happen automatically)
-ceph osd tree
+ceph balancer status
+ceph osd df tree
 ```
 
-## Maintenance Mode
+- **It's off?** `ceph balancer on`. This moves data
+- **It's on, and still uneven?** Then often a server or a disk is smaller, or a pool has too few PGs: `ceph osd pool autoscale-status`
+- Don't use `reweight-by-utilization` while the balancer is on. The two work against each other
 
-Use this before you restart or repair a server. Do **one server at a time**, and start only when the cluster is healthy.
+## Pause the Checks (Scrub)
+
+Ceph reads all data regularly, to find damage. Only pause it for a short time.
 
 ```bash
-ceph health detail
-ceph orch host ok-to-stop <hostname>
-ceph orch host maintenance enter <hostname>
-
-# ... do the work, restart the server ...
-
-ceph orch host maintenance exit <hostname>
-ceph osd tree
-ceph health detail
+ceph osd set noscrub
+ceph osd set nodeep-scrub
+# Afterwards. Don't forget it!
+ceph osd unset noscrub
+ceph osd unset nodeep-scrub
 ```
 
-This stops all Ceph parts on the server. It also [sets `noout` for its OSDs](https://docs.ceph.com/en/latest/cephadm/host-management/), so Ceph doesn't start to move data. `exit` puts that back. **Wait for `HEALTH_OK` before the next server.**
+Better: only at night, such as from 1 to 5.
 
-If `enter` refuses, find out why. Don't add `--yes-i-really-mean-it`: it can stop the whole cluster.
+```bash
+ceph config set osd osd_scrub_begin_hour 1
+ceph config set osd osd_scrub_end_hour 5
+```
 
----
-
-## See also
-
-- [Ceph — Health Checks](../health-checks/)
-- [Ceph — Common Issues](../../troubleshooting/common-issues/)
-- [Ceph — CLI Reference](../cli-reference/)
+Is the time too short? Then `ceph health detail` shows PGs that were *not deep-scrubbed in time*.
 
 ## Verify
 
 - `ceph -s` shows `HEALTH_OK`, or only warnings that you know
-- All placement groups are `active+clean`
-- `ceph osd tree` shows no OSD that is unexpectedly down
+- All placement groups (PGs) are `active+clean`
+- `ceph osd tree` shows no OSD that is down
+
+## See also
+
+- [Ceph — Health Checks](../health-checks/index.md)
+- [Ceph — Common Issues](../../troubleshooting/common-issues/index.md)
+- [Ceph — CLI Reference](../cli-reference/index.md)

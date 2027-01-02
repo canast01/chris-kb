@@ -2,190 +2,120 @@
 tags:
   - ceph
   - operations
-description: "Ceph backup: RBD snapshot export for VM disks, CephFS snapshots for file data, RGW bucket replication for objects, cluster configuration backup, and MON data recovery."
+description: "Back up and restore Ceph: disk images with daily changes, file snapshots, a copy in a second cluster, and the settings."
 ---
 # Ceph — Backup & Restore
 
 <div class="kb-summary">
-Ceph backup: RBD snapshot export for VM disks, CephFS snapshots for file data, RGW bucket replication for objects, cluster configuration backup, and MON data recovery.
+Snapshots in the same cluster are no backup. How to get a copy out, and back in.
 
-*Applies to: Ceph Reef / Squid*
+*Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm*
 </div>
 
 ```d2
-direction: right
-
-c: "Ceph cluster" {shape: rectangle}
-r: "RBD snapshots, exported\nto another system" {shape: rectangle}
-f: "CephFS snapshots" {shape: rectangle}
-g: "RGW multisite\ncopies to another cluster" {shape: rectangle}
-s: "Saved configuration" {shape: rectangle}
-r1: "rbd import to\na new image" {shape: rectangle}
-f1: "Copy files back\nfrom .snap" {shape: rectangle}
-g1: "Serve from the\nother zone" {shape: rectangle}
-s1: "Compare first, then change\nonly what you need" {shape: rectangle}
-
-c -> r: "block"
-c -> f: "files"
-c -> g: "objects"
-c -> s: "settings"
-r -> r1: "restore"
-f -> f1: "restore"
-g -> g1: "recover"
-s -> s1: "restore"
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "Snapshot"
+b: "Copy to\nanother system"
+c: "Test: restore\nto a new image"
+a -> b -> c
 ```
-
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-participant "Source\n(Ceph)" as SRC
-participant "Backup Engine" as ENG
-participant "Target / Vault" as TGT
-
-SRC -> ENG: RBD Snapshot and Export
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: CephFS Snapshots
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: RGW Bucket Replication (Cross-Cluster DR)
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: RBD Mirroring (DR / Async Replication)
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: Cluster Configuration Backup
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-SRC -> ENG: Restore from Configuration Backup
-ENG -> TGT: Write
-TGT --> ENG: Confirmed
-ENG --> SRC: Done
-
-@enduml
-```
-
 ## Before you begin
 
-- **Access:** a node with the admin keyring, or `cephadm shell`
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Access:** a node with the admin key, or `cephadm shell`
+- **Healthy first:** run `ceph health detail`. Don't start a change while data is missing or moving
 - **Notes:** save what you see before and after
 
----
+| What | How | Is it a backup? |
+|---|---|---|
+| Disks of VMs (RBD) | export to another system | **yes** |
+| Files (CephFS) | snapshot, **and** a copy on another system | only the copy |
+| Objects (S3) | copy in a second cluster | no: it also copies what was deleted |
+| Settings and keys | the script below | only of the settings |
 
-## RBD Snapshot and Export
+## Disk Images (RBD)
+
+**The first time, all. Then only the changes.**
 
 ```bash
-# Create snapshot before a change or on schedule
-rbd snap create <pool>/<image>@backup-$(date +%F)
-rbd snap ls <pool>/<image>
-
-# Full export to file (for off-cluster backup)
-rbd export <pool>/<image>@backup-$(date +%F) /mnt/backup/image-$(date +%F).img
-
-# Incremental export (differential since last snapshot — much smaller)
-rbd export-diff --from-snap <prev-snap> <pool>/<image>@<snap> /mnt/backup/diff.img
-
-# Restore: import as new image
-rbd import /mnt/backup/image.img <pool>/<new-image>
-
-# A rollback OVERWRITES the image. Restoring to a NEW image is safer. If you must roll
-# back, stop every client first: Ceph might not stop you if the image is in use.
-
-# Apply incremental diff to existing image
-rbd import-diff /mnt/backup/diff.img <pool>/<image>
+# First time: everything
+rbd snap create <pool>/<image>@day1
+rbd export-diff <pool>/<image>@day1 /mnt/backup/day1.diff
+# Next day: only what changed since day1
+rbd snap create <pool>/<image>@day2
+rbd export-diff --from-snap day1 <pool>/<image>@day2 /mnt/backup/day2.diff
+# Write down the size. You need it to restore
+rbd info <pool>/<image>
 ```
 
-Official help: [Ceph, rbd](https://docs.ceph.com/en/latest/rbd/).
+Keep the newest snapshot in Ceph: the next day starts from it. Pause the program first if you can. Otherwise the copy is like after a power cut.
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `rbd: error: image rbd/new-image already exists` | Use a new image name. **Don't delete the existing one to make room.** |
-
-## CephFS Snapshots
+**Restore, always to a new image:**
 
 ```bash
-# Create snapshot — snapshots live in the .snap/ virtual directory of each CephFS directory
-mkdir /mnt/cephfs/.snap/daily-$(date +%F)
+rbd create <pool>/<new-image> --size <same-size>
+# All files, in the right order
+rbd import-diff /mnt/backup/day1.diff <pool>/<new-image>
+rbd import-diff /mnt/backup/day2.diff <pool>/<new-image>
+```
 
-# List existing snapshots
-ls /mnt/cephfs/.snap/
+!!! warning "The old steps didn't work for daily changes"
+    They started with `rbd export` and `rbd import`. The new image then has no snapshot, and `import-diff` needs it. Do your scripts work like that? **Test a restore now** ([source](https://docs.ceph.com/en/latest/man/8/rbd/)).
 
-# Restore: copy files out of the snapshot subtree
-cp -a /mnt/cephfs/.snap/daily-2026-06-01/important-dir /mnt/cephfs/restored/
+!!! danger "`rbd snap rollback` overwrites the image"
+    Everything since the snapshot is gone. Restore to a new image instead.
 
-# Delete old snapshot
-rmdir /mnt/cephfs/.snap/daily-2026-05-01
+## Files (CephFS)
 
-# Snapshot scheduling via CephFS snapshot scheduler module
+```bash
+# One snapshot now
+mkdir /mnt/cephfs/.snap/before-update
+# Get a file back
+cp -a /mnt/cephfs/.snap/before-update/<file> /mnt/cephfs/restored/
+# Automatic: every day, keep 7
 ceph mgr module enable snap_schedule
-ceph fs snap-schedule add / 1d               # daily snapshots at root
-ceph fs snap-schedule retention add / 7d    # keep 7 days
-ceph fs snap-schedule list /
+ceph fs snap-schedule add / 1d
+ceph fs snap-schedule retention add / d 7
+ceph fs snap-schedule status /
 ```
 
-## RGW Bucket Replication (Cross-Cluster DR)
+Also copy the files from the snapshot to another system, with your backup program.
+
+## A Second Cluster
+
+**Disk images** (RBD mirroring):
+
+| | Journal | Snapshot |
+|---|---|---|
+| Can be lost | very little | everything since the last snapshot |
+| Price | writing takes almost twice as long | little |
 
 ```bash
-# Check multi-site sync status on source
-radosgw-admin sync status
-
-# Commit any pending period updates
-radosgw-admin period update --commit
-
-# Bucket-level replication using S3 API (via AWS CLI pointed at RGW)
-aws s3api put-bucket-replication \
-    --bucket <src-bucket> \
-    --replication-configuration file://replicate.json
-
-# Check per-bucket sync status
-radosgw-admin bucket sync status --bucket=<name>
-
-# Force sync of a specific bucket
-radosgw-admin bucket sync run --bucket=<name>
+# On the first cluster, after the two clusters know each other
+rbd mirror pool enable <pool> image
+rbd mirror image enable <pool>/<image> snapshot
+rbd mirror snapshot schedule add --pool <pool> 1h
+rbd mirror pool status <pool> --verbose
 ```
 
-## RBD Mirroring (DR / Async Replication)
+**Change over, planned:**
 
-```bash
-# Enable mirroring on pool (image mode = per-image opt-in)
-rbd mirror pool enable rbd image
-# Pool mode (all images in pool are mirrored)
-rbd mirror pool enable rbd pool
+1. Stop everything that uses the image.
+2. First cluster: `rbd mirror image demote <pool>/<image>`
+3. Second cluster: wait until the status says *remote image demoted*.
+4. Second cluster: `rbd mirror image promote <pool>/<image>`
 
-# Enable on specific image (journaling feature required)
-rbd mirror image enable rbd/my-volume journaling
+**First cluster gone?** Make sure that nobody can use it. Only then `promote --force`. Afterwards the two differ. `resync` **throws away** the copy where you run it. So be sure which one is right ([source](https://docs.ceph.com/en/latest/rbd/rbd-mirroring/)).
 
-# On secondary cluster: import bootstrap token
-rbd mirror pool peer bootstrap import rbd bootstrap-token
+**Objects** (S3): `radosgw-admin sync status` shows if the second zone is up to date. To set it up: [Multisite](https://docs.ceph.com/en/latest/radosgw/multisite/).
 
-# Check mirror status
-rbd mirror pool status rbd
-rbd mirror image status rbd/my-volume
+## Save the Settings
 
-# Planned failover: stop all clients, then demote the image on the PRIMARY site first.
-#   rbd mirror image demote rbd/my-volume       # on the primary site
-# Check that the DR site has caught up, THEN promote it there:
-#   rbd mirror image promote rbd/my-volume      # on the DR site
-# If the primary site is down, make sure it can't be used before forcing a promotion.
-# Forcing it causes split-brain. A resync replaces the out-of-date copy, so choose carefully.
-```
-
-## Cluster Configuration Backup
-
-!!! danger "These files contain secrets"
-    They can include **admin keys, disk encryption passphrases and cephadm's SSH key**.
-    Encrypt them, limit who can read them, and store them away from the cluster.
-    **They don't contain your data**, and they can't rebuild the cluster on their own.
+!!! danger "These files contain keys"
+    Encrypt them, and keep them outside the cluster. They **don't contain your data**.
 
 ```bash
 #!/bin/bash
@@ -211,67 +141,22 @@ ceph osd getcrushmap -o "$DIR/crush.bin" || fail "couldn't save the CRUSH map (d
 echo "Saved: $DIR"
 ```
 
-```text title="Example output (test data)"
-Saved: /secure/ceph-2026-11-29.Ab12Cd
-```
+Use them to compare. **Never load them all back** into a working cluster: old rules can move a lot of data, and old keys replace the new ones.
 
-## Restore from Configuration Backup
+## The Cluster Is Broken
 
-!!! danger "Don't load old settings into a working cluster"
-    An old CRUSH map can **move a lot of data or make it unavailable**. Old login keys can
-    replace current ones or bring back deleted accounts. Compare the differences first,
-    and change only what you need.
+- **Keep all disks and the data of all monitors as they are.** Don't make a new cluster on these servers
+- **Most monitors are down?** See [what to do first](../../troubleshooting/escalation/index.md). Even with all monitors lost, Ceph can often collect the information from the OSDs again. Do that only [with Ceph's steps](https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/), better with support
 
-- **A lost or damaged RBD image:** restore it to a **new** image, then check it before anything uses it.
-- **A lost cluster:** settings files can't bring your data back. **Keep all of the OSD disks and monitor data unchanged**, don't create a new cluster on those hosts, and get expert help. If the data can't be recovered, restore it from backups to a new cluster.
+## Verify
 
-Running `ceph pg repair` isn't a way to recover a cluster. See [Troubleshooting PGs](https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-pg/).
+Once every three months, with one real image:
 
----
-
-## MON Data Recovery (Loss of Quorum)
-
-!!! danger "Keep every monitor's data"
-    If most monitors are down, normal `ceph` commands won't work. **Don't delete or rebuild
-    a monitor.** Back up each monitor's data first, and get expert help if you can.
-
-1. Check the power, network, disk space and clocks on **every** monitor host.
-2. Check each monitor's status and logs on its own host. With cephadm, run `cephadm ls` to find its service name, then `cephadm logs --name mon.<id>`.
-3. Try to bring the existing monitors back first. **Most of them must be running** for the cluster to work.
-4. If you can't, follow [Removing Monitors from an Unhealthy Cluster](https://docs.ceph.com/en/latest/rados/operations/add-or-rm-mons/). You must stop **all** monitors, then edit a copy of the monitor map taken from a surviving one. Those commands are for package installs, so ask for help if you use cephadm.
-5. If every monitor's data is lost, see [Troubleshooting Monitors](https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/). **Stop and get expert help.**
-
-!!! danger "Don't use our old rebuild command"
-    It skipped the step that collects the cluster maps from **every OSD host**. OSDs must
-    be stopped for that step. The official steps also rebuild the login keys, and back up
-    each monitor's old data before replacing it. See "Recovery using OSDs" in
-    [Troubleshooting Monitors](https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/).
-
----
-
-## Backup Schedule Recommendations
-
-| Data type | Method | Frequency | Retention |
-|-----------|--------|-----------|-----------|
-| RBD images (VM disks) | `rbd snap create` + `rbd export-diff` | Daily | 7 days |
-| CephFS directories | `.snap/` snapshot, **plus a copy on another system** | Daily | 7–14 days |
-| Cluster settings, keys and config-key store | `ceph-config-export.sh`, encrypted and stored elsewhere | Weekly, and after changes | Set by your security policy |
-| RGW object data (DR) | Multisite sync, **plus separate backups**: syncing can copy deletions too | Continuous | Set by your backup policy |
-
-Snapshots are cheap (copy-on-write) and do not require cluster downtime. Full image exports consume storage equal to the image size; use `export-diff` for incremental backups after the first full export.
+- [ ] Restored to a **new** image, on a test system
+- [ ] The file system and the program work with it
+- [ ] You know how long it took, and how old the data was
 
 ## See also
 
-- [Ceph — Procedures](../procedures/)
-- [Ceph — Common Issues](../../troubleshooting/common-issues/)
-- [Ceph — Health Checks](../health-checks/)
-
-## Verify Backup Integrity
-
-Being able to open or import a file doesn't prove you can use its data. The old example also **showed a login key on screen**.
-
-1. Restore to a **new image in a test pool**. For incremental backups, restore the full backup first, then each change in order.
-2. Connect it to an isolated test system. Check the file system and the application's data.
-3. Note how long it took and how recent the data was, then have the test copy safely removed.
-
-Snapshots are only crash-consistent unless you pause I/O first. They're also on the same cluster, so **they aren't backups**. See [RBD snapshots](https://docs.ceph.com/en/latest/rbd/rbd-snapshot/).
+- [Ceph — Procedures](../procedures/index.md)
+- [Ceph — Scripts](../scripts/index.md)

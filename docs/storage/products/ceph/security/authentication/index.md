@@ -2,143 +2,107 @@
 tags:
   - ceph
   - security
-description: "How to protect Ceph keys, and plan key, permission and connection changes safely."
+description: "Handle Ceph keys safely: which commands show them, how to replace a key without an outage, and what to do when one leaked."
 ---
 # Ceph — Authentication
 
 <div class="kb-summary">
-How to protect Ceph keys, and plan key, permission and connection changes safely.
+Which commands show keys, how to replace a key without an outage, and what to do when one leaked.
 
-*Applies to: Ceph Reef / Squid*
+*Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm*
 </div>
 
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "1. New key,\nold one still works"
+b: "2. Give it to\nthe program"
+c: "3. Test"
+d: "4. Old key off"
+a -> b -> c -> d
+```
 ## Before you begin
 
-- **Access:** a node with the admin keyring, or `cephadm shell`
-- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
-- **Test:** try it on one test system first, and get approval for the real one
-
----
-
-## Before you run a command
-
-```d2
-direction: down
-
-need: "Do you need to check or change\na Ceph account or key?" {shape: rectangle}
-exposed: "Could a key have been shown,\nsaved or copied?" {shape: diamond}
-security: "Contact the security and Ceph teams now\nKeep the logs, and don't share the key" {shape: rectangle}
-shows: "Could the command show a key\nor change access?" {shape: diamond}
-plan: "Is there an approved plan on a secure computer,\nwith a tested way to restore access?" {shape: diamond}
-stop: "Don't run it\nGet help from the Ceph team" {shape: rectangle}
-go: "Use the guide for your exact version\nMake one change at a time" {shape: rectangle}
-check: "Check every app and service\nDon't save or share any keys" {shape: rectangle}
-
-need -> exposed
-exposed -> security: "Yes or not sure"
-exposed -> shows: "No"
-shows -> go: "No"
-shows -> plan: "Yes or not sure"
-plan -> stop: "No or not sure"
-plan -> go: "Yes"
-go -> check
-```
-
-*This is a general safety rule, not a Ceph procedure.*
+- **Access:** a node with the admin key
+- **Way back:** a second admin can sign in too
+- **Try it** with a test account first
 
 ## Commands that show keys
 
-!!! danger "Some commands that look safe show secret keys"
-    **Don't use the old commands from this page or saved copies of them.** One showed the **monitor's key**. Others showed the main admin key, and bootstrap, storage device and app keys. Stop automation that uses them before its next run. If one is already running, **don't stop it suddenly**. Contact the Ceph team.
-
-    Protect the monitor's key **as carefully as the main admin key**. Ceph's *User Management* page (latest docs, for a **development** version) uses it to repair the main admin account. **Use that recovery method only with your Ceph support provider.**
-
-| Command | What the latest Ceph docs say |
+| Command | Shows |
 |---|---|
-| `ceph auth ls` | The sample output includes **each account's key** |
-| `ceph auth get`, `ceph auth export` | They return an account's **key** and permissions |
-| `ceph auth get-or-create`, `ceph auth get-or-create-key` | They return the account's **key** |
-| `ceph auth print-key` | It shows **only the key** |
+| `ceph auth ls` | **all** keys |
+| `ceph auth get`, `export`, `get-key`, `print-key` | one key |
+| `ceph auth get-or-create`, `rotate` | They return the new key |
+| `ceph config-key dump` | keys of the disk encryption, and others |
 
-The old page also used `ceph auth get-key`. It isn't on the Ceph page we checked, but **treat it as showing a key**. Hiding lines with `grep` doesn't make these commands safe.
+- Add `-o <file>` after `umask 077`. Then the key is in the file, not on the screen
+- The key of the **monitors** is as powerful as that of the admin
 
-**If a key may have been exposed, contact the security and Ceph teams straight away:**
-
-1. Let the security team lead. Bring in your Ceph support provider.
-2. Keep the logs. Check the screen, terminal history, recordings, backups and saved files. **Don't copy or share the key.**
-3. Find **everything** that uses the key, then plan and test the replacement. **Don't change or delete a monitor's key yourself.** That could stop the monitors working.
-
----
+**Did a key get out,** in a log, a chat, a ticket or a recording? Tell the security team now. Then [replace it](#replace-a-key-safely). Old versions of this page had commands that showed keys. Did you use them in a recorded session? Check that too.
 
 ## Store and share key files safely
 
-- Give each app its own account, with only the access it needs. **Never give an app the main admin key.**
-- Limit who can read each key file **before** you put a key in it. The service that uses it must still be able to read it, and that service might not run as `root`.
-- Don't put keys in `/tmp`, command options, environment variables, logs, chats or tickets.
-- Send keys through an approved, encrypted method. **Check that you have the right server, and never turn off SSH host key checks.**
-- Keep admin and monitor keys off app servers. Encrypt any backup that contains keys, and limit who can read it.
-- **A failed check doesn't prove that a key isn't on a server.** The old check could say "absent" when it failed. Use **UNKNOWN**, and check that server by hand.
-
----
-
-## Change permissions safely
-
-!!! danger "`ceph auth caps` replaces all of an account's permissions"
-    Ceph's *User Management* page (latest docs, for a **development** version) says this command **replaces all of the account's current permissions**. Anything you leave out is removed. In its example, the main admin account loses most of its access. **Don't use it to clear an "access denied" error or to check permissions.** That includes bootstrap accounts.
-
-1. Find out what uses the account, and exactly what access it needs.
-2. Have an approved Ceph administrator review its current permissions on a secure admin computer. **The command they use may also show the key.**
-3. Keep an approved record of **all** the current permissions, without the key. Include every permission that's still needed in the plan.
-4. Get approval from the Ceph, app and security teams. Agree how to restore access, and make sure another approved administrator can sign in.
-5. Make one change using the guide for your version, then test the app.
-
-**If access has already been lost,** don't keep guessing at permissions or recreate the account. Keep the logs, and contact your Ceph support provider. If apps or administrators have lost access, treat it as an outage.
-
----
+- Each program gets [its own account](../access-control/index.md)
+- Set the rights of the file **before** the key is in it
+- Never in `/tmp`, on a command line, in Git, in a chat or in a ticket
+- No admin key on servers that run programs
+- Encrypt backups that contain keys
 
 ## Replace a key safely
 
-!!! danger "Don't use the old key replacement steps"
-    They deleted an account that the steps **never created**, and didn't list every app that used it. They also suggested deleting an account first. **If the wrong account is deleted, its apps can lose access.**
+**The old and the new key can work at the same time.** So there's no outage.
 
-1. If the key may have been exposed, **let the security team lead straight away**. Don't wait for a routine change.
-2. List **every** app, server, backup and service that uses the key. Agree with their owners how you'll replace it and restore access.
-3. Check whether your version lets you move each app to a **separate new account** first. If you use this method, test every app with the new account.
-4. The latest docs also list `ceph auth rotate`, but the page we checked **doesn't say whether apps need the new key afterwards**. Don't use it without a tested plan for your version.
-5. Keep the old account until you know that **nothing** uses it. Get approval before deleting it, then check every app again.
+1. List every server and program that uses this account.
+2. Make a **pending** key: `rotate-pending`, from versions 20.2.6 and 21.2.1 on. Before that, it's `get-or-create-pending`. The old key still works.
+3. Bring the new key to **all** these servers. In the output, it's the line `pending key`.
+4. Only then restart the programs, one after the other, and test.
+5. Make the new key final: `commit-pending`. Now the old one stops working.
 
----
+The exact commands: [Ceph, Key Rotation](https://docs.ceph.com/en/latest/rados/operations/user-management/#key-rotation).
+
+!!! warning "The old key can end earlier"
+    It works until the new key is **used for the first time**. That's why step 3 comes before step 4. Something wrong before that? `clear-pending` removes the new key again
+
+- Plain `rotate` ends the old key **at once**. Only use it when a key leaked, together with the security team
+- Keys of Ceph's **own services** (`osd.`, `mgr.`, `mon.`) work differently. Read Ceph's page first
+
+## Change permissions safely
+
+!!! danger "`ceph auth caps` replaces everything"
+    What you leave out is gone. If that happens with `client.admin`, **you lock yourself out**.
+
+1. A Ceph admin writes down **all** rights that the account has now, without the key.
+2. Write the complete new list: the old rights that are still needed, **and** the new ones.
+3. Let a second person read it.
+4. Change it with [Ceph's steps](https://docs.ceph.com/en/latest/rados/operations/user-management/#modifying-user-capabilities).
+
+Then test the program. Locked out as admin? Don't try around. [Get help](../../troubleshooting/escalation/index.md).
 
 ## Change encryption and connection settings safely
 
-!!! danger "Don't paste the old encryption commands"
-    One block turned on secure connections across the cluster, checked the settings, then **turned off the older connection method (msgr1)**. A failed check **didn't stop the last command**, so older apps and services could lose access. Another block showed the sign-in ticket settings, then **changed two of them**.
+Ceph has two ways to connect: the new one (port 3300, can encrypt) and the old one (port 6789, can't).
 
-1. Find every app, service and Ceph version that connects to the cluster. Check each one using the guide for its exact version.
-2. Test each change away from live systems. Get approval, choose a safe time and agree how to undo it.
-3. Change one setting at a time, then check cluster health and every app. **Don't turn off msgr1 until you've confirmed that nothing uses it.**
+1. Which clients are there? `ceph features` shows how old they are.
+2. Test the change on a test cluster.
+3. Change one setting, and check all programs. Then the next one.
+4. Switch the old way off **last**, when nobody uses it any more.
 
-**If something stops working,** don't keep switching settings, or restart monitors or storage services. Keep the logs, and contact your Ceph support provider.
+The settings are in [Encryption](../encryption/index.md).
 
-## Check sign-in problems safely
+## "Access denied": what to check
 
-1. Check cluster health, and read the full error message. **"Access denied" isn't a reason to give an account more access.**
-2. Check that the app uses the right account, cluster and key file. Make sure the service can read the file, **but don't show what's in it**.
-3. Check the time on the app server and **every** monitor.
-4. Sign-in debug logs can contain sensitive information. Only turn them on if your Ceph support provider asks you to, protect the logs, and turn them off afterwards.
-
-```bash
-# Show cluster health (this doesn't check sign-in)
-ceph health detail
-```
-
-**No output, or an error?** Then this check hasn't passed.
-
-**Source:** Ceph's *User Management* page (latest docs, for a **development** version) covers the key commands, permission warning, recovery method and `ceph auth rotate`. A page-reading tool checked it on 1 December 2026, and **your version may be different**. The other advice is general safety guidance. The commands weren't run on a real system. The old page also had unconfirmed technical details, so they were removed.
-
----
+1. Is the right account used, with the right key file?
+2. Can the program read the file? Check as the account that runs it.
+3. Is the time right, on the client and on **all** monitors?
+4. Was a key replaced lately?
+5. Only then look at the rights. Don't just give `allow *`.
 
 ## See also
 
-- [Ceph — Access Control](../access-control/)
-- [Ceph — Hardening](../hardening/)
+- [Ceph — Access Control](../access-control/index.md)
+- [Ceph — Hardening](../hardening/index.md)
+- [Ceph's page about accounts](https://docs.ceph.com/en/latest/rados/operations/user-management/)

@@ -2,14 +2,14 @@
 tags:
   - ceph
   - security
-description: "CephX user accounts, capability syntax for granular permissions, per-pool access control, admin key management, and least-privilege design for application service accounts."
+description: "Who may do what in Ceph: one account for each program, with the smallest rights that work."
 ---
 # Ceph — Access Control
 
 <div class="kb-summary">
-CephX user accounts, capability syntax for granular permissions, per-pool access control, admin key management, and least-privilege design for application service accounts.
+One account for each program, with the smallest rights that work.
 
-*Applies to: Ceph Reef / Squid*
+*Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm*
 </div>
 
 ```d2
@@ -17,145 +17,78 @@ vars: {d2-config: {pad: 12}}
 direction: down
 *.style.font-size: 26
 (* -> *)[*].style.font-size: 24
-a: "Client shows\nits key"
-b: "MON: is the\nkey valid?"
-x: "Access denied"
-c: "Client gets a ticket\nand shows it to the OSD"
-d: "OSD: do the rights\nallow this?"
-y: "Permission denied"
-z: "Read or write"
-a -> b
-b -> x: "no"
-b -> c: "yes"
-c -> d
-d -> y: "no"
-d -> z: "yes"
+(* <-> *)[*].style.font-size: 24
+a: "One account\nfor each program"
+b: "Only its pool\nor folder"
+c: "Once a year:\nstill needed?"
+a -> b -> c
 ```
-
 ## Before you begin
 
-- **Access:** a node with the admin keyring, or `cephadm shell`
-- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
-- **Test:** try it on one test system first, and get approval for the real one
+- **Access:** a node with the admin key
+- **Way back:** keep a second way to sign in. Wrong rights can lock you out
+- **Read first:** [which commands show keys](../authentication/index.md#commands-that-show-keys)
 
----
+## Which Rights?
 
-## CephX User Management
+| Program | Rights |
+|---|---|
+| VMs, Kubernetes (RBD) | `mon 'profile rbd' osd 'profile rbd pool=<pool>' mgr 'profile rbd pool=<pool>'` |
+| The same, only reading | `mon 'profile rbd' osd 'profile rbd-read-only pool=<pool>' mgr 'profile rbd-read-only pool=<pool>'` |
+| One folder in CephFS | use `ceph fs authorize`, see below |
+| Monitoring | `mon 'allow r' mgr 'allow r'` |
+| S3 users | none here. See below |
 
+- **Use the profiles.** For RBD, `allow rw` isn't enough
+- `allow *` is only for `client.admin`
+- **Never give a program `client.admin`**
 
-!!! danger "Commands that showed keys and changed accounts removed"
-    The old block **showed or saved keys**. It also created accounts, replaced permissions and **deleted** an account. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, **let them lead straight away**. Don't recreate accounts or guess at permissions to undo it. See [Ceph keys and permissions](../authentication/). This is general safety guidance. Use the guide for your exact Ceph version.
+## Make an Account
 
-## Capability Syntax Reference
+This site shows **no commands to copy** for it. They print the new key, and one wrong word can give too many rights.
 
-| Capability String | Scope | Effect |
+1. Choose the rights from the table above.
+2. Use Ceph's own steps: [for RBD and others](https://docs.ceph.com/en/latest/rados/operations/user-management/#managing-users), [for a CephFS folder](https://docs.ceph.com/en/latest/cephfs/client-auth/).
+3. Write the key to a file with `-o`, after `umask 077`. Then it isn't on the screen.
+4. Bring the file to the server with `scp`, and delete your copy.
+5. There, only the account that runs the program may read it. That isn't always `root`.
+
+!!! danger "`ceph auth caps` replaces all rights"
+    What you don't write again is gone. [How to change rights safely](../authentication/index.md#change-permissions-safely).
+
+## S3 Users Are Something Else
+
+| | Ceph account | S3 user |
 |---|---|---|
-| `allow r` | any service | Read-only access |
-| `allow rw` | any service | Read-write access |
-| `allow rwx` | osd | Read-write plus class method execution |
-| `allow *` | any service | Full unrestricted access |
-| `allow rw pool=<name>` | osd | Read-write scoped to named pool |
-| `allow rw namespace=<ns>` | osd | Read-write scoped to RBD namespace |
-| `profile rbd` | mon / osd | Pre-defined RBD client capability set |
-| `profile rbd-read-only` | osd | Pre-defined read-only RBD access |
-| `allow rw path=/exports/t1` | mds | CephFS directory-level restriction |
+| Example | `client.rgw.…` | `backup-app` |
+| For | services and RBD/CephFS clients | programs that use S3 |
+| Made with | `ceph auth` | `radosgw-admin user create` |
+
+`radosgw-admin user create` and `user info` **show the secret key**. Don't run them where the screen is recorded.
+
+## Kubernetes (Rook)
+
+Rook keeps Ceph's keys in Kubernetes secrets. Whoever may read secrets in `rook-ceph` **has the whole cluster**. Base64 isn't encryption.
 
 ```bash
-# MON capabilities
-mon 'allow r'         # read-only (status, maps)
-mon 'profile rbd'     # preset for RBD clients
-mon 'allow *'         # full admin (use only for client.admin)
-
-# OSD capabilities — combined multi-pool
-osd 'allow rw pool=volumes, allow r pool=images, allow rw pool=vms'
-
-# Namespace-scoped (RBD namespaces within a pool)
-osd 'allow rw pool=rbd namespace=tenant1'
-
-# MDS capabilities (CephFS)
-mds 'allow rw path=/exports/tenant1'  # directory-level restriction
+# Only names, no content
+kubectl get secrets -n rook-ceph -o name
+# May this account read them?
+kubectl auth can-i get secrets -n rook-ceph --as <account>
 ```
 
-## Service Account Patterns
+## Check Once a Year
 
-Never use `client.admin` in application configuration files. Create a dedicated keyring per application with the minimum required pool access.
+- [ ] Each account has an owner, and is still used
+- [ ] No program uses `client.admin`
+- [ ] No account has `allow *`, apart from the admin
+- [ ] Key files: only the right account can read them
 
+Ceph's list of accounts shows the rights, **but also all keys**. So let a Ceph admin do this, on a safe computer, and only write down the names and the rights.
 
-!!! danger "Commands that created app accounts removed"
-    They returned each new account's **key**, so it could be saved in logs or recordings. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, **let them lead straight away**. Give each app its own account with only the access it needs. Check its permissions with the app and security teams, and store the key securely. See [Ceph keys and permissions](../authentication/). This is general safety guidance. Use the guide for your exact Ceph version.
-
-**Don't delete an old account just because it's time to replace its key.** Follow the [safe key replacement steps](../authentication/#replace-a-key-safely).
-
-## Keyring File Management
-
-
-!!! danger "Commands that copied and changed key files removed"
-    The old block saved a key in `/tmp`, copied it to another server, and didn't delete the copy in `/tmp`. It also made every matching key file readable only by `root`, **which could stop services that don't run as `root`**. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, **let them lead straight away**. Ask the storage and app teams to check the files and services. **Don't delete files or change permissions until they've checked**, unless the security team needs to act straight away. See [Ceph keys and permissions](../authentication/). This is general safety guidance. Use the guide for your exact Ceph version.
-
-## RGW User Layers
-
-RGW authentication operates at two independent layers. Confusion between them is a common misconfiguration.
-
-| Layer | Entity type | Managed by | Purpose |
-|---|---|---|---|
-| CephX (daemon auth) | `client.rgw.<id>` | `ceph auth` | RGW daemon authenticates to MON/OSD |
-| RGW user (S3/Swift) | S3 access key / Swift user | `radosgw-admin` | End-user or application S3/Swift access |
-
-
-!!! danger "Commands that showed or created keys removed"
-    The old block showed the RGW service's **key** and created an S3 user with a sample secret. It also gave that user more access. `radosgw-admin user info`, `user create` and `key create` can **show S3 secret keys**, even when you only want to check an account. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, **let them lead straight away**. Check that user and its access, and **never use the sample secret**. See [Ceph keys and permissions](../authentication/). This is general safety guidance. Use the guide for your exact Ceph version.
-
-## Rook / Kubernetes Keyring Access
-
-Rook can store Ceph keys as Kubernetes secrets. Limit who can read them, and **don't fetch a key just to check that it exists**.
-
-
-!!! danger "Commands that showed Ceph keys removed"
-    The old block showed the **main Ceph admin key** and a storage device (OSD) key. Adding `base64 -d` **shows the key as readable text**. Base64 isn't encryption, so Kubernetes secrets still need strict access limits. If a secret may have been exposed, **contact the security team straight away and let them lead**. Keep the logs, and don't copy or share it. **Don't replace or delete it** until they know what uses it and have a tested plan. Bring in the Ceph and OpenShift teams. **Don't show, copy or save these keys.** Use Rook's guide for your version, and give each app its own account with only the access it needs. See [Ceph keys and permissions](../authentication/). This is general safety guidance.
-
-```bash
-# List secret names only (this doesn't show what's in them)
-oc get secrets -n rook-ceph -o name
-```
-
-**No output, or an error?** Then this check hasn't passed.
-
-## Capability Audit
-
-Regularly audit which entities exist and what capabilities they hold. Remove unused entities; tighten capabilities that are wider than needed.
-
-
-!!! danger "Permission check that showed keys removed"
-    It used `ceph auth ls`, which **can show every account's key**. Its filters could also miss accounts that have too much access, so **a blank result didn't prove that permissions were safe**. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, **let them lead straight away**. Have an approved Ceph administrator review permissions on a secure admin computer. Keep a record **without keys**. **Don't delete an account because it looks unused.** Find out what uses it first. See [Ceph keys and permissions](../authentication/). This is general safety guidance. Use the guide for your exact Ceph version.
-
-## Access Control Checklist
-
-| Check | Expected state | Command |
-|---|---|---|
-| No app uses client.admin | client.admin absent from all app configs | `grep -r client.admin /etc/` |
-| All keyring files mode 600 | `-rw-------` on all keyring files | `ls -la /etc/ceph/*.keyring` |
-| Per-pool scoping | Each app can only use the pools it needs | Approved review. `ceph auth ls` can show keys |
-| Unused accounts reviewed | Every account has an owner and a known use | Approved review. Don't delete an account just because it looks unused |
-| Bootstrap accounts reviewed | They only have the access they need | Approved review. `ceph auth get` can show keys |
-| Keyring rotation log | All rotations logged with date and owner | Maintain a rotation register |
-
-## Profile-Based Capabilities (Pre-Defined)
-
-Ceph ships with pre-defined capability profiles that bundle common permissions. Prefer profiles over raw capability strings to reduce misconfiguration risk.
-
-| Profile | Target service | What it grants |
-|---|---|---|
-| `profile rbd` | mon + osd | RBD client: pool access, class methods |
-| `profile rbd-read-only` | osd | RBD read-only access to a named pool |
-| `profile osd` | mon | OSD daemon identity (used by OSD daemons) |
-| `profile mds` | mon | MDS daemon identity |
-| `profile bootstrap-osd` | mon | Provision new OSD keyrings; limited scope |
-
-
-!!! danger "Command that returned a key removed"
-    Creating the account also returned its **key**. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, **let them lead straight away**. Check the permissions your apps need in the guides for your exact Ceph and OpenStack versions. See [Ceph keys and permissions](../authentication/). This is general safety guidance. Use the guide for your exact Ceph version.
+An unused account? Ask its owner before you delete it.
 
 ## See also
 
-- [Ceph — Authentication](../authentication/)
-- [Ceph — Hardening](../hardening/)
+- [Ceph — Authentication](../authentication/index.md)
+- [Ceph — Hardening](../hardening/index.md)

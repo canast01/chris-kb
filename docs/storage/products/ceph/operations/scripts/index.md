@@ -2,45 +2,39 @@
 tags:
   - ceph
   - operations
-description: "Operational scripts for Ceph: daily health check, OSD replacement workflow, capacity report, cluster health snapshot, OSD utilization report, and RBD snapshot rotation."
+description: "Three small scripts for Ceph that delete nothing: check the health, save the state for later, and make a daily snapshot."
 ---
 # Ceph — Scripts
 
 <div class="kb-summary">
-Operational scripts for Ceph: daily health check, OSD replacement workflow, capacity report, cluster health snapshot, OSD utilization report, and RBD snapshot rotation.
+Three small scripts. None of them deletes anything.
 
-*Applies to: Ceph Reef / Squid*
+*Applies to: Ceph Tentacle (20.2) and Umbrella (21.2), installed with cephadm*
 </div>
 
 ```d2
-direction: right
-
-q: "What do you need?" {shape: diamond}
-a: "ceph-health-check.sh\n0 OK, 2 problem, 3 unknown" {shape: rectangle}
-b: "capacity-report.sh" {shape: rectangle}
-c: "ceph osd df" {shape: rectangle}
-e: "ceph-health-snapshot.sh\nsaves a text file" {shape: rectangle}
-f: "rbd-snapshot-rotate.sh\ndeletes nothing" {shape: rectangle}
-g: "See Procedures" {shape: rectangle}
-
-q -> a: "daily health"
-q -> b: "pool usage"
-q -> c: "space on each OSD"
-q -> e: "full cluster state"
-q -> f: "RBD snapshot"
-q -> g: "replace an OSD"
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+q: "What do\nyou need?" {shape: diamond}
+a: "Is it healthy?"
+b: "Save the state"
+c: "Daily snapshot"
+q -> a
+q -> b
+q -> c
 ```
-
 ## Before you begin
 
-- **Access:** a node with the admin keyring, or `cephadm shell`
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
+- **Access:** a node with the admin key, or `cephadm shell`
+- **Healthy first:** run `ceph health detail`. Don't start a change while data is missing or moving
 - **Notes:** save what you see before and after
 
----
-
 ## ceph-health-check.sh
+
+For your monitoring. Alert on the codes **2 and 3**.
 
 ```bash
 #!/bin/bash
@@ -62,91 +56,32 @@ case "$FIRST" in
 esac
 ```
 
-```text title="Example output (test data)"
-HEALTH_OK (muted: OSD_DOWN)
-(MUTED) [WRN] OSD_DOWN: 1 osds down
-```
-
-The example exits with code 2, because a muted alert can hide a real problem.
-
-## osd-replace.sh
-
-Don't use our old script. It forced the removal and skipped Ceph's safety check. It could also move on if its recovery check failed. Follow [Replace a Failed OSD](../procedures/#replace-a-failed-osd) instead.
-
-## capacity-report.sh
-
-```bash
-#!/bin/bash
-set -euo pipefail
-
-echo "=== Ceph Capacity Report $(date +%F) ==="
-echo ""
-echo "[Cluster Summary]"
-ceph df
-
-echo ""
-echo "[Pool Detail]"
-ceph df detail | awk 'NR>2 {printf "  %-30s %8s / %-8s (%s)\n", $1, $2, $4, $6}'
-
-echo ""
-echo "[OSD Utilization]"
-ceph osd df | awk 'NR>1 && NF>0 {printf "  OSD %-3s  %5s/%5s  (%s%%)\n", $1, $7, $8, $9}' | head -20
-```
+A muted alert also gives code 2. It can hide a real problem.
 
 ## ceph-health-snapshot.sh
 
+Saves the state before a change, or for support.
+
 ```bash
 #!/bin/bash
-set -euo pipefail
-
-OUTFILE="/tmp/ceph-snapshot-$(date +%F-%H%M).txt"
-
-{
-    echo "=== Ceph Health Snapshot $(date +%F-%H%M) ==="
-    echo ""
-
-    echo "--- ceph -s ---"
-    ceph -s
-
-    echo ""
-    echo "--- ceph health detail ---"
-    ceph health detail
-
-    echo ""
-    echo "--- ceph osd tree ---"
-    ceph osd tree
-
-    echo ""
-    echo "--- ceph df ---"
-    ceph df
-
-    echo ""
-    echo "--- ceph pg stat ---"
-    ceph pg stat
-
-    echo ""
-    echo "--- ceph osd perf ---"
-    ceph osd perf
-
-} > "$OUTFILE" 2>&1
-
-echo "Snapshot written to: $OUTFILE"
+# ceph-health-snapshot.sh FOLDER - save the state of the cluster in a text file
+# Read-only. Exit codes: 0 = OK, 3 = something is missing in the file
+umask 077
+[[ -d "$1" ]] || { echo "usage: $0 EXISTING_FOLDER" >&2; exit 3; }
+OUT=$(mktemp "$1/ceph-state-$(date +%F-%H%M).XXXXXX") || exit 3
+BAD=0
+for C in "versions" "-s" "health detail" "osd tree" "osd df" "df" "pg stat" "osd perf"; do
+    echo "=== ceph $C"
+    # $C has no quotes on purpose: "osd tree" must become two words
+    timeout 60 ceph --connect-timeout 20 $C || { echo "FAILED"; BAD=3; }
+done > "$OUT" 2>&1
+echo "Saved: $OUT"
+exit $BAD
 ```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: error connecting to the cluster` | Verify Ceph config and keyring: confirm `/etc/ceph/ceph.conf` lists reachable `mon_host` addresses and the client keyring is readable by the user running the script. |
-
-## osd-utilization-report.sh
-
-The old script could say every OSD was fine even if it couldn't reach the cluster. Use `ceph osd df` to see how full each OSD is. `ceph-health-check.sh` reports Ceph's own warnings when OSDs get too full. See [OSD_NEARFULL and OSD_FULL](https://docs.ceph.com/en/latest/rados/operations/health-checks/).
 
 ## rbd-snapshot-rotate.sh
 
-This script creates a snapshot, checks that it exists, and lists old ones. **It doesn't delete anything.** The old one deleted any snapshot with an old date in its name, including ones made by other tools.
-
-Snapshots are on the same cluster, so **they aren't backups**. Pause I/O first if your application needs it.
+Makes a snapshot and lists the old ones. **You delete them yourself**, after you checked that no copy, mirror or backup needs them.
 
 ```bash
 #!/bin/bash
@@ -178,20 +113,25 @@ done <<< "$NAMES"
 [[ "$OLD" -eq 0 ]] || exit 2
 ```
 
-```text title="Example output (test data)"
-Created rbd/vm1@daily-2026-11-29
-REVIEW: rbd/vm1@daily-2026-11-01
+A snapshot is in the same cluster, so it's [no backup](../backup-restore/index.md).
+
+## How Full Is It?
+
+You don't need a script:
+
+```bash
+ceph df
+ceph osd df tree
 ```
 
-Before you delete a snapshot, check that nothing needs it, including clones, mirroring and incremental backups. Make sure you have a newer backup that **has been tested**.
-
-## See also
-
-- [Ceph — CLI Reference](../cli-reference/)
-- [Ceph — Procedures](../procedures/)
+**Don't use these old scripts from this page:** `osd-replace.sh` forced its way past the checks. `capacity-report.sh` showed the wrong columns. `osd-utilization-report.sh` said that all was fine, even without a connection.
 
 ## Verify
 
-- `ceph -s` shows `HEALTH_OK`, or only warnings that you know
-- All placement groups are `active+clean`
-- `ceph osd tree` shows no OSD that is unexpectedly down
+- Stop the connection on a test system. The health check must give code 3, **not** 0
+- Your monitoring then really sends an alert
+
+## See also
+
+- [Ceph — Health Checks](../health-checks/index.md)
+- [Ceph — CLI Reference](../cli-reference/index.md)

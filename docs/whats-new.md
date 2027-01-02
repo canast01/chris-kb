@@ -18,6 +18,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — Ceph: shorter pages, and backups that you can restore
+
+- Shorter and checked again: [procedures](storage/products/ceph/operations/procedures/index.md), [backup](storage/products/ceph/operations/backup-restore/index.md), [commands](storage/products/ceph/operations/cli-reference/index.md), [scripts](storage/products/ceph/operations/scripts/index.md), [ports](storage/products/ceph/architecture/ports.md), [rights](storage/products/ceph/security/access-control/index.md) and [keys](storage/products/ceph/security/authentication/index.md)
+- **Corrected, important:** with the old backup steps, the daily changes of a disk image could not be restored. Do your scripts work like that? Test a restore now
+- **Corrected:** with cephadm, the S3 gateway uses port 80 or 443, not 7480. Some ports for monitoring were missing
+- **New:** replace a key without an outage. The old and the new key work at the same time
+
 ### 2027-01-02 — ESXi checks, the size of vSAN, and help for Ceph
 
 - ESXi: [find the problem](virtualization/vmware/products/esxi/troubleshooting/diagnostics.md) in five checks, and [check all hosts](virtualization/vmware/products/esxi/operations/health-checks.md) in a few minutes
