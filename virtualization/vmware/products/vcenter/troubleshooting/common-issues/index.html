@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common vCenter problems: a service that does not start, certificate errors, lost hosts and more, with fixes.">
+        <meta name="description" content="vCenter does not start, certificates expired, hosts are not responding, sign-in fails, or an update stopped: what to check first and how to fix it.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter Troubleshooting — Common Issues", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common vCenter problems: a service that does not start, certificate errors, lost hosts and more, with fixes.", "dateModified": "2027-01-02", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vCenter Troubleshooting — Common Issues", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "vCenter does not start, certificates expired, hosts are not responding, sign-in fails, or an update stopped: what to check first and how to fix it.", "dateModified": "2027-01-02", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vCenter Troubleshooting — Common Issues - Chris KB" />
-<meta property="og:description" content="Common vCenter problems: a service that does not start, certificate errors, lost hosts and more, with fixes." />
+<meta property="og:description" content="vCenter does not start, certificates expired, hosts are not responding, sign-in fails, or an update stopped: what to check first and how to fix it." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vcenter/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vcenter/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vCenter Troubleshooting — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Common vCenter problems: a service that does not start, certificate errors, lost hosts and more, with fixes." />
+<meta property="twitter:description" content="vCenter does not start, certificates expired, hosts are not responding, sign-in fails, or an update stopped: what to check first and how to fix it." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vcenter/troubleshooting/common-issues.png" />
 </head>
   
@@ -2579,45 +2579,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#vpxd-service-failure" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        vpxd Service Failure
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="vpxd Service Failure">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#resolution" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolution
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Flow
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2629,399 +2590,98 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#certificate-errors" class="md-nav__link">
+  <a href="#vcenter-doesnt-open" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Certificate Errors
+        vCenter Doesn't Open
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Certificate Errors">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#symptoms" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Symptoms
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#check-certificate-expiry" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Check Certificate Expiry
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resolution-renew-machine-ssl-vmca-signed" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolution — Renew Machine SSL (VMCA-signed)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#esxi-host-disconnected-or-not-responding" class="md-nav__link">
+  <a href="#certificates-expired" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ESXi Host Disconnected or Not Responding
+        Certificates Expired
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="ESXi Host Disconnected or Not Responding">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#symptoms_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Symptoms
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#diagnostic-steps" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Steps
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resolution_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolution
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#sso-authentication-failures" class="md-nav__link">
+  <a href="#a-host-is-not-responding" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SSO / Authentication Failures
+        A Host Is Not Responding
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="SSO / Authentication Failures">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#symptoms_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Symptoms
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#diagnostic-steps_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Steps
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resolution_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolution
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#vami-inaccessible-port-5480" class="md-nav__link">
+  <a href="#sign-in-fails" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VAMI Inaccessible (Port 5480)
+        Sign-In Fails
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="VAMI Inaccessible (Port 5480)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#symptoms_3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Symptoms
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#diagnostic-steps_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Steps
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resolution_3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolution
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#datastore-alarms-inaccessible-or-over-committed" class="md-nav__link">
+  <a href="#the-management-page-port-5480-doesnt-open" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Datastore Alarms — Inaccessible or Over-Committed
+        The Management Page (Port 5480) Doesn't Open
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Datastore Alarms — Inaccessible or Over-Committed">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#symptoms_4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Symptoms
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#diagnostic-steps_3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Steps
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#drs-ha-configuration-warnings" class="md-nav__link">
+  <a href="#ha-warns-about-the-network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        DRS / HA Configuration Warnings
+        HA Warns About the Network
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="DRS / HA Configuration Warnings">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#symptoms_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Symptoms
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#diagnostic-steps_4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Steps
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resolution_4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolution
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#vcenter-upgrade-failures" class="md-nav__link">
+  <a href="#an-update-stopped" class="md-nav__link">
     <span class="md-ellipsis">
       
-        vCenter Upgrade Failures
+        An Update Stopped
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="vCenter Upgrade Failures">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#symptoms_6" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Symptoms
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#diagnostic-steps_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Steps
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resolution_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolution
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#alarms-and-events" class="md-nav__link">
+  <a href="#a-datastore-is-full-or-gone" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Alarms and Events
+        A Datastore Is Full or Gone
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Alarms and Events">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#finding-the-right-alarm-or-event" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Finding the Right Alarm or Event
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#filtering-events-by-type-and-time" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Filtering Events by Type and Time
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#common-alarm-noise-and-tuning" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Alarm Noise and Tuning
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
+  <a href="#too-many-alarms" class="md-nav__link">
     <span class="md-ellipsis">
       
-        See also
+        Too Many Alarms
       
     </span>
   </a>
@@ -3033,6 +2693,17 @@
     <span class="md-ellipsis">
       
         Verify resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -9576,360 +9247,277 @@
 
 <h1 id="vcenter-troubleshooting-common-issues">vCenter Troubleshooting — Common Issues<a class="headerlink" href="#vcenter-troubleshooting-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Common vCenter problems: a service that does not start, certificate errors, lost hosts and more, with fixes.</p>
+<p>Find your problem in the table, check it with commands that only read, then fix it.</p>
 <p><em>Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)</em></p>
+<p><em>Last checked: 1 January 2027</em></p>
 </div>
-<h2 id="vpxd-service-failure">vpxd Service Failure<a class="headerlink" href="#vpxd-service-failure" title="Permanent link">&para;</a></h2>
-<h3 id="resolution">Resolution<a class="headerlink" href="#resolution" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Is /storage/log full? These only read. Delete nothing before you have a backup of vCenter</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>df<span class="w"> </span>-h<span class="w"> </span>/storage/log
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>du<span class="w"> </span>-a<span class="w"> </span>/storage/log<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-n<span class="w"> </span>-r<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>find<span class="w"> </span>/storage/log<span class="w"> </span>-xdev<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.tgz"</span><span class="w"> </span>-mtime<span class="w"> </span>+7<span class="w"> </span>-exec<span class="w"> </span>ls<span class="w"> </span>-lh<span class="w"> </span><span class="o">{}</span><span class="w"> </span>+
-</code></pre></div>
-<div class="admonition danger">
-<p class="admonition-title">Look before you delete</p>
-<p>Broadcom warns that deleting the wrong files can stop vCenter from working, and that you need a good backup first (<a href="https://knowledge.broadcom.com/external/article/313077">KB 313077</a>). Old log bundles (<code>*.tgz</code>) can go, once you've checked that nobody needs them (<a href="https://knowledge.broadcom.com/external/article/318953">KB 318953</a>). Old logs may be the only trace of the cause, so copy them away first. <strong>Never delete a log that is in use.</strong></p>
-</div>
-<p>When there's enough free space:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Start the database, then vCenter Server (service names per KB 344633)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>service-control<span class="w"> </span>--start<span class="w"> </span>vmware-vpostgres
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>service-control<span class="w"> </span>--start<span class="w"> </span>vmware-vpxd
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>service-control<span class="w"> </span>--status<span class="w"> </span>vmware-vpxd
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># If vpxd still fails, attempt a full restart of all services</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>service-control<span class="w"> </span>--stop<span class="w"> </span>--all
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>service-control<span class="w"> </span>--start<span class="w"> </span>--all
-</code></pre></div>
-<p>Official help: <a href="https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html">Broadcom KB 344633</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><img alt="vCenter Troubleshooting — Common Issues diagram: vCenter doesn&#x27;t open, 1. Is a disk full? df -h, 2. Is a certificate expired?, 3. Which service is stopped?" src="kroki-generated-b42368d5-7644-3994-9b8d-ff846b385aab.svg" /></p>
+<p><strong>Your machines go on running</strong> when vCenter is down. So there's time to do it right.</p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>You see</th>
+<th>Go to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>vmware-vpxd</code> fails to start</td>
-<td>Check database service state with <code>service-control --status vmware-vpostgres</code> and review <code>/var/log/vmware/vpxd/vpxd.log</code>.</td>
+<td><em>no healthy upstream</em>, or <em>503</em></td>
+<td><a href="#vcenter-doesnt-open">vCenter Doesn't Open</a></td>
+</tr>
+<tr>
+<td>A certificate warning, or sign-in hangs</td>
+<td><a href="#certificates-expired">Certificates</a></td>
+</tr>
+<tr>
+<td><em>Not responding</em> or <em>Disconnected</em></td>
+<td><a href="#a-host-is-not-responding">Hosts</a></td>
+</tr>
+<tr>
+<td><em>Incorrect credentials</em></td>
+<td><a href="#sign-in-fails">Sign-In</a></td>
+</tr>
+<tr>
+<td>Port 5480 doesn't open</td>
+<td><a href="#the-management-page-port-5480-doesnt-open">Management Page</a></td>
+</tr>
+<tr>
+<td><em>No management network redundancy</em></td>
+<td><a href="#ha-warns-about-the-network">HA Warning</a></td>
+</tr>
+<tr>
+<td>An update stopped</td>
+<td><a href="#an-update-stopped">Update</a></td>
+</tr>
+<tr>
+<td>A datastore alarm</td>
+<td><a href="#a-datastore-is-full-or-gone">Datastores</a></td>
+</tr>
+<tr>
+<td>Too many alarms</td>
+<td><a href="#too-many-alarms">Alarms</a></td>
 </tr>
 </tbody>
 </table>
-</div>
-<p><strong>Log location:</strong> <code>/var/log/vmware/vpxd/vpxd.log</code></p>
-<hr />
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<hr />
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> SSH to vCenter Shell and ESXi hosts; vSphere Client read access</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>SSH</strong> to vCenter as <code>root</code>. No SSH? Use the console of the machine</li>
+<li><strong>Before every change:</strong> a backup, or a snapshot with vCenter <strong>off</strong>. Several linked vCenters? Turn <strong>all</strong> off together, then take the snapshots (<a href="https://knowledge.broadcom.com/external/article/313886">KB 313886</a>)</li>
+<li>Write down what you change</li>
 </ul>
-<hr />
-<h2 id="certificate-errors">Certificate Errors<a class="headerlink" href="#certificate-errors" title="Permanent link">&para;</a></h2>
-<h3 id="symptoms">Symptoms<a class="headerlink" href="#symptoms" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Browser shows SSL certificate warning or ERR_CERT_AUTHORITY_INVALID</li>
-<li>ESXi agents cannot connect to vCenter</li>
-<li>PowerCLI <code>Connect-VIServer</code> throws certificate-related exceptions</li>
-<li>VAMI shows certificate status as Expired</li>
-</ul>
-<h3 id="check-certificate-expiry">Check Certificate Expiry<a class="headerlink" href="#check-certificate-expiry" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check Machine SSL certificate expiry from outside VCSA</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;vcenter-fqdn&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;vcenter-fqdn&gt;<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># List certificates in VECS store on VCSA (SSH)</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>entry<span class="w"> </span>list<span class="w"> </span>--store<span class="w"> </span>MACHINE_SSL_CERT<span class="w"> </span>--text<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Alias|Not After"</span>
+<h2 id="vcenter-doesnt-open">vCenter Doesn't Open<a class="headerlink" href="#vcenter-doesnt-open" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. Is a disk full? Look for 100%</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>df<span class="w"> </span>-h
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># 2. What is stopped?</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>service-control<span class="w"> </span>--status<span class="w"> </span>--all
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 3. Why does the main service not start?</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/vmware/vpxd/vpxd.log
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>error in x509 lookup routine:X509_LIB</code></td>
-<td>The openssl s_client connection succeeded but returned invalid certificate data; restart the vSphere Client service on the VCSA with <code>service-control --stop vsphere-ui &amp;&amp; service-control --start vsphere-ui</code> (KB 344633).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="resolution-renew-machine-ssl-vmca-signed">Resolution — Renew Machine SSL (VMCA-signed)<a class="headerlink" href="#resolution-renew-machine-ssl-vmca-signed" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># From VCSA SSH: launch certificate manager</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>/usr/lib/vmware-vmca/bin/certificate-manager
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Select option 3: Replace Machine SSL certificate with VMCA Certificate</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Option 4 makes a new VMCA root and replaces ALL certificates. Only use it if you must</span>
+<p><strong>A disk is full:</strong> find the large files first.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>du<span class="w"> </span>-a<span class="w"> </span>/storage/log<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-n<span class="w"> </span>-r<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
 </code></pre></div>
-<p>After renewal, restart services and verify:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>service-control<span class="w"> </span>--stop<span class="w"> </span>--all
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>service-control<span class="w"> </span>--start<span class="w"> </span>--all
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Re-check certificate</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;vcenter-fqdn&gt;:443<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
-</code></pre></div>
-<p><strong>Log location:</strong> <code>/var/log/vmware/vmcad/certificate-manager.log</code></p>
-<hr />
-<h2 id="esxi-host-disconnected-or-not-responding">ESXi Host Disconnected or Not Responding<a class="headerlink" href="#esxi-host-disconnected-or-not-responding" title="Permanent link">&para;</a></h2>
-<h3 id="symptoms_1">Symptoms<a class="headerlink" href="#symptoms_1" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Host shows "Disconnected" or "Not Responding" in vSphere Client</li>
-<li><code>Get-VMHost | Where-Object {$_.ConnectionState -ne "Connected"}</code> returns host(s)</li>
-<li>VMs on that host still running but unmanaged</li>
-</ul>
-<h3 id="diagnostic-steps">Diagnostic Steps<a class="headerlink" href="#diagnostic-steps" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># PowerCLI: list all non-connected hosts</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Get-VMHost<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>Name,<span class="w"> </span>ConnectionState,<span class="w"> </span>PowerState<span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="nv">$_</span>.ConnectionState<span class="w"> </span>-ne<span class="w"> </span><span class="s2">"Connected"</span><span class="o">}</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># PowerCLI: get recent events for the disconnected host</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Get-VIEvent<span class="w"> </span>-Entity<span class="w"> </span><span class="o">(</span>Get-VMHost<span class="w"> </span><span class="s2">"esxi-hostname"</span><span class="o">)</span><span class="w"> </span>-MaxSamples<span class="w"> </span><span class="m">50</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>CreatedTime,<span class="w"> </span>FullFormattedMessage
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># From VCSA SSH: check vpxd log for host connection errors</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>grep<span class="w"> </span><span class="s2">"esxi-hostname"</span><span class="w"> </span>/var/log/vmware/vpxd/vpxd.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># From ESXi host (SSH): check hostd is running</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>/etc/init.d/hostd<span class="w"> </span>status
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>/etc/init.d/vpxa<span class="w"> </span>status
-</code></pre></div>
-<h3 id="resolution_1">Resolution<a class="headerlink" href="#resolution_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># PowerCLI: attempt reconnect</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="o">(</span>Get-VMHost<span class="w"> </span><span class="s2">"esxi-hostname"</span><span class="o">)</span>.ExtensionData.ReconnectHost_Task<span class="o">(</span><span class="nv">$null</span><span class="o">)</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># If agent is stuck on ESXi host, restart it (SSH to ESXi)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>/etc/init.d/vpxa<span class="w"> </span>restart
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>/etc/init.d/hostd<span class="w"> </span>restart
-</code></pre></div>
-<p><strong>Log locations:</strong>
-- VCSA: <code>/var/log/vmware/vpxd/vpxd.log</code>
-- ESXi: <code>/var/log/vmware/vpxa.log</code>, <code>/var/log/vmware/hostd.log</code></p>
-<hr />
-<h2 id="sso-authentication-failures">SSO / Authentication Failures<a class="headerlink" href="#sso-authentication-failures" title="Permanent link">&para;</a></h2>
-<h3 id="symptoms_2">Symptoms<a class="headerlink" href="#symptoms_2" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Login to vSphere Client fails with "incorrect credentials" despite correct password</li>
-<li>AD/LDAP users cannot authenticate; local SSO accounts still work (or vice versa)</li>
-<li><code>vmware-stsd</code> (Security Token Service) stopped</li>
-<li>Audit log shows repeated failed login attempts</li>
-</ul>
-<h3 id="diagnostic-steps_1">Diagnostic Steps<a class="headerlink" href="#diagnostic-steps_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Check SSO/STS service on VCSA</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>service-control<span class="w"> </span>--status<span class="w"> </span>vmware-stsd
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Check SSO log for auth errors (log names per KB 310254)</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/vmware/sso/vmware-identity-sts.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail\|bind"</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Check if the AD identity source is reachable from VCSA</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>nslookup<span class="w"> </span>&lt;ad-domain&gt;<span class="w"> </span>&lt;dns-server&gt;
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>ldapsearch<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldap://&lt;dc-fqdn&gt;<span class="w"> </span>-b<span class="w"> </span><span class="s2">"dc=domain,dc=com"</span><span class="w"> </span><span class="s2">"(objectClass=*)"</span><span class="w"> </span>-D<span class="w"> </span><span class="s2">"bind-user@domain.com"</span><span class="w"> </span>-W
-</code></pre></div>
-<p>Official help: <a href="https://knowledge.broadcom.com/external/article/310254/enabling-debug-logging-for-sso-and-authe.html">Broadcom KB 310254</a>. Service-control SSO log files.</p>
-<h3 id="resolution_2">Resolution<a class="headerlink" href="#resolution_2" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Start the Security Token Service if it is stopped (KB 344633)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>service-control<span class="w"> </span>--start<span class="w"> </span>vmware-stsd
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># administrator@vsphere.local locked (KB 326186): unlock it from the vSphere Client as another</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># SSO administrator (Administration &gt; Single Sign-On &gt; Users and Groups &gt; Users &gt; More &gt; Unlock).</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># If no other SSO admin exists or the password is forgotten, reset it from the Bash shell:</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>/usr/lib/vmware-vmdir/bin/vdcadmintool
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Select option 3 (Reset account password), enter the UPN, then log in with the temporary password and change it</span>
-</code></pre></div>
-<p>Official help: <a href="https://knowledge.broadcom.com/external/article/326186/resetting-forgotten-or-locked-vcenter-se.html">Broadcom KB 326186</a>. Vdcadmintool prints a menu and a generated temporary password.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unable to connect to directory service on localhost:389</code></td>
-<td>Verify the directory and authentication services with <code>service-control --status vmdird</code> and <code>service-control --status vmafdd</code> (KB 344633) and start them if needed.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Log location:</strong> <code>/var/log/vmware/sso/vmware-identity-sts.log</code>, <code>/var/log/vmware/sso/ssoAdminServer.log</code> (<a href="https://knowledge.broadcom.com/external/article/310254/enabling-debug-logging-for-sso-and-authe.html">KB 310254</a>)</p>
-<hr />
-<h2 id="vami-inaccessible-port-5480">VAMI Inaccessible (Port 5480)<a class="headerlink" href="#vami-inaccessible-port-5480" title="Permanent link">&para;</a></h2>
-<h3 id="symptoms_3">Symptoms<a class="headerlink" href="#symptoms_3" title="Permanent link">&para;</a></h3>
-<ul>
-<li><code>https://&lt;vcenter&gt;:5480</code> returns connection refused or times out</li>
-<li>Cannot access appliance management UI for backups, updates, certificates</li>
-</ul>
-<h3 id="diagnostic-steps_2">Diagnostic Steps<a class="headerlink" href="#diagnostic-steps_2" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># SSH to VCSA as root</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Check applmgmt service</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>service-control<span class="w"> </span>--status<span class="w"> </span>applmgmt
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c1"># Check if port 5480 is listening</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>ss<span class="w"> </span>-tlnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="m">5480</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># Check applmgmt log</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>tail<span class="w"> </span>-50<span class="w"> </span>/var/log/vmware/applmgmt/applmgmt.log
-</code></pre></div>
-<h3 id="resolution_3">Resolution<a class="headerlink" href="#resolution_3" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Start the applmgmt service</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>service-control<span class="w"> </span>--start<span class="w"> </span>applmgmt
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Verify port is now open</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>ss<span class="w"> </span>-tlnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="m">5480</span>
-</code></pre></div>
-<p>If SSH itself is inaccessible, use the VCSA VM console in ESXi direct UI to log in as root.</p>
-<hr />
-<h2 id="datastore-alarms-inaccessible-or-over-committed">Datastore Alarms — Inaccessible or Over-Committed<a class="headerlink" href="#datastore-alarms-inaccessible-or-over-committed" title="Permanent link">&para;</a></h2>
-<h3 id="symptoms_4">Symptoms<a class="headerlink" href="#symptoms_4" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Red alarm: "Datastore is inaccessible" or "Thin-provisioned disk overcommitment"</li>
-<li>VMs on affected datastore may pause or fail I/O</li>
-</ul>
-<h3 id="diagnostic-steps_3">Diagnostic Steps<a class="headerlink" href="#diagnostic-steps_3" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># PowerCLI: list all datastores with free space</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Get-Datastore<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>Name,<span class="w"> </span>CapacityGB,<span class="w"> </span>FreeSpaceGB,<span class="w"> </span>@<span class="o">{</span><span class="nv">N</span><span class="o">=</span><span class="s2">"UsedPct"</span><span class="p">;</span><span class="nv">E</span><span class="o">={[</span>math<span class="o">]</span>::Round<span class="o">((</span><span class="m">1</span>-<span class="o">(</span><span class="nv">$_</span>.FreeSpaceGB/<span class="nv">$_</span>.CapacityGB<span class="o">))</span>*100,1<span class="o">)}}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Sort<span class="w"> </span>UsedPct<span class="w"> </span>-Descending
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Check datastore accessibility state</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>Get-Datastore<span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="nv">$_</span>.State<span class="w"> </span>-ne<span class="w"> </span><span class="s2">"Available"</span><span class="o">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>Name,<span class="w"> </span>State
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># For NFS datastores: verify NFS export is reachable from all hosts mounting it</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="c1"># SSH to ESXi: esxcli storage nfs list</span>
-</code></pre></div>
-<hr />
-<h2 id="drs-ha-configuration-warnings">DRS / HA Configuration Warnings<a class="headerlink" href="#drs-ha-configuration-warnings" title="Permanent link">&para;</a></h2>
-<h3 id="symptoms_5">Symptoms<a class="headerlink" href="#symptoms_5" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Cluster shows yellow or red warning icon</li>
-<li>HA configuration issue: "Host has no management network redundancy"</li>
-</ul>
-<h3 id="diagnostic-steps_4">Diagnostic Steps<a class="headerlink" href="#diagnostic-steps_4" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># PowerCLI: check cluster HA and DRS state</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>Get-Cluster<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>Name,<span class="w"> </span>DrsEnabled,<span class="w"> </span>DrsAutomationLevel,<span class="w"> </span>HAEnabled,<span class="w"> </span>HAAdmissionControlEnabled
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Check recent cluster events for HA/DRS errors</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>Get-Cluster<span class="w"> </span><span class="s2">"cluster-name"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Get-VIEvent<span class="w"> </span>-MaxSamples<span class="w"> </span><span class="m">50</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Where-Object<span class="w"> </span><span class="o">{</span><span class="nv">$_</span>.FullFormattedMessage<span class="w"> </span>-match<span class="w"> </span><span class="s2">"HA|DRS"</span><span class="o">}</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>Select<span class="w"> </span>CreatedTime,<span class="w"> </span>FullFormattedMessage
-</code></pre></div>
-<h3 id="resolution_4">Resolution<a class="headerlink" href="#resolution_4" title="Permanent link">&para;</a></h3>
-<p>Most HA config warnings are resolved by:
-1. Reconfiguring HA on the affected host: right-click <strong>the host</strong> → Reconfigure for vSphere HA
-2. Checking management network redundancy: each host should have at least two vmknics in the management portgroup</p>
-<hr />
-<h2 id="vcenter-upgrade-failures">vCenter Upgrade Failures<a class="headerlink" href="#vcenter-upgrade-failures" title="Permanent link">&para;</a></h2>
-<h3 id="symptoms_6">Symptoms<a class="headerlink" href="#symptoms_6" title="Permanent link">&para;</a></h3>
-<ul>
-<li>VAMI → Update shows upgrade failed mid-process</li>
-<li><code>applmgmt.log</code> shows precheck failure</li>
-<li>vCenter reverted to previous build (if precheck failed before stage 2)</li>
-</ul>
-<h3 id="diagnostic-steps_5">Diagnostic Steps<a class="headerlink" href="#diagnostic-steps_5" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Check upgrade log on VCSA</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>tail<span class="w"> </span>-200<span class="w"> </span>/var/log/vmware/applmgmt/applmgmt.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"error\|fail\|precheck"</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Check disk space — common precheck failure cause</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>df<span class="w"> </span>-h
-</code></pre></div>
-<h3 id="resolution_5">Resolution<a class="headerlink" href="#resolution_5" title="Permanent link">&para;</a></h3>
-<ol>
-<li>If precheck failed (before stage 2 installs): the system is unchanged. Free disk space, then retry.</li>
-<li>If stage 2 failed: do not reboot until you understand the state. Review <code>applmgmt.log</code> and open a VMware Support request if services are partially upgraded.</li>
-<li>Restore from VAMI backup or snapshot if the environment is non-functional.</li>
-</ol>
-<p><strong>Log locations:</strong>
-- <code>/var/log/vmware/applmgmt/applmgmt.log</code>
-- <code>/var/log/vmware/applmgmt/software-packages.log</code></p>
-<h2 id="alarms-and-events">Alarms and Events<a class="headerlink" href="#alarms-and-events" title="Permanent link">&para;</a></h2>
-<h3 id="finding-the-right-alarm-or-event">Finding the Right Alarm or Event<a class="headerlink" href="#finding-the-right-alarm-or-event" title="Permanent link">&para;</a></h3>
-<p>vCenter alarms are visible under the <strong>Alarms</strong> tab on any inventory object (datacenter, cluster, host, VM). Triggered alarms surface the affected object, the alarm definition, and the time of the trigger.</p>
 <div class="admonition danger">
-<p class="admonition-title">Command that acknowledged every alarm removed</p>
-<p>The old block listed alarms, then <strong>acknowledged every alarm on a host</strong>. That could hide real problems from the people who need to act on them. It also used PowerShell's reserved name <code>$host</code>, so that part may have failed. If alarms may have been acknowledged, tell the monitoring team. Check each one, and find out whether anyone acted on it. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. This is general safety guidance. It wasn't checked against a Broadcom guide.</p>
+<p class="admonition-title">Don't just delete</p>
+<p>The wrong file, and vCenter never starts again. Old log bundles (<code>*.tgz</code>) can go, after you copied them. <strong>Never</strong> delete anything from the database folder. Steps: <a href="https://knowledge.broadcom.com/external/article/318953">KB 318953</a>.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c"># View only: list VMs with triggered alarms</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nb">Get-VM</span> <span class="n">-Server</span> <span class="nv">$conn</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">TriggeredAlarmState</span><span class="p">.</span><span class="n">Count</span> <span class="o">-gt</span> <span class="n">0</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>    <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s2">"AlarmCount"</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">TriggeredAlarmState</span><span class="p">.</span><span class="n">Count</span><span class="p">}}</span>
+<p><strong>The disks are fine:</strong> check the <a href="#certificates-expired">certificates</a>. They are the second most common cause.</p>
+<p><strong>Then</strong> start the services. It takes up to 15 minutes:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>service-control<span class="w"> </span>--stop<span class="w"> </span>--all
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>service-control<span class="w"> </span>--start<span class="w"> </span>--all
 </code></pre></div>
-<p><strong>No output, or an error?</strong> Then this check hasn't passed.</p>
-<p><strong>Acknowledge an alarm only after its owner has checked it</strong>, one at a time in vCenter.</p>
-<h3 id="filtering-events-by-type-and-time">Filtering Events by Type and Time<a class="headerlink" href="#filtering-events-by-type-and-time" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c"># All error-level events in the last 24 hours</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="nb">Get-VIEvent</span> <span class="n">-Start</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">24</span><span class="p">)</span> <span class="p">|</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">GetType</span><span class="p">().</span><span class="n">Name</span> <span class="o">-match</span> <span class="s2">"Error|Fault"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="n">UserName</span><span class="p">,</span> <span class="n">FullFormattedMessage</span> <span class="p">|</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>    <span class="nb">Sort-Object</span> <span class="n">CreatedTime</span> <span class="n">-Descending</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="c"># Events for a specific cluster</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="nb">Get-VIEvent</span> <span class="n">-Entity</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"CL-LON-PROD"</span><span class="p">)</span> <span class="n">-MaxSamples</span> <span class="n">200</span> <span class="p">|</span>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>    <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="n">UserName</span><span class="p">,</span> <span class="n">FullFormattedMessage</span>
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="c"># Login/logout events</span>
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="nb">Get-VIEvent</span> <span class="n">-MaxSamples</span> <span class="n">500</span> <span class="p">|</span>
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">GetType</span><span class="p">().</span><span class="n">Name</span> <span class="o">-match</span> <span class="s2">"Login|Logout"</span> <span class="p">}</span> <span class="p">|</span>
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>    <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="n">UserName</span><span class="p">,</span> <span class="n">FullFormattedMessage</span>
+<p>Source: <a href="https://knowledge.broadcom.com/external/article/322158">KB 322158</a>.</p>
+<h2 id="certificates-expired">Certificates Expired<a class="headerlink" href="#certificates-expired" title="Permanent link">&para;</a></h2>
+<p>Two matter most: <strong>Machine SSL</strong> (for the web page) and <strong>STS</strong> (for every sign-in).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># All stores, with the end dates. Only reading</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">for</span><span class="w"> </span>store<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>store<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>TRUSTED_ROOT_CRLS<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"== </span><span class="nv">$store</span><span class="s2">"</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>/usr/lib/vmware-vmafd/bin/vecs-cli<span class="w"> </span>entry<span class="w"> </span>list<span class="w"> </span>--store<span class="w"> </span><span class="nv">$store</span><span class="w"> </span>--text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-ie<span class="w"> </span><span class="s2">"Alias"</span><span class="w"> </span>-ie<span class="w"> </span><span class="s2">"Not After"</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">done</span>
 </code></pre></div>
-<h3 id="common-alarm-noise-and-tuning">Common Alarm Noise and Tuning<a class="headerlink" href="#common-alarm-noise-and-tuning" title="Permanent link">&para;</a></h3>
+<p>The STS certificate isn't in this list. See it under <strong>Administration → Certificates → Certificate Management</strong>, or with vCert.</p>
+<p><strong>Still valid?</strong> Renew it on that page, before the end date.</p>
+<p><strong>Already expired?</strong> Use <strong>vCert</strong>, the tool from Broadcom:</p>
+<ol>
+<li>Turn vCenter off, take a snapshot, and turn it on. Linked vCenters: all of them.</li>
+<li>Download vCert, and copy it to vCenter (<a href="https://knowledge.broadcom.com/external/article/385107">KB 385107</a>).</li>
+<li>Choose <strong>1</strong> to see what is expired.</li>
+<li>One certificate: choose <strong>3</strong>. Several: choose <strong>6</strong>, which resets all.</li>
+<li>Delete the snapshot after a few days without problems.</li>
+</ol>
+<p><strong>Your own certificates?</strong> Option 6 replaces them with certificates from vCenter. Put yours back later.</p>
+<p><strong>Scheduled tasks:</strong> after a new STS certificate, you may have to create them again (<a href="https://knowledge.broadcom.com/external/article/394899">KB 394899</a>). Source: <a href="https://knowledge.broadcom.com/external/article/344201">KB 344201</a>.</p>
+<h2 id="a-host-is-not-responding">A Host Is Not Responding<a class="headerlink" href="#a-host-is-not-responding" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Not responding</strong></td>
+<td>vCenter heard nothing for 60 seconds. It comes back by itself when the cause is gone</td>
+</tr>
+<tr>
+<td><strong>Disconnected</strong></td>
+<td>It stays like this, until you choose <strong>Connect</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Do these steps in this order (<a href="https://knowledge.broadcom.com/external/article/344682">KB 344682</a>):</p>
+<ol>
+<li><strong>Is the server on?</strong> Look in iDRAC or iLO. A purple screen? <a href="../../../../topics/scenarios/psod-esxi-kernel-panic/">Go here</a>.</li>
+<li>Right-click the host → <strong>Connection → Connect</strong>.</li>
+<li>Test the network from vCenter: <code>ping &lt;host&gt;</code>, and the name in DNS.</li>
+<li><strong>Goes away every 60 seconds?</strong> Then a firewall blocks <strong>UDP 902 from the host to vCenter</strong> (<a href="https://knowledge.broadcom.com/external/article/318647">KB 318647</a>).</li>
+<li>
+<p>On the host, restart the two services. Machines go on running:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>/etc/init.d/hostd<span class="w"> </span>restart
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>/etc/init.d/vpxa<span class="w"> </span>restart
+</code></pre></div>
+</li>
+</ol>
+<p><strong>Don't use</strong> <code>services.sh restart</code> with vSAN, NSX, LACP or vGPU (<a href="https://knowledge.broadcom.com/external/article/320280">KB 320280</a>). More help: <a href="../../../../topics/scenarios/esxi-host-disconnected/">Host disconnected</a>.</p>
+<h2 id="sign-in-fails">Sign-In Fails<a class="headerlink" href="#sign-in-fails" title="Permanent link">&para;</a></h2>
+<p><strong>Who can't sign in?</strong></p>
+<table>
+<thead>
+<tr>
+<th>Who</th>
+<th>Probably</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nobody</td>
+<td>The STS certificate, or a stopped service</td>
+</tr>
+<tr>
+<td>Only people from Active Directory</td>
+<td>The connection to AD, its certificate, or the service password</td>
+</tr>
+<tr>
+<td>Only <code>administrator@vsphere.local</code></td>
+<td>The account is locked. Wait 5 minutes, or unlock it as another administrator</td>
+</tr>
+<tr>
+<td>One person</td>
+<td>Their account, or they have <a href="../../../../internals/vsphere-permissions/">no permission</a></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>service-control<span class="w"> </span>--status<span class="w"> </span>vmware-stsd
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>date
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>tail<span class="w"> </span>-100<span class="w"> </span>/var/log/vmware/sso/vmware-identity-sts.log
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Does the domain controller answer, with its certificate?</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;domain-controller&gt;:636<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
+</code></pre></div>
+<p><strong>The password of <code>administrator@vsphere.local</code> is lost?</strong> On vCenter, as <code>root</code>, start <code>/usr/lib/vmware-vmdir/bin/vdcadmintool</code>. Choose <strong>3</strong>, and change the new password at once (<a href="https://knowledge.broadcom.com/external/article/326186">KB 326186</a>).</p>
+<h2 id="the-management-page-port-5480-doesnt-open">The Management Page (Port 5480) Doesn't Open<a class="headerlink" href="#the-management-page-port-5480-doesnt-open" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>service-control<span class="w"> </span>--status<span class="w"> </span>applmgmt
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>service-control<span class="w"> </span>--start<span class="w"> </span>applmgmt
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>tail<span class="w"> </span>-50<span class="w"> </span>/var/log/vmware/applmgmt/applmgmt.log
+</code></pre></div>
+<p>Still nothing? Look for a full disk, or a firewall between you and port 5480.</p>
+<h2 id="ha-warns-about-the-network">HA Warns About the Network<a class="headerlink" href="#ha-warns-about-the-network" title="Permanent link">&para;</a></h2>
+<p><em>This host currently has no management network redundancy</em> means: <strong>one</strong> cable fails, and HA can't see the host any more.</p>
+<ol>
+<li>Give the switch of the management network a <strong>second network card</strong>. Both active, or one standby. Best on another physical switch.</li>
+<li>Right-click the host → <strong>Reconfigure for vSphere HA</strong>.</li>
+</ol>
+<p>A second adapter in the <strong>same</strong> port group doesn't help. Source: <a href="https://knowledge.broadcom.com/external/article/317612">KB 317612</a>.</p>
+<h2 id="an-update-stopped">An Update Stopped<a class="headerlink" href="#an-update-stopped" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>When</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>During the check</td>
+<td>Nothing has changed. Fix what it says, often a full disk</td>
+</tr>
+<tr>
+<td>During the installation</td>
+<td><strong>Don't restart.</strong> Read the log, and open a <a href="../escalation/">case</a></td>
+</tr>
+<tr>
+<td>It's broken, and work must go on</td>
+<td>Go back to the snapshot or backup. <a href="../../../../topics/scenarios/vcenter-upgrade-failure/">All steps</a></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>df<span class="w"> </span>-h
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>tail<span class="w"> </span>-200<span class="w"> </span>/var/log/vmware/applmgmt/software-packages.log
+</code></pre></div>
+<h2 id="a-datastore-is-full-or-gone">A Datastore Is Full or Gone<a class="headerlink" href="#a-datastore-is-full-or-gone" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">Get-Datastore</span> <span class="p">|</span> <span class="nb">Sort-Object</span> <span class="n">FreeSpaceGB</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="n">State</span><span class="p">,</span> <span class="n">CapacityGB</span><span class="p">,</span> <span class="n">FreeSpaceGB</span>
+</code></pre></div>
+<ul>
+<li><strong>Full:</strong> look for old snapshots first. Then move machines away. <a href="../../../../topics/scenarios/datastore-full-capacity-alarm/">All steps</a></li>
+<li><strong>Gone on one host:</strong> look at the cables and paths of this host</li>
+<li><strong>Gone on all hosts:</strong> look at the storage, or the network to it. <a href="../../../../topics/scenarios/storage-apd-datastore-inaccessible/">All steps</a></li>
+</ul>
+<p>More: <a href="../../../esxi/troubleshooting/common-issues/">ESXi — Common Issues</a>.</p>
+<h2 id="too-many-alarms">Too Many Alarms<a class="headerlink" href="#too-many-alarms" title="Permanent link">&para;</a></h2>
+<p><strong>Never acknowledge all alarms with a script.</strong> Nobody sees the real ones then.</p>
 <table>
 <thead>
 <tr>
 <th>Alarm</th>
-<th>Common False Positive Cause</th>
-<th>Tuning Action</th>
+<th>Often harmless when</th>
+<th>Better</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Host memory usage &gt; threshold</td>
-<td>Memory balloon during low activity</td>
-<td>Raise threshold to 85% or add host-level override</td>
+<td>Memory of a host</td>
+<td>It's shortly above the limit</td>
+<td>Look if it <a href="../../../../internals/vsphere-resource-management/#when-the-memory-is-short">swaps</a></td>
 </tr>
 <tr>
-<td>Datastore disk usage &gt; threshold</td>
-<td>Snapshot growth or thin-provisioning</td>
-<td>Set threshold to 80%; alert on trend not point-in-time</td>
+<td>Datastore usage</td>
+<td>A backup makes snapshots</td>
+<td>Warn at 80%, and look at the trend</td>
 </tr>
 <tr>
-<td>Virtual machine CPU ready &gt; threshold</td>
-<td>Low-vCPU-count VMs in high-density clusters</td>
-<td>Tune threshold per workload type</td>
-</tr>
-<tr>
-<td>SSH enabled on host</td>
-<td>Break-glass or maintenance</td>
-<td>Add suppression or use alarm action to auto-disable SSH after X hours</td>
+<td>SSH is on</td>
+<td>Somebody works there</td>
+<td>Turn SSH off afterwards</td>
 </tr>
 </tbody>
 </table>
-<p>Alarm definitions are managed at <strong>vCenter → Configure → Alarm Definitions</strong>. Each alarm has configurable thresholds, trigger conditions, and actions (send email, run script, send SNMP trap).</p>
-<hr />
+<p>Change them at vCenter → <strong>Configure → Alarm Definitions</strong>.</p>
+<details class="info">
+<summary>PowerCLI: find alarms and events</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c"># Machines with alarms</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">TriggeredAlarmState</span><span class="p">.</span><span class="n">Count</span> <span class="o">-gt</span> <span class="n">0</span> <span class="p">}</span> <span class="p">|</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>  <span class="nb">Select-Object</span> <span class="n">Name</span><span class="p">,</span> <span class="p">@{</span><span class="n">N</span><span class="p">=</span><span class="s1">'Alarms'</span><span class="p">;</span><span class="n">E</span><span class="p">={</span><span class="nv">$_</span><span class="p">.</span><span class="n">ExtensionData</span><span class="p">.</span><span class="n">TriggeredAlarmState</span><span class="p">.</span><span class="n">Count</span><span class="p">}}</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c"># Errors of the last 24 hours</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="nb">Get-VIEvent</span> <span class="n">-Start</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">24</span><span class="p">)</span> <span class="n">-Types</span> <span class="n">Error</span> <span class="n">-MaxSamples</span> <span class="n">500</span> <span class="p">|</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>  <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="n">UserName</span><span class="p">,</span> <span class="n">FullFormattedMessage</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c"># What happened to one host</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="nb">Get-VIEvent</span> <span class="n">-Entity</span> <span class="p">(</span><span class="nb">Get-VMHost</span> <span class="s2">"esxi01.example.com"</span><span class="p">)</span> <span class="n">-MaxSamples</span> <span class="n">50</span> <span class="p">|</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>  <span class="nb">Select-Object</span> <span class="n">CreatedTime</span><span class="p">,</span> <span class="n">FullFormattedMessage</span>
+</code></pre></div>
+</details>
+<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>service-control --status --all</code> shows nothing important under <em>Stopped</em></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> You can sign in, also with an account from Active Directory</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All hosts are <em>Connected</em></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The next backup of vCenter works</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No snapshot of vCenter is left over</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../../internals/vcha-internals/">vCenter HA — Internals</a></li>
-<li><a href="../../../../internals/certificate-chain/">Certificate Chain — Internals</a></li>
-<li><a href="../../../../topics/scenarios/vcenter-down/">Scenarios — vCenter Down</a></li>
-</ul>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms cleared:</strong> Home → Alarms — the triggering alarm is no longer active</li>
-<li><strong>Event log:</strong> confirm no new related error events in the last 5 minutes</li>
-<li><strong>Safe check:</strong> check the status without changing anything. Don't repeat a recovery, failover, deletion or other live change just to prove the fix worked</li>
-<li><strong>Monitor:</strong> leave the vSphere Client open for 10 minutes and confirm the issue does not recur</li>
+<li><a href="../../../../topics/scenarios/vcenter-down/">vCenter Is Down</a></li>
+<li><a href="../diagnostics/">vCenter — Diagnostics</a></li>
+<li><a href="../escalation/">vCenter — Escalation</a></li>
+<li><a href="../../../../internals/certificate-chain/">Certificate Chain</a></li>
 </ul>
 
 
@@ -9953,7 +9541,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 04:07:08 UTC"><span class="timeago" datetime="2027-01-02T04:07:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 04:07:08 UTC">2027-01-02</span>
   </span>
 
     

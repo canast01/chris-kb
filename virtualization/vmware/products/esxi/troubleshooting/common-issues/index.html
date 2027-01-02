@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Common ESXi problems: lost storage (APD and PDL), slow processor, too little memory and more, with causes and fixes.">
+        <meta name="description" content="Common ESXi problems: lost storage, slow processor, too little memory, a purple screen, wrong time and stuck snapshots, with the first check and fix.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Common Issues", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common ESXi problems: lost storage (APD and PDL), slow processor, too little memory and more, with causes and fixes.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi — Common Issues", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common ESXi problems: lost storage, slow processor, too little memory, a purple screen, wrong time and stuck snapshots, with the first check and fix.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ESXi — Common Issues - Chris KB" />
-<meta property="og:description" content="Common ESXi problems: lost storage (APD and PDL), slow processor, too little memory and more, with causes and fixes." />
+<meta property="og:description" content="Common ESXi problems: lost storage, slow processor, too little memory, a purple screen, wrong time and stuck snapshots, with the first check and fix." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/troubleshooting/common-issues.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/esxi/troubleshooting/common-issues/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ESXi — Common Issues - Chris KB" />
-<meta property="twitter:description" content="Common ESXi problems: lost storage (APD and PDL), slow processor, too little memory and more, with causes and fixes." />
+<meta property="twitter:description" content="Common ESXi problems: lost storage, slow processor, too little memory, a purple screen, wrong time and stuck snapshots, with the first check and fix." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/troubleshooting/common-issues.png" />
 </head>
   
@@ -2137,17 +2137,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#diagnostic-flow" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnostic Flow
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#before-you-begin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2159,52 +2148,24 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#all-paths-down-apd-storage" class="md-nav__link">
+  <a href="#the-host-is-not-responding" class="md-nav__link">
     <span class="md-ellipsis">
       
-        All Paths Down (APD) — Storage
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="All Paths Down (APD) — Storage">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#diagnosis" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnosis
+        The Host Is Not Responding
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#resolution-apd" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#the-storage-is-gone-apd-and-pdl" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Resolution — APD
+        The Storage Is Gone (APD and PDL)
       
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resolution-pdl" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolution — PDL
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -2217,247 +2178,57 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="High CPU Ready Time">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#diagnosis-with-esxtop" class="md-nav__link">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#too-little-memory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Diagnosis with esxtop
+        Too Little Memory
       
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#common-causes-and-fixes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Causes and Fixes
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#high-memory-ballooning-or-swapping" class="md-nav__link">
+  <a href="#purple-screen-psod" class="md-nav__link">
     <span class="md-ellipsis">
       
-        High Memory Ballooning or Swapping
+        Purple Screen (PSOD)
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="High Memory Ballooning or Swapping">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#diagnosis_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Diagnosis
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#memory-reclamation-hierarchy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Memory Reclamation Hierarchy
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resolution" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolution
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#psod-purple-screen-of-death" class="md-nav__link">
+  <a href="#a-snapshot-doesnt-go-away" class="md-nav__link">
     <span class="md-ellipsis">
       
-        PSOD (Purple Screen of Death)
+        A Snapshot Doesn't Go Away
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="PSOD (Purple Screen of Death)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#immediate-actions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Immediate Actions
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#common-psod-causes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common PSOD Causes
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#vmfs-datastore-inaccessible" class="md-nav__link">
+  <a href="#the-time-is-wrong" class="md-nav__link">
     <span class="md-ellipsis">
       
-        VMFS Datastore Inaccessible
+        The Time Is Wrong
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="VMFS Datastore Inaccessible">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#scenarios" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Scenarios
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#rescan-and-remount" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Rescan and Remount
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#recover-from-snapshot-consolidation-failure" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Recover from Snapshot Consolidation Failure
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#ntp-drift-causing-authentication-failures" class="md-nav__link">
+  <a href="#vcenter-doesnt-trust-the-host" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NTP Drift Causing Authentication Failures
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="NTP Drift Causing Authentication Failures">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#check-ntp-status" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Check NTP Status
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#fix-ntp-configuration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Fix NTP Configuration
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#certificate-thumbprint-mismatch" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Certificate Thumbprint Mismatch
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Certificate Thumbprint Mismatch">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#resolution_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Resolution
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        See also
+        vCenter Doesn't Trust the Host
       
     </span>
   </a>
@@ -2469,6 +2240,17 @@
     <span class="md-ellipsis">
       
         Verify resolution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -9456,417 +9238,234 @@
 
 <h1 id="esxi-common-issues">ESXi — Common Issues<a class="headerlink" href="#esxi-common-issues" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Common ESXi problems: lost storage (APD and PDL), slow processor, too little memory and more, with causes and fixes.</p>
+<p>Find your problem in the table, run one check, and do the first fix. Every part links to the full steps.</p>
 <p><em>Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)</em></p>
+<p><em>Last checked: 1 January 2027</em></p>
 </div>
-<p>ESXi Common Issue Resolution Paths</p>
-<ol>
-<li><strong>Check for clock skew</strong> — certificate validation fails if the host clock is more than 5 minutes off:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>date
-</code></pre></div>
-<ol>
-<li>
-<p><strong>Check for certificate mismatch</strong> — if the host was recently reinstalled or had its cert replaced, vCenter may not trust the new cert. Reconnect via vCenter: <strong>Right-click host → Reconnect</strong></p>
-</li>
-<li>
-<p><strong>Check management network connectivity</strong> — confirm vmk0 IP is reachable from vCenter:</p>
-</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ping<span class="w"> </span>&lt;vmk0-ip&gt;
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span>get
-</code></pre></div>
-<ol>
-<li><strong>Don't use <code>services.sh restart</code>.</strong> It restarts all services, also those for storage and network. Broadcom warns against it on hosts with vSAN, NSX, LACP or shared graphics (<a href="https://knowledge.broadcom.com/external/article/320280">KB 320280</a>). Still not connected? Follow <a href="../../../../operations/troubleshooting/host-disconnected/">Host disconnected</a>.</li>
-</ol>
-<hr />
-<h2 id="diagnostic-flow">Diagnostic Flow<a class="headerlink" href="#diagnostic-flow" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Flowchart removed: don't use old copies</p>
-<p>The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. <strong>Don't use saved or printed copies of it.</strong> During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.</p>
-</div>
-<hr />
+<p><img alt="ESXi — Common Issues diagram: 1. One host, or all hosts?, One: look at its cables, cards, paths, All: look at storage, network or vCenter, 2. What changed last?" src="kroki-generated-a11d8ce2-5333-3bb4-8f17-ef170d4060f5.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The host is <em>not responding</em> or <em>disconnected</em></td>
+<td><a href="#the-host-is-not-responding">Host</a></td>
+</tr>
+<tr>
+<td>A datastore is gone or grey</td>
+<td><a href="#the-storage-is-gone-apd-and-pdl">Storage</a></td>
+</tr>
+<tr>
+<td>Machines are slow, the processor is busy</td>
+<td><a href="#high-cpu-ready-time">CPU</a></td>
+</tr>
+<tr>
+<td>Machines are slow, the memory is full</td>
+<td><a href="#too-little-memory">Memory</a></td>
+</tr>
+<tr>
+<td>A purple screen</td>
+<td><a href="#purple-screen-psod">Purple Screen</a></td>
+</tr>
+<tr>
+<td><em>Consolidation is needed</em></td>
+<td><a href="#a-snapshot-doesnt-go-away">Snapshots</a></td>
+</tr>
+<tr>
+<td>Wrong time, or sign-in fails</td>
+<td><a href="#the-time-is-wrong">Time</a></td>
+</tr>
+<tr>
+<td>vCenter doesn't trust the host</td>
+<td><a href="#vcenter-doesnt-trust-the-host">Certificate</a></td>
+</tr>
+</tbody>
+</table>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> SSH to vCenter Shell and ESXi hosts; vSphere Client read access</li>
-<li><strong>Gather first:</strong> recent error message text, event timestamps, and affected object names</li>
-<li><strong>Scope:</strong> confirm whether the issue affects a single object, host, cluster, or site</li>
-<li><strong>Escalation:</strong> open a vendor support ticket before running any destructive step</li>
-<li><strong>Logging:</strong> document each command and output — required if escalation is needed</li>
+<li><strong>SSH</strong> to the host as <code>root</code>, and the vSphere Client</li>
+<li>Write down the exact message, the time, and what changed last</li>
+<li><strong>Don't restart the host first.</strong> It stops all its machines, and can delete traces of the cause</li>
 </ul>
-<hr />
-<h2 id="all-paths-down-apd-storage">All Paths Down (APD) — Storage<a class="headerlink" href="#all-paths-down-apd-storage" title="Permanent link">&para;</a></h2>
-<p>APD (All Paths Down) occurs when all storage paths to a LUN become unavailable. VMs using that LUN pause with I/O timeout errors.</p>
-<h3 id="diagnosis">Diagnosis<a class="headerlink" href="#diagnosis" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check for dead paths</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"State: dead"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"State: dead"</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Check for APD state</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"APD\|all path\|PDL"</span><span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+<h2 id="the-host-is-not-responding">The Host Is Not Responding<a class="headerlink" href="#the-host-is-not-responding" title="Permanent link">&para;</a></h2>
+<p>Its machines usually go on running. Look at them first: do they answer?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># On the host</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>/etc/init.d/hostd<span class="w"> </span>status
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>/etc/init.d/vpxa<span class="w"> </span>status
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>df<span class="w"> </span>-h
+</code></pre></div>
+<p><strong>First fix:</strong> right-click the host → <strong>Connection → Connect</strong>. Then check the network between vCenter and the host: TCP 443, and TCP and UDP 902.</p>
+<p><strong>Never use</strong> <code>services.sh restart</code> with vSAN, NSX, LACP or shared graphics cards (<a href="https://knowledge.broadcom.com/external/article/320280">KB 320280</a>).</p>
+<p>Full steps: <a href="../../../../topics/scenarios/esxi-host-disconnected/">Host Disconnected</a></p>
+<h2 id="the-storage-is-gone-apd-and-pdl">The Storage Is Gone (APD and PDL)<a class="headerlink" href="#the-storage-is-gone-apd-and-pdl" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"State: dead"</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s2">"APD|PDL|permanently inaccessible"</span><span class="w"> </span>/var/log/vmkernel.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
 </code></pre></div>
 <table>
 <thead>
 <tr>
-<th>State</th>
-<th>Meaning</th>
-<th>Action</th>
+<th></th>
+<th>APD: all paths down</th>
+<th>PDL: device lost for good</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>APD (All Paths Down)</td>
-<td>Temporary — paths expected to return</td>
-<td>Wait; ESXi will recover automatically when paths return</td>
+<td><strong>Why</strong></td>
+<td>A cable, switch or port failed</td>
+<td>The storage says: this volume doesn't exist any more</td>
 </tr>
 <tr>
-<td>PDL (Permanent Device Loss)</td>
-<td>Permanent — the LUN is gone</td>
-<td>Power off VMs; storage remediation required</td>
+<td><strong>The host</strong></td>
+<td>Tries again. After 140 seconds it gives up, but machines go on trying</td>
+<td>Stops at once</td>
+</tr>
+<tr>
+<td><strong>First fix</strong></td>
+<td>Repair the path</td>
+<td>Ask the storage team. Was the volume removed by mistake?</td>
 </tr>
 </tbody>
 </table>
-<h3 id="resolution-apd">Resolution — APD<a class="headerlink" href="#resolution-apd" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Check HBA status</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>san<span class="w"> </span><span class="nb">fc</span><span class="w"> </span>list
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>san<span class="w"> </span><span class="nb">fc</span><span class="w"> </span>stats<span class="w"> </span>get<span class="w"> </span>-A<span class="w"> </span>vmhba0
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Rescan storage after fixing the underlying issue</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--all
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Verify paths are active again</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s2">"State: active"</span>
-</code></pre></div>
-<p>Investigate the root cause: SAN fabric zoning, HBA driver, storage array port failure, or cable issue.</p>
-<h3 id="resolution-pdl">Resolution — PDL<a class="headerlink" href="#resolution-pdl" title="Permanent link">&para;</a></h3>
-<p>If the LUN is permanently lost (confirmed with the storage team), power off affected VMs and unregister them. Do not attempt to start VMs that have I/O to a PDL device — the disk writes will be lost.</p>
-<hr />
+<p><strong>After a long APD,</strong> a host can stay stuck, even when the storage is back. Then it needs a restart (<a href="https://knowledge.broadcom.com/external/article/318850">KB 318850</a>). Plan this: moving machines away often doesn't work in this state.</p>
+<p>Full steps: <a href="../../../../topics/scenarios/storage-apd-datastore-inaccessible/">Datastore Inaccessible</a></p>
 <h2 id="high-cpu-ready-time">High CPU Ready Time<a class="headerlink" href="#high-cpu-ready-time" title="Permanent link">&para;</a></h2>
-<p>CPU Ready (<code>%RDY</code> in esxtop) indicates VM vCPUs waiting for a physical CPU to become available. Values above 10% per vCPU cause perceptible VM performance degradation.</p>
-<h3 id="diagnosis-with-esxtop">Diagnosis with esxtop<a class="headerlink" href="#diagnosis-with-esxtop" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>esxtop
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Press 'c' for CPU view</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Key columns: %RDY (ready), %CSTP (co-stop), %WAIT (waiting), %USED (actual CPU usage)</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ESXTOP: Unable to open /proc/uptime</code></td>
-<td><strong>Don't run <code>services.sh restart</code> or restart the host to fix this.</strong> That restarts every management service, and a host restart stops its VMs. If vSAN is involved, it could also make data unavailable. Check the host and its VMs in vCenter, and follow Broadcom's guide to restart <strong>one</strong> management agent, with approval. If it still fails, contact Broadcom support.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<p><em>Ready</em> means: the machine wants to work, but waits for a free processor.</p>
+<p>Start <code>esxtop</code>, and press <code>c</code>. Divide the value of a machine by its number of CPUs:</p>
 <table>
 <thead>
 <tr>
 <th>Column</th>
-<th>Normal</th>
-<th>Investigate</th>
+<th>Good</th>
+<th>Look closer</th>
+<th>Bad</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>%RDY</code> per vCPU</td>
-<td>&lt; 5%</td>
-<td>&gt; 10%</td>
+<td><code>%RDY</code> per CPU</td>
+<td>Under 5%</td>
+<td>5–10%</td>
+<td>Over 10%</td>
 </tr>
 <tr>
-<td><code>%CSTP</code></td>
-<td>~0%</td>
-<td>&gt; 3% — vCPU co-scheduling issue</td>
+<td><code>%CSTP</code> per CPU</td>
+<td>Under 3%</td>
+<td>Over 3% for a long time</td>
+<td></td>
 </tr>
 <tr>
 <td><code>%MLMTD</code></td>
-<td>0%</td>
-<td>&gt; 0% — CPU limit configured on VM</td>
+<td>0</td>
+<td>Over 0: somebody set a CPU limit</td>
+<td></td>
 </tr>
 </tbody>
 </table>
-<h3 id="common-causes-and-fixes">Common Causes and Fixes<a class="headerlink" href="#common-causes-and-fixes" title="Permanent link">&para;</a></h3>
+<p><strong>First fix,</strong> in this order:</p>
+<ol>
+<li><code>%MLMTD</code> over 0? Remove the limit of this machine.</li>
+<li><code>%CSTP</code> high? Give the machine <strong>fewer</strong> CPUs.</li>
+<li>Many machines wait? Move some to another host, or switch on DRS.</li>
+</ol>
+<p><strong>In the charts of vCenter,</strong> Ready is in milliseconds. In the <em>Real-time</em> chart, divide by 200 to get percent, then by the number of CPUs. So 1,000 is 5% for a machine with one CPU (<a href="https://knowledge.broadcom.com/external/article/306576">KB 306576</a>).</p>
+<p>Full steps: <a href="../../../../topics/scenarios/vm-cpu-memory-contention/">CPU and Memory Contention</a></p>
+<h2 id="too-little-memory">Too Little Memory<a class="headerlink" href="#too-little-memory" title="Permanent link">&para;</a></h2>
+<p>Start <code>esxtop</code>, and press <code>m</code>:</p>
 <table>
 <thead>
 <tr>
-<th>Cause</th>
-<th>Fix</th>
+<th>Column</th>
+<th>Meaning</th>
+<th></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Too many vCPUs on VM</td>
-<td>Right-size the VM — reduce vCPUs to actual workload need</td>
+<td><code>MCTLSZ</code></td>
+<td>Memory that guests gave back (ballooning)</td>
+<td>A little is fine</td>
 </tr>
 <tr>
-<td>NUMA boundary crossing</td>
-<td>Place VM on host with enough free NUMA node capacity; check NUMA topology</td>
+<td><code>SWCUR</code></td>
+<td>Memory on disk now</td>
+<td>May be left over from before</td>
 </tr>
 <tr>
-<td>CPU limit set on VM</td>
-<td>Remove the CPU limit in VM settings (limits cause artificial starvation)</td>
-</tr>
-<tr>
-<td>Host overcommit</td>
-<td>DRS migration or add hosts to cluster</td>
-</tr>
-<tr>
-<td>Co-stop (CSTP) high</td>
-<td>Reduce vCPU count — VMs with many vCPUs need simultaneous scheduling</td>
+<td><code>SWR/s</code>, <code>SWW/s</code></td>
+<td>Reading and writing it <strong>now</strong></td>
+<td>Over 0: machines are slow</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c"># Find VMs with CPU ready &gt; 10% via PowerCLI</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">Get-VM</span> <span class="p">|</span> <span class="nb">Get-Stat</span> <span class="n">-Stat</span> <span class="n">cpu</span><span class="p">.</span><span class="n">ready</span><span class="p">.</span><span class="n">summation</span> <span class="n">-Instance</span> <span class="s2">""</span> <span class="n">-Start</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddHours</span><span class="p">(-</span><span class="n">1</span><span class="p">)</span> <span class="p">|</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="nb">Select-Object</span> <span class="n">Entity</span><span class="p">,</span> <span class="n">Value</span> <span class="p">|</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">Value</span> <span class="o">-gt</span> <span class="n">1000</span> <span class="p">}</span> <span class="p">|</span>    <span class="c"># 1000ms per 20s = ~5% ready</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="nb">Sort-Object</span> <span class="n">Value</span> <span class="n">-Descending</span>
-</code></pre></div>
-<hr />
-<h2 id="high-memory-ballooning-or-swapping">High Memory Ballooning or Swapping<a class="headerlink" href="#high-memory-ballooning-or-swapping" title="Permanent link">&para;</a></h2>
-<p>Memory balloon (<code>MCTLSZ</code> in esxtop) and swap (<code>SWR/s</code>, <code>SWW/s</code>) indicate memory overcommitment on the host.</p>
-<h3 id="diagnosis_1">Diagnosis<a class="headerlink" href="#diagnosis_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>esxtop
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Press 'm' for Memory view</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Key columns: MCTLSZ (balloon driver active), SWR/s, SWW/s (swap activity)</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># SWCUR (current swap used by VM), SWTGT (swap target)</span>
-</code></pre></div>
-<h3 id="memory-reclamation-hierarchy">Memory Reclamation Hierarchy<a class="headerlink" href="#memory-reclamation-hierarchy" title="Permanent link">&para;</a></h3>
-<p>ESXi uses memory reclamation in this order (least impactful to most impactful):</p>
+<p><strong>First fix:</strong> move machines to another host. Then look for machines with far too much memory.</p>
+<p>Full steps: <a href="../../../../topics/scenarios/vm-cpu-memory-contention/">CPU and Memory Contention</a></p>
+<h2 id="purple-screen-psod">Purple Screen (PSOD)<a class="headerlink" href="#purple-screen-psod" title="Permanent link">&para;</a></h2>
+<p>The host has stopped. With HA, its machines start on other hosts.</p>
 <ol>
-<li><strong>Page sharing:</strong> keeps equal memory once. By default only inside one VM</li>
-<li><strong>Ballooning:</strong> a driver from VMware Tools (<code>vmmemctl</code>) asks the guest system to give memory back</li>
-<li><strong>Compression:</strong> makes memory pages smaller, so they needn't go to disk</li>
-<li><strong>Swap:</strong> writes the VM's memory to its <code>.vswp</code> file on disk</li>
+<li><strong>Take a picture</strong> of the whole screen, in iDRAC or iLO.</li>
+<li><strong>Wait</strong> until it says <em>Disk Dump Successful</em>. It can take up to an hour (<a href="https://knowledge.broadcom.com/external/article/337182">KB 337182</a>).</li>
+<li>Restart the host, and keep it in maintenance mode.</li>
+<li>Collect the logs with <code>vm-support</code>, and open a <a href="../escalation/">case</a>.</li>
 </ol>
-<p>Ballooning is expected and acceptable. Active host swapping (non-zero SWR/s, SWW/s) is a performance problem requiring immediate attention.</p>
-<h3 id="resolution">Resolution<a class="headerlink" href="#resolution" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Host physical memory (ESXCLI has no memory-statistics command; use esxtop memory view for ballooning/swap)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>esxcli<span class="w"> </span>hardware<span class="w"> </span>memory<span class="w"> </span>get
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Identify which VMs are ballooning most</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># In esxtop: sort by MCTLSZ descending (key: shift+S → column name)</span>
-</code></pre></div>
-<p>Official help: <a href="https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_hardware.html">Broadcom, esxcli hardware</a>.</p>
-<p>Options:
-- Migrate VMs off the host with DRS
-- Add memory to host (requires maintenance mode)
-- Set memory reservation on critical VMs (prevents ballooning for those VMs)
-- Remove memory overcommit by reducing total vRAM allocated across cluster</p>
-<hr />
-<h2 id="psod-purple-screen-of-death">PSOD (Purple Screen of Death)<a class="headerlink" href="#psod-purple-screen-of-death" title="Permanent link">&para;</a></h2>
-<p>PSOD is an ESXi kernel panic. The host halts and displays a purple screen with a backtrace.</p>
-<h3 id="immediate-actions">Immediate Actions<a class="headerlink" href="#immediate-actions" title="Permanent link">&para;</a></h3>
+<p>Full steps: <a href="../../../../topics/scenarios/psod-esxi-kernel-panic/">Purple Screen</a></p>
+<h2 id="a-snapshot-doesnt-go-away">A Snapshot Doesn't Go Away<a class="headerlink" href="#a-snapshot-doesnt-go-away" title="Permanent link">&para;</a></h2>
+<p><em>Virtual machine disks consolidation is needed</em> usually means: the backup program still holds the disk, or the datastore is full.</p>
 <ol>
-<li>If IPMI/iDRAC is available: take a screenshot of the PSOD screen — the backtrace is needed for support</li>
-<li>Reboot the host (physical power cycle or IPMI reboot)</li>
-<li>After reboot, collect the core dump:</li>
+<li>Is a backup running? Wait until it ends.</li>
+<li>Is there free space on the datastore?</li>
+<li>Right-click the machine → <strong>Snapshots → Consolidate</strong>.</li>
+<li><em>Failed to lock the file?</em> Look at the backup proxy. Is a disk of this machine still attached there? Remove it, but <strong>never</strong> choose <em>Delete files from datastore</em> (<a href="https://knowledge.broadcom.com/external/article/321295">KB 321295</a>).</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Core dumps are stored here</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ls<span class="w"> </span>-lh<span class="w"> </span>/var/core/
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>ls<span class="w"> </span>-lh<span class="w"> </span>/vmfs/volumes/&lt;scratch-datastore&gt;/vmkdump/
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Identify the most recent vmkernel dump</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>find<span class="w"> </span>/vmfs/volumes/<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.dumpFile"</span><span class="w"> </span>-newer<span class="w"> </span>/etc<span class="w"> </span>-ls<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-5
-</code></pre></div>
-<ol>
-<li>Generate a support bundle before further investigation:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>vm-support<span class="w"> </span>-w<span class="w"> </span>/tmp/
-</code></pre></div>
-<ol>
-<li>Open a P1 case with Broadcom Support, providing:</li>
-<li>PSOD screenshot (exact panic string, offset, and module)</li>
-<li>vmkernel core dump file</li>
-<li>ESXi support bundle</li>
-<li>Hardware model and recent driver/firmware changes</li>
-</ol>
-<h3 id="common-psod-causes">Common PSOD Causes<a class="headerlink" href="#common-psod-causes" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Panic String Pattern</th>
-<th>Likely Cause</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>NMI IPI</code></td>
-<td>Hardware error (CPU, memory, PCIe)</td>
-</tr>
-<tr>
-<td><code>ASSERT</code> in NMP / storage module</td>
-<td>Storage driver bug</td>
-</tr>
-<tr>
-<td><code>ASSERT</code> in network module</td>
-<td>NIC driver bug</td>
-</tr>
-<tr>
-<td><code>Out of memory</code></td>
-<td>Memory leak in driver or kernel module</td>
-</tr>
-<tr>
-<td>No panic string (black screen reset)</td>
-<td>Hardware fault, IPMI</td>
-</tr>
-</tbody>
-</table>
-<p>After a PSOD, compare recent hardware changes, driver updates, or VIB installations.</p>
-<hr />
-<h2 id="vmfs-datastore-inaccessible">VMFS Datastore Inaccessible<a class="headerlink" href="#vmfs-datastore-inaccessible" title="Permanent link">&para;</a></h2>
-<h3 id="scenarios">Scenarios<a class="headerlink" href="#scenarios" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Scenario</th>
-<th>Symptom</th>
-<th>First Check</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>APD</td>
-<td>Datastore greyed out; VMs paused</td>
-<td><code>esxcli storage core path list \| grep dead</code></td>
-</tr>
-<tr>
-<td>Mount failure</td>
-<td>Datastore missing after reboot</td>
-<td><code>esxcli storage vmfs extent list</code></td>
-</tr>
-<tr>
-<td>Snapshot delta chain corruption</td>
-<td>Consolidation error</td>
-<td><code>vim-cmd vmsvc/snapshot.get &lt;vmid&gt;</code></td>
-</tr>
-<tr>
-<td>VMFS header corruption</td>
-<td>Datastore UUID mismatch</td>
-<td><code>vmkfstools -P /vmfs/volumes/&lt;ds&gt;</code></td>
-</tr>
-</tbody>
-</table>
-<h3 id="rescan-and-remount">Rescan and Remount<a class="headerlink" href="#rescan-and-remount" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Rescan all adapters</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--all
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># List VMFS filesystems and mount state</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>filesystem<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"^Name"</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Mount a VMFS volume that appears unmounted</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>filesystem<span class="w"> </span>mount<span class="w"> </span>-u<span class="w"> </span>&lt;volume-uuid&gt;
-</code></pre></div>
-<p>Official help: <a href="https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_storage.html">Broadcom, esxcli storage</a>. One row per mounted/unmounted volume; mount returns no output on success.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Volume is already mounted at /vmfs/volumes/&lt;datastore-name&gt;</code></td>
-<td>The volume is already mounted; use <code>esxcli storage filesystem unmount -u &lt;volume-uuid&gt;</code> first if you need to remount it.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Never delete -delta or -00000x.vmdk files by hand</p>
+<p>They hold the newest data of the machine. Without them, it's lost.</p>
 </div>
-<h3 id="recover-from-snapshot-consolidation-failure">Recover from Snapshot Consolidation Failure<a class="headerlink" href="#recover-from-snapshot-consolidation-failure" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Check snapshot chain</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>vim-cmd<span class="w"> </span>vmsvc/snapshot.get<span class="w"> </span>&lt;vmid&gt;
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Remove all snapshots (destructive — only if the snapshot content is no longer needed)</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>vim-cmd<span class="w"> </span>vmsvc/snapshot.removeall<span class="w"> </span>&lt;vmid&gt;
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># If snapshots cannot be removed via API, check for orphaned delta files</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>find<span class="w"> </span>/vmfs/volumes/&lt;datastore&gt;/&lt;vm-folder&gt;/<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*-delta.vmdk"</span><span class="w"> </span>-o<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*-0000*.vmdk"</span>
+<p>Full steps: <a href="../../../../topics/scenarios/vm-snapshot-consolidation-required/">Snapshot Consolidation</a></p>
+<h2 id="the-time-is-wrong">The Time Is Wrong<a class="headerlink" href="#the-time-is-wrong" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>date
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>ntpq<span class="w"> </span>-pn
 </code></pre></div>
-<hr />
-<h2 id="ntp-drift-causing-authentication-failures">NTP Drift Causing Authentication Failures<a class="headerlink" href="#ntp-drift-causing-authentication-failures" title="Permanent link">&para;</a></h2>
-<p>Clock skew causes certificate validation failures, SSO authentication errors, and AD join failures.</p>
-<h3 id="check-ntp-status">Check NTP Status<a class="headerlink" href="#check-ntp-status" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># NTP service state</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Current NTP peer status (ntpq)</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>ntpq<span class="w"> </span>-p
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="c1"># Look for '*' (synced peer) or '+' (candidate)</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># offset column: drift in milliseconds — should be &lt; 500ms</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="c1"># Host clock</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>date
+<ul>
+<li><code>reach</code> is <strong>377</strong>, and one line starts with <code>*</code>: all is well</li>
+<li><code>reach</code> is <strong>0</strong>: no answer. Look for a firewall on UDP 123, or a wrong address</li>
+<li>After a restart, wait 15 minutes before you judge</li>
+</ul>
+<p><strong>First fix:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--server<span class="o">=</span>ntp1.example.com<span class="w"> </span>--server<span class="o">=</span>ntp2.example.com
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="o">=</span><span class="nb">true</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">test</span>
 </code></pre></div>
-<h3 id="fix-ntp-configuration">Fix NTP Configuration<a class="headerlink" href="#fix-ntp-configuration" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Set NTP servers (replace with your NTP infrastructure)</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--server<span class="o">=</span>ntp1.example.local<span class="w"> </span>--server<span class="o">=</span>ntp2.example.local<span class="w"> </span>--enabled<span class="o">=</span><span class="nb">true</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Restart NTP daemon</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>/etc/init.d/ntpd<span class="w"> </span>restart
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Force time synchronisation immediately</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>ntpdate<span class="w"> </span>ntp1.example.local
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="c1"># Verify</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>ntpq<span class="w"> </span>-p
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>command not found: ntpq</code></td>
-<td>Use <code>esxcli system ntp test</code> (NTP service operational status) and <code>esxcli system ntp stats get</code> (ntpd operational state) instead.</td>
-</tr>
-<tr>
-<td><code>ntpd: unrecognized service</code></td>
-<td>Stop and start the NTP agent with <code>esxcli system ntp set --enabled false</code> followed by <code>esxcli system ntp set --enabled true</code> (<code>--enabled</code> starts or stops ntpd).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>If the ESXi host is a VM guest (rare in production), disable host-time synchronisation in the VM settings and use NTP independently.</p>
-<hr />
-<h2 id="certificate-thumbprint-mismatch">Certificate Thumbprint Mismatch<a class="headerlink" href="#certificate-thumbprint-mismatch" title="Permanent link">&para;</a></h2>
-<p>After re-deploying a host or replacing its SSL certificate, vCenter may refuse to reconnect due to a thumbprint mismatch.</p>
-<h3 id="resolution_1">Resolution<a class="headerlink" href="#resolution_1" title="Permanent link">&para;</a></h3>
+<p>Full steps: <a href="../../../../topics/scenarios/ntp-drift-sso-certificate/">Wrong Time and Sign-In</a>. Source: <a href="https://knowledge.broadcom.com/external/article/312204">KB 312204</a>.</p>
+<h2 id="vcenter-doesnt-trust-the-host">vCenter Doesn't Trust the Host<a class="headerlink" href="#vcenter-doesnt-trust-the-host" title="Permanent link">&para;</a></h2>
+<p>This happens after you installed the host again, or changed its certificate.</p>
 <ol>
-<li>In vCenter: <strong>Right-click host → Reconnect</strong></li>
-<li>When prompted about the new thumbprint, review and accept</li>
-<li>Or remove and re-add the host: <strong>Right-click host → Remove</strong> → <strong>Add Host</strong> (preserves VMs if in the same datacenter)</li>
+<li>Do you know why the certificate changed? If not, <strong>stop</strong>, and ask. Another machine could be using this address.</li>
+<li>Right-click the host → <strong>Connection → Connect</strong>.</li>
+<li>Compare the thumbprint with the one on the host, then accept it:</li>
 </ol>
-<p>To find disconnected hosts with PowerCLI, run <code>Get-VMHost | Where-Object {$_.ConnectionState -eq "Disconnected"}</code>, then reconnect them from vCenter (steps above).</p>
-<p>For bulk certificate replacement across all hosts, use vCenter Certificate Manager or vSphere Lifecycle Manager certificate remediation.</p>
-<hr />
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>/etc/vmware/ssl/rui.crt<span class="w"> </span>-noout<span class="w"> </span>-fingerprint<span class="w"> </span>-sha256
+</code></pre></div>
+<p><strong>Don't remove the host from vCenter</strong> as a quick fix. You lose its place in the inventory, its permissions and its history.</p>
+<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The host is <em>Connected</em>, without a warning</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>esxcli storage core path list | grep -c "State: dead"</code> shows 0</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>ntpq -pn</code> shows a line with <code>*</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The machines answer, tested by a person who uses them</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The host isn't in maintenance mode any more</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../../../internals/cluster-services/">Cluster Services — Internals</a></li>
-<li><a href="../../../../internals/ha-deep-dive/">HA Deep Dive — Internals</a></li>
-<li><a href="../../../../topics/scenarios/esxi-host-disconnected/">Scenarios — ESXi Host Disconnected</a></li>
-</ul>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Alarms cleared:</strong> Home → Alarms — the triggering alarm is no longer active</li>
-<li><strong>Event log:</strong> confirm no new related error events in the last 5 minutes</li>
-<li><strong>Safe check:</strong> check the status without changing anything. Don't repeat a recovery, failover, deletion or other live change just to prove the fix worked</li>
-<li><strong>Monitor:</strong> leave the vSphere Client open for 10 minutes and confirm the issue does not recur</li>
+<li><a href="../diagnostics/">ESXi — Diagnostics</a></li>
+<li><a href="../escalation/">ESXi — Escalation</a></li>
+<li><a href="../known-issues/">Known Issues</a></li>
+<li><a href="../../../../internals/ha-deep-dive/">HA Deep Dive</a></li>
 </ul>
 
 
@@ -9890,7 +9489,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 04:07:08 UTC"><span class="timeago" datetime="2027-01-02T04:07:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 04:07:08 UTC">2027-01-02</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to escalate Linux OS issues to Red Hat or Canonical support: what data to collect, how to run sosreport, step-by-step case creation on the vendor portal.">
+        <meta name="description" content="How to get help from Red Hat or Canonical: save the logs before a restart, create an sos report, open the case, and how fast they answer.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Escalation", "url": "https://chrisanastasiadis.com/compute/linux/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to escalate Linux OS issues to Red Hat or Canonical support: what data to collect, how to run sosreport, step-by-step case creation on the vendor portal.", "dateModified": "2027-01-02", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Linux — Escalation", "url": "https://chrisanastasiadis.com/compute/linux/troubleshooting/escalation/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to get help from Red Hat or Canonical: save the logs before a restart, create an sos report, open the case, and how fast they answer.", "dateModified": "2027-01-02", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Linux — Escalation - Chris KB" />
-<meta property="og:description" content="How to escalate Linux OS issues to Red Hat or Canonical support: what data to collect, how to run sosreport, step-by-step case creation on the vendor portal." />
+<meta property="og:description" content="How to get help from Red Hat or Canonical: save the logs before a restart, create an sos report, open the case, and how fast they answer." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/troubleshooting/escalation/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/compute/linux/troubleshooting/escalation/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Linux — Escalation - Chris KB" />
-<meta property="twitter:description" content="How to escalate Linux OS issues to Red Hat or Canonical support: what data to collect, how to run sosreport, step-by-step case creation on the vendor portal." />
+<meta property="twitter:description" content="How to get help from Red Hat or Canonical: save the logs before a restart, create an sos report, open the case, and how fast they answer." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/compute/linux/troubleshooting/escalation/index.png" />
 </head>
   
@@ -7714,411 +7714,244 @@
 
 <h1 id="linux-escalation">Linux — Escalation<a class="headerlink" href="#linux-escalation" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How to escalate Linux OS issues to Red Hat or Canonical support: what data to collect, how to run sosreport, step-by-step case creation on the vendor portal, and the escalation path when progress stalls.</p>
-<p><em>Applies to: RHEL 8/9 · Ubuntu 22.04 / 24.04 LTS</em></p>
+<p>What to save before a restart, how to make an sos report, and how to open a case at Red Hat or Canonical.</p>
+<p><em>Applies to: RHEL 8 / 9 / 10 · Ubuntu 22.04 / 24.04 / 26.04 LTS</em></p>
+<p><em>Last checked: 1 January 2027</em></p>
 </div>
-<hr />
-<p><img alt="Linux — Escalation diagram: 1. Collect facts and logs, 2. Remove passwords and keys, 3. Open a case: Red Hat or Canonical, 4. Agree on the next step and time" src="kroki-generated-96587e77-3bcb-3702-81e5-9b9f370b1d71.svg" /></p>
-<div class="admonition danger">
-<p class="admonition-title">Check for secrets before you share anything with support</p>
-<p>Command output, logs, screenshots and support bundles can contain <strong>passwords, tokens, keys, customer data and details about your systems</strong>.</p>
-<ol>
-<li>Only collect what support asks for. Save it somewhere private, and check <strong>all</strong> of it before you share it.</li>
-<li>If you find a secret, <strong>don't send the file, or copy or share the secret. Contact the security team straight away.</strong> Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.</li>
-<li>Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain <strong>before</strong> you send one.</li>
-<li>Get approval to share it. Only use the vendor's <strong>official secure upload</strong>, and check that you have the right case. Don't use email, chat or public links.</li>
-<li><strong>Never put passwords or tokens in commands, cases or screenshots.</strong></li>
-</ol>
-<p><strong>If a secret has already been shared, contact the security team straight away.</strong> Ask them and the vendor to restrict or remove it. <strong>Deleting it doesn't make it safe again</strong>, so let the security team lead on replacing it. This is general safety guidance.</p>
-</div>
+<p><img alt="Linux — Escalation diagram: 1. Stop changing things, 2. Save the logs, before any restart, 3. Make an sos report, 4. Open the case, Production down? Also call" src="kroki-generated-d22f7ad8-c006-3c36-b104-f504f66d0d41.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access required:</strong> Root or sudo access on the affected host; Red Hat Customer Portal (access.redhat.com) or Ubuntu Advantage portal (ubuntu.com/advantage) with an active subscription</li>
-<li><strong>Do this first:</strong> collect sosreport and any crash dumps before rebooting. Rebooting after a kernel panic overwrites volatile diagnostic state but does NOT remove the kdump file — the kdump is persisted to disk before the reboot</li>
-<li><strong>Subscription check:</strong> your entitlement is required to open a case. Run <code>subscription-manager status</code> (RHEL) or <code>pro status</code> (Ubuntu) before contacting support</li>
-<li><strong>Do NOT run fsck</strong> on a live mounted filesystem — unmount first and get vendor guidance before any filesystem repair</li>
+<li><strong>Rights:</strong> <code>root</code> or <code>sudo</code></li>
+<li><strong>A contract with support.</strong> Check it: <code>subscription-manager identity</code> on RHEL, <code>pro status</code> on Ubuntu</li>
+<li><strong>Ubuntu Pro alone isn't enough.</strong> You need the version <strong>with support</strong> to open a case</li>
 </ul>
-<hr />
-<h2 id="pre-escalation-self-check">Pre-Escalation Self-Check<a class="headerlink" href="#pre-escalation-self-check" title="Permanent link">&para;</a></h2>
-<p>Run these before opening the case.</p>
+<div class="admonition danger">
+<p class="admonition-title">Logs can contain secrets</p>
+<p>An sos report holds settings, names and addresses, and sometimes passwords. Ask your security team what you may send. Use only the upload of the case, never email or chat. Was a password sent by mistake? Tell the security team at once, and change it.</p>
+</div>
+<h2 id="1-dont-make-it-worse">1. Don't Make It Worse<a class="headerlink" href="#1-dont-make-it-worse" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Command</th>
-<th>Expected result</th>
+<th>Don't</th>
+<th>Do</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>OS version</td>
-<td><code>cat /etc/os-release</code></td>
-<td>RHEL 8/9 or Ubuntu 22.04/24.04</td>
+<td>Restart before you saved the logs</td>
+<td>On many systems, the journal is only in memory, and <strong>gone after a restart</strong></td>
 </tr>
 <tr>
-<td>Kernel version</td>
-<td><code>uname -r</code></td>
-<td>Note full kernel version + variant</td>
+<td>Run <code>fsck</code> on a disk that is in use</td>
+<td>It can destroy data. Unmount it first</td>
 </tr>
 <tr>
-<td>Subscription status (RHEL)</td>
-<td><code>subscription-manager identity</code></td>
-<td>A system identity and your organization</td>
+<td>Install updates now</td>
+<td>Wait until the cause is known</td>
 </tr>
 <tr>
-<td>Ubuntu Pro status</td>
-<td><code>pro status</code></td>
-<td><code>SERVICE: esm-infra / esm-apps: enabled</code></td>
-</tr>
-<tr>
-<td>Disk space</td>
-<td><code>df -h</code></td>
-<td>No partition at 100%</td>
-</tr>
-<tr>
-<td>Memory pressure</td>
-<td><code>free -h</code></td>
-<td>Some free RAM; or identify OOM situation</td>
-</tr>
-<tr>
-<td>Recent kernel panics</td>
-<td><code>ls -lh /var/crash/</code></td>
-<td>Note any recent crash dumps with timestamps</td>
-</tr>
-<tr>
-<td>SELinux denials (RHEL)</td>
-<td><code>ausearch -m AVC -ts recent 2&gt;/dev/null | head -20</code></td>
-<td>No unexpected denials</td>
-</tr>
-<tr>
-<td>Systemd failures</td>
-<td><code>systemctl --failed</code></td>
-<td>No units in failed state</td>
-</tr>
-<tr>
-<td>Recent critical journals</td>
-<td><code>journalctl -p err -n 50 --no-pager</code></td>
-<td>Review for kernel or service errors</td>
+<td>Delete files in <code>/var/crash</code> or <code>/var/log</code></td>
+<td>Support needs them. Is the disk full? Copy them away first</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="step-by-step-data-collection">Step-by-Step Data Collection<a class="headerlink" href="#step-by-step-data-collection" title="Permanent link">&para;</a></h2>
-<p>Run on the affected host as root.</p>
-<h3 id="1-get-the-os-and-kernel-version">1. Get the OS and kernel version<a class="headerlink" href="#1-get-the-os-and-kernel-version" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># OS version</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cat<span class="w"> </span>/etc/os-release
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Kernel version — include in case description</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>uname<span class="w"> </span>-a
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Example: Linux host01 5.14.0-427.13.1.el9_4.x86_64 #1 SMP PREEMPT_DYNAMIC</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># Hardware info</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>dmidecode<span class="w"> </span>-t<span class="w"> </span>system<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Manufacturer|Product|Serial"</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>lscpu<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Model name|Sockets|Cores|Threads"</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>free<span class="w"> </span>-h
+<h2 id="2-collect">2. Collect<a class="headerlink" href="#2-collect" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>/root/case<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>chmod<span class="w"> </span><span class="m">700</span><span class="w"> </span>/root/case<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/root/case
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cat<span class="w"> </span>/etc/os-release<span class="w"> </span>&gt;<span class="w"> </span>system.txt<span class="p">;</span><span class="w"> </span>uname<span class="w"> </span>-a<span class="w"> </span>&gt;&gt;<span class="w"> </span>system.txt
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Since the last start, and the time before it</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>journalctl<span class="w"> </span>-b<span class="w"> </span><span class="m">0</span><span class="w"> </span>--no-pager<span class="w"> </span>&gt;<span class="w"> </span>journal-now.txt
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>journalctl<span class="w"> </span>-b<span class="w"> </span>-1<span class="w"> </span>--no-pager<span class="w"> </span>&gt;<span class="w"> </span>journal-before.txt
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>dmesg<span class="w"> </span>-T<span class="w"> </span>&gt;<span class="w"> </span>dmesg.txt
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>systemctl<span class="w"> </span>--failed<span class="w"> </span>&gt;<span class="w"> </span>failed.txt
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>df<span class="w"> </span>-h<span class="w"> </span>&gt;<span class="w"> </span>disk.txt<span class="p">;</span><span class="w"> </span>free<span class="w"> </span>-h<span class="w"> </span>&gt;<span class="w"> </span>memory.txt
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Is there a memory dump of a crash?</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>ls<span class="w"> </span>-lh<span class="w"> </span>/var/crash/
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># What was installed lately? First line RHEL, second line Ubuntu</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>dnf<span class="w"> </span><span class="nb">history</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>tail<span class="w"> </span>-40<span class="w"> </span>/var/log/apt/history.log
 </code></pre></div>
-<h3 id="2-collect-recent-journal-and-dmesg-output">2. Collect recent journal and dmesg output<a class="headerlink" href="#2-collect-recent-journal-and-dmesg-output" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Last 200 error-level journal entries (captures service failures + kernel messages)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>journalctl<span class="w"> </span>-p<span class="w"> </span>err<span class="w"> </span>-n<span class="w"> </span><span class="m">200</span><span class="w"> </span>--no-pager<span class="w"> </span>&gt;<span class="w"> </span>/tmp/journal-errors-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Kernel ring buffer (hardware faults, driver messages, OOM kills)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>dmesg<span class="w"> </span>-T<span class="w"> </span>&gt;<span class="w"> </span>/tmp/dmesg-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Full journal from last boot (useful for crash/reboot scenarios)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>journalctl<span class="w"> </span>-b<span class="w"> </span>-1<span class="w"> </span>--no-pager<span class="w"> </span>&gt;<span class="w"> </span>/tmp/journal-lastboot-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.txt
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># If OOM killer is suspected</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"oom\|out of memory\|kill process"</span><span class="w"> </span>/var/log/messages<span class="w"> </span>/var/log/kern.log<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
+<p><strong>Then the sos report.</strong> Support always asks for it. It takes some minutes, and the last lines show where the file is:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Install it, if it's missing: dnf install sos, or apt install sosreport</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sos<span class="w"> </span>report<span class="w"> </span>--batch
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># The same, but hides names and addresses. Check the result, it isn't perfect</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>sos<span class="w"> </span>report<span class="w"> </span>--batch<span class="w"> </span>--clean
 </code></pre></div>
-<h3 id="3-run-sosreport-rhel-or-apport-collect-ubuntu">3. Run sosreport (RHEL) or apport-collect (Ubuntu)<a class="headerlink" href="#3-run-sosreport-rhel-or-apport-collect-ubuntu" title="Permanent link">&para;</a></h3>
-<p><strong>RHEL:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Install if not present</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>sos
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Run sosreport — takes 2–10 minutes</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>sos<span class="w"> </span>report<span class="w"> </span>--batch<span class="w"> </span>--no-report
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># The report is saved to /var/tmp/</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>ls<span class="w"> </span>-lh<span class="w"> </span>/var/tmp/sosreport-*.tar.xz
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Example: /var/tmp/sosreport-hostname-20260614-123456.tar.xz</span>
+<div class="admonition warning">
+<p class="admonition-title">Ubuntu: don't use apport-collect for a case</p>
+<p><code>apport-collect</code> sends data to a bug report in the <strong>public</strong> bug tracker of Ubuntu. It makes no file for support (<a href="https://manpages.ubuntu.com/manpages/noble/man1/apport-collect.1.html">manual</a>).</p>
+</div>
+<p><strong>Write down the story.</strong> This saves the most time:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>System and kernel version:
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Problem, in one sentence:
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Started at (with time zone):
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>Last time it worked:
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>What changed in the 24 hours before:
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>What we tried, and what happened:
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>Who and what is affected:
 </code></pre></div>
-<p><strong>Ubuntu:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Install if not present</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>apport
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Collect diagnostics</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>sos<span class="w"> </span>report<span class="w"> </span>--batch<span class="w"> </span>--no-report<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>apport-collect<span class="w"> </span>--output<span class="w"> </span>/tmp/ubuntu-diag-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.tgz
-</code></pre></div>
-<p>Upload the archive to the support case. It contains: package list, kernel version, service status, network config, hardware info, and recent logs.</p>
-<h3 id="4-collect-the-crash-dump-if-host-has-kernel-panicked">4. Collect the crash dump (if host has kernel-panicked)<a class="headerlink" href="#4-collect-the-crash-dump-if-host-has-kernel-panicked" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check if kdump captured a crash dump</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ls<span class="w"> </span>-lh<span class="w"> </span>/var/crash/
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Example: /var/crash/127.0.0.1-2026-06-14-14:30:00/vmcore</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Verify kdump is configured and will capture future crashes</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>systemctl<span class="w"> </span>status<span class="w"> </span>kdump
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>cat<span class="w"> </span>/proc/cmdline<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>crashkernel<span class="w">   </span><span class="c1"># Should include crashkernel=auto or a value</span>
-</code></pre></div>
-<p>If a crash dump exists, include the path in the case description. The dump file may be large (several GB) — the vendor will provide SFTP instructions.</p>
-<h3 id="5-write-the-timeline">5. Write the timeline<a class="headerlink" href="#5-write-the-timeline" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>OS: Red Hat Enterprise Linux 9.4
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Kernel: 5.14.0-427.13.1.el9_4.x86_64
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Host: prod-app-01.corp.local
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Subscription: active (checked 2026-06-14; expires 2027-05-31)
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Issue first observed: 2026-06-14 14:30 UTC
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Last known good state: 2026-06-14 12:00 UTC
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>Changes in the 24h before the issue:
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  - 12:00: kernel update via yum update kernel applied; host rebooted
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  - 14:30: host showed kernel panic; kdump triggered; host rebooted automatically
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  - 14:35: host came back up but kernel panic recurred after 10 minutes
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>Steps already taken:
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  - kdump captured: /var/crash/127.0.0.1-2026-06-14-14:30:00/vmcore
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  - sosreport collected and ready to upload
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  - Did NOT apply any additional kernel updates or run fsck
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>Blast radius: 3 applications on this host unavailable; 150 users affected
-</code></pre></div>
-<hr />
-<h2 id="how-to-open-the-sr-red-hat">How to Open the SR — Red Hat<a class="headerlink" href="#how-to-open-the-sr-red-hat" title="Permanent link">&para;</a></h2>
+<h2 id="3-open-the-case">3. Open the Case<a class="headerlink" href="#3-open-the-case" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Red Hat</label><label for="__tabbed_1_2">Canonical (Ubuntu)</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
 <ol>
-<li>
-<p>Go to <strong>access.redhat.com/support</strong> and sign in with your Red Hat account. Your account must be associated with an active subscription (RHEL subscription or Red Hat EUS/SAP/LTSS).</p>
-</li>
-<li>
-<p>Click <strong>Open a Support Case</strong>.</p>
-</li>
-<li>
-<p>Under <strong>Product</strong>, select <strong>Red Hat Enterprise Linux</strong>.</p>
-</li>
-<li>
-<p>Under <strong>Version</strong>, select your RHEL version (e.g. 9.4).</p>
-</li>
-<li>
-<p>Under <strong>Severity</strong>, select:</p>
-</li>
-<li><strong>Severity 1 — Urgent</strong>: Production system completely down; kernel panic occurring continuously; data corruption active; no workaround</li>
-<li><strong>Severity 2 — High</strong>: Production system severely degraded; key service (SSH, httpd, database) down; temporary workaround exists</li>
-<li><strong>Severity 3 — Medium</strong>: Non-critical service degraded; workaround available; single system affected</li>
-<li>
-<p><strong>Severity 4 — Low</strong>: General question, how-to, or documentation request</p>
-</li>
-<li>
-<p>In the <strong>Summary</strong> field: OS version + symptom + scope. Example: <code>RHEL 9.4 prod-app-01 — kernel panic recurring after kernel update, kdump captured, 3 apps offline</code>.</p>
-</li>
-<li>
-<p>In the <strong>Description</strong> field, paste:</p>
-</li>
-<li>OS and kernel version from Step 1</li>
-<li>The error from <code>journalctl -p err</code> from Step 2</li>
-<li>The kdump path from Step 4 (if applicable)</li>
-<li>
-<p>The timeline from Step 5</p>
-</li>
-<li>
-<p>Under <strong>Attachments</strong>, upload:</p>
-</li>
-<li>The sosreport tar.xz from Step 3</li>
-<li>
-<p>The dmesg and journal text files from Step 2</p>
-</li>
-<li>
-<p>Click <strong>Submit</strong>. You will receive a case number by email immediately.</p>
-</li>
-<li>
-<p><strong>Severity 1 only:</strong> call Red Hat support after submission. Find your regional number at <strong>access.redhat.com/support/contact/technicalSupport</strong>. State "Severity 1 — production host in kernel panic loop" at the start of the call.</p>
-</li>
+<li>Sign in at <a href="https://access.redhat.com/support/cases/">access.redhat.com/support/cases</a>, and open a new case.</li>
+<li>Choose the product and version. Paste your story.</li>
+<li>Choose the severity, and upload the sos report.</li>
+<li>Severity 1 or 2? Also <a href="https://access.redhat.com/support/contact/technicalSupport/">call</a>.</li>
 </ol>
-<hr />
-<h2 id="how-to-open-the-sr-canonical-ubuntu">How to Open the SR — Canonical (Ubuntu)<a class="headerlink" href="#how-to-open-the-sr-canonical-ubuntu" title="Permanent link">&para;</a></h2>
-<ol>
-<li>
-<p>Go to <strong>ubuntu.com/advantage</strong> and sign in with your Ubuntu One account. Verify your Ubuntu Pro subscription is active: run <code>pro status</code> on the host.</p>
-</li>
-<li>
-<p>Click <strong>Support</strong> → <strong>Open a Support Case</strong> (or navigate to <strong>support.canonical.com</strong>).</p>
-</li>
-<li>
-<p>Select <strong>Ubuntu</strong> and choose your Ubuntu version (e.g. 22.04 LTS).</p>
-</li>
-<li>
-<p>Select severity (same Sev 1–4 criteria as above).</p>
-</li>
-<li>
-<p>Provide OS version (<code>cat /etc/os-release</code>), kernel version (<code>uname -r</code>), and the sosreport or apport-collect archive.</p>
-</li>
-<li>
-<p><strong>Sev 1 only:</strong> contact Canonical at <strong>+44 20 3514 0767</strong> (EMEA) or your regional number from ubuntu.com/advantage. State the severity and the case number.</p>
-</li>
-</ol>
-<hr />
-<h2 id="escalation-path">Escalation Path<a class="headerlink" href="#escalation-path" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Open the case with the vendor, and add the data you collected above.</li>
-<li>Say how bad it is: what's down, since when, how many people, and whether data is at risk.</li>
-<li>Agree on the time of the next answer, and write it down.</li>
-<li>No progress by then? Ask <strong>in the case</strong> for a higher level of support, or for the manager on duty.</li>
-<li>Tell your own team leader, and keep the timeline up to date.</li>
-</ol>
-<hr />
-<h2 id="what-not-to-do">What NOT to Do<a class="headerlink" href="#what-not-to-do" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Do NOT do this</th>
-<th>Why</th>
-<th>What to do instead</th>
+<th>Severity</th>
+<th>Meaning</th>
+<th>Premium</th>
+<th>Standard</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Run <code>fsck</code> on a live mounted filesystem</td>
-<td>Can corrupt the filesystem further</td>
-<td>Unmount first; get vendor guidance before any filesystem repair</td>
+<td><strong>1</strong></td>
+<td>Business stands still</td>
+<td>1 hour, day and night</td>
+<td>1 business hour</td>
 </tr>
 <tr>
-<td>Reboot before capturing the crash dump</td>
-<td>Does NOT lose the kdump file (persisted to disk), but DOES lose journald volatile journal</td>
-<td>Run <code>journalctl -b 0 --no-pager</code> to save the current boot log before rebooting</td>
+<td><strong>2</strong></td>
+<td>Works, but badly</td>
+<td>2 hours, day and night</td>
+<td>4 business hours</td>
 </tr>
 <tr>
-<td>Apply kernel updates mid-incident</td>
-<td>Changes the kernel under investigation; may mask or replicate the issue</td>
-<td>Freeze all package updates until the case is resolved</td>
+<td><strong>3</strong></td>
+<td>Works, but something is wrong</td>
+<td>4 business hours</td>
+<td>1 business day</td>
 </tr>
 <tr>
-<td>Clear <code>/var/log/</code> or <code>journalctl --vacuum-*</code></td>
-<td>Destroys the log evidence the vendor needs</td>
-<td>Leave logs in place; export them with the sosreport</td>
-</tr>
-<tr>
-<td>Remove the crash dump from <code>/var/crash/</code></td>
-<td>Vendor needs the vmcore file for kernel crash analysis</td>
-<td>Keep crash dumps until the vendor confirms they have been analysed</td>
-</tr>
-<tr>
-<td>Downgrade the kernel without guidance</td>
-<td>May not fix the root cause; may introduce a different bug</td>
-<td>Let the vendor confirm the correct kernel target</td>
+<td><strong>4</strong></td>
+<td>A question</td>
+<td>8 business hours</td>
+<td>2 business days</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="useful-commands-for-case-updates">Useful Commands for Case Updates<a class="headerlink" href="#useful-commands-for-case-updates" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Current host state — check for secrets first, then use the secure upload</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>uname<span class="w"> </span>-r
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>uptime
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>systemctl<span class="w"> </span>--failed
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>df<span class="w"> </span>-h
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>free<span class="w"> </span>-h
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># Recent kernel panics or OOM kills</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>journalctl<span class="w"> </span>-p<span class="w"> </span>err<span class="w"> </span>-n<span class="w"> </span><span class="m">50</span><span class="w"> </span>--no-pager
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>dmesg<span class="w"> </span>-T<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-50
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Service status for the affected service</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>systemctl<span class="w"> </span>status<span class="w"> </span>&lt;service-name&gt;<span class="w"> </span>--no-pager
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c1"># Package recently updated</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>rpm<span class="w"> </span>-qa<span class="w"> </span>--last<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20<span class="w">     </span><span class="c1"># RHEL</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>dpkg<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"^ii"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w">   </span><span class="c1"># Ubuntu (check for recently installed)</span>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>dnf<span class="w"> </span><span class="nb">history</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-10<span class="w">         </span><span class="c1"># RHEL — shows recent yum/dnf transactions</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="c1"># SELinux denials (RHEL only)</span>
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>ausearch<span class="w"> </span>-m<span class="w"> </span>AVC<span class="w"> </span>-ts<span class="w"> </span>recent<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
-</code></pre></div>
-<hr />
-<h2 id="subscription-lifecycle-reference">Subscription / Lifecycle Reference<a class="headerlink" href="#subscription-lifecycle-reference" title="Permanent link">&para;</a></h2>
-<h3 id="rhel">RHEL<a class="headerlink" href="#rhel" title="Permanent link">&para;</a></h3>
+<p>Upload a file later: <code>sos upload &lt;file&gt;</code>. Source: <a href="https://access.redhat.com/support/offerings/production/sla">Red Hat</a>.</p>
+</div>
+<div class="tabbed-block">
+<ol>
+<li>Sign in at <a href="https://support-portal.canonical.com/">support-portal.canonical.com</a>, and choose <strong>New ticket</strong>.</li>
+<li>Paste your story. Write how it hurts your company.</li>
+<li>Choose the severity, and upload the sos report.</li>
+<li>Severity 1? Also call. The number is in the portal.</li>
+</ol>
 <table>
 <thead>
 <tr>
-<th>Version</th>
-<th>Full Support EOL</th>
-<th>Maintenance Support EOL</th>
-<th>ELS</th>
+<th>Severity</th>
+<th>Meaning</th>
+<th>24/7</th>
+<th>Weekday</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td>Production is down</td>
+<td>1 hour</td>
+<td>4 hours</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Works, but badly</td>
+<td>2 hours</td>
+<td>8 business hours</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>A small effect</td>
+<td>6 hours</td>
+<td>12 business hours</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>A question</td>
+<td>12 hours</td>
+<td>24 business hours</td>
+</tr>
+</tbody>
+</table>
+<p>Source: <a href="https://documentation.ubuntu.com/pro/support-overview">Canonical</a>.</p>
+</div>
+</div>
+</div>
+<p>The times are for the first answer, not for the repair.</p>
+<h2 id="4-it-goes-too-slowly">4. It Goes Too Slowly<a class="headerlink" href="#4-it-goes-too-slowly" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Write in the case what the delay costs: people, orders, money</li>
+<li>Did it get worse? Ask for a higher severity</li>
+<li><strong>Call</strong>, and ask for a manager</li>
+<li>One case for one problem. A second case only splits the information</li>
+</ul>
+<h2 id="is-your-version-still-supported">Is Your Version Still Supported?<a class="headerlink" href="#is-your-version-still-supported" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Normal support ends</th>
+<th>Longer, for extra money</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>RHEL 10</td>
-<td>May 2030</td>
 <td>May 2035</td>
-<td>Optional add-on</td>
+<td>Yes</td>
 </tr>
 <tr>
 <td>RHEL 9</td>
-<td>May 2027</td>
 <td>May 2032</td>
-<td>Optional add-on</td>
+<td>Yes</td>
 </tr>
 <tr>
 <td>RHEL 8</td>
-<td>May 2024</td>
 <td>May 2029</td>
-<td>Optional add-on</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>RHEL 7</td>
-<td>August 2019</td>
-<td>June 2024</td>
-<td>Available until May 2029</td>
+<td>Ubuntu 26.04</td>
+<td>2031</td>
+<td>Until 2036, with Pro</td>
+</tr>
+<tr>
+<td>Ubuntu 24.04</td>
+<td>2029</td>
+<td>Until 2034, with Pro</td>
+</tr>
+<tr>
+<td>Ubuntu 22.04</td>
+<td><strong>2027</strong></td>
+<td>Until 2032, with Pro</td>
+</tr>
+<tr>
+<td>Ubuntu 20.04</td>
+<td>Ended 2025</td>
+<td>Until 2030, with Pro</td>
 </tr>
 </tbody>
 </table>
-<h3 id="ubuntu-lts">Ubuntu LTS<a class="headerlink" href="#ubuntu-lts" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Version</th>
-<th>Standard Support</th>
-<th>Ubuntu Pro</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Ubuntu 26.04 LTS</td>
-<td>May 2031</td>
-<td>May 2036</td>
-<td>Current LTS</td>
-</tr>
-<tr>
-<td>Ubuntu 24.04 LTS</td>
-<td>May 2029</td>
-<td>May 2034</td>
-<td>Active LTS</td>
-</tr>
-<tr>
-<td>Ubuntu 22.04 LTS</td>
-<td>May 2027</td>
-<td>May 2032</td>
-<td>Active LTS</td>
-</tr>
-<tr>
-<td>Ubuntu 20.04 LTS</td>
-<td>May 2025</td>
-<td>May 2030</td>
-<td>ESM only</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>systemctl --failed</code> shows nothing</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> No new errors: <code>journalctl -p err --since "1 hour ago"</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The program works, tested by a person who uses it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> It still works after a planned restart</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The cause is written down, and who prevents it next time</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../diagnostics/">Linux — Diagnostics</a></li>
 <li><a href="../common-issues/">Linux — Common Issues</a></li>
-</ul>
-<hr />
-<h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Run <code>systemctl --failed</code> and confirm no units remain in failed state</li>
-<li>Run <code>journalctl -p err -n 20 --no-pager</code> and confirm no new error-level events related to the issue</li>
-<li>If the issue was a kernel panic: monitor for 30 minutes without another panic; run <code>ls /var/crash/</code> and confirm no new crash dump was generated</li>
-<li>If the issue was a service failure: restart the service, perform a functional test, and confirm it stays running</li>
-<li>Run <code>df -h</code> to confirm no disk space issues remain</li>
-<li>Monitor for one full production cycle (typically 24 hours) before closing the case</li>
 </ul>
 
 
@@ -8142,7 +7975,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 00:12:21 UTC"><span class="timeago" datetime="2027-01-02T00:12:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 00:12:21 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 04:07:08 UTC"><span class="timeago" datetime="2027-01-02T04:07:08+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 04:07:08 UTC">2027-01-02</span>
   </span>
 
     
