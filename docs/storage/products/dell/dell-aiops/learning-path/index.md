@@ -32,7 +32,7 @@ u -> s: "you fix it here"
 
 1. [How It Works](../architecture/how-it-works.md): the path of the data, health scores, and how long data is kept
 2. [Ports](../architecture/ports.md): what the firewall must allow
-3. [Integration](../integration/index.md): emails, webhooks and the REST API
+3. [Integration](../architecture/integrations.md): emails, webhooks and the REST API
 
 **Check yourself:** what does a **gray** health score mean?
 
@@ -41,7 +41,7 @@ u -> s: "you fix it here"
 **Goal:** connect a system and see its data.
 
 1. [Deploy](../deploy/index.md): the gateway, and how each system connects
-2. [Standards](../design-standards/index.md): names, tags and who gets which alert
+2. [Standards](../architecture/design-standards.md): names, tags and who gets which alert
 3. [Lifecycle](../lifecycle/index.md): what Dell updates, and what you update
 
 **Check yourself:** a new system shows no data. Which part do you check first?

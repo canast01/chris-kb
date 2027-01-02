@@ -216,10 +216,66 @@ def _fix(item) -> None:
         _fix(child)
 
 
+# ── Shorter product menus ────────────────────────────────────────────────────
+# Some products had up to 17 entries in the menu. The pages and their addresses stay where
+# they are. Only the menu shows them below a main entry. Add a product here when its
+# double pages are merged, or two entries with the same name end up next to each other.
+GROUPED_PRODUCTS = [
+    "storage/products/dell/dell-aiops",
+    "storage/products/netapp/insightiq",
+    "storage/products/pure/evergreen-one",
+    "storage/products/pure/pure1",
+]
+MENU_GROUPS = {
+    "Alerts and Reports": {"alerts", "capacity", "health", "insights", "performance", "recommendations",
+                           "reporting", "reports", "usage-reporting", "workloads"},
+    "architecture": {"design-standards", "service-levels", "standards"},
+    "operations": {"cli-reference", "lifecycle", "scripts"},
+    "troubleshooting": {"support", "vendor-support"},
+}
+
+
+def _folder(item):
+    """Folder of a menu section, taken from its index page."""
+    for child in getattr(item, "children", None) or []:
+        f = getattr(child, "file", None)
+        if f and f.src_uri.endswith("index.md"):
+            return f.src_uri[: -len("/index.md")]
+    return ""
+
+
+def group_products(items) -> None:
+    for item in items:
+        children = getattr(item, "children", None)
+        if not children:
+            continue
+        if _folder(item) in GROUPED_PRODUCTS:
+            by_name = {_folder(c).rsplit("/", 1)[-1]: c for c in children if _folder(c)}
+            for group, names in MENU_GROUPS.items():
+                moving = [by_name[n] for n in sorted(names) if n in by_name]
+                if not moving or (group[0].isupper() and len(moving) < 2):
+                    continue
+                target = by_name.get(group)
+                if target is None and group[0].isupper():
+                    target = Section(title=group, children=[])
+                    target.parent = item
+                    first = next(i for i, c in enumerate(children) if getattr(c, "children", None))
+                    children.insert(first, target)  # after the single pages, before the sections
+                if target is None:
+                    continue
+                for m in moving:
+                    children.remove(m)
+                    target.children.append(m)
+                    m.parent = target
+        else:
+            group_products(children)
+
+
 def on_nav(nav, **kwargs):
     # ── Step 1: fix titles everywhere ────────────────────────────────────────
     for item in nav.items:
         _fix(item)
+    group_products(nav.items)
 
     # ── Step 2: explicit labels for Home and Site Map ────────────────────────
     for item in nav.items:

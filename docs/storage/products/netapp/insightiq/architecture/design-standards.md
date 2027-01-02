@@ -1,54 +1,77 @@
 ---
-description: "Dell InsightIQ design standards: Simple or Scale, VM and datastore sizing, networking, supported OneFS versions and a build checklist, from Dell's InsightIQ 6.4.0 installation guide."
 tags:
   - architecture
   - dell
+description: "Plan Dell InsightIQ 6.4: Simple or Scale, size of the server and the datastore, network, and checklists before and after the installation."
 ---
 # Dell InsightIQ — Design Standards
 
 <div class="kb-summary">
-Design standards for Dell InsightIQ 6.4: choosing Simple or Scale, sizing the VM or server and datastore from Dell's installation guide, network and OneFS requirements, and a build checklist.
+Choose the right kind and size, and check everything before you hand it over.
 
-*Applies to: Dell PowerScale InsightIQ 6.4 (installation guide, November 2026)*
+*Applies to: Dell PowerScale InsightIQ 6.4*
 </div>
 
-## Choosing Simple or Scale
-
-<!-- b1-iiq -->
-
-```mermaid
-flowchart LR
-    A{"How many clusters<br/>and nodes?"} -->|"up to 10 / 252"| S["Simple or Scale"]
-    A -->|"up to 20 / 504"| L["Scale"]
-    A -->|"more"| M["More instances"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "How many clusters\nand nodes?" {shape: diamond}
+s: "Simple"
+l: "Scale"
+m: "More than one\nInsightIQ"
+a -> s: "up to 10\nor 252"
+a -> l: "up to 20\nor 504"
+a -> m: "more"
 ```
-Facts come from Dell's **PowerScale InsightIQ 6.4.0 Installation Guide** (November 2026). Nothing was run on a real system.
+## Simple or Scale
 
-| | InsightIQ Simple | InsightIQ Scale |
-|---|---|---|
-| Limit | 10 clusters or 252 nodes | 20 clusters or 504 nodes |
-| Platform | OVA on ESXi 8.0 U3 or 9.0, or Workstation 17 | RHEL 8.10, 9.6 or 10.0; Ubuntu 24.04 LTS; SUSE 15 SP6 (English only) |
-| Resources | 8 vCPUs, 16 GB memory | 8 vCPUs, 16 GB, 500 GB disk (up to 252 nodes, 10 clusters); 12 vCPUs, 32 GB, 1 TB (up to 504 nodes, 20 clusters) |
-| Datastore | 1.5 TB disk in the OVA (thin provisioning recommended), or NFS | Local or NFS |
+**Simple:**
+
+- Up to 10 clusters or 252 nodes
+- A ready-made VM for ESXi 8.0 U3 or 9.0, or Workstation 17
+- 8 vCPUs, 16 GB memory
+- Datastore: a 1.5 TB disk in the VM, or NFS. Thin is recommended
+
+**Scale:**
+
+- Up to 20 clusters or 504 nodes
+- You install it on RHEL 8.10, 9.6 or 10.0, Ubuntu 24.04 LTS, or SUSE 15 SP6 (English only)
+- Up to 10 clusters or 252 nodes: 8 vCPUs, 16 GB memory, 500 GB disk
+- More: 12 vCPUs, 32 GB memory, 1 TB disk
+- Datastore: local or NFS
+
+Dell's sizes for the datastore are for **six months** of history.
 
 ## Network
 
-- One static IP address, which is also the web interface address.
-- It must reach every monitored cluster, on the same subnet or through a route.
-- Open the ports on the [ports page](ports.md).
+- One fixed IP address. It's also the address of the website
+- It must reach each cluster
+- Open the [ports](ports.md)
 
-## Build Checklist
+## Before You Install
 
-- [ ] Every monitored cluster runs a supported OneFS version, without FIPS or STIG hardening
-- [ ] The insightiq user's password is set on each cluster
-- [ ] The datastore is sized for your node count and six months of history
-- [ ] Ports are open, and port 5001 is free on the InsightIQ host during installation
-- [ ] The administrator password meets Dell's password rules
+- [ ] Each cluster has a supported OneFS version, **without** FIPS or STIG hardening
+- [ ] The password of the user `insightiq` is set on each cluster
+- [ ] The datastore is big enough for your nodes
+- [ ] Ports are open, and port 5001 is free on the server
+- [ ] The administrator password follows Dell's rules
 
----
+## Before You Hand It Over
+
+- [ ] Each cluster is connected, and new data arrives
+- [ ] People sign in with their own account
+- [ ] Alert e-mails reach the team
+- [ ] You wrote down the free space, and how fast it shrinks
+
+**Upgrade to 6.4:** only from the versions that Dell lists, and with 40 GB free.
+
+Source: Dell *PowerScale InsightIQ 6.4.0 Installation Guide* (November 2026). Nothing was run on a real system.
 
 ## See also
 
-- [Insightiq — How It Works](../how-it-works/)
-- [Insightiq — Integrations](../integrations/)
-- [Insightiq — Deploy](../../deploy/)
+- [How It Works](how-it-works.md)
+- [Integrations](integrations.md)
+- [Deploy](../deploy/index.md)

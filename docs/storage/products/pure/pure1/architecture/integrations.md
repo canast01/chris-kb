@@ -1,48 +1,69 @@
 ---
-description: "Pure1 integrations: REST API, Python client, Postman, VM Analytics, OpenTelemetry and Workflow Orchestration."
 tags:
   - architecture
   - pure
-
+description: "Connect tools to Pure1: the REST API with a key pair, the Python client, Postman, VM Analytics for vCenter, OpenTelemetry and Workflow Orchestration."
 ---
 # Pure1 — Integrations
 
 <div class="kb-summary">
-Pure1 integrations: the REST API 1.x and Everpure's Python client, the Postman collection, VM Analytics for vCenter, OpenTelemetry for SIEM and monitoring tools, and Workflow Orchestration for automation.
+Connect other tools to Pure1.
 
-*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, SaaS (public REST API 1.x, documented through 1.7)*
+*Applies to: Everpure (formerly Pure Storage) Pure1 Manage, REST API 1.x*
 </div>
 
-## Overview
-
-<!-- b1-p1 -->
-Facts come from Everpure's (formerly Pure Storage) public documentation at [support.everpuredata.com](https://support.everpuredata.com), the Everpure Certified Pure1 Professional exam objectives, the official Pure1 REST API 1.7 specification ([PureStorage-OpenConnect/swagger](https://github.com/PureStorage-OpenConnect/swagger)) and Everpure's Python client ([py-pure-client](https://github.com/PureStorage-OpenConnect/py-pure-client)). Pure1 Manage screens change often; check the in-product help for your view. Nothing was run on a real system.
-
-```mermaid
-flowchart LR
-    P["Pure1"] --> A["REST API,<br/>py-pure-client"]
-    P --> O["OpenTelemetry,<br/>SIEM"]
-    P --> W["Workflow<br/>Orchestration"]
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+p: "Pure1"
+a: "REST API: scripts,\nPostman"
+o: "OpenTelemetry:\nlog systems"
+w: "Workflow\nOrchestration"
+v: "VM Analytics\ncollector"
+v -> p: "data in"
+p -> a
+p -> o
+p -> w
 ```
+## What You Can Connect
 
-## Integrations
-
-| Integration | Notes |
+| What | Good for |
 |---|---|
-| REST API 1.x | OAuth 2.0 token exchange with a signed JWT ([spec](https://github.com/PureStorage-OpenConnect/swagger)) |
-| Python | `py-pure-client`, module `pypureclient.pure1` |
-| Postman | Everpure's Pure1 REST API collection ([setup guide](https://support.everpuredata.com/r/pure1-manage-rest-api/pure1-rest-api-postman-collection-setup-guide)) |
-| VM Analytics | Collector needs vCenter read-only access and phone home |
-| OpenTelemetry | Sends Pure1 data to SIEM and monitoring tools |
-| Workflow Orchestration | Triggers and actions for recurring storage tasks |
+| REST API 1.x | reports and dashboards. You sign in with a key, not a password |
+| Python | the package `py-pure-client`, module `pypureclient.pure1` |
+| Postman | try calls. [Setup guide](https://support.everpuredata.com/r/pure1-manage-rest-api/pure1-rest-api-postman-collection-setup-guide) |
+| VM Analytics | see which VM uses an array |
+| OpenTelemetry | send data to monitoring and log systems |
+| Workflow Orchestration | automate tasks that come back |
+
+## Connect with the REST API
+
+1. Make a key pair. Register the **public** key in Pure1 under *API Registration*: [Setup](../deploy/index.md)
+2. Install the client: `pip3 install py-pure-client`
+3. Test it with a call that only reads: [Scripts](../scripts/index.md)
+
+Each tool gets its **own** application. Then you can switch off one without the others.
+
+## VM Analytics Collector
+
+It runs on the Everpure VMware appliance, and needs:
+
+- phone home switched on
+- the address of vCenter, and a **read-only** account
+- VMware Tools in the VMs, to see their capacity
+
+It works with VMFS, vVols, vSAN and NFS datastores. [Everpure's list](https://support.everpuredata.com/r/release-notes-for-vmware-solutions/pure1-vm-analytics-collector-version-300)
 
 ## Verify
 
-- Each integration authenticates with its own identity
+- Each tool signs in with its own key, and shows new data
 
----
+Sources: [Everpure documentation](https://support.everpuredata.com), [Pure1 REST API 1.7](https://github.com/PureStorage-OpenConnect/swagger), [Python client](https://github.com/PureStorage-OpenConnect/py-pure-client).
 
 ## See also
 
-- [Pure1 — How It Works](../how-it-works/)
-- [Pure1 — Design Standards](../design-standards/)
+- [How It Works](how-it-works.md)
+- [Design Standards](design-standards.md)

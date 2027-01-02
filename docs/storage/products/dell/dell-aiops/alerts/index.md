@@ -88,7 +88,7 @@ The paper doesn't describe dismissing anomalies or training the model, so there 
 - **Don't make Dell AIOps your only alert.** Set up alerts on the storage systems too. If a system stops sending data, Dell AIOps may not show its new problems
 - Send a test alert from a system, and make sure the right person gets it
 
-For Teams, Slack or ServiceNow, use a [webhook](../integration/index.md).
+For Teams, Slack or ServiceNow, use a [webhook](../architecture/integrations.md).
 
 ## Common alert issues
 

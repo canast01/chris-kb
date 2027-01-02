@@ -68,7 +68,7 @@ Use above 100% of the reserve explains on-demand charges.
 
 - [Architecture](../architecture/)
 - [Cli Reference](../cli-reference/)
-- [Integration](../integration/)
+- [Integration](../architecture/integrations.md)
 - [Learning Path](../learning-path/)
 - [Lifecycle](../lifecycle/)
 - [Operations](../operations/)

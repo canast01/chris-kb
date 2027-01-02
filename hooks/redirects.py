@@ -16,9 +16,9 @@ NEW = "storage/products/dell/dell-aiops/"
 CLOUDIQ = {
     "": "",
     "architecture/": "architecture/",
-    "architecture/design-standards/": "design-standards/",
+    "architecture/design-standards/": "architecture/design-standards/",
     "architecture/how-it-works/": "architecture/how-it-works/",
-    "architecture/integrations/": "integration/",
+    "architecture/integrations/": "architecture/integrations/",
     "architecture/ports/": "architecture/ports/",
     "deploy/": "deploy/",
     "learning-path/": "learning-path/",
@@ -46,7 +46,19 @@ CLOUDIQ = {
     "troubleshooting/escalation/": "vendor-support/",
     "troubleshooting/known-issues/": "troubleshooting/known-issues/",
 }
+# Pages that existed twice, and were merged into one.
+MERGED = {
+    "storage/products/dell/dell-aiops/design-standards/": "storage/products/dell/dell-aiops/architecture/design-standards/",
+    "storage/products/pure/pure1/design-standards/": "storage/products/pure/pure1/architecture/design-standards/",
+    "storage/products/netapp/insightiq/design-standards/": "storage/products/netapp/insightiq/architecture/design-standards/",
+    "storage/products/dell/dell-aiops/integration/": "storage/products/dell/dell-aiops/architecture/integrations/",
+    "storage/products/pure/pure1/integration/": "storage/products/pure/pure1/architecture/integrations/",
+    "storage/products/netapp/insightiq/integration/": "storage/products/netapp/insightiq/architecture/integrations/",
+    "storage/products/pure/evergreen/integration/": "storage/products/pure/evergreen/architecture/integrations/",
+    "storage/products/pure/evergreen-one/integration/": "storage/products/pure/evergreen-one/architecture/integrations/",
+}
 REDIRECTS = {OLD + old: NEW + new for old, new in CLOUDIQ.items()}
+REDIRECTS.update(MERGED)
 
 PAGE = """<!doctype html>
 <html lang="en">

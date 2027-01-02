@@ -53,7 +53,7 @@ q -> rep -> ciq
 3. In the system's support settings, choose your gateway. Port 9443 must be open from the system to the gateway
 4. Turn on [cloud monitoring](../deploy/index.md#turn-on-cloud-monitoring) on the system
 5. In Dell AIOps, go to **Monitor > Infrastructure** and check that it's there, with a recent Last Contact Time
-6. Add [tags](../design-standards/index.md#system-tagging), and add the system to your own list
+6. Add [tags](../architecture/design-standards.md#system-tagging), and add the system to your own list
 7. Send a **test alert** from the system, and check that people's **Sites and Systems** filters don't hide it
 
 ## Act on an alert

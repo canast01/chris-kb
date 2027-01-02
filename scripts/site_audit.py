@@ -2092,6 +2092,38 @@ try:
 except Exception as e:
     issues.append(f'hooks/wide_tables.py: {e}')
 
+# ── Check 93: shorter product menus stay correct ─────────────────────────────
+# hooks/nav_titles.py groups the menu of some products. Each of them needs its folder, no
+# page that exists twice, and at most 9 entries on the first level of its menu.
+issues = check(93, 'Product menus are short, without double pages (hooks/nav_titles.py)')
+try:
+    import runpy as _rp93
+    _m = _rp93.run_path('hooks/nav_titles.py')
+    for _p in _m['GROUPED_PRODUCTS']:
+        _d = os.path.join('docs', _p)
+        if not os.path.isdir(_d):
+            issues.append(f'{_p}: in GROUPED_PRODUCTS, but the folder does not exist')
+            continue
+        _top = {n for n in os.listdir(_d) if os.path.isfile(os.path.join(_d, n, 'index.md'))}
+        _left = set(_top)
+        for _g, _names in _m['MENU_GROUPS'].items():
+            _in = _top & _names
+            if _g[0].isupper():
+                _left = (_left - _in) | {_g} if len(_in) > 1 else _left
+            elif _g in _top:
+                _left -= _in
+                for _n in sorted(_in):
+                    if os.path.exists(os.path.join(_d, _g, _n + '.md')):
+                        issues.append(f'{_p}: {_n}/ and {_g}/{_n}.md are the same page twice. Merge them')
+        if 'integration' in _top and os.path.exists(os.path.join(_d, 'architecture/integrations.md')):
+            issues.append(f'{_p}: integration/ and architecture/integrations.md are the same page twice. Merge them')
+        if len(_left) > 9:
+            issues.append(f'{_p}: {len(_left)} entries in the menu: {", ".join(sorted(_left))}')
+    if not os.path.isfile('docs/javascripts/menu.js') or 'javascripts/menu.js' not in open('mkdocs.yml').read():
+        issues.append('docs/javascripts/menu.js: missing or not switched on, so the phone menu can open on an empty list')
+except Exception as e:
+    issues.append(f'hooks/nav_titles.py: {e}')
+
 # ── Report ────────────────────────────────────────────────────────────────────
 print('\n' + '='*70)
 print('KB SITE AUDIT REPORT')

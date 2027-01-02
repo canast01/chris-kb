@@ -64,5 +64,5 @@ For other data, take the address and field names from [Dell's API reference](htt
 ## See also
 
 - [Scripts](../scripts/index.md)
-- [Integration](../integration/index.md)
+- [Integration](../architecture/integrations.md)
 - [Dell AIOps — Overview](../index.md)

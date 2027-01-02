@@ -70,7 +70,7 @@ if it stays there. Questions: [FAQ](faq.md).
 
 - [Architecture](../architecture/)
 - [Cli Reference](../cli-reference/)
-- [Integration](../integration/)
+- [Integration](../architecture/integrations.md)
 - [Learning Path](../learning-path/)
 - [Lifecycle](../lifecycle/)
 - [Scripts](../scripts/)

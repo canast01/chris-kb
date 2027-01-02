@@ -18,6 +18,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — Shorter menus for four products
+
+- The menus of [Dell AIOps](storage/products/dell/dell-aiops/index.md), [Pure1](storage/products/pure/pure1/index.md), [InsightIQ](storage/products/netapp/insightiq/index.md) and [Evergreen//One](storage/products/pure/evergreen-one/index.md) have about half as many entries
+- Eight pages existed **twice**. Now there is one of each, with everything useful from both. Old links still work
+- On a phone, the ☰ menu could open on an **empty** list. Now it always shows the pages around the one you are on
+
 ### 2027-01-02 — Wide tables are now easy to read on a phone
 
 - On a phone, each row of a wide table is now a **card**, with the name of each column next to its value. No more sliding left and right

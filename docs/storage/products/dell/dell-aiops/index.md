@@ -13,7 +13,7 @@ Dell AIOps is Dell's cloud service for watching the health of your storage, serv
 
 <div class="kb-grid kb-grid-5">
 <a class="kb-card" href="architecture/"><strong>Architecture</strong><span>How the data travels, firewall ports, and health scores.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Standards</strong><span>Naming conventions, build baseline, and configuration checklist.</span></a>
+<a class="kb-card" href="architecture/design-standards/"><strong>Standards</strong><span>Naming conventions, build baseline, and configuration checklist.</span></a>
 <a class="kb-card" href="lifecycle/"><strong>Lifecycle</strong><span>What Dell updates, what you update, and decommissioning.</span></a>
 <a class="kb-card" href="deploy/">
   <strong>Deploy</strong>
@@ -24,7 +24,7 @@ Dell AIOps is Dell's cloud service for watching the health of your storage, serv
 <a class="kb-card" href="cli-reference/"><strong>CLI Reference</strong><span>The read-only REST API: values checked against Dell's API guide.</span></a>
 <a class="kb-card" href="scripts/"><strong>Scripts</strong><span>A health check, a script that finds missing systems, and why old scripts were removed.</span></a>
 <a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>Missing systems, old data, emails, webhooks and API errors.</span></a>
-<a class="kb-card" href="integration/"><strong>Integration</strong><span>Emails, webhooks, ServiceNow and the REST API.</span></a>
+<a class="kb-card" href="architecture/integrations/"><strong>Integration</strong><span>Emails, webhooks, ServiceNow and the REST API.</span></a>
 <a class="kb-card" href="security/"><strong>Security</strong><span>Roles, sign-in, API keys, encryption and the Audit Log.</span></a>
 <a class="kb-card" href="vendor-support/"><strong>Vendor Support</strong><span>When to open a case, what to collect, and what not to do while you wait.</span></a>
 <a class="kb-card" href="alerts/"><strong>Alerts</strong><span>Alerts, health issues and the health score.</span></a>

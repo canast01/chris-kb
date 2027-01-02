@@ -13,7 +13,7 @@ Pure Storage Pure1 cloud-based management and analytics — SaaS architecture, A
 
 <div class="kb-grid kb-grid-5">
 <a class="kb-card" href="architecture/"><strong>Architecture</strong><span>SaaS data pipeline, phone-home architecture, Pure1 Meta analytics engine, and fleet topology.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Standards</strong><span>Configuration standards, naming conventions, and baselines.</span></a>
+<a class="kb-card" href="architecture/design-standards/"><strong>Standards</strong><span>Configuration standards, naming conventions, and baselines.</span></a>
 <a class="kb-card" href="lifecycle/"><strong>Lifecycle</strong><span>Installation, upgrades, patching, and decommission.</span></a>
 <a class="kb-card" href="deploy/">
   <strong>Deploy</strong>
@@ -24,7 +24,7 @@ Pure Storage Pure1 cloud-based management and analytics — SaaS architecture, A
 <a class="kb-card" href="cli-reference/"><strong>CLI Reference</strong><span>Pure1 REST API, OAuth2 authentication, array health, capacity, and performance queries.</span></a>
 <a class="kb-card" href="scripts/"><strong>Scripts</strong><span>Automation scripts for common tasks and reporting.</span></a>
 <a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>Common issues, diagnostic commands, log locations, and error codes.</span></a>
-<a class="kb-card" href="integration/"><strong>Integration</strong><span>Integration with other systems and platforms.</span></a>
+<a class="kb-card" href="architecture/integrations/"><strong>Integration</strong><span>Integration with other systems and platforms.</span></a>
 <a class="kb-card" href="security/"><strong>Security</strong><span>Security configuration, hardening, and access control.</span></a>
 <a class="kb-card" href="vendor-support/"><strong>Vendor Support</strong><span>Support bundles, case management, and escalation paths.</span></a>
 <a class="kb-card" href="health/"><strong>Health</strong><span>Real-time array and drive health, controller status, and SupportAssist phone-home connectivity.</span></a>

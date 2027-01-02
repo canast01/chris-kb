@@ -17,14 +17,14 @@ described InsightIQ as a NetApp product and gave ports, commands and APIs we cou
 
 <div class="kb-grid kb-grid-5">
 <a class="kb-card" href="architecture/"><strong>Architecture</strong><span>Simple and Scale deployments, ports and supported OneFS versions.</span></a>
-<a class="kb-card" href="design-standards/"><strong>Standards</strong><span>Sizing from Dell's guide and a build checklist.</span></a>
+<a class="kb-card" href="architecture/design-standards/"><strong>Standards</strong><span>Sizing from Dell's guide and a build checklist.</span></a>
 <a class="kb-card" href="lifecycle/"><strong>Lifecycle</strong><span>Upgrade paths to 6.4 and where to find support dates.</span></a>
 <a class="kb-card" href="deploy/"><strong>Deploy</strong><span>Installing Simple or Scale, first login and adding clusters.</span></a>
 <a class="kb-card" href="operations/"><strong>Operations</strong><span>Routine checks and the maintenance scripts.</span></a>
 <a class="kb-card" href="cli-reference/"><strong>CLI Reference</strong><span>The scripts Dell ships with InsightIQ.</span></a>
 <a class="kb-card" href="scripts/"><strong>Scripts</strong><span>Dell's maintenance scripts and safe use.</span></a>
 <a class="kb-card" href="troubleshooting/"><strong>Troubleshooting</strong><span>Installation, login, cluster connection and log collection.</span></a>
-<a class="kb-card" href="integration/"><strong>Integration</strong><span>PowerScale, directory services, email and Dell connectivity.</span></a>
+<a class="kb-card" href="architecture/integrations/"><strong>Integration</strong><span>PowerScale, directory services, email and Dell connectivity.</span></a>
 <a class="kb-card" href="security/"><strong>Security</strong><span>Accounts, password rules, ports and certificates.</span></a>
 <a class="kb-card" href="vendor-support/"><strong>Vendor Support</strong><span>Opening a Dell case and what to collect.</span></a>
 <a class="kb-card" href="capacity/"><strong>Capacity</strong><span>Datastore sizing for InsightIQ itself.</span></a>

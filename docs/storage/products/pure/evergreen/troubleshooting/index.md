@@ -71,7 +71,7 @@ Each array's contract end date.
 - [Cli Reference](../cli-reference/)
 - [Controller Upgrades](../controller-upgrades/)
 - [Evergreen One](../evergreen-one/)
-- [Integration](../integration/)
+- [Integration](../architecture/integrations.md)
 - [Learning Path](../learning-path/)
 - [Lifecycle](../lifecycle/)
 - [Operations](../operations/)

@@ -1,22 +1,16 @@
 ---
-description: "Evergreen integrations with Pure1."
 tags:
   - architecture
   - pure
-
+description: "See Evergreen contracts, subscriptions and renewals in Pure1, and read them with the Pure1 REST API for a monthly report."
 ---
 # Evergreen — Integrations
 
 <div class="kb-summary">
-Evergreen data in tools: Pure1 Manage shows assets, subscriptions and renewal recommendations; the Pure1 REST API exposes support contracts, subscriptions, licenses, assets and support-contract renewal recommendations.
+See your contracts and renewals in Pure1, and read them with a script.
 
-*Applies to: Everpure (formerly Pure Storage) Evergreen//Forever, Evergreen//Foundation and Evergreen//Flex subscriptions (program terms as published in 2026)*
+*Applies to: Everpure (formerly Pure Storage) Evergreen//Forever, Foundation and Flex*
 </div>
-
-## Overview
-
-<!-- b1-eg -->
-Facts come from Everpure's (formerly Pure Storage) public Evergreen pages: the [Evergreen Program Description](https://www.everpuredata.com/legal/evergreen-program-description.html), the [Evergreen//Forever subscription page](https://www.everpuredata.com/products/evergreen-staas/forever/subscriptions.html), Everpure's Evergreen//Flex FAQ, and the Pure1 REST API 1.7 specification. Your own contract and quote take precedence. Nothing was run on a real system.
 
 ```d2
 vars: {d2-config: {pad: 12}}
@@ -24,32 +18,38 @@ direction: down
 *.style.font-size: 26
 (* -> *)[*].style.font-size: 24
 (* <-> *)[*].style.font-size: 24
-n_a: "Arrays"
-n_p: "Pure1"
-n_api: "/arrays/support-contracts,\n/subscriptions"
-n_a -> n_p
-n_p -> n_api
+a: "Arrays"
+p: "Pure1"
+r: "Pure1 REST API"
+m: "Monthly report"
+a -> p -> r -> m
 ```
+In **Pure1 Manage**, you see arrays, subscriptions and advice about renewals. For your own report, use the REST API.
 
-- Earlier versions of this page used Purity CLI commands; array commands belong on the
-  [FlashArray](../../flasharray/operations/cli-reference.md) and
-  [FlashBlade](../../flashblade/operations/cli-reference.md) pages.
+## Make a Monthly Report
 
-## Pure1 API 1.7
+1. Register an application in Pure1: [Setup](../../pure1/deploy/index.md)
+2. Install the client: `pip3 install py-pure-client`
+3. Run the contract report every month: [Scripts](../scripts/index.md)
 
-| Need | Path |
+## What the API Can Tell You
+
+| You want | Path |
 |---|---|
-| Support contract dates per array | `/arrays/support-contracts` |
+| End of support for each array | `/arrays/support-contracts` |
 | Flex and other subscriptions | `/subscriptions`, `/subscription-licenses`, `/subscription-assets` |
-| Renewal recommendations | `/recommendations/support-contract-renewal` |
+| Advice about renewals | `/recommendations/support-contract-renewal` |
+
+Commands for the array itself: [FlashArray](../../flasharray/operations/cli-reference.md), [FlashBlade](../../flashblade/operations/cli-reference.md).
 
 ## Verify
 
-- Pure1 lists every array with a contract
+- Pure1 shows each array that has a contract. Compare it with your own list
 
----
+Sources: [Evergreen Program Description](https://www.everpuredata.com/legal/evergreen-program-description.html), Pure1 REST API 1.7. Your own contract counts first.
 
 ## See also
 
-- [Evergreen — How It Works](../how-it-works/)
-- [Evergreen — Design Standards](../design-standards/)
+- [How It Works](how-it-works.md)
+- [Design Standards](design-standards.md)
+- [Guarantees](../standards/index.md)

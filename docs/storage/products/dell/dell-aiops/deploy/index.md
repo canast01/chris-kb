@@ -143,7 +143,7 @@ It runs on VMware ESXi or Microsoft Hyper-V. Dell prefers **two or more gateways
 1. **Roles:** in **Admin > Identity Management**, give people only what they need. See [Security](../security/index.md#roles)
 2. **Which systems people see:** each person can filter systems in **Admin > Settings > Sites and Systems**. The filter also hides emails for those systems
 3. **Emails:** each person chooses their own in **Admin > Settings > Notifications**. There's no shared list
-4. **Team tools:** use a webhook. See [Integration](../integration/index.md)
+4. **Team tools:** use a webhook. See [Integration](../architecture/integrations.md)
 
 ## Verify
 

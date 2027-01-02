@@ -36,7 +36,7 @@ n_s -> n_t
    [Ports](../architecture/ports.md) and [Capacity](../capacity/index.md).
 2. [Deploy](../deploy/index.md) and [Lifecycle](../lifecycle/index.md).
 3. [Operations](../operations/index.md), [Scripts](../scripts/index.md) and [FAQ](../operations/faq.md).
-4. [Security](../security/index.md) and [Integration](../integration/index.md).
+4. [Security](../security/index.md) and [Integration](../architecture/integrations.md).
 5. [Troubleshooting](../troubleshooting/index.md), [Known Issues](../troubleshooting/known-issues.md) and
    [Vendor Support](../vendor-support/index.md).
 

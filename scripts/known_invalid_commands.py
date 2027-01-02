@@ -4904,4 +4904,5 @@ RULES = [{'pattern': '\\bget tunnel (?:status|endpoints)\\b',
  {'scope': 'san/', 'pattern': '(?m)^(fciptunnel|fcipcircuit) --show', 'wrong': '(?m)^(fciptunnel|fcipcircuit) --show', 'right': 'The command is portshow fciptunnel or portshow fcipcircuit', 'source': 'https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/portShow_922.html'},
  {'scope': 'san/', 'pattern': 'Soft zoning \\(WWN\\)', 'wrong': 'Soft zoning \\(WWN\\)', 'right': 'Zoning by WWN is checked by the hardware too. Soft and hard have nothing to do with WWN or port', 'source': 'https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-2-x/Administering-Advanced-Zoning-AG/v26773425.html'},
  {'scope': 'virtualization/', 'pattern': '\\| 903 \\| TCP \\|', 'wrong': '\\| 903 \\| TCP \\|', 'right': 'Port 903 is only for vSphere before 6.5. VMRC 11 and later uses 443', 'source': 'https://knowledge.broadcom.com/external/article?articleNumber=304715'},
+ # support mnu1, 2027-01-01
 ]
