@@ -2,235 +2,146 @@
 tags:
   - linux
   - troubleshooting
-search:
-  boost: 1.5
-description: "PostgreSQL diagnostic commands: read the error log, query pg_stat_activity for blocking sessions, identify slow queries with pg_stat_statements, check WAL replication lag."
+description: "PostgreSQL is slow, stuck or down? Read the log, find who blocks whom, check disk space and WAL, slow queries, vacuum and standby servers."
 ---
 # PostgreSQL — Diagnostics
 
 <div class="kb-summary">
-PostgreSQL diagnostic commands: read the error log, query pg_stat_activity for blocking sessions, identify slow queries with pg_stat_statements, check WAL replication lag, diagnose autovacuum bloat, and collect a diagnostic snapshot for escalation.
+PostgreSQL is slow, stuck or down? Five checks, in this order.
 
-*Applies to: PostgreSQL 14–17 on RHEL / Ubuntu LTS*
+*Applies to: PostgreSQL 15 to 18*
 </div>
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+l: "1. Error log"
+b: "2. Who blocks\nwhom?"
+s: "3. Space: disk\nand log"
+q: "4. Slow queries"
+r: "5. The copies\n(replicas)"
+l -> b -> s -> q -> r
+```
 ## Before you begin
 
-- **Access:** `postgres` superuser or a role with `pg_monitor` privileges for diagnostic queries; root/sudo on the OS for log access
-- **Gather first:** the exact error message, affected database name, approximate time of the issue, and whether it affects one query, one user, or all connections
-- **Scope:** confirm whether the issue is a single slow query, a blocked transaction, a replication lag event, or a service crash
-- **Extensions:** `pg_stat_statements` must be enabled in `postgresql.conf` (`shared_preload_libraries = 'pg_stat_statements'`) for slow query data — verify before relying on it
+- **Access:** a role with `pg_monitor` is enough to look
+- **Write down:** the exact error, the time, the database, and who is affected
+- **Ask:** what was changed just before? A new version, a job, a backup?
+- **Safe steps:** everything only reads, unless it says something else
 
----
+!!! danger "Before you end a session"
+    Its work that isn't finished yet is **undone**. After a long change, that can take as long as the change itself, and everyone goes on waiting. Ask the owner of the application first. **Never restart the server to make it faster:** it undoes the same work before it opens again.
 
-## Step 1 — Check the error log
+## 1. Log
 
 ```bash
-# Ubuntu (default log location)
-sudo tail -100 /var/log/postgresql/postgresql-16-main.log
-
-# RHEL (logs in data directory)
-sudo tail -100 /var/lib/pgsql/16/data/log/postgresql-*.log
-
-# systemd journal (works on both distros)
-sudo journalctl -u postgresql-16 --since "1 hour ago" | tail -100
-
-# Filter for errors only
-sudo grep -E "FATAL|ERROR|PANIC" /var/log/postgresql/postgresql-16-main.log | tail -50
-
-# Common error patterns:
-#   FATAL: max_connections exceeded — too many clients
-#   FATAL: password authentication failed — credential or pg_hba.conf issue
-#   PANIC: could not write to file — disk full or permissions
-#   LOG: autovacuum: found X pages with Y dead row versions — normal autovacuum
+# Where is it?
+sudo -u postgres psql -c "SELECT pg_current_logfile();" -c "SHOW data_directory;"
+# Ubuntu
+sudo tail -100 /var/log/postgresql/postgresql-*-main.log
+# Red Hat
+sudo sh -c 'tail -100 /var/lib/pgsql/*/data/log/*.log'
 ```
 
----
+- **`too many clients`:** the application doesn't close its connections. Raising the limit seldom helps. A pooler such as PgBouncer does
+- **`PANIC` with `No space left`:** go to [Space](#3-space)
 
-## Step 2 — Check active sessions and blocking
+## 2. Who Blocks Whom?
 
 ```sql
--- All non-idle sessions with duration
-SELECT pid, usename, datname, state, wait_event_type, wait_event,
-       now() - query_start AS duration,
-       left(query, 120) AS query
-FROM pg_stat_activity
-WHERE state != 'idle'
-ORDER BY duration DESC NULLS LAST;
-
--- Sessions in "idle in transaction" (holding locks without active query)
-SELECT pid, usename, state, now() - state_change AS idle_duration,
-       left(query, 80) AS last_query
-FROM pg_stat_activity
-WHERE state = 'idle in transaction'
-ORDER BY idle_duration DESC;
--- "idle in transaction" for > 30 seconds = common lock holder; consider terminating
+SELECT w.pid AS waiting_pid, now() - w.query_start AS waiting_for, LEFT(w.query, 60) AS waiting_query,
+       b.pid AS blocking_pid, b.usename, b.application_name, b.state, now() - b.xact_start AS open_for
+FROM pg_stat_activity w
+JOIN pg_stat_activity b ON b.pid = ANY (pg_blocking_pids(w.pid))
+ORDER BY waiting_for DESC;
 ```
 
----
+`idle in transaction` means: the blocker is **asleep**, with work that was never finished. Tell the owner of the application.
 
-## Step 3 — Find and resolve lock contention
+**Both of these change something:**
 
-```sql
--- Who is blocking whom
-SELECT blocked.pid   AS blocked_pid,
-       blocked.usename AS blocked_user,
-       blocking.pid  AS blocking_pid,
-       blocking.usename AS blocking_user,
-       left(blocked.query, 80)  AS blocked_query,
-       left(blocking.query, 80) AS blocking_query,
-       now() - blocked.query_start AS blocked_duration
-FROM pg_stat_activity blocked
-JOIN pg_stat_activity blocking
-  ON blocking.pid = ANY(pg_blocking_pids(blocked.pid))
-WHERE cardinality(pg_blocking_pids(blocked.pid)) > 0;
+| Command | What it does |
+|---|---|
+| `SELECT pg_cancel_backend(<pid>);` | stops the running query. **Doesn't help** with *idle in transaction* |
+| `SELECT pg_terminate_backend(<pid>);` | ends the session, and frees its locks |
 
--- Identify the root blocker (chain of blocking)
-SELECT pg_blocking_pids(<blocked_pid>);
--- Returns array of PIDs; recurse up the chain to find the root
+!!! danger "Never use kill -9"
+    The whole database then restarts and repairs itself, and everyone loses the connection.
 
--- Cancel the blocking query (sends SIGINT — graceful; waits for safe point)
-SELECT pg_cancel_backend(<blocking_pid>);
+## 3. Space
 
--- Terminate the blocking connection (sends SIGTERM — forces disconnect)
-SELECT pg_terminate_backend(<blocking_pid>);
--- Use terminate only if cancel does not resolve within 30 seconds
+```bash
+df -h
+sudo sh -c 'du -sh /var/lib/postgresql/*/main/pg_wal /var/lib/pgsql/*/data/pg_wal 2>/dev/null'
 ```
 
----
-
-## Step 4 — Identify slow queries
+Is `pg_wal` large? Usually it's one of these two:
 
 ```sql
--- Top 10 queries by total execution time (requires pg_stat_statements)
-SELECT left(query, 100) AS query,
-       calls,
-       total_exec_time / 1000   AS total_sec,
-       mean_exec_time  / 1000   AS mean_sec,
-       rows
-FROM pg_stat_statements
-ORDER BY total_exec_time DESC
-LIMIT 10;
-
--- Reset stats after a fix to measure improvement
-SELECT pg_stat_statements_reset();
-
--- Get query plan for a slow query
-EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT)
-  SELECT * FROM my_table WHERE some_column = 'value';
--- Look for: Seq Scan on large tables (should be Index Scan), high Rows Removed by Filter
--- High "Buffers: hit=X read=Y" with large Y = heavy I/O
-
--- Enable slow query log temporarily without restart
-SET log_min_duration_statement = 1000;  -- log queries > 1 second in current session
--- Or globally (requires reload, not restart):
--- ALTER SYSTEM SET log_min_duration_statement = 1000;
--- SELECT pg_reload_conf();
+-- A standby that is gone, but its slot still keeps everything
+SELECT slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)) AS kept
+FROM pg_replication_slots;
+-- The archive doesn't work
+SELECT archived_count, last_archived_time, failed_count, last_failed_time FROM pg_stat_archiver;
 ```
 
----
+!!! danger "Never delete files in pg_wal"
+    The database may not start any more. Repair the reason, and PostgreSQL cleans up by itself. If it's urgent, make the disk larger.
 
-## Step 5 — Check autovacuum and table bloat
+## 4. Slow Queries
 
 ```sql
--- Tables with the most dead tuples (candidates for bloat)
-SELECT schemaname, relname, last_autovacuum, last_autoanalyze, n_dead_tup,
-       n_live_tup,
-       round(100.0 * n_dead_tup / NULLIF(n_live_tup + n_dead_tup, 0), 1) AS dead_pct
-FROM pg_stat_user_tables
-WHERE n_dead_tup > 10000
-ORDER BY n_dead_tup DESC
-LIMIT 20;
--- dead_pct > 20% = table needs VACUUM; autovacuum may not be keeping up
-
--- Force vacuum on a specific table (non-blocking VACUUM; FULL is disruptive)
-VACUUM ANALYZE <schema>.<tablename>;
-
--- Check autovacuum activity in real time
-SELECT datname, pid, backend_start, now() - backend_start AS runtime,
-       left(query, 100) AS query
-FROM pg_stat_activity
-WHERE query ILIKE '%autovacuum%'
-ORDER BY backend_start;
+-- Needs the extension pg_stat_statements
+SELECT LEFT(query, 100) AS query, calls, round((total_exec_time / 1000)::numeric, 1) AS total_sec,
+       round(mean_exec_time::numeric, 1) AS mean_ms
+FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 10;
+-- How will it run? This only plans it
+EXPLAIN SELECT ...;
 ```
 
----
+`EXPLAIN ANALYZE` **really runs** the query. With `UPDATE` or `DELETE`, the data are changed.
 
-## Step 6 — Check WAL replication and lag
+**Tables that weren't cleaned up:**
 
 ```sql
--- On the PRIMARY: check replica lag
-SELECT client_addr,
-       state,
-       sent_lsn,
-       write_lsn,
-       flush_lsn,
-       replay_lsn,
-       (sent_lsn - replay_lsn) AS lag_bytes
+SELECT relname, n_live_tup, n_dead_tup, last_autovacuum
+FROM pg_stat_user_tables ORDER BY n_dead_tup DESC LIMIT 10;
+-- Running now
+SELECT pid, relid::regclass AS table_name, phase FROM pg_stat_progress_vacuum;
+```
+
+- `VACUUM ANALYZE <table>;` changes something, but users can go on working
+- **Not `VACUUM FULL`** during the day: nobody can use the table meanwhile
+- Many dead rows that never go away? An old open transaction holds them. See step 2
+
+## 5. Standby Servers
+
+```sql
+-- On the primary
+SELECT application_name, client_addr, state, sync_state,
+       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn)) AS behind
 FROM pg_stat_replication;
--- lag_bytes > 100 MB = replica is falling behind; investigate network or replica load
-
--- On the STANDBY: check lag in seconds
-SELECT now() - pg_last_xact_replay_timestamp() AS replay_lag;
--- Expected: < 30 seconds for async streaming; 0 for synchronous replication
-
--- Confirm this host is a standby
-SELECT pg_is_in_recovery() AS is_standby;
+-- On the standby
+SELECT pg_is_in_recovery(), now() - pg_last_xact_replay_timestamp() AS last_change;
 ```
 
----
-
-## Step 7 — Collect diagnostic snapshot for escalation
-
-```bash
-# All-in-one diagnostic snapshot (run as postgres user or with psql -U postgres)
-{
-  echo "=== PostgreSQL version ==="
-  psql -U postgres -c "SELECT version();"
-  echo "=== Active sessions ==="
-  psql -U postgres -c "SELECT pid, usename, state, now()-query_start AS dur, left(query,80) FROM pg_stat_activity WHERE state != 'idle' ORDER BY dur DESC NULLS LAST;"
-  echo "=== Blocking ==="
-  psql -U postgres -c "SELECT blocked.pid, blocking.pid AS blocker, left(blocked.query,60) FROM pg_stat_activity blocked JOIN pg_stat_activity blocking ON blocking.pid = ANY(pg_blocking_pids(blocked.pid)) WHERE cardinality(pg_blocking_pids(blocked.pid))>0;"
-  echo "=== Top slow queries ==="
-  psql -U postgres -c "SELECT calls, total_exec_time/1000 AS total_sec, left(query,80) FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 10;"
-  echo "=== Replication ==="
-  psql -U postgres -c "SELECT client_addr, state, (sent_lsn-replay_lsn) AS lag_bytes FROM pg_stat_replication;"
-  echo "=== Dead tuple tables ==="
-  psql -U postgres -c "SELECT relname, n_dead_tup FROM pg_stat_user_tables ORDER BY n_dead_tup DESC LIMIT 10;"
-  echo "=== Error log (last 100 lines) ==="
-  sudo tail -100 /var/log/postgresql/postgresql-*.log 2>/dev/null || \
-    sudo tail -100 /var/lib/pgsql/*/data/log/postgresql-*.log
-} > /tmp/pg-diag-$(date +%F-%H%M).txt
-```
-
----
-
-## Log locations
-
-| Source | Path / Command | What to look for |
-|---|---|---|
-| Error log (Ubuntu) | `/var/log/postgresql/postgresql-16-main.log` | FATAL, PANIC, crash recovery |
-| Error log (RHEL) | `/var/lib/pgsql/16/data/log/postgresql-*.log` | Same |
-| Slow query log | Configured via `log_min_duration_statement` | Queries exceeding threshold |
-| systemd journal | `journalctl -u postgresql-16 --since "1h ago"` | Service start/stop events |
-| pg_stat_activity | SQL view — live | Sessions, blocking, wait events |
-| pg_stat_statements | SQL view — cumulative | Top queries by total execution time |
-
----
-
-## See also
-
-- [PostgreSQL — Common Issues](../common-issues/)
-- [PostgreSQL — Escalation](../escalation/)
-- [PostgreSQL — Health Checks](../../operations/health-checks/)
+- **A standby is missing in the list:** it isn't connected. Read **its** log
+- `last_change` also grows when nobody writes anything. So look at `behind` first
 
 ## Verify resolution
 
-- `pg_stat_activity` shows no sessions in `idle in transaction` for more than 30 seconds
-- `pg_stat_replication` shows lag_bytes below 100 MB (or 0 for sync replication)
-- The original slow query now runs within expected time; `EXPLAIN ANALYZE` shows Index Scan instead of Seq Scan
-- `n_dead_tup` in `pg_stat_user_tables` is decreasing after `VACUUM ANALYZE`
-- No new FATAL or PANIC entries in the error log in the last 15 minutes
+- Nobody waits for a lock any more
+- There's enough free space, and no slot keeps old files
+- The standby servers catch up
+- The user confirms it
+
+Sources: [Monitoring](https://www.postgresql.org/docs/current/monitoring-stats.html), [Ending sessions](https://www.postgresql.org/docs/current/functions-admin.html).
+
+## See also
+
+- [PostgreSQL — Common Issues](common-issues.md)
+- [PostgreSQL — Escalation](escalation.md): what to collect
+- [PostgreSQL — Health Checks](../operations/health-checks.md)

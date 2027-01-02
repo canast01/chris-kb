@@ -18,6 +18,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — Databases that are slow, stuck or full
+
+- [SQL Server](compute/windows-server/sql-server/troubleshooting/diagnostics.md), [MySQL](compute/linux/mysql/troubleshooting/diagnostics.md) and [PostgreSQL](compute/linux/postgresql/troubleshooting/diagnostics.md): five checks, in the same order on each page
+- **Corrected, important:** never back up the SQL Server log to `NUL`. It is thrown away, and you can no longer restore to a point in time. If someone did it, make a full or differential backup now
+- **Corrected:** in MySQL, `KILL QUERY` does not free the locks, and skipped replication errors leave two servers that are not the same
+
 ### 2027-01-02 — No connection, or a name that is not found
 
 - [Network Connectivity](networking/troubleshooting/network-connectivity/index.md): five steps that show where it stops, for Linux, Windows, Cisco and ESXi
