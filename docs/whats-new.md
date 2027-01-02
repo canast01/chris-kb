@@ -18,6 +18,13 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — vCenter, vSAN or NSX has a problem
+
+- Shorter, and sorted by what you see: [vCenter](virtualization/vmware/products/vcenter/troubleshooting/common-issues.md), [vSAN](virtualization/vmware/products/vsan/troubleshooting/common-issues.md) and [NSX](virtualization/vmware/products/nsx/troubleshooting/diagnostics.md)
+- **New:** what each health word of vSAN means, and what not to do while data is missing
+- **Changed:** for expired vCenter certificates, Broadcom now recommends its tool vCert
+- **New:** a host that leaves vCenter every 60 seconds? Often a firewall blocks UDP 902
+
 ### 2027-01-02 — Ceph: shorter pages, and backups that you can restore
 
 - Shorter and checked again: [procedures](storage/products/ceph/operations/procedures/index.md), [backup](storage/products/ceph/operations/backup-restore/index.md), [commands](storage/products/ceph/operations/cli-reference/index.md), [scripts](storage/products/ceph/operations/scripts/index.md), [ports](storage/products/ceph/architecture/ports.md), [rights](storage/products/ceph/security/access-control/index.md) and [keys](storage/products/ceph/security/authentication/index.md)

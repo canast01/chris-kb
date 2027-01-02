@@ -4,212 +4,147 @@ tags:
   - vmware
   - vsan
   - vsphere-8
-search:
-  boost: 2
+description: "vSAN shows an error? Find out if data is missing, and fix the usual problems: objects, disks, network, repair and space."
 ---
 # vSAN — Common Issues
 
-*Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
+<div class="kb-summary">
+First find out if data is missing. Then look for the cause.
 
-```bash
-# 1. Cluster membership and overall status
-esxcli vsan cluster get
+*Applies to: vSAN 9.x and vSAN 8.0 U3*
+</div>
 
-# 2. Health check summary (all built-in checks)
-esxcli vsan health cluster list
-
-# 3. Object health — filter for non-healthy
-esxcli vsan debug object list | awk '/Object UUID:/{u=$NF} /Health:/ && !/Health: healthy/{print u, $0}'
-
-# 4. Active resync operations
-esxcli vsan debug resync summary get
-
-# 5. Disk group status
-esxcli vsan storage list
-
-# 6. Network: unicast peers this host knows about (run the vSAN network
-#    health checks / Test-VsanNetworkPerformance in PowerCLI for a full test)
-esxcli vsan cluster unicastagent list
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+q: "Object health:\ninaccessible?" {shape: diamond}
+a: "VMs can't work.\nStart at step 1"
+b: "Data is there.\nFind the cause"
+q -> a: "yes"
+q -> b: "no"
 ```
-
-```text
-Normal vSAN:
-Host 1 ──── data copy 1
-Host 2 ──── data copy 2  ← redundancy
-Host 3 ──── data copy 3
-
-If Host 2 goes down or a disk fails:
-Host 1 ──── data copy 1
-Host 2 ──── REBUILDING ← resync happening
-Host 3 ──── data copy 3
-              │
-              └── heavy I/O on remaining hosts
-                  → VM performance suffers
-```
-```bash
-esxcli vsan debug resync summary get
-# Wait until bytesToSync = 0
-```
-
-Official help: [Broadcom, esxcli vsan](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html).
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
-```bash
-# Find degraded/absent objects
-esxcli vsan debug object list | awk '/Object UUID:/{u=$NF} /Health:/ && !/Health: healthy/{print u, $0}'
-
-# Get detail (components, hosts, disks) on a specific object UUID
-esxcli vsan debug object list -u <object-uuid>
-
-# Objects with absent components
-esxcli vsan debug object list | grep -i absent
-```
-
-```powershell
-# vSAN network performance test (PowerCLI) — loss or low bandwidth indicates
-# network issues; check switch, NIC, or vDS configuration
-Test-VsanNetworkPerformance -Cluster <cluster>
-```
-
-Official help: [PowerShell Gallery](https://www.powershellgallery.com/packages/VMware.VimAutomation.Storage/13.5.2.25952617).
-
-```bash
-# Check object state
-esxcli vsan debug object list | grep -i "inaccessible"
-
-# Check host count in cluster
-esxcli vsan cluster get | grep -i "member"
-
-# Network partition check — unicast peers known to this host
-esxcli vsan cluster unicastagent list
-```
-
-```bash
-# Check and remove throttle (if set too low)
-esxcli vsan resync throttle get
-esxcli vsan resync throttle set --level 0  # 0 = no throttling
-
-# Check capacity
-esxcli vsan storage list
-
-# Identify blocked components
-esxcli vsan debug object list | grep -i "stale\|absent"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: The VSAN service is not running on this host` | Run `esxcli vsan cluster get` to verify VSAN is enabled, then restart the vSAN management daemon with `/etc/init.d/vsanmgmtd restart` ([Broadcom KB 318410](https://knowledge.broadcom.com/external/article/318410)). |
-
-```bash
-# Check disk group and disk status
-esxcli vsan storage list
-
-# Check for hardware errors on the disk
-esxcli storage core device list | grep <naa>
-
-# Check disk controller driver version
-esxcli software vib list | grep -i <controller-vendor>
-
-# VMkernel log — disk errors
-grep -i "scsi\|disk\|naa" /var/log/vmkernel.log | grep -i "error\|fail" | tail -30
-```
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
-```bash
-# Per-disk vSAN detail (health, congestion); per-disk IOPS/latency come from
-# the vSAN performance service (vSphere Client or PowerCLI Get-VsanStat)
-esxcli vsan debug disk list
-
-# VMDKs on the local vSAN datastore
-esxcli vsan debug vmdk list
-
-# Check vSAN network latency
-vmkping -I vmk2 -d -s 8972 <peer_vmk_ip>
-```
-
-```bash
-# List vSAN VMkernel adapters
-esxcli vsan network list
-
-# Verify MTU
-vmkping -I vmk2 -d -s 8972 <peer_vmk_ip>
-# Failure = MTU mismatch along the path
-
-# Check unicast agent list
-esxcli vsan cluster unicastagent list
-# All cluster host vSAN vmk IPs should appear as unicast agents
-```
-```powershell
-# 1. Find VMs with large snapshots
-Get-VM | Get-Snapshot | Select VM, Name, SizeGB, Created |
-    Sort-Object SizeGB -Descending | Format-Table -AutoSize
-
-# 2. Find VMs with large swap files (memory overhead)
-# vSAN swap files equal the VM's configured RAM size
-Get-VM | Select Name, MemoryGB | Sort-Object MemoryGB -Descending | Select -First 20
-
-# 3. Find VMs with thick-provisioned disks in thin-by-default policies
-Get-HardDisk -VM * | Where-Object { $_.StorageFormat -eq "Thick" } |
-    Select Parent, Name, CapacityGB, StorageFormat
-```
-```powershell
-# vSAN network performance test (PowerCLI) — packet loss to one or more hosts
-Test-VsanNetworkPerformance -Cluster <cluster>
-```
-
-```bash
-esxcli vsan storage list | grep "Format Version"
-```
-
-```bash
-# Check clock on each host
-esxcli system time get
-
-# NTP status
-esxcli system ntp get
-ntpq -p
-```
-```powershell
-# List non-compliant VMs
-Get-SpbmEntityConfiguration | Where-Object { $_.ComplianceStatus -ne "compliant" } |
-    Select Entity, StoragePolicy, ComplianceStatus
-```
-
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
-
 ## Before you begin
 
-- **Access:** SSH to vCenter Shell and ESXi hosts; vSphere Client read access
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** the vSphere Client. For the commands, SSH to one host of the cluster
+- **Best tool:** cluster → **Monitor → vSAN → Skyline Health**. Each red line has a *Troubleshoot* button
 
----
+!!! danger "Until you know the cause"
+    - Don't restart more hosts, and don't put them in maintenance mode
+    - Don't remove disks, disk groups or components
+    - Each of these can take away the last copy of the data
 
----
+## Is Data Missing?
 
-## See also
+```bash
+esxcli vsan debug object health summary get
+```
 
-- [vSAN Cluster Health — Internals](../../../../internals/vsan-cluster-health/)
-- [vSAN — Operations](../../operations/)
-- [Scenarios — vSAN Disk Failure](../../../../topics/scenarios/vsan-disk-component-failure/)
+| You see | Means | Do this |
+|---|---|---|
+| `healthy` | all is good | |
+| `reduced-availability-with-no-rebuild-delay-timer` | a copy is gone. vSAN waits 60 minutes, in case the host comes back | bring the host back |
+| `reduced-availability-with-active-rebuild` | repair is running | wait |
+| `reduced-availability-with-no-rebuild` | vSAN **can't** repair | [see below](#vsan-doesnt-repair) |
+| `inaccessible` | too many copies are gone. **The VMs can't work** | step 1 |
 
----
+## Objects Are Inaccessible
+
+1. Is a host down, or in maintenance mode? **Bring it back.** That's usually the quickest way.
+2. Is the network split? See [the next part](#hosts-dont-see-each-other).
+3. Did disks fail on several hosts? **Leave them in**, and open a case with severity 1.
+4. In Skyline Health, *Purge inaccessible VM Swap Objects* is safe. Those are only swap files.
+
+Something is left? [Open a case](escalation.md). Don't delete anything yourself. Sources: [KB 389599](https://knowledge.broadcom.com/external/article/389599), [KB 326929](https://knowledge.broadcom.com/external/article/326929).
+
+## Hosts Don't See Each Other
+
+Skyline Health shows *vSAN Cluster Partition*.
+
+```bash
+# The member count must be the same as the number of hosts
+esxcli vsan cluster get
+# Must show all OTHER hosts
+esxcli vsan cluster unicastagent list
+# Which vmk does vSAN use?
+esxcli vsan network list
+vmkping -I <vmk> <vsan-address-of-another-host>
+# Only with MTU 9000
+vmkping -I <vmk> -d -s 8972 <vsan-address-of-another-host>
+```
+
+| Result | Often the reason |
+|---|---|
+| No ping at all | wrong VLAN on the switch, cable, or a bad network card |
+| Small ping works, large doesn't | MTU isn't the same everywhere |
+| Ping works, a host is missing in the list | wrong setup of the cluster. Open a case, and don't run `cluster leave` |
+
+More: [KB 326954](https://knowledge.broadcom.com/external/article/326954).
+
+## vSAN Doesn't Repair
+
+- **Less than 60 minutes ago?** vSAN still waits. If the host won't come back: Skyline Health → *vSAN object health* → *Repair objects immediately*
+- **Too few hosts?** A RAID-6 needs 6 hosts. With exactly 6 and one down, nothing can be repaired
+- **Too little space?** See [Design Standards](../architecture/design-standards.md#free-space)
+
+## The Repair Is Slow
+
+```bash
+esxcli vsan debug resync summary get
+esxcli vsan resync throttle get
+```
+
+Is the throttle **not 0**? Somebody set a limit. vSAN controls the speed itself, so take it away on each host:
+
+```bash
+esxcli vsan resync throttle set --level=0
+```
+
+A shorter waiting time than 60 minutes **doesn't** make a running repair faster ([KB 445909](https://knowledge.broadcom.com/external/article/445909)).
+
+## A Disk Failed
+
+```bash
+esxcli vsan debug disk list         # health of each disk
+esxcli vsan storage list            # OSA
+esxcli vsan storagepool list        # ESA
+grep -iE "error|fail" /var/log/vmkernel.log | grep -i naa | tail -30
+```
+
+1. Find the disk by its **serial number**, and switch on its light in the vSphere Client.
+2. Is all data healthy, apart from this disk? If not, wait for the repair.
+3. Replace it: [Procedures](../operations/procedures.md).
+
+**With OSA,** a broken cache disk takes the whole disk group with it. With deduplication, every broken disk does.
+
+## VMs Are Slow
+
+1. Is a repair running? Then wait, or [look at it](#the-repair-is-slow).
+2. Cluster → **Monitor → vSAN → Performance**: is *Congestion* more than 0? Which host is slower than the others?
+3. Is it only one VM? Look at the VM first.
+4. Test the network: Skyline Health → *Network*. Lost packets slow down everything.
+
+## Too Full
+
+- Delete old snapshots. This PowerCLI line only shows them:
+
+```powershell
+Get-VM | Get-Snapshot | Sort-Object SizeGB -Descending | Select-Object VM, Name, SizeGB, Created -First 20
+```
+
+- Is space free in the VM, but not in vSAN? Turn on [TRIM/UNMAP](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-administration/increasing-space-efficiency-in-a-vsan-cluster/reclaiming-stroage-space-in-vsan-with-scsi-unmap.html)
+- Otherwise add disks or hosts. **Don't** lower the protection to win space
 
 ## Verify resolution
 
-- **Alarms cleared:** Home → Alarms — the triggering alarm is no longer active
-- **Event log:** confirm no new related error events in the last 5 minutes
-- **Safe check:** check the status without changing anything. Don't repeat a recovery, failover, deletion or other live change just to prove the fix worked
-- **Monitor:** leave the vSphere Client open for 10 minutes and confirm the issue does not recur
+- No red line in Skyline Health
+- All objects are `healthy`, and no repair is running
+- The VMs work
+
+## See also
+
+- [vSAN — Diagnostics](diagnostics.md)
+- [vSAN — Escalation](escalation.md)
+- [vSAN Disk Failure, step by step](../../../topics/scenarios/vsan-disk-component-failure.md)
