@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="ONTAP provides encryption at rest via NetApp Volume Encryption (NVE) and NetApp Aggregate Encryption (NAE).">
+        <meta name="description" content="Encrypt ONTAP data on disk and on the network: choose the key manager, encrypt volumes, save the keys, and change certificates safely.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Encryption", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "ONTAP provides encryption at rest via NetApp Volume Encryption (NVE) and NetApp Aggregate Encryption (NAE).", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Encryption", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Encrypt ONTAP data on disk and on the network: choose the key manager, encrypt volumes, save the keys, and change certificates safely.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ONTAP — Encryption - Chris KB" />
-<meta property="og:description" content="ONTAP provides encryption at rest via NetApp Volume Encryption (NVE) and NetApp Aggregate Encryption (NAE)." />
+<meta property="og:description" content="Encrypt ONTAP data on disk and on the network: choose the key manager, encrypt volumes, save the keys, and change certificates safely." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/security/encryption.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/products/netapp/ontap/security/encryption/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ONTAP — Encryption - Chris KB" />
-<meta property="twitter:description" content="ONTAP provides encryption at rest via NetApp Volume Encryption (NVE) and NetApp Aggregate Encryption (NAE)." />
+<meta property="twitter:description" content="Encrypt ONTAP data on disk and on the network: choose the key manager, encrypt volumes, save the keys, and change certificates safely." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/products/netapp/ontap/security/encryption.png" />
 </head>
   
@@ -2488,10 +2488,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#encryption-architecture-overview" class="md-nav__link">
+  <a href="#which-kind" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Encryption Architecture Overview
+        Which Kind?
       
     </span>
   </a>
@@ -2499,121 +2499,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#netapp-volume-encryption-nve" class="md-nav__link">
+  <a href="#keys-in-the-cluster" class="md-nav__link">
     <span class="md-ellipsis">
       
-        NetApp Volume Encryption (NVE)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="NetApp Volume Encryption (NVE)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#requirements" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Requirements
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#enabling-nve-on-a-new-volume" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Enabling NVE on a New Volume
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#enabling-nve-on-an-existing-volume" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Enabling NVE on an Existing Volume
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#nve-key-operations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        NVE Key Operations
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#netapp-aggregate-encryption-nae" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        NetApp Aggregate Encryption (NAE)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="NetApp Aggregate Encryption (NAE)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#creating-an-nae-aggregate" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Creating an NAE Aggregate
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#converting-an-existing-aggregate-to-nae" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Converting an Existing Aggregate to NAE
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#nae-vs-nve-decision" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        NAE vs NVE Decision
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#netapp-storage-encryption-nse-self-encrypting-drives" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        NetApp Storage Encryption (NSE) — Self-Encrypting Drives
+        Keys in the Cluster
       
     </span>
   </a>
@@ -2621,185 +2510,68 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-management" class="md-nav__link">
+  <a href="#keys-on-a-key-server" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key Management
+        Keys on a Key Server
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Key Management">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#onboard-key-manager-okm" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Onboard Key Manager (OKM)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#external-kmip-key-manager" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        External KMIP Key Manager
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#key-manager-decision" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Manager Decision
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#key-manager-health-checks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Manager Health Checks
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#tls-and-ssh-hardening" class="md-nav__link">
+  <a href="#encrypt-a-volume" class="md-nav__link">
     <span class="md-ellipsis">
       
-        TLS and SSH Hardening
+        Encrypt a Volume
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="TLS and SSH Hardening">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#enforce-tls-12-minimum" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Enforce TLS 1.2 Minimum
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#restrict-ssh-ciphers-and-macs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Restrict SSH Ciphers and MACs
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#disable-telnet-and-rsh" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Disable Telnet and RSH
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#fips-140-2-mode" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        FIPS 140-2 Mode
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#certificate-management" class="md-nav__link">
+  <a href="#on-the-network" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Certificate Management
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Certificate Management">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#listing-and-inspecting-certificates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Listing and Inspecting Certificates
+        On the Network
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#generating-a-csr-and-installing-a-signed-certificate" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#change-the-web-certificate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Generating a CSR and Installing a Signed Certificate
+        Change the Web Certificate
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#certificate-rotation-for-system-manager-https" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#fips-mode" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Certificate Rotation for System Manager (HTTPS)
+        FIPS Mode
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#certificate-monitoring" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#verify" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Certificate Monitoring
+        Verify
       
     </span>
   </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -8727,485 +8499,174 @@
 
 <h1 id="ontap-encryption">ONTAP — Encryption<a class="headerlink" href="#ontap-encryption" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>ONTAP provides encryption at rest via NetApp Volume Encryption (NVE) and NetApp Aggregate Encryption (NAE), and encryption in transit via TLS for management interfaces and Kerberos/IPsec for data protocols.</p>
+<p>Choose where the keys live, encrypt the volumes, and save the keys. Then protect the data on the network.</p>
 <p><em>Applies to: ONTAP 9.18.1–9.20.1</em></p>
+<p><em>Last checked: 1 January 2027</em></p>
 </div>
-<p>Key management is handled by the Onboard Key Manager (OKM) or an external KMIP key manager.</p>
+<p><img alt="ONTAP — Encryption diagram: Key server needed, or already there?, External keys (KMIP) at least 2 servers, Onboard keys in the cluster" src="kroki-generated-6755a794-e18b-3294-bee2-590bfae29b20.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Access:</strong> the <code>admin</code> role on the cluster</li>
-<li><strong>Way back:</strong> save the current settings first, and keep a second way to sign in. Security settings can lock you out</li>
-<li><strong>Test:</strong> try it on one test system first, and get approval for the real one</li>
+<li><strong>Way back:</strong> keep one admin session open, and test every change from a <strong>second</strong> window. Make sure you can reach the Service Processor too</li>
+<li><strong>Test:</strong> try it on a test system first, and get approval for the real one</li>
 </ul>
-<hr />
-<h2 id="encryption-architecture-overview">Encryption Architecture Overview<a class="headerlink" href="#encryption-architecture-overview" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Layer</th>
-<th>Technology</th>
-<th>Scope</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Volume-level at rest</td>
-<td>NetApp Volume Encryption (NVE)</td>
-<td>Per-volume AES-256; each volume has a unique data encryption key</td>
-</tr>
-<tr>
-<td>Aggregate-level at rest</td>
-<td>NetApp Aggregate Encryption (NAE)</td>
-<td>Per-aggregate AES-256; enables cross-volume deduplication savings</td>
-</tr>
-<tr>
-<td>Self-encrypting drives</td>
-<td>NSE (NetApp Storage Encryption)</td>
-<td>Hardware-level encryption at the drive; no software overhead</td>
-</tr>
-<tr>
-<td>Management in transit</td>
-<td>TLS 1.2/1.3</td>
-<td>HTTPS for System Manager, REST API, and ONTAPI</td>
-</tr>
-<tr>
-<td>Data in transit (NFS)</td>
-<td>NFS Kerberos (krb5p)</td>
-<td>AES-256 encryption for NFS data traffic</td>
-</tr>
-<tr>
-<td>Data in transit (SMB)</td>
-<td>SMB signing + SMB 3.0 encryption</td>
-<td>Per-share or per-SVM SMB data encryption</td>
-</tr>
-<tr>
-<td>Replication in transit</td>
-<td>TLS on SnapMirror</td>
-<td>SnapMirror traffic encrypted over TLS (ONTAP 9.6+)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="netapp-volume-encryption-nve">NetApp Volume Encryption (NVE)<a class="headerlink" href="#netapp-volume-encryption-nve" title="Permanent link">&para;</a></h2>
-<p>NVE is software-based per-volume encryption using AES-256 in XTS mode. Each volume has a unique data encryption key (DEK) stored in the key manager. Encryption is transparent to applications and protocols — no client-side changes are needed.</p>
-<h3 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h3>
-<ul>
-<li>NVE license (included in ONTAP One or available separately)</li>
-<li>Key manager configured (OKM or external KMIP) before creating encrypted volumes</li>
-<li>AFF platforms: NVE encryption does not reduce storage efficiency (dedup, compression still operate)</li>
-</ul>
-<h3 id="enabling-nve-on-a-new-volume">Enabling NVE on a New Volume<a class="headerlink" href="#enabling-nve-on-a-new-volume" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create a new volume with encryption enabled</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>volume<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span>-volume<span class="w"> </span>&lt;vol_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span>-size<span class="w"> </span>500G<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span>-encrypt<span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span>-junction-path<span class="w"> </span>/&lt;vol_name&gt;
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Confirm encryption is active</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol_name&gt;<span class="w"> </span>-fields<span class="w"> </span>encrypt,encryption-state
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: Cannot create volume on aggregate aggr1: aggregate does not support encryption</code></td>
-<td>Use an aggregate with Self-Encrypting Drives (SEDs) or enable software encryption; check aggregate encryption capability with <code>storage aggregate show -fields encrypt-with-aggr-key</code>.</td>
-</tr>
-</tbody>
-</table>
+<div class="admonition danger">
+<p class="admonition-title">Lost keys mean lost data</p>
+<p>Nobody can read the data without the keys, not even NetApp. Save them <strong>before</strong> you encrypt the first volume.</p>
 </div>
-<h3 id="enabling-nve-on-an-existing-volume">Enabling NVE on an Existing Volume<a class="headerlink" href="#enabling-nve-on-an-existing-volume" title="Permanent link">&para;</a></h3>
-<p>Encrypting an existing volume requires re-keying — ONTAP rewrites the volume data with the new DEK. This is an online, non-disruptive operation for most workloads but runs in the background and affects I/O performance temporarily.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Start encryption conversion on an existing volume</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>volume<span class="w"> </span>encryption<span class="w"> </span>conversion<span class="w"> </span>start<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol_name&gt;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Monitor conversion progress</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>volume<span class="w"> </span>encryption<span class="w"> </span>conversion<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol_name&gt;
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Confirm volume is encrypted after conversion completes</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol_name&gt;<span class="w"> </span>-fields<span class="w"> </span>encryption-state
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Expected: full (fully encrypted)</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<h2 id="which-kind">Which Kind?<a class="headerlink" href="#which-kind" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: command failed: volume encryption conversion is not supported on this volume</code></td>
-<td>Verify the volume is not a SnapMirror destination, MetroCluster volume, or using an unsupported aggregate encryption type with <code>storage aggregate show -fields encrypt-with-aggr-key</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="nve-key-operations">NVE Key Operations<a class="headerlink" href="#nve-key-operations" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Show encryption status for all volumes</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>encrypt,encryption-state
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Show the key ID protecting a volume (key-id field of volume show)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol_name&gt;<span class="w"> </span>-fields<span class="w"> </span>key-id
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Rekey a volume (rotate the DEK)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>volume<span class="w"> </span>encryption<span class="w"> </span>rekey<span class="w"> </span>start<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol_name&gt;
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>volume<span class="w"> </span>encryption<span class="w"> </span>rekey<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;vol_name&gt;
-</code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/volume-show.html">volume-show</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: This operation is not supported on unencrypted volumes</code></td>
-<td>Ensure the volume has encryption enabled; encrypt it first with <code>volume encryption conversion start -vserver &lt;svm&gt; -volume &lt;vol_name&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="netapp-aggregate-encryption-nae">NetApp Aggregate Encryption (NAE)<a class="headerlink" href="#netapp-aggregate-encryption-nae" title="Permanent link">&para;</a></h2>
-<p>NAE encrypts at the aggregate level. All volumes within an NAE aggregate share an aggregate encryption key (AEK). NAE is required when you want both encryption and cross-volume deduplication savings — NVE encrypts each volume independently, which prevents dedup fingerprints from matching across volumes.</p>
-<h3 id="creating-an-nae-aggregate">Creating an NAE Aggregate<a class="headerlink" href="#creating-an-nae-aggregate" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Create a new NAE-enabled aggregate</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span>-node<span class="w"> </span>&lt;node_name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span>-diskcount<span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span>-encrypt-with-aggr-key<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Verify NAE is active on the aggregate</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;<span class="w"> </span>-fields<span class="w"> </span>encrypt-with-aggr-key
-</code></pre></div>
-<h3 id="converting-an-existing-aggregate-to-nae">Converting an Existing Aggregate to NAE<a class="headerlink" href="#converting-an-existing-aggregate-to-nae" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Convert a non-NAE aggregate to an NAE aggregate</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>modify<span class="w"> </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;<span class="w"> </span>-encrypt-with-aggr-key<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Verify the aggregate is enabled for aggregate-level encryption</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;<span class="w"> </span>-fields<span class="w"> </span>encrypt-with-aggr-key
-</code></pre></div>
-<p>Official help: <a href="https://docs.netapp.com/us-en/ontap/encryption-at-rest/enable-aggregate-level-encryption-nve-license-task.html">NetApp, enable aggregate level encryption nve license</a>.</p>
-<h3 id="nae-vs-nve-decision">NAE vs NVE Decision<a class="headerlink" href="#nae-vs-nve-decision" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Consideration</th>
+<th></th>
 <th>NVE</th>
 <th>NAE</th>
+<th>NSE</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Cross-volume dedup savings preserved</td>
+<td>Encrypts</td>
+<td>One volume</td>
+<td>All volumes of an aggregate</td>
+<td>The whole drive</td>
+</tr>
+<tr>
+<td>Keys</td>
+<td>One per volume</td>
+<td>Shared in the aggregate</td>
+<td>In the drive</td>
+</tr>
+<tr>
+<td>Saves space across volumes</td>
 <td>No</td>
+<td><strong>Yes</strong></td>
 <td>Yes</td>
 </tr>
 <tr>
-<td>Per-volume key isolation</td>
-<td>Yes</td>
-<td>No (aggregate-level key)</td>
+<td>Secure purge of single files</td>
+<td><strong>Yes</strong></td>
+<td>No</td>
+<td>No</td>
 </tr>
 <tr>
-<td>Volume can be moved off aggregate and remain encrypted</td>
-<td>Yes</td>
-<td>Volume re-encrypts with new aggregate key</td>
-</tr>
-<tr>
-<td>Suitable for mixed-workload clusters</td>
-<td>Yes</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>Required for compliance needing per-volume key control</td>
-<td>Yes</td>
-<td>Depends on audit requirement</td>
+<td>Needs</td>
+<td>Any drive</td>
+<td>Any drive</td>
+<td>Special drives</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="netapp-storage-encryption-nse-self-encrypting-drives">NetApp Storage Encryption (NSE) — Self-Encrypting Drives<a class="headerlink" href="#netapp-storage-encryption-nse-self-encrypting-drives" title="Permanent link">&para;</a></h2>
-<p>NSE uses hardware-level self-encrypting drives (SEDs). Encryption happens at the drive firmware level, with no ONTAP CPU overhead. NSE is often combined with NVE (double encryption) for defense-in-depth.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Show the drives with their protection mode. "open" means: data is NOT protected</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>storage<span class="w"> </span>encryption<span class="w"> </span>disk<span class="w"> </span>show
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>storage<span class="w"> </span>encryption<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>protection-mode
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Assign authentication keys to NSE drives</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>storage<span class="w"> </span>encryption<span class="w"> </span>disk<span class="w"> </span>modify<span class="w"> </span>-disk<span class="w"> </span>&lt;disk_id&gt;<span class="w"> </span>-data-key-id<span class="w"> </span>&lt;key_id&gt;
+<p><strong>In short:</strong> take <strong>NAE</strong>, and use NVE when a volume needs its own key. With a key manager and the license (part of ONTAP One), <strong>new</strong> aggregates use NAE by themselves. Old volumes stay as they are.</p>
+<p>Source: <a href="https://docs.netapp.com/us-en/ontap/encryption-at-rest/configure-netapp-volume-encryption-concept.html">NetApp Volume Encryption</a>.</p>
+<h2 id="keys-in-the-cluster">Keys in the Cluster<a class="headerlink" href="#keys-in-the-cluster" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>security<span class="w"> </span>key-manager<span class="w"> </span>onboard<span class="w"> </span><span class="nb">enable</span>
 </code></pre></div>
-<hr />
-<h2 id="key-management">Key Management<a class="headerlink" href="#key-management" title="Permanent link">&para;</a></h2>
-<h3 id="onboard-key-manager-okm">Onboard Key Manager (OKM)<a class="headerlink" href="#onboard-key-manager-okm" title="Permanent link">&para;</a></h3>
-<p>OKM is ONTAP's built-in key manager. Keys are stored within the cluster itself, protected by a cluster-wide passphrase. Suitable for single-cluster environments or where an external KMS is not available.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Configure OKM (first-time setup)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>security<span class="w"> </span>key-manager<span class="w"> </span>onboard<span class="w"> </span><span class="nb">enable</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># You will be prompted to enter and confirm a passphrase</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Back up the OKM passphrase and key hierarchy</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># CRITICAL: Store the passphrase in a secure vault (CyberArk, HashiCorp Vault, or password manager)</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Without the passphrase, encrypted data is unrecoverable after a cluster loss</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Show configured key managers (keystores) and their state</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>security<span class="w"> </span>key-manager<span class="w"> </span>keystore<span class="w"> </span>show
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Display OKM backup information (store it securely with the passphrase)</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>security<span class="w"> </span>key-manager<span class="w"> </span>onboard<span class="w"> </span>show-backup
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c1"># Show key IDs in the configured key managers</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>security<span class="w"> </span>key-manager<span class="w"> </span>key<span class="w"> </span>query
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="c1"># Synchronize OKM keys to a new node added to the cluster</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>security<span class="w"> </span>key-manager<span class="w"> </span>onboard<span class="w"> </span>sync
+<p>It asks for a passphrase with 32 to 256 characters. Then save the backup:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">set</span><span class="w"> </span>-privilege<span class="w"> </span>advanced
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>security<span class="w"> </span>key-manager<span class="w"> </span>onboard<span class="w"> </span>show-backup
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">set</span><span class="w"> </span>-privilege<span class="w"> </span>admin
 </code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/security-key-manager-keystore-show.html">security-key-manager-keystore-show</a>, <a href="https://docs.netapp.com/us-en/ontap-cli/security-key-manager-onboard-show-backup.html">security-key-manager-onboard-show-backup</a>, <a href="https://docs.netapp.com/us-en/ontap-cli/security-key-manager-key-query.html">security-key-manager-key-query</a>.</p>
+<p><strong>Keep both</strong> in your password safe, and not on this cluster. After you add a node, run <code>security key-manager onboard sync</code>.</p>
+<h2 id="keys-on-a-key-server">Keys on a Key Server<a class="headerlink" href="#keys-on-a-key-server" title="Permanent link">&para;</a></h2>
+<p>Use at least two servers. Every node must reach them on port 5696.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># 1. The certificate and key of the cluster itself: type "client"</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>security<span class="w"> </span>certificate<span class="w"> </span>install<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>-type<span class="w"> </span>client
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># 2. The CA of the key server</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>security<span class="w"> </span>certificate<span class="w"> </span>install<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>-type<span class="w"> </span>server-ca
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>security<span class="w"> </span>certificate<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>-type<span class="w"> </span>client
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># 3. Connect</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>-key-servers<span class="w"> </span>&lt;server1&gt;:5696,&lt;server2&gt;:5696<span class="w"> </span>-client-cert<span class="w"> </span>&lt;client-cert-name&gt;<span class="w"> </span>-server-ca-certs<span class="w"> </span>&lt;ca-cert-name&gt;
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span>show-status
+</code></pre></div>
+<p><strong>Good:</strong> <code>available</code> for every node and every server.</p>
 <div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p class="admonition-title">Don't store the key server on this cluster</p>
+<p>After a power failure, the cluster needs the keys to start its volumes. The key server would need the volumes to start.</p>
+</div>
+<p>Source: <a href="https://docs.netapp.com/us-en/ontap/encryption-at-rest/enable-external-key-management-96-later-nve-task.html">External keys</a>.</p>
+<h2 id="encrypt-a-volume">Encrypt a Volume<a class="headerlink" href="#encrypt-a-volume" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Which ones are not encrypted yet?</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>volume<span class="w"> </span>show<span class="w"> </span>-is-encrypted<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Encrypt in place. Users go on working, but it costs speed</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>volume<span class="w"> </span>encryption<span class="w"> </span>conversion<span class="w"> </span>start<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;volume&gt;
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>volume<span class="w"> </span>encryption<span class="w"> </span>conversion<span class="w"> </span>show
+</code></pre></div>
+<p>Too slow for the users? Use <code>volume encryption conversion pause</code>, and later <code>resume</code>. You can't cancel it.</p>
+<p><strong>SnapLock volumes</strong> can't be encrypted this way.</p>
+<p><strong>To NAE:</strong> move the volume to an aggregate with NAE:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>encrypt-with-aggr-key
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>volume<span class="w"> </span>move<span class="w"> </span>start<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-volume<span class="w"> </span>&lt;volume&gt;<span class="w"> </span>-destination-aggregate<span class="w"> </span>&lt;nae-aggregate&gt;<span class="w"> </span>-encrypt-with-aggr-key<span class="w"> </span><span class="nb">true</span>
+</code></pre></div>
+<p><strong>New key for an NVE volume:</strong> <code>volume encryption rekey start -vserver &lt;svm&gt; -volume &lt;volume&gt;</code>.</p>
+<p><strong>Drives with NSE:</strong> <code>storage encryption disk show</code>. The mode <code>open</code> means that the drive is <strong>not</strong> protected.</p>
+<h2 id="on-the-network">On the Network<a class="headerlink" href="#on-the-network" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Traffic</th>
+<th>Protection</th>
+<th>Check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Onboard Key Management is already enabled on this cluster</code></td>
-<td>Run <code>security key-manager keystore show</code> first to verify current status before attempting re-enablement.</td>
+<td>Admin pages, API</td>
+<td>TLS 1.2 and 1.3</td>
+<td><code>security config show</code></td>
+</tr>
+<tr>
+<td>Between clusters (SnapMirror)</td>
+<td>TLS, for peers made since 9.6</td>
+<td><code>cluster peer show -instance</code></td>
+</tr>
+<tr>
+<td>SMB</td>
+<td>SMB 3 encryption, per SVM or share</td>
+<td><code>vserver cifs security show -fields is-smb-encryption-required</code></td>
+</tr>
+<tr>
+<td>NFS</td>
+<td>Kerberos with <code>krb5p</code></td>
+<td><a href="../authentication/#kerberos-for-nfs">Authentication</a></td>
 </tr>
 </tbody>
 </table>
-</div>
-<h3 id="external-kmip-key-manager">External KMIP Key Manager<a class="headerlink" href="#external-kmip-key-manager" title="Permanent link">&para;</a></h3>
-<p>KMIP (Key Management Interoperability Protocol) integrates ONTAP with an enterprise KMS such as Thales CipherTrust, IBM SKLM, Entrust KeyControl, or HashiCorp Vault (via KMIP adapter). External key management is required for:</p>
+<p>Peers from before 9.6 stay unencrypted until you <a href="https://docs.netapp.com/us-en/ontap/peering/enable-cluster-peering-encryption-existing-task.html">turn it on</a>.</p>
+<h2 id="change-the-web-certificate">Change the Web Certificate<a class="headerlink" href="#change-the-web-certificate" title="Permanent link">&para;</a></h2>
+<p><strong>Install the new one first. Delete the old one last.</strong> The other way round, System Manager and the API can fail.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># 1. Make the request. It also prints the private key: keep it safe</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>security<span class="w"> </span>certificate<span class="w"> </span>generate-csr<span class="w"> </span>-common-name<span class="w"> </span>&lt;cluster-fqdn&gt;<span class="w"> </span>-size<span class="w"> </span><span class="m">2048</span><span class="w"> </span>-hash-function<span class="w"> </span>SHA256
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># 2. Your CA has signed it? Install it. You paste certificate, key and CA chain</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>security<span class="w"> </span>certificate<span class="w"> </span>install<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>-type<span class="w"> </span>server
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># 3. Note the serial number and the CA of the new one</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>security<span class="w"> </span>certificate<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>-type<span class="w"> </span>server<span class="w"> </span>-fields<span class="w"> </span>common-name,serial,ca,expiration
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># 4. Use it</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>security<span class="w"> </span>ssl<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>-ca<span class="w"> </span>&lt;ca&gt;<span class="w"> </span>-serial<span class="w"> </span>&lt;serial&gt;
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>security<span class="w"> </span>ssl<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;
+</code></pre></div>
+<p>Now open System Manager in a new window, and look at the certificate. Only when it's right, delete the old one <strong>by its serial number</strong>.</p>
+<p><strong>Get a warning before the next one ends:</strong> watch for the events <code>mgmtgwd.certificate.expiring</code> and <code>mgmtgwd.certificate.expired</code>.</p>
+<h2 id="fips-mode">FIPS Mode<a class="headerlink" href="#fips-mode" title="Permanent link">&para;</a></h2>
+<p>Turn it on only if a rule demands it. It can lock you out:</p>
 <ul>
-<li>Multi-cluster environments sharing a common KMS</li>
-<li>Compliance mandates (PCI-DSS, HIPAA, FedRAMP) requiring externally managed keys</li>
-<li>Key lifecycle policies enforced outside of ONTAP</li>
+<li>SSH keys of a type that FIPS doesn't allow <strong>stop working</strong>. Since 9.11.1, only <code>ecdsa-sha2-nistp256</code> is allowed. <code>ssh-rsa</code> and <code>ssh-ed25519</code> are not</li>
+<li>Certificates with RSA 4096 can't be installed</li>
+<li>MetroCluster and SVM disaster recovery need it on <strong>both</strong> sides</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Install the client certificate ONTAP uses to authenticate to the KMS</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>security<span class="w"> </span>certificate<span class="w"> </span>install<span class="w"> </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;<span class="w"> </span>-type<span class="w"> </span>client-ca
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Install the KMS server CA certificate</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>security<span class="w"> </span>certificate<span class="w"> </span>install<span class="w"> </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;<span class="w"> </span>-type<span class="w"> </span>server-ca
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Enable external KMIP key manager</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span><span class="nb">enable</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">    </span>-key-servers<span class="w"> </span>&lt;kmip-server-ip&gt;:5696<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">    </span>-client-cert<span class="w"> </span>&lt;client-cert-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">    </span>-server-ca-certs<span class="w"> </span>&lt;server-ca-cert-name&gt;
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="c1"># Add a secondary KMS server for high availability</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span>add-servers<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="w">    </span>-key-servers<span class="w"> </span>&lt;secondary-kmip-server-ip&gt;:5696
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="c1"># Verify KMS connectivity</span>
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span>show
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span>show-status
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="c1"># Show keys in the configured key managers</span>
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>security<span class="w"> </span>key-manager<span class="w"> </span>key<span class="w"> </span>query
-</code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/security-key-manager-external-show-status.html">security-key-manager-external-show-status</a>, <a href="https://docs.netapp.com/us-en/ontap-cli/security-key-manager-key-query.html">security-key-manager-key-query</a>.</p>
-<h3 id="key-manager-decision">Key Manager Decision<a class="headerlink" href="#key-manager-decision" title="Permanent link">&para;</a></h3>
-<p><img alt="Key Manager Decision diagram: External key manager KMIP key servers, Onboard Key Manager, Use more than one key server Check every node can reach them" src="kroki-generated-4c2ef4dd-e68c-3f56-a461-b6781d2a4951.svg" /></p>
-<h3 id="key-manager-health-checks">Key Manager Health Checks<a class="headerlink" href="#key-manager-health-checks" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Show key IDs and whether they are restored on each node</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>security<span class="w"> </span>key-manager<span class="w"> </span>key<span class="w"> </span>query
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Show key manager (keystore) type and state</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>security<span class="w"> </span>key-manager<span class="w"> </span>keystore<span class="w"> </span>show
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># For OKM: confirm backup information is available</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>security<span class="w"> </span>key-manager<span class="w"> </span>onboard<span class="w"> </span>show-backup
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># For KMIP: server configuration and connectivity</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span>show
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span>show-status
-</code></pre></div>
-<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/security-key-manager-key-query.html">NetApp, security key manager key query</a>, <a href="https://docs.netapp.com/us-en/ontap-cli/security-key-manager-keystore-show.html">NetApp, security key manager keystore show</a>, <a href="https://docs.netapp.com/us-en/ontap-cli/security-key-manager-onboard-show-backup.html">NetApp, security key manager onboard show backup</a>, <a href="https://docs.netapp.com/us-en/ontap-cli/security-key-manager-external-show-status.html">NetApp, security key manager external show status</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Key manager is not configured</code></td>
-<td>Run <code>security key-manager onboard enable</code> to initialize onboard key management or configure KMIP servers with <code>security key-manager external add-servers</code>.</td>
-</tr>
-<tr>
-<td><code>Error: Connection failed to KMIP server &lt;ip&gt;:5696</code></td>
-<td>Verify network connectivity to the KMIP server, confirm firewall rules allow port 5696, and check server status with <code>security key-manager external show-status</code>.</td>
-</tr>
-<tr>
-<td>OKM backup not recorded</td>
-<td>Display the OKM backup data with <code>security key-manager onboard show-backup</code> and store it, with the passphrase, outside the cluster.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="tls-and-ssh-hardening">TLS and SSH Hardening<a class="headerlink" href="#tls-and-ssh-hardening" title="Permanent link">&para;</a></h2>
-<h3 id="enforce-tls-12-minimum">Enforce TLS 1.2 Minimum<a class="headerlink" href="#enforce-tls-12-minimum" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Set minimum TLS version for HTTPS management</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>security<span class="w"> </span>config<span class="w"> </span>modify<span class="w"> </span>-supported-protocols<span class="w"> </span>TLSv1.3,TLSv1.2
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Show current TLS/SSL configuration</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>security<span class="w"> </span>config<span class="w"> </span>show
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Verify TLS version from a client</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;cluster-mgmt-ip&gt;:443<span class="w"> </span>-tls1_1
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># Should fail (connection rejected) if TLS 1.2 minimum is enforced</span>
-</code></pre></div>
-<h3 id="restrict-ssh-ciphers-and-macs">Restrict SSH Ciphers and MACs<a class="headerlink" href="#restrict-ssh-ciphers-and-macs" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Restrict SSH to strong ciphers and MAC algorithms</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>security<span class="w"> </span>ssh<span class="w"> </span>modify<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span>-ciphers<span class="w"> </span>aes256-ctr,aes192-ctr,aes128-ctr,aes256-gcm@openssh.com,aes128-gcm@openssh.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">    </span>-mac-algorithms<span class="w"> </span>hmac-sha2-256,hmac-sha2-512,hmac-sha2-256-etm@openssh.com
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Verify SSH configuration</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>security<span class="w"> </span>ssh<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># Disable weak KEX algorithms (ONTAP 9.10+)</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>security<span class="w"> </span>ssh<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">    </span>-key-exchange-algorithms<span class="w"> </span>ecdh-sha2-nistp256,ecdh-sha2-nistp384,diffie-hellman-group14-sha256
-</code></pre></div>
-<h3 id="disable-telnet-and-rsh">Disable Telnet and RSH<a class="headerlink" href="#disable-telnet-and-rsh" title="Permanent link">&para;</a></h3>
-<p>These protocols must not be enabled on production clusters:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Verify insecure protocols are disabled</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>security<span class="w"> </span>protocol<span class="w"> </span>show
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Confirm telnet and rsh show enabled: false</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c1"># Disable if enabled</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>security<span class="w"> </span>protocol<span class="w"> </span>modify<span class="w"> </span>-application<span class="w"> </span>telnet<span class="w"> </span>-enabled<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>security<span class="w"> </span>protocol<span class="w"> </span>modify<span class="w"> </span>-application<span class="w"> </span>rsh<span class="w"> </span>-enabled<span class="w"> </span><span class="nb">false</span>
-</code></pre></div>
-<h3 id="fips-140-2-mode">FIPS 140-2 Mode<a class="headerlink" href="#fips-140-2-mode" title="Permanent link">&para;</a></h3>
-<p>ONTAP supports a FIPS 140-2 compliance mode that restricts cryptographic algorithms to FIPS-approved ciphers and disallows non-compliant algorithms for all management interfaces.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Enable FIPS 140-2 compliance mode</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># WARNING: This will drop existing SSH sessions using non-FIPS ciphers</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Ensure all management clients support FIPS-approved algorithms before enabling</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>security<span class="w"> </span>config<span class="w"> </span>modify<span class="w"> </span>-is-fips-enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="c1"># Verify FIPS mode is enabled</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>security<span class="w"> </span>config<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>is-fips-enabled
-</code></pre></div>
-<p>FIPS mode implications:
-- SSLv3, TLSv1.0, TLSv1.1 are disabled
-- SSH ciphers are restricted to AES-128-CTR, AES-192-CTR, AES-256-CTR
-- MD5 and non-FIPS MACs are rejected
-- System Manager and API clients must use TLS 1.2 or later</p>
-<hr />
-<h2 id="certificate-management">Certificate Management<a class="headerlink" href="#certificate-management" title="Permanent link">&para;</a></h2>
-<h3 id="listing-and-inspecting-certificates">Listing and Inspecting Certificates<a class="headerlink" href="#listing-and-inspecting-certificates" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># List all installed certificates</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>security<span class="w"> </span>certificate<span class="w"> </span>show
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>security<span class="w"> </span>certificate<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># Show certificate details including expiration</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>security<span class="w"> </span>certificate<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-fields<span class="w"> </span>common-name,expiration,type
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="c1"># All certificates of servers, with their last day</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>security<span class="w"> </span>certificate<span class="w"> </span>show<span class="w"> </span>-type<span class="w"> </span>server<span class="w"> </span>-fields<span class="w"> </span>common-name,expiration
-</code></pre></div>
-<h3 id="generating-a-csr-and-installing-a-signed-certificate">Generating a CSR and Installing a Signed Certificate<a class="headerlink" href="#generating-a-csr-and-installing-a-signed-certificate" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Generate a CSR (Certificate Signing Request)</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>security<span class="w"> </span>certificate<span class="w"> </span>generate-csr<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">    </span>-common-name<span class="w"> </span>&lt;cluster-fqdn&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">    </span>-size<span class="w"> </span><span class="m">2048</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">    </span>-country<span class="w"> </span>US<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">    </span>-state<span class="w"> </span><span class="s2">"New York"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">    </span>-locality<span class="w"> </span><span class="s2">"New York City"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="w">    </span>-organization<span class="w"> </span><span class="s2">"Example Corp"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="w">    </span>-unit<span class="w"> </span><span class="s2">"Infrastructure"</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="c1"># The CSR output is printed to the terminal — copy and submit to your CA</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="c1"># After receiving the signed certificate from the CA, install it</span>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>security<span class="w"> </span>certificate<span class="w"> </span>install<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-type<span class="w"> </span>server
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="c1"># Paste the PEM certificate when prompted</span>
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="c1"># Install the CA chain certificate</span>
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>security<span class="w"> </span>certificate<span class="w"> </span>install<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-type<span class="w"> </span>server-ca
-<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a><span class="c1"># Paste the CA chain PEM when prompted</span>
-</code></pre></div>
-<h3 id="certificate-rotation-for-system-manager-https">Certificate Rotation for System Manager (HTTPS)<a class="headerlink" href="#certificate-rotation-for-system-manager-https" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Delete the existing self-signed or expired certificate</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>security<span class="w"> </span>certificate<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-common-name<span class="w"> </span>&lt;cn&gt;<span class="w"> </span>-type<span class="w"> </span>server
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># Generate a new CSR, get it signed, and install as above</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="c1"># Activate the new certificate for HTTPS</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>security<span class="w"> </span>ssl<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-common-name<span class="w"> </span>&lt;new-cert-common-name&gt;<span class="w"> </span>-ca<span class="w"> </span>&lt;issuing-ca&gt;<span class="w"> </span>-serial<span class="w"> </span>&lt;serial&gt;
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="c1"># Verify the active SSL certificate</span>
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>security<span class="w"> </span>ssl<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-</code></pre></div>
-<p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/security-ssl-modify.html">security-ssl-modify</a>.</p>
-<h3 id="certificate-monitoring">Certificate Monitoring<a class="headerlink" href="#certificate-monitoring" title="Permanent link">&para;</a></h3>
-<p>Set up EMS alerting for certificate expiry:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Check if any EMS events fire for certificate expiry</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>mgmtgwd.certificate.expired
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>mgmtgwd.certificate.expiring
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="c1"># Configure email alert for certificate expiry events</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>event<span class="w"> </span>notification<span class="w"> </span>destination<span class="w"> </span>create<span class="w"> </span>-name<span class="w"> </span>cert-alerts<span class="w"> </span>-email<span class="w"> </span>ops@corp.local
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>event<span class="w"> </span>filter<span class="w"> </span>create<span class="w"> </span>-filter-name<span class="w"> </span>cert-filter
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>event<span class="w"> </span>filter<span class="w"> </span>rule<span class="w"> </span>add<span class="w"> </span>-filter-name<span class="w"> </span>cert-filter<span class="w"> </span>-type<span class="w"> </span>include<span class="w"> </span>-message-name<span class="w"> </span>mgmtgwd.certificate.*
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>event<span class="w"> </span>notification<span class="w"> </span>create<span class="w"> </span>-filter-name<span class="w"> </span>cert-filter<span class="w"> </span>-destinations<span class="w"> </span>cert-alerts
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: "cert-alerts" already exists.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it.</td>
-</tr>
-<tr>
-<td><code>Error: "cert-filter" already exists.</code></td>
-<td><strong>Don't delete, remove or force anything to clear this error.</strong> It may be in use. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you change or remove it, get the owner's approval and make sure you can undo the change.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
+<p>Change the keys first, and test them. All steps: <a href="https://docs.netapp.com/us-en/ontap/networking/configure_network_security_using_federal_information_processing_standards_fips.html">NetApp FIPS</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>volume show -is-encrypted false</code> lists nothing that should be encrypted</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>security key-manager key query</code> shows <code>true</code> under <em>Restored</em> on every node</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The passphrase and key backup are in the safe, and a second person can get them</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The browser shows the new certificate</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../hardening/">Ontap — Hardening</a></li>
-<li><a href="../authentication/">Ontap — Authentication</a></li>
-<li><a href="../access-control/">Ontap — Access Control</a></li>
+<li><a href="../hardening/">ONTAP — Hardening</a></li>
+<li><a href="../authentication/">ONTAP — Authentication</a></li>
+<li><a href="../access-control/">ONTAP — Access Control</a></li>
 </ul>
 
 
@@ -9229,7 +8690,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 02:38:15 UTC"><span class="timeago" datetime="2027-01-02T02:38:15+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 02:38:15 UTC">2027-01-02</span>
   </span>
 
     
