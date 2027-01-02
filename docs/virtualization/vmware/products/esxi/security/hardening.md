@@ -235,7 +235,7 @@ vSphere 7.0+ supports TPM 2.0 host attestation, which verifies the ESXi host's b
 Requirements:
 - Physical TPM 2.0 chip in the server
 - UEFI Secure Boot enabled
-- vSphere Trust Authority (optional — adds attestation enforcement)
+- Nothing more. vSphere Trust Authority, an extra check in versions 7 and 8, was [removed in vCenter 9.0](../../vcenter/security/encryption.md#vsphere-trust-authority-is-gone)
 
 ```bash
 # Trusted boot status (TPM, DRTM) from ESXi Shell

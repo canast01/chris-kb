@@ -33,7 +33,7 @@ Minimum **ESXi** and **vCenter** version required. Both must meet the minimum un
 | vSphere Proactive HA | 6.5 | 6.5 | DRS evacuates hosts before hardware failure (vendor Health API) |
 | vCHA (vCenter High Availability) | 6.5 | 6.5 | Active/passive/witness vCenter cluster; ~3 min failover |
 | TPM 2.0 / Secure Boot | 6.7 | 6.7 | Measured boot with hardware attestation; requires physical TPM 2.0 |
-| vSphere Trust Authority | 7.0 | 7.0 | Remote attestation cluster for encrypted VM key release |
+| vSphere Trust Authority | 7.0 | 7.0 | A trusted cluster checks hosts before they get keys. Deprecated in 8.0 U3, removed in 9.0 |
 | vLCM Image-Based Management | 7.0 | 7.0 | Desired-state ESXi images with firmware; replaces Update Manager |
 | DRS ML-based rebalancing | 7.0 | 7.0 | Continuous workload analysis replacing threshold-based scoring |
 | Native Key Provider | 7.0 U2 | 7.0 U2 | VM and vSAN encryption without an external KMS appliance |

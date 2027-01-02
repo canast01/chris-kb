@@ -49,10 +49,10 @@ a -> b -> c -> e -> f -> g
 | [RDM, SIOC, vVols](../../../virtualization/vmware/internals/vsphere-storage/index.md#a-whole-lun-for-one-machine-rdm) | Know what they are. vVols are deprecated, and version 9.0 removed SIOC. Learn them for the exam, but don't start new projects with them |
 | [HA, DRS, FT](../../../virtualization/vmware/internals/cluster-services/index.md) | Explain admission control, load balancing, and the limits of FT |
 | [Networks](../../../virtualization/vmware/internals/vsphere-networking/index.md) | Compare VSS and VDS, and explain VMkernel types, NIOC, private VLANs and several TCP/IP stacks |
-| [Lifecycle Manager](../../../virtualization/vmware/internals/vsphere-lifecycle/index.md#vsphere-lifecycle-manager-vlcm) | Tell images from baselines, and explain Quick Boot |
+| [Lifecycle Manager](../../../virtualization/vmware/internals/vsphere-lifecycle/index.md#one-image-for-each-cluster) | Tell images from baselines, and explain Quick Boot |
 | [vSAN](../../../virtualization/vmware/products/vsan/architecture/how-it-works.md) | Explain disk groups, fault domains and how many failures a policy allows |
-| [Encryption](../../../virtualization/vmware/internals/vsphere-security/index.md#vm-encryption) | Explain VM encryption, key providers, Trust Authority and encrypted vMotion |
-| [vTPM, UEFI, VBS](../../../virtualization/vmware/internals/vsphere-security/index.md#virtual-trusted-platform-module-vtpm) | Know what each one needs, and why Windows uses them |
+| [Encryption](../../../virtualization/vmware/internals/vsphere-security/index.md#encrypt-a-machine) | Explain VM encryption, key providers, Trust Authority and encrypted vMotion |
+| [vTPM, UEFI, VBS](../../../virtualization/vmware/internals/vsphere-security/index.md#vtpm-a-security-chip-for-the-guest) | Know what each one needs, and why Windows uses them |
 | [Sign-in with another provider](../../../virtualization/vmware/internals/vsphere-security/index.md#identity-federation) | Explain federation with AD FS, Okta or Entra ID |
 | [DPU](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0.html) | Explain that a smart network card takes work off the processor. No page here yet |
 | [VMware Tools](../../../virtualization/vmware/products/vcenter/operations/virtual-machines.md) | Explain what it does, and how to update it |
@@ -77,14 +77,14 @@ a -> b -> c -> e -> f -> g
 | Topic | You should be able to |
 |---|---|
 | [Sign-in (SSO)](../../../virtualization/vmware/products/vcenter/operations/procedures.md#sign-in-with-active-directory) | Add Active Directory, and manage users and groups |
-| [Switches](../../../virtualization/vmware/internals/vsphere-networking/index.md#standard-switch-vss-vs-distributed-switch-vds) | Make both kinds, with teaming, port groups and VLANs |
+| [Switches](../../../virtualization/vmware/internals/vsphere-networking/index.md#which-switch) | Make both kinds, with teaming, port groups and VLANs |
 | [Install vCenter](../../../virtualization/vmware/products/vcenter/deploy/index.md) | Explain stage 1 and stage 2, and choose the size |
-| [HA and DRS](../../../virtualization/vmware/internals/cluster-services/index.md#vsphere-ha) | Choose admission control (percentage, slots, failover hosts), DRS levels and VM rules |
+| [HA and DRS](../../../virtualization/vmware/internals/cluster-services/index.md#ha-restart-after-a-failure) | Choose admission control (percentage, slots, failover hosts), DRS levels and VM rules |
 | [vCenter HA](../../../virtualization/vmware/internals/vcha-internals/index.md) | Explain active, passive and witness |
-| [Content Library](../../../virtualization/vmware/internals/vsphere-lifecycle/index.md#content-library-for-vm-templates) | Tell local, published and subscribed apart, and deploy from a template |
-| [Trust Authority](../../../virtualization/vmware/internals/vsphere-security/index.md#vsphere-trust-authority-vta) | Explain the trusted cluster and its key provider |
+| [Content Library](../../../virtualization/vmware/internals/vsphere-lifecycle/index.md#templates-in-the-content-library) | Tell local, published and subscribed apart, and deploy from a template |
+| [Trust Authority](../../../virtualization/vmware/internals/vsphere-security/index.md#where-the-key-lives) | Explain the trusted cluster and its key provider. Version 9.0 removed it |
 | [Certificates](../../../virtualization/vmware/internals/certificate-chain/index.md) | Explain VMCA, and replace the certificate of vCenter |
-| [Images](../../../virtualization/vmware/internals/vsphere-lifecycle/index.md#cluster-images) | Make an image, check it, and remediate hosts |
+| [Images](../../../virtualization/vmware/internals/vsphere-lifecycle/index.md#update-a-cluster) | Make an image, check it, and remediate hosts |
 | [Host Profiles](../../../virtualization/vmware/internals/vsphere-lifecycle/index.md#host-profiles) | Make one from a host and check others. Deprecated in version 9: new clusters use Configuration Profiles |
 | [Secure Boot, Quick Boot](../../../virtualization/vmware/internals/vsphere-lifecycle/index.md#secure-boot-for-esxi) | Explain the chain of trust, and what Quick Boot needs |
 | [Protect ESXi](../../../virtualization/vmware/products/esxi/operations/host-settings.md) | Use lockdown mode, firewall and time servers |
@@ -94,11 +94,11 @@ a -> b -> c -> e -> f -> g
 
 | Topic | You should be able to |
 |---|---|
-| [Resource pools](../../../virtualization/vmware/internals/cluster-services/index.md#resource-pools-detailed-reference) | Explain shares, reservations, limits, and *expandable* |
-| [NIOC and SIOC](../../../virtualization/vmware/internals/vsphere-networking/index.md#network-io-control-nioc) | Give traffic types their share when the line is full |
+| [Resource pools](../../../virtualization/vmware/internals/vsphere-resource-management/index.md#resource-pools) | Explain shares, reservations, limits, and *expandable* |
+| [NIOC and SIOC](../../../virtualization/vmware/internals/vsphere-networking/index.md#network-io-control) | Give traffic types their share when the line is full |
 | [Performance charts](../../../virtualization/vmware/internals/vsphere-monitoring/index.md#which-numbers-are-bad) | Read CPU, memory, disk and network values |
 | [Snapshots](../../../virtualization/vmware/products/vcenter/operations/virtual-machines.md) | Explain why old snapshots make a VM slow |
-| [Updates](../../../virtualization/vmware/internals/vsphere-lifecycle/index.md#update-planner) | Plan a vCenter update, and update hosts one after the other |
+| [Updates](../../../virtualization/vmware/internals/vsphere-lifecycle/index.md#before-you-update-vcenter) | Plan a vCenter update, and update hosts one after the other |
 | [Skyline](../../../virtualization/vmware/internals/vsphere-monitoring/index.md#skyline-has-ended) | Know that it has ended. Old questions may still ask about it |
 
 ## Section 6: Find the Fault
@@ -116,7 +116,7 @@ a -> b -> c -> e -> f -> g
 | [Snapshots](../../../virtualization/vmware/products/vcenter/operations/virtual-machines.md) | Make, go back, delete and consolidate |
 | [Move VMs](../../../virtualization/vmware/products/vcenter/operations/virtual-machines.md) | Use vMotion and Storage vMotion, and change VM hardware |
 | [Datastores](../../../virtualization/vmware/internals/vsphere-storage/index.md#datastores) | Make and grow VMFS and NFS, and choose path settings |
-| [DRS rules](../../../virtualization/vmware/internals/cluster-services/index.md#vsphere-drs) | Tell *must* rules from *should* rules |
+| [DRS rules](../../../virtualization/vmware/internals/cluster-services/index.md#rules) | Tell *must* rules from *should* rules |
 
 ## Learn These by Heart
 

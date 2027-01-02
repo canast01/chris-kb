@@ -18,6 +18,15 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — Five more vSphere pages cut to half
+
+- [Cluster Services](virtualization/vmware/internals/cluster-services/index.md): one table shows what HA, DRS and Fault Tolerance do when something fails
+- [Resource Management](virtualization/vmware/internals/vsphere-resource-management/index.md): the settings that help, and the ones that do harm. With the common trap of resource pools
+- [Security](virtualization/vmware/internals/vsphere-security/index.md): starts with **what can lock you out**
+- [Networking](virtualization/vmware/internals/vsphere-networking/index.md): which switch and teaming to take, and how to move a host safely
+- [Lifecycle](virtualization/vmware/internals/vsphere-lifecycle/index.md): update a cluster in six steps
+- From 1,783 lines to about 860. **Corrected:** the HA restart order also has the level *Lowest*, and version 9.0 has removed Trust Authority
+
 ### 2027-01-01 — vSphere monitoring, permissions and storage are easier to read
 
 - [Monitoring](virtualization/vmware/internals/vsphere-monitoring/index.md): one table with all numbers that are bad, and one that tells you which log to open
