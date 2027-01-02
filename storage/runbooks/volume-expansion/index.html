@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How to expand a storage volume, with the approval, capacity check and impact to consider first.">
+        <meta name="description" content="Make a disk bigger without downtime: grow it on the storage, let the host see it, then grow the partition and file system on Linux, Windows or VMware.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Storage Volume Expansion Runbook", "url": "https://chrisanastasiadis.com/storage/runbooks/volume-expansion/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to expand a storage volume, with the approval, capacity check and impact to consider first.", "dateModified": "2026-12-28", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Storage Volume Expansion Runbook", "url": "https://chrisanastasiadis.com/storage/runbooks/volume-expansion/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Make a disk bigger without downtime: grow it on the storage, let the host see it, then grow the partition and file system on Linux, Windows or VMware.", "dateModified": "2027-01-02", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Storage Volume Expansion Runbook - Chris KB" />
-<meta property="og:description" content="How to expand a storage volume, with the approval, capacity check and impact to consider first." />
+<meta property="og:description" content="Make a disk bigger without downtime: grow it on the storage, let the host see it, then grow the partition and file system on Linux, Windows or VMware." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/storage/runbooks/volume-expansion/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/storage/runbooks/volume-expansion/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Storage Volume Expansion Runbook - Chris KB" />
-<meta property="twitter:description" content="How to expand a storage volume, with the approval, capacity check and impact to consider first." />
+<meta property="twitter:description" content="Make a disk bigger without downtime: grow it on the storage, let the host see it, then grow the partition and file system on Linux, Windows or VMware." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/storage/runbooks/volume-expansion/index.png" />
 </head>
   
@@ -6997,187 +6997,174 @@
 
 <h1 id="storage-volume-expansion-runbook">Storage Volume Expansion Runbook<a class="headerlink" href="#storage-volume-expansion-runbook" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>How to expand a storage volume, with the approval, capacity check and impact to consider first.</p>
+<p>Make a disk bigger, from the storage up to the file system. In the right order it works without downtime.</p>
+<p><em>Applies to: Linux, Windows Server and VMware vSphere, with any block storage</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Risk</td>
-<td>Medium</td>
-</tr>
-<tr>
-<td>Approval</td>
-<td>Change ticket required; confirm array pool capacity before expanding</td>
-</tr>
-<tr>
-<td>Estimated time</td>
-<td>20–40 minutes</td>
-</tr>
-<tr>
-<td>Impact</td>
-<td>No downtime for online expansion; brief I/O pause during partition resize on some platforms</td>
-</tr>
-</tbody>
-</table>
-<p><img alt="Storage Volume Expansion Runbook diagram: Check the exact volume, host and free space Get approval, Don&#x27;t expand it Get help from the storage team" src="kroki-generated-39d788b8-2aaa-3470-9944-e13f320eb936.svg" /></p>
-<p><em>This is a general safety rule, not a vendor procedure.</em></p>
-<h2 id="process-flow">Process Flow<a class="headerlink" href="#process-flow" title="Permanent link">&para;</a></h2>
-<p><strong>Dell PowerMax (Solutions Enabler):</strong></p>
+<p><img alt="Storage Volume Expansion Runbook diagram: 1. Storage: make the LUN bigger, 2. Host: see the new size, 3. Partition or LVM, if there is one" src="kroki-generated-7ed0bb84-e58d-341c-aede-9391dbe2a69a.svg" /></p>
 <div class="admonition danger">
-<p class="admonition-title">PowerMax command removed</p>
-<p>It could delete, overwrite or wipe data, or stop a host from reaching its storage. <strong>Use
-the <a href="../../products/dell/powermax/operations/procedures/#before-any-powermax-change">PowerMax safety steps</a>
-and Dell's guide for your version</strong> instead.</p>
+<p class="admonition-title">There is no way back</p>
+<p>You can make a LUN bigger, but <strong>not smaller again</strong> without losing data. So check the disk and the size twice.</p>
 </div>
-<p><strong>Dell Unity:</strong></p>
-<div class="admonition danger">
-<p class="admonition-title">Unity expansion command removed</p>
-<p>Its path isn't in Dell's <em>Unity Unisphere CLI User Guide</em> (version 5.5.5, Rev. A19, September 2026). Other versions weren't checked. <strong>Don't unmap the LUN from hosts to clear an error</strong>, because that can cut them off. Check the exact LUN, free space, and any replication or snapshots. Make sure there's a tested backup, then use Unisphere or Dell's guide for your version. The safety advice is general guidance, not a Dell procedure.</p>
-</div>
-<h2 id="step-2-rescan-storage-on-the-host">Step 2 — Rescan Storage on the Host<a class="headerlink" href="#step-2-rescan-storage-on-the-host" title="Permanent link">&para;</a></h2>
-<p><strong>Linux:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Rescan all SCSI hosts</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">for</span><span class="w"> </span>host<span class="w"> </span><span class="k">in</span><span class="w"> </span>/sys/class/scsi_host/host*/<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"- - -"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">host</span><span class="si">}</span><span class="s2">scan"</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">done</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Or target specific HBA</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">echo</span><span class="w"> </span><span class="m">1</span><span class="w"> </span>&gt;<span class="w"> </span>/sys/class/scsi_device/&lt;H:B:T:L&gt;/device/rescan
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Refresh multipath and confirm new size</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>multipathd<span class="w"> </span>reconfigure
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>multipath<span class="w"> </span>-ll
-</code></pre></div></p>
-<p><strong>Windows:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Update-HostStorageCache</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-Disk</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">OperationalStatus</span> <span class="o">-eq</span> <span class="s1">'Online'</span> <span class="p">}</span> <span class="p">|</span> <span class="nb">Select </span><span class="n">Number</span><span class="p">,</span> <span class="n">Size</span>
-</code></pre></div></p>
-<h2 id="step-3a-resize-partition">Step 3a — Resize Partition<a class="headerlink" href="#step-3a-resize-partition" title="Permanent link">&para;</a></h2>
-<p><strong>Linux (if using a raw partition, not LVM):</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Identify device</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>lsblk
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Resize partition (parted)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>parted<span class="w"> </span>/dev/&lt;device&gt;<span class="w"> </span>resizepart<span class="w"> </span>&lt;part_number&gt;<span class="w"> </span><span class="m">100</span>%
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Inform kernel of change</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>partprobe<span class="w"> </span>/dev/&lt;device&gt;
-</code></pre></div></p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Partition /dev/&lt;device&gt;&lt;part_number&gt; is mounted.</code></td>
-<td><strong>Stop.</strong> Check its size, WWN or serial number, mounts, LVM and multipath, and ask its owner. Make sure you have a tested backup. Check that the file system and tools support resizing <strong>while it's mounted</strong>. If not, get approved downtime before you unmount anything. Don't use <code>resize2fs</code> on XFS.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Windows:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">$disk</span> <span class="p">=</span> <span class="nb">Get-Disk</span> <span class="n">-Number</span> <span class="p">&lt;</span><span class="n">n</span><span class="p">&gt;</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">$part</span> <span class="p">=</span> <span class="nb">Get-Partition</span> <span class="n">-DiskNumber</span> <span class="nv">$disk</span><span class="p">.</span><span class="n">Number</span> <span class="n">-PartitionNumber</span> <span class="p">&lt;</span><span class="n">pn</span><span class="p">&gt;</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nv">$maxSize</span> <span class="p">=</span> <span class="p">(</span><span class="nv">$part</span> <span class="p">|</span> <span class="nb">Get-PartitionSupportedSize</span><span class="p">).</span><span class="n">SizeMax</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nb">Resize-Partition</span> <span class="n">-DiskNumber</span> <span class="nv">$disk</span><span class="p">.</span><span class="n">Number</span> <span class="n">-PartitionNumber</span> <span class="nv">$part</span><span class="p">.</span><span class="n">PartitionNumber</span> <span class="n">-Size</span> <span class="nv">$maxSize</span>
-</code></pre></div></p>
-<h2 id="step-3b-resize-filesystem-lv">Step 3b — Resize Filesystem / LV<a class="headerlink" href="#step-3b-resize-filesystem-lv" title="Permanent link">&para;</a></h2>
-<p><strong>Linux — LVM (most common):</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Resize physical volume</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>pvresize<span class="w"> </span>/dev/mapper/&lt;mpathX&gt;
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Extend logical volume to use all free space</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>lvextend<span class="w"> </span>-l<span class="w"> </span>+100%FREE<span class="w"> </span>/dev/&lt;vg&gt;/&lt;lv&gt;
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Resize filesystem (online, no unmount needed)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>resize2fs<span class="w"> </span>/dev/&lt;vg&gt;/&lt;lv&gt;<span class="w">       </span><span class="c1"># ext4</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>xfs_growfs<span class="w"> </span>/mount/point<span class="w">         </span><span class="c1"># xfs (use mountpoint, not device)</span>
-</code></pre></div></p>
-<p><strong>Linux — no LVM:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>resize2fs<span class="w"> </span>/dev/&lt;device&gt;&lt;part&gt;<span class="w">   </span><span class="c1"># ext4</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>xfs_growfs<span class="w"> </span>/mount/point<span class="w">          </span><span class="c1"># xfs</span>
-</code></pre></div></p>
-<h2 id="step-4-validate">Step 4 — Validate<a class="headerlink" href="#step-4-validate" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>df<span class="w"> </span>-h<span class="w">                    </span><span class="c1"># confirm new filesystem size</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>lsblk<span class="w">                    </span><span class="c1"># confirm partition layout</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>multipath<span class="w"> </span>-ll<span class="w">            </span><span class="c1"># confirm all paths still healthy</span>
-</code></pre></div>
-<p>Write a test file to confirm the new space is accessible:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/dev/zero<span class="w"> </span><span class="nv">of</span><span class="o">=</span>/mount/point/test.tmp<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>1M<span class="w"> </span><span class="nv">count</span><span class="o">=</span><span class="m">1024</span><span class="w"> </span><span class="nv">oflag</span><span class="o">=</span>direct<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>/mount/point/test.tmp
-</code></pre></div></p>
-<h2 id="rollback">Rollback<a class="headerlink" href="#rollback" title="Permanent link">&para;</a></h2>
-<p>Online expansion of a LUN/partition/filesystem is <strong>not reversible</strong> without a rebuild. If something goes wrong:</p>
-<ol>
-<li>Do not attempt to shrink — this risks data corruption</li>
-<li>If partition resize failed mid-way, run <code>fsck</code> before mounting</li>
-<li>If the filesystem is corrupt after resize, restore from backup</li>
-</ol>
-<h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Issue</th>
-<th>Check</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Rescan shows old size</td>
-<td>Multipath not refreshed</td>
-<td>Run <code>multipathd reconfigure</code> then re-check</td>
-</tr>
-<tr>
-<td><code>pvresize</code> shows no change</td>
-<td>Device path wrong</td>
-<td>Verify <code>/dev/mapper/</code> path with <code>multipath -ll</code></td>
-</tr>
-<tr>
-<td><code>lvextend</code> fails — no free space</td>
-<td>PV size not updated</td>
-<td>Run <code>pvresize</code> first</td>
-</tr>
-<tr>
-<td>XFS won't grow</td>
-<td>Mounted read-only</td>
-<td>Remount read-write; XFS requires online mount to grow</td>
-</tr>
-<tr>
-<td>Windows disk shows unallocated space</td>
-<td>Partition not extended</td>
-<td>Use <code>Resize-Partition</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
+<h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Array pool capacity confirmed sufficient</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Host multipath healthy (all paths)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> LUN expanded on array</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Host rescan completed</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Host sees new raw size</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Partition resized (if applicable)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> LV extended (if LVM)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Filesystem grown</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>df -h</code> shows new capacity</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Test write successful</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> CMDB / capacity tracking updated</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Change ticket closed</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Change is approved</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> A backup exists, and somebody has <strong>tested</strong> a restore</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The storage pool has enough free space, also for snapshots</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>The right disk:</strong> serial number or WWN is the same on the host and on the storage</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All paths are healthy</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <strong>Replicated or in a cluster?</strong> Read the storage guide first. Often both sides must grow, in a fixed order</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> VMware: the virtual machine has <strong>no snapshot</strong></li>
+</ul>
+<p>Write down the sizes now:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Linux</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT,WWN
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>df<span class="w"> </span>-hT
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>sudo<span class="w"> </span>multipath<span class="w"> </span>-ll
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Windows</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Get-Disk</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Number</span><span class="p">,</span> <span class="n">FriendlyName</span><span class="p">,</span> <span class="n">SerialNumber</span><span class="p">,</span> <span class="n">UniqueId</span><span class="p">,</span> <span class="n">Size</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">Get-Partition</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">DiskNumber</span><span class="p">,</span> <span class="n">PartitionNumber</span><span class="p">,</span> <span class="n">DriveLetter</span><span class="p">,</span> <span class="n">Size</span>
+</code></pre></div>
+<h2 id="1-make-the-lun-bigger">1. Make the LUN Bigger<a class="headerlink" href="#1-make-the-lun-bigger" title="Permanent link">&para;</a></h2>
+<p>Use the guide of your storage:</p>
+<ul>
+<li><a href="../../products/netapp/ontap/operations/procedures/">NetApp ONTAP</a></li>
+<li><a href="../../products/dell/unity/operations/procedures/">Dell Unity</a></li>
+<li><a href="../../products/dell/powermax/operations/procedures/#before-any-powermax-change">Dell PowerMax: read this first</a></li>
+<li><a href="../../products/pure/flasharray/operations/procedures/">Pure FlashArray</a></li>
+</ul>
+<p><strong>Never unmap the LUN</strong> from the host to get rid of an error. The host loses its disk.</p>
+<h2 id="2-let-the-host-see-it">2. Let the Host See It<a class="headerlink" href="#2-let-the-host-see-it" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Linux</label><label for="__tabbed_1_2">Windows</label><label for="__tabbed_1_3">VMware</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>Every disk has several <strong>paths</strong>, such as <code>sdb</code> and <code>sdc</code>. <strong>Each one</strong> must be read again:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Which paths belong to the disk?</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>multipath<span class="w"> </span>-ll<span class="w"> </span>&lt;mpath-name&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Repeat for every path in the list</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">echo</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span>/sys/block/&lt;sdX&gt;/device/rescan
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Do all paths show the new size?</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>lsblk<span class="w"> </span>/dev/&lt;sdX&gt;
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Only then</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>sudo<span class="w"> </span>multipathd<span class="w"> </span>resize<span class="w"> </span>map<span class="w"> </span>&lt;mpath-name&gt;
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>sudo<span class="w"> </span>multipath<span class="w"> </span>-ll<span class="w"> </span>&lt;mpath-name&gt;
+</code></pre></div>
+<p>One path still shows the old size? <strong>Stop</strong>, and find out why. Source: <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/storage-resizing_an_online_multipath_device">Red Hat</a></p>
+<div class="admonition note">
+<p class="admonition-title">The old version of this page used another command</p>
+<p>Writing <code>- - -</code> into <code>scan</code> looks for <strong>new</strong> disks. It doesn't make a known disk bigger.</p>
+</div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">Update-HostStorageCache</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Get-Disk</span> <span class="n">-Number</span> <span class="p">&lt;</span><span class="n">n</span><span class="p">&gt;</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">Number</span><span class="p">,</span> <span class="n">SerialNumber</span><span class="p">,</span> <span class="n">Size</span><span class="p">,</span> <span class="n">LargestFreeExtent</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<p>Right-click the <strong>cluster</strong> → <em>Storage</em> → <em>Rescan Storage</em>. All hosts that use the datastore must see the new size <strong>before</strong> you go on.</p>
+</div>
+</div>
+</div>
+<h2 id="3-and-4-linux">3. and 4. Linux<a class="headerlink" href="#3-and-4-linux" title="Permanent link">&para;</a></h2>
+<p>First look what is on the disk: <code>lsblk /dev/mapper/&lt;mpath-name&gt;</code></p>
+<p><strong>LVM directly on the disk</strong> (most common):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sudo<span class="w"> </span>pvresize<span class="w"> </span>/dev/mapper/&lt;mpath-name&gt;
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>sudo<span class="w"> </span>vgs
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Example: 50 GB more. -r also grows the file system</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>sudo<span class="w"> </span>lvextend<span class="w"> </span>-r<span class="w"> </span>-L<span class="w"> </span>+50G<span class="w"> </span>/dev/&lt;vg&gt;/&lt;lv&gt;
+</code></pre></div>
+<p><strong>LVM or a file system on a partition:</strong> the partition comes first. On a normal disk, such as in a virtual machine:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Shows only what it would do</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sudo<span class="w"> </span>growpart<span class="w"> </span>--dry-run<span class="w"> </span>/dev/&lt;sdX&gt;<span class="w"> </span>&lt;number&gt;
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>sudo<span class="w"> </span>growpart<span class="w"> </span>/dev/&lt;sdX&gt;<span class="w"> </span>&lt;number&gt;
+</code></pre></div>
+<p>After that <code>pvresize</code> with LVM, or the file system without LVM.</p>
+<p><strong>No LVM:</strong> grow the file system while it's mounted:</p>
+<table>
+<thead>
+<tr>
+<th>File system</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>XFS</td>
+<td><code>sudo xfs_growfs &lt;mount-point&gt;</code></td>
+</tr>
+<tr>
+<td>ext4</td>
+<td><code>sudo resize2fs &lt;device&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-and-4-windows">3. and 4. Windows<a class="headerlink" href="#3-and-4-windows" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">$p</span> <span class="p">=</span> <span class="nb">Get-Partition</span> <span class="n">-DriveLetter</span> <span class="p">&lt;</span><span class="n">letter</span><span class="p">&gt;</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">$max</span> <span class="p">=</span> <span class="p">(</span><span class="nv">$p</span> <span class="p">|</span> <span class="nb">Get-PartitionSupportedSize</span><span class="p">).</span><span class="n">SizeMax</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c"># Is this what you expect, in GB?</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nv">$max</span> <span class="p">/</span> <span class="n">1GB</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nv">$p</span> <span class="p">|</span> <span class="nb">Resize-Partition</span> <span class="n">-Size</span> <span class="nv">$max</span>
+</code></pre></div>
+<p><em>No free space</em>, but the disk is bigger? The free space must be <strong>directly behind</strong> the partition. Often a recovery partition is in between. <strong>Don't just delete it.</strong> Ask the Windows team.</p>
+<h2 id="3-and-4-vmware-datastore">3. and 4. VMware Datastore<a class="headerlink" href="#3-and-4-vmware-datastore" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Right-click the datastore → <strong>Increase Datastore Capacity</strong></li>
+<li>Choose the device where <strong>Expandable</strong> says <strong>Yes</strong></li>
+<li>Choose <strong>Use free space to expand the datastore</strong></li>
+</ol>
+<div class="admonition danger">
+<p class="admonition-title">Never choose <em>Use all available partitions</em></p>
+<p>It formats the disk again, and <strong>everything on it is gone</strong>. Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-storage/working-with-datastores-in-vsphere-storage-environment/managing-vsphere-vmfs-datastores/increase-capacity-of-vsphere-vmfs-datastore.html">Broadcom</a></p>
+</div>
+<p><em>Expandable: No</em> means that the host doesn't see the new size yet. Go back to step 2.</p>
+<p><strong>Only one virtual machine needs more?</strong> Then you don't need a bigger LUN. <em>Edit Settings</em> → make its disk bigger, and do <em>3. and 4.</em> inside the machine.</p>
+<h2 id="it-doesnt-work">It Doesn't Work<a class="headerlink" href="#it-doesnt-work" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Old size on the host</td>
+<td>read <strong>every</strong> path again, then <code>multipathd resize</code></td>
+</tr>
+<tr>
+<td><code>pvresize</code> changes nothing</td>
+<td>LVM is on a partition. Grow that first</td>
+</tr>
+<tr>
+<td><code>lvextend</code>: not enough free space</td>
+<td><code>pvresize</code> was forgotten</td>
+</tr>
+<tr>
+<td><code>xfs_growfs</code>: not a mounted file system</td>
+<td>use the mount point, not the device</td>
+</tr>
+<tr>
+<td>Errors in the log, or read-only</td>
+<td><strong>Stop. Change nothing.</strong> Call the storage team</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Repair tools only on an unmounted disk</p>
+<p><code>fsck</code> is for ext4. XFS needs <code>xfs_repair</code>. Both can make things worse, so make a copy first, and get help.</p>
+</div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Right size on the storage, the host and in the file system (<code>df -h</code>)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All paths are healthy</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The application owner says that everything works</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The next backup and the replication are fine</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../">Storage Runbooks</a></li>
+<li><a href="../../../networking/protocols/iscsi/sessions/">iSCSI sessions</a></li>
 </ul>
 
 
@@ -7201,7 +7188,7 @@ and Dell's guide for your version</strong> instead.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 28, 2026 03:00:10 UTC"><span class="timeago" datetime="2026-12-28T03:00:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 28, 2026 03:00:10 UTC">2026-12-28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 09:25:52 UTC"><span class="timeago" datetime="2027-01-02T09:25:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 09:25:52 UTC">2027-01-02</span>
   </span>
 
     

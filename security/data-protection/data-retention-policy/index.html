@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="This policy defines mandatory retention periods, storage tier assignments, and deletion procedures for all data types across the enterprise.">
+        <meta name="description" content="A simple template for a data retention policy: how long to keep what, when to stop deleting, how logs disappear too early, and how to erase media.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Data Retention Policy", "url": "https://chrisanastasiadis.com/security/data-protection/data-retention-policy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "This policy defines mandatory retention periods, storage tier assignments, and deletion procedures for all data types across the enterprise.", "dateModified": "2027-01-01", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Data Retention Policy", "url": "https://chrisanastasiadis.com/security/data-protection/data-retention-policy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "A simple template for a data retention policy: how long to keep what, when to stop deleting, how logs disappear too early, and how to erase media.", "dateModified": "2027-01-02", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Data Retention Policy - Chris KB" />
-<meta property="og:description" content="This policy defines mandatory retention periods, storage tier assignments, and deletion procedures for all data types across the enterprise." />
+<meta property="og:description" content="A simple template for a data retention policy: how long to keep what, when to stop deleting, how logs disappear too early, and how to erase media." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/data-protection/data-retention-policy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/data-protection/data-retention-policy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Data Retention Policy - Chris KB" />
-<meta property="twitter:description" content="This policy defines mandatory retention periods, storage tier assignments, and deletion procedures for all data types across the enterprise." />
+<meta property="twitter:description" content="A simple template for a data retention policy: how long to keep what, when to stop deleting, how logs disappear too early, and how to erase media." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/data-protection/data-retention-policy/index.png" />
 </head>
   
@@ -7062,215 +7062,180 @@
 
 <h1 id="data-retention-policy">Data Retention Policy<a class="headerlink" href="#data-retention-policy" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>This policy defines mandatory retention periods, storage tier assignments, and deletion procedures for all data types across the enterprise. Retention decisions are driven by business need, legal obligation, and regulatory requirement — not storage cost alone.</p>
+<p>How long do we keep which data, and who may delete it? A template to fill in.</p>
+<p><em>Applies to: any company. This is not legal advice: your legal team decides the times</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<hr />
+<p><img alt="Data Retention Policy diagram: Time is over, Legal hold?, Owner says yes, in writing?, Delete, and keep proof, Keep it, yes, yes, or not sure" src="kroki-generated-6cdcab03-e9e1-3d5b-9e2a-72a58fac63a7.svg" /></p>
+<div class="admonition danger">
+<p class="admonition-title">Not sure? Don't delete</p>
+<p>Deleted data doesn't come back. Backups, copies and archives count too.</p>
+</div>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> an administrator account for the system that you change</li>
-<li><strong>Way back:</strong> save the current settings first, and keep a second way to sign in. Security settings can lock you out</li>
-<li><strong>Test:</strong> try it on one test system first, and get approval for the real one</li>
+<li><strong>Who decides:</strong> legal and compliance decide the times. IT only carries them out</li>
+<li><strong>Access:</strong> an account that may change the settings</li>
+<li><strong>Way back:</strong> save the old settings. <strong>A shorter time deletes data, often at once</strong></li>
 </ul>
-<hr />
-<h2 id="data-lifecycle-overview">Data Lifecycle Overview<a class="headerlink" href="#data-lifecycle-overview" title="Permanent link">&para;</a></h2>
-<p><img alt="Data Lifecycle Overview diagram: Data is due for a retention review, Could a legal hold or investigation apply?" src="kroki-generated-374914b4-5274-30f4-99eb-559317ccd05e.svg" /></p>
-<p><em>This is a general safety rule. Follow your legal and records teams' requirements. <strong>If you aren't sure, don't delete the data.</strong> Remember that backups, copies and archives can be covered by a legal hold too.</em></p>
-<hr />
-<h2 id="log-retention-implementation">Log Retention Implementation<a class="headerlink" href="#log-retention-implementation" title="Permanent link">&para;</a></h2>
-<h3 id="siem-splunk-index-retention">SIEM — Splunk Index Retention<a class="headerlink" href="#siem-splunk-index-retention" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># /opt/splunk/etc/system/local/indexes.conf</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">[security_logs]</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="na">homePath</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s">$SPLUNK_DB/security_logs/db</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="na">coldPath</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s">$SPLUNK_DB/security_logs/colddb</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="na">thawedPath</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">$SPLUNK_DB/security_logs/thaweddb</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="na">frozenTimePeriodInSecs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">63072000</span><span class="w">   </span><span class="c1"># 2 years = 730 days online</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="na">coldToFrozenDir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">/mnt/archive/splunk/security_logs</span><span class="w">  </span><span class="c1"># cold storage path</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="na">maxDataSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">auto_high_volume</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="k">[audit_logs]</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="na">homePath</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s">$SPLUNK_DB/audit_logs/db</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="na">coldPath</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s">$SPLUNK_DB/audit_logs/colddb</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="na">thawedPath</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">$SPLUNK_DB/audit_logs/thaweddb</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="na">frozenTimePeriodInSecs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">157680000</span><span class="w">  </span><span class="c1"># 5 years archive</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="na">coldToFrozenDir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">/mnt/archive/splunk/audit_logs</span>
-</code></pre></div>
-<h3 id="windows-event-log-forwarding-and-retention">Windows Event Log Forwarding and Retention<a class="headerlink" href="#windows-event-log-forwarding-and-retention" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Set Windows Event Log max size and retention policy on source systems via GPO</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c"># GPO Path: Computer Configuration &gt; Policies &gt; Windows Settings &gt; Security Settings &gt; Event Log</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c"># Or via PowerShell on individual hosts:</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">Limit-EventLog</span> <span class="n">-LogName</span> <span class="n">Security</span> <span class="n">-MaximumSize</span> <span class="n">1GB</span> <span class="n">-OverflowAction</span> <span class="n">OverwriteOlder</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nb">Limit-EventLog</span> <span class="n">-LogName</span> <span class="n">System</span>   <span class="n">-MaximumSize</span> <span class="n">512MB</span> <span class="n">-OverflowAction</span> <span class="n">OverwriteOlder</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nb">Limit-EventLog</span> <span class="n">-LogName</span> <span class="n">Application</span> <span class="n">-MaximumSize</span> <span class="n">512MB</span> <span class="n">-OverflowAction</span> <span class="n">OverwriteOlder</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c"># Enable Windows Event Forwarding subscription (run on collector)</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">wecutil</span> <span class="n">cs</span> <span class="s2">"C:\WEF\SecurityEventsSubscription.xml"</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">wecutil</span> <span class="n">rs</span> <span class="n">SecurityEvents</span>
-</code></pre></div>
-<p>Windows Event Logs forwarded to SIEM are retained per SIEM policy (1 year online, archive thereafter). Local logs are a buffer only — do not rely on local retention for compliance.</p>
-<h3 id="linux-syslog-retention-rsyslog-logrotate">Linux Syslog Retention (rsyslog + logrotate)<a class="headerlink" href="#linux-syslog-retention-rsyslog-logrotate" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># /etc/logrotate.d/syslog</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>/var/log/syslog<span class="w"> </span><span class="o">{</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span>daily
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span>rotate<span class="w"> </span><span class="m">365</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span>compress
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span>delaycompress
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span>missingok
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span>notifempty
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span>postrotate
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">        </span>/usr/lib/rsyslog/rsyslog-rotate
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">    </span>endscript
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="o">}</span>
-</code></pre></div>
-<p>Remote forwarding to SIEM is required; local rotation is a buffer for connectivity loss.</p>
-<hr />
-<h2 id="legal-hold-process">Legal Hold Process<a class="headerlink" href="#legal-hold-process" title="Permanent link">&para;</a></h2>
-<p>Legal hold suspends normal retention and deletion for data relevant to litigation, investigation, or regulatory inquiry.</p>
-<h3 id="legal-hold-procedure">Legal Hold Procedure<a class="headerlink" href="#legal-hold-procedure" title="Permanent link">&para;</a></h3>
-<ol>
-<li><strong>Initiation</strong> — Legal or Compliance team issues a Legal Hold Notice identifying custodians, date range, and data types in scope.</li>
-<li><strong>CMDB tag applied</strong> — All affected data assets tagged <code>legal-hold: true</code> in the CMDB.</li>
-<li><strong>Technical hold applied</strong>:</li>
-<li>Microsoft Purview: eDiscovery hold placed on mailboxes and SharePoint sites.</li>
-<li>Veeam: retention lock enabled on relevant restore points via Immutable Backup Repository flag.</li>
-<li>Commvault: hold flag applied to affected subclients — deletion jobs blocked.</li>
-<li><strong>DBA / Sysadmin confirmation</strong> — Custodians confirm hold applied and sign acknowledgement.</li>
-<li><strong>Hold register updated</strong> — Entry created in GRC system: matter reference, custodians, data scope, hold date.</li>
-<li><strong>Hold release</strong> — Legal team issues release notice. Holds released within 5 business days. Normal retention resumes; data that has passed its retention date is queued for deletion.</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c"># Microsoft Purview — place eDiscovery hold on mailbox and SharePoint</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">Connect-IPPSSession</span> <span class="n">-UserPrincipalName</span> <span class="n">admin</span><span class="nv">@corp</span><span class="p">.</span><span class="n">onmicrosoft</span><span class="p">.</span><span class="n">com</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nb">New-CaseHoldPolicy</span> <span class="n">-Name</span> <span class="s2">"Hold-LitigationMatter-2026-001"</span> <span class="p">`</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">-Case</span> <span class="s2">"Litigation-2026-001"</span> <span class="p">`</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">-ExchangeLocation</span> <span class="s2">"john.doe@corp.com"</span> <span class="p">`</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">-SharePointLocation</span> <span class="s2">"https://corp.sharepoint.com/sites/Finance"</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nb">New-CaseHoldRule</span> <span class="n">-Name</span> <span class="s2">"Hold-Rule-2026-001"</span> <span class="p">`</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="n">-Policy</span> <span class="s2">"Hold-LitigationMatter-2026-001"</span> <span class="p">`</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="n">-ContentMatchQuery</span> <span class="s2">"subject:ProjectAlpha AND date&gt;=2025-01-01"</span>
-</code></pre></div>
-<hr />
-<h2 id="secure-data-deletion-procedure">Secure Data Deletion Procedure<a class="headerlink" href="#secure-data-deletion-procedure" title="Permanent link">&para;</a></h2>
-<p>Deletion must follow NIST SP 800-88 Rev. 1 guidelines.</p>
+<h2 id="fill-in-this-table">Fill In This Table<a class="headerlink" href="#fill-in-this-table" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Media Type</th>
-<th>Method</th>
-<th>Standard</th>
-<th>Notes</th>
+<th>Data</th>
+<th>Keep for</th>
+<th>Who decides</th>
+<th>Where</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Magnetic HDD (spinning)</td>
-<td>Overwrite (1-pass) then degauss</td>
-<td>NIST 800-88 Clear + Purge</td>
-<td>Use DBAN or blancco for overwrite</td>
+<td>Security logs</td>
+<td>___</td>
+<td>security, legal</td>
+<td>SIEM</td>
 </tr>
 <tr>
-<td>SSD / NVMe (ATA Secure Erase)</td>
-<td>ATA Secure Erase command</td>
-<td>NIST 800-88 Purge</td>
-<td><code>hdparm --security-erase</code> or vendor tool</td>
+<td>Contracts, invoices</td>
+<td>___</td>
+<td>finance, legal</td>
+<td></td>
 </tr>
 <tr>
-<td>SAN LUN</td>
-<td>The method the vendor confirms for your exact array</td>
-<td>Your security team's rules</td>
-<td><strong>Writing zeros to a LUN doesn't prove that every copy is gone.</strong> Check snapshots and replicas too</td>
+<td>Personnel files</td>
+<td>___</td>
+<td>HR, legal</td>
+<td></td>
 </tr>
 <tr>
-<td>Tape (LTO)</td>
-<td>Degauss + physical destruction</td>
-<td>NIST 800-88 Destroy</td>
-<td>Third-party destruction with certificate</td>
+<td>E-mail</td>
+<td>___</td>
+<td>legal</td>
+<td></td>
 </tr>
 <tr>
-<td>Cloud object storage (S3, Azure Blob)</td>
-<td>API delete + bucket crypto-key deletion (if BYOK)</td>
-<td>CSP policy + key destruction</td>
-<td>Confirm with CSP data destruction certificate</td>
-</tr>
-<tr>
-<td>Paper / printed records</td>
-<td>Cross-cut shredding (DIN 66399 P-4 minimum)</td>
-<td>GDPR Art. 5</td>
-<td>Witnessed shredding for Restricted data</td>
+<td>Backups</td>
+<td>___</td>
+<td>IT, legal</td>
+<td>backup system</td>
 </tr>
 </tbody>
 </table>
-<h3 id="powermax-wipe-data-safely">PowerMax — Wipe Data Safely<a class="headerlink" href="#powermax-wipe-data-safely" title="Permanent link">&para;</a></h3>
-<p><strong>Don't use the old <code>secure_erase</code> example.</strong> It isn't in Dell's 10.5 array guide, and wiping the
-wrong volume <strong>can't be undone</strong>. Erasing one volume may also not be the same as destroying a
-drive's key.</p>
+<p>The right times depend on your country and your business. We don't suggest any here.</p>
+<p><strong>Two rules that always help:</strong></p>
+<ul>
+<li><strong>Not longer than needed.</strong> For personal data, laws such as GDPR can demand that you delete it</li>
+<li><strong>A backup isn't an archive.</strong> It's for getting systems back, not for searching after ten years</li>
+</ul>
+<h2 id="legal-hold">Legal Hold<a class="headerlink" href="#legal-hold" title="Permanent link">&para;</a></h2>
+<p>A lawsuit or an investigation can mean that <strong>nothing</strong> may be deleted, even if its time is over.</p>
 <ol>
-<li>Check for legal holds, and get approval from the data owner and your security team.</li>
-<li>Match the <strong>array, device ID and WWN</strong>. Check hosts, snapshots, replication and backups,
-   and have a second person check them too.</li>
-<li>Ask Dell which method meets your rules for your exact array. Keep proof of the result.</li>
+<li>Legal tells you in writing: who, which data, from when to when</li>
+<li>Stop <strong>every</strong> automatic deletion for it: e-mail, files, logs, backups, snapshots</li>
+<li>Write down what you stopped, where and when</li>
+<li>Only legal ends it. Then the normal times count again</li>
 </ol>
-<div class="admonition danger">
-<p class="admonition-title">PowerMax command removed</p>
-<p>It could delete, overwrite or wipe data, or stop a host from reaching its storage. <strong>Use
-the <a href="../../../storage/products/dell/powermax/operations/procedures/#before-any-powermax-change">PowerMax safety steps</a>
-and Dell's guide for your version</strong> instead.</p>
+<p><strong>Microsoft 365:</strong> use a hold in <em>Microsoft Purview eDiscovery</em>. Legal and the Microsoft 365 team do this together.</p>
+<div class="admonition warning">
+<p class="admonition-title">Immutable backups aren't a legal hold</p>
+<p><em>Immutable</em> only means: can't be deleted <strong>until a certain day</strong>. After that, the normal deletion goes on. An older version of this page mixed this up. Ask your backup team how to keep these backups longer, for example as an export to another place.</p>
 </div>
-<hr />
-<h2 id="retention-compliance-monitoring">Retention Compliance Monitoring<a class="headerlink" href="#retention-compliance-monitoring" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Weekly check: Veeam jobs with restore points older than policy allows</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">$backups</span> <span class="p">=</span> <span class="nb">Get-VBRBackup</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">foreach</span> <span class="p">(</span><span class="nv">$backup</span> <span class="k">in</span> <span class="nv">$backups</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="nv">$oldPoints</span> <span class="p">=</span> <span class="p">@(</span><span class="nb">Get-VBRRestorePoint</span> <span class="n">-Backup</span> <span class="nv">$backup</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>        <span class="nv">$_</span><span class="p">.</span><span class="n">CreationTime</span> <span class="o">-lt</span> <span class="p">(</span><span class="nb">Get-Date</span><span class="p">).</span><span class="n">AddDays</span><span class="p">(-</span><span class="n">365</span><span class="p">)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="p">})</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$oldPoints</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>        <span class="nb">Write-Warning</span> <span class="s2">"Backup '</span><span class="p">$(</span><span class="nv">$backup</span><span class="p">.</span><span class="n">Name</span><span class="p">)</span><span class="s2">' has </span><span class="p">$(</span><span class="nv">$oldPoints</span><span class="p">.</span><span class="n">Count</span><span class="p">)</span><span class="s2"> restore points older than 1 year — review retention policy"</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="p">}</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="p">}</span>
+<h2 id="logs-can-disappear-too-early">Logs Can Disappear Too Early<a class="headerlink" href="#logs-can-disappear-too-early" title="Permanent link">&para;</a></h2>
+<p><strong>Splunk</strong> deletes old data when <strong>one of two</strong> limits is reached: the time <strong>or the size</strong>. The size limit is 500,000 MB per index if you don't set it. So "keep for 2 years" can end after a few weeks.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">[security_logs]</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="na">homePath</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s">$SPLUNK_DB/security_logs/db</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="na">coldPath</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s">$SPLUNK_DB/security_logs/colddb</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="na">thawedPath</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">$SPLUNK_DB/security_logs/thaweddb</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 2 years, in seconds</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="na">frozenTimePeriodInSecs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">63072000</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Work this out: MB per day x 730 days, and some extra</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="na">maxTotalDataSizeMB</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&lt;size-in-MB&gt;</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Without this line, old data is deleted. With it, it's moved here</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="na">coldToFrozenDir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&lt;archive-folder&gt;</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check for files on archive NFS share older than retention limit</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># Example: flag files in audit archive older than 6 years</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>find<span class="w"> </span>/mnt/archive/audit_logs<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-mtime<span class="w"> </span>+2190<span class="w"> </span>-exec<span class="w"> </span>ls<span class="w"> </span>-lh<span class="w"> </span><span class="o">{}</span><span class="w"> </span><span class="se">\;</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/expired_audit_files.txt
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>wc<span class="w"> </span>-l<span class="w"> </span>/tmp/expired_audit_files.txt
-</code></pre></div>
-<hr />
-<h2 id="exceptions-and-escalation">Exceptions and Escalation<a class="headerlink" href="#exceptions-and-escalation" title="Permanent link">&para;</a></h2>
-<p>Retention exceptions require formal approval before they are implemented.</p>
+<p>Nobody cleans up the archive folder for you. Its data needs an end date too. Source: <a href="https://help.splunk.com/en/splunk-enterprise/administer/manage-indexers-and-indexer-clusters/10.4/back-up-and-archive-your-indexes/set-a-retirement-and-archiving-policy">Splunk</a>.</p>
+<p><strong>Windows and Linux</strong> only keep logs for a short time on the computer itself. Send them to a central place: <a href="../../operations/log-retention/">Log Retention</a>.</p>
+<p><strong>Test it:</strong> once a quarter, search for the <strong>oldest</strong> entry. Is it as old as your policy says?</p>
+<h2 id="delete-safely">Delete Safely<a class="headerlink" href="#delete-safely" title="Permanent link">&para;</a></h2>
+<ol>
+<li>No legal hold. Look it up, don't guess</li>
+<li>The data owner says yes, in writing</li>
+<li>Look for copies: snapshots, replicas, backups, archives, test systems</li>
+<li>A second person checks the name or serial number</li>
+<li>Delete, and keep the proof</li>
+</ol>
+<h2 id="erase-disks-and-tapes">Erase Disks and Tapes<a class="headerlink" href="#erase-disks-and-tapes" title="Permanent link">&para;</a></h2>
+<p>The guide for this is <strong>NIST SP 800-88 Revision 2</strong>, from September 2025. Revision 1 is withdrawn.</p>
 <table>
 <thead>
 <tr>
-<th>Scenario</th>
-<th>Approver</th>
-<th>Documentation Required</th>
+<th>Level</th>
+<th>Means</th>
+<th>Afterwards</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Extended retention beyond policy (business request)</td>
-<td>Data Owner + CISO</td>
-<td>Written business justification, risk acknowledgement</td>
+<td><strong>Clear</strong></td>
+<td>written over once, with normal commands</td>
+<td>can be used again</td>
 </tr>
 <tr>
-<td>Early deletion before retention period (e.g., data minimisation exercise)</td>
-<td>Legal + Data Owner</td>
-<td>Legal sign-off confirming no litigation risk, no hold in place</td>
+<td><strong>Purge</strong></td>
+<td>the special erase of the drive, or its key destroyed</td>
+<td>normally can be used again</td>
 </tr>
 <tr>
-<td>Legal hold extension</td>
-<td>Legal team</td>
-<td>Updated hold notice with revised release date</td>
-</tr>
-<tr>
-<td>Deletion of data subject to active legal hold</td>
-<td>Not permitted</td>
-<td>Must escalate to Legal — do not proceed</td>
+<td><strong>Destroy</strong></td>
+<td>shredded, melted or burned</td>
+<td>gone</td>
 </tr>
 </tbody>
 </table>
-<p>All exceptions are logged in the GRC system with approver name, date, and justification. Exceptions are reviewed at the quarterly governance meeting.</p>
+<ul>
+<li><strong>Once is enough.</strong> Writing over it 3 or 7 times is an old rule</li>
+<li><strong>SSD and NVMe:</strong> writing zeros doesn't reach every cell. Use the erase function of the maker</li>
+<li><strong>A strong magnet (degaussing)</strong> doesn't work on SSDs, and for NIST it isn't <em>Destroy</em></li>
+<li><strong>One LUN on a storage system:</strong> ask the maker. Zeros don't prove that every copy is gone. PowerMax: <a href="../../../storage/products/dell/powermax/operations/procedures/#before-any-powermax-change">read this first</a></li>
+<li><strong>Cloud:</strong> you can't touch the disk. Delete the data <strong>and</strong> the key, if the key is yours</li>
+<li><strong>Another company does it:</strong> ask for a certificate with the <strong>serial numbers</strong></li>
+</ul>
+<p>Source: <a href="https://csrc.nist.gov/pubs/sp/800/88/r2/final">NIST SP 800-88 Rev. 2</a>.</p>
+<h2 id="exceptions">Exceptions<a class="headerlink" href="#exceptions" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Who must agree</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep longer</td>
+<td>data owner and security</td>
+</tr>
+<tr>
+<td>Delete earlier</td>
+<td>data owner <strong>and</strong> legal</td>
+</tr>
+<tr>
+<td>Delete during a legal hold</td>
+<td><strong>nobody can allow this.</strong> Ask legal</td>
+</tr>
+</tbody>
+</table>
+<p>Write down who, when, why, and until when.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every line in the table has a time and a name</li>
+<li>The oldest log entry is as old as the policy says</li>
+<li>A list shows all legal holds, and somebody checks it every quarter</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../data-classification/">Data Classification</a></li>
+<li><a href="../data-governance/">Data Governance</a></li>
+<li><a href="../../operations/log-retention/">Log Retention</a></li>
+</ul>
 
 
 
@@ -7293,7 +7258,7 @@ and Dell's guide for your version</strong> instead.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 02:37:59 UTC"><span class="timeago" datetime="2027-01-01T02:37:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 02:37:59 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 09:25:52 UTC"><span class="timeago" datetime="2027-01-02T09:25:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 09:25:52 UTC">2027-01-02</span>
   </span>
 
     

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="CyberArk integrates with AD, MFA, ticketing, VMware, Linux, and automation tooling to enforce privileged access controls across all platforms.">
+        <meta name="description" content="Connect CyberArk (Idira) PAM with Active Directory, MFA, a SIEM, VMware, Linux, Ansible and Terraform: which part does it, and where to set it up.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Integrations", "url": "https://chrisanastasiadis.com/security/products/cyberark/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "CyberArk integrates with AD, MFA, ticketing, VMware, Linux, and automation tooling to enforce privileged access controls across all platforms.", "dateModified": "2027-01-01", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CyberArk — Integrations", "url": "https://chrisanastasiadis.com/security/products/cyberark/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Connect CyberArk (Idira) PAM with Active Directory, MFA, a SIEM, VMware, Linux, Ansible and Terraform: which part does it, and where to set it up.", "dateModified": "2027-01-02", "datePublished": "2026-05-06"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="CyberArk — Integrations - Chris KB" />
-<meta property="og:description" content="CyberArk integrates with AD, MFA, ticketing, VMware, Linux, and automation tooling to enforce privileged access controls across all platforms." />
+<meta property="og:description" content="Connect CyberArk (Idira) PAM with Active Directory, MFA, a SIEM, VMware, Linux, Ansible and Terraform: which part does it, and where to set it up." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/architecture/integrations/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/security/products/cyberark/architecture/integrations/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="CyberArk — Integrations - Chris KB" />
-<meta property="twitter:description" content="CyberArk integrates with AD, MFA, ticketing, VMware, Linux, and automation tooling to enforce privileged access controls across all platforms." />
+<meta property="twitter:description" content="Connect CyberArk (Idira) PAM with Active Directory, MFA, a SIEM, VMware, Linux, Ansible and Terraform: which part does it, and where to set it up." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/security/products/cyberark/architecture/integrations/index.png" />
 </head>
   
@@ -7623,186 +7623,162 @@
 
 <h1 id="cyberark-integrations">CyberArk — Integrations<a class="headerlink" href="#cyberark-integrations" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>CyberArk integrates with AD, MFA, ticketing, VMware, Linux, and automation tooling to enforce privileged access controls across all platforms. AD group membership drives safe entitlements without requiring manual PVWA user management.</p>
-<p><em>Applies to: CyberArk PAM</em></p>
+<p>What can CyberArk connect to, and which of its parts does the work?</p>
+<p><em>Applies to: CyberArk (Idira) PAM Self-Hosted 14.x and 15.x</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<hr />
+<p><img alt="CyberArk — Integrations diagram: Active Directory, MFA, Vault, SIEM, CPM and PSM, Servers, VMware, network devices, Ansible, scripts" src="kroki-generated-7f5ee459-f057-380a-af8f-2a017e05edca.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Access:</strong> an administrator account for the system that you change</li>
-<li><strong>Way back:</strong> save the current settings first, and keep a second way to sign in. Security settings can lock you out</li>
-<li><strong>Test:</strong> try it on one test system first, and get approval for the real one</li>
+<li><strong>Access:</strong> a Vault administrator, and the team of the other system</li>
+<li><strong>Way back:</strong> save the old settings. Keep the built-in <code>Administrator</code> password in a real safe: if Active Directory or MFA fails, it's the only way in</li>
+<li><strong>Test:</strong> one test account in one test safe first</li>
 </ul>
-<hr />
-<h2 id="integration-overview">Integration Overview<a class="headerlink" href="#integration-overview" title="Permanent link">&para;</a></h2>
+<h2 id="which-part-does-what">Which Part Does What?<a class="headerlink" href="#which-part-does-what" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Integration</th>
-<th>Method</th>
-<th>Notes</th>
+<th>You want to connect</th>
+<th>Done by</th>
+<th>Steps</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Active Directory (LDAP)</td>
-<td>LDAP bind from PVWA</td>
-<td>User authentication and group-based safe membership</td>
+<td>Active Directory</td>
+<td><strong>Vault</strong>, with LDAPS</td>
+<td><a href="../../security/authentication/#connect-active-directory">Authentication</a></td>
 </tr>
 <tr>
-<td>MFA (RSA / Duo)</td>
-<td>RADIUS from PVWA</td>
-<td>Enforced at logon; configured in PVWA Authentication settings</td>
+<td>MFA with RADIUS</td>
+<td><strong>Vault</strong> and DR Vault</td>
+<td><a href="../../security/authentication/#radius">RADIUS</a></td>
 </tr>
 <tr>
-<td>Syslog / SIEM (Splunk)</td>
-<td>Syslog from Vault and PVWA</td>
-<td>Vault audit events forwarded to Splunk</td>
+<td>MFA with SAML</td>
+<td>the website (PVWA)</td>
+<td><a href="../../security/authentication/#saml">SAML</a></td>
 </tr>
 <tr>
-<td>ServiceNow</td>
-<td>REST API ticket validation</td>
-<td>Dual-control requests validated against open change/ticket</td>
+<td>SIEM, such as Splunk</td>
+<td><strong>Vault</strong></td>
+<td><a href="#siem">below</a></td>
 </tr>
 <tr>
-<td>vCenter</td>
-<td>CyberArk vCenter plugin / CPM platform</td>
-<td>vCenter accounts managed; rotation via CPM</td>
+<td>Linux, Windows, VMware accounts</td>
+<td>CPM changes passwords, PSM records sessions</td>
+<td><a href="#servers-and-vmware">below</a></td>
 </tr>
 <tr>
-<td>Linux SSH</td>
-<td>PSMP or CPM SSH key rotation</td>
-<td>Root and privileged Linux accounts managed</td>
-</tr>
-<tr>
-<td>Ansible</td>
-<td><code>cyberark.pas</code> Ansible collection</td>
-<td>Retrieve credentials at playbook runtime</td>
+<td>Ansible and scripts</td>
+<td>Central Credential Provider</td>
+<td><a href="#ansible">below</a></td>
 </tr>
 <tr>
 <td>Terraform</td>
-<td>CyberArk Terraform provider</td>
-<td>Manage safes, accounts, platforms as code</td>
+<td>Secrets Manager (Conjur)</td>
+<td><a href="#terraform">below</a></td>
 </tr>
 <tr>
-<td>CyberArk EPM</td>
-<td>Agent on endpoints</td>
-<td>Least-privilege for workstations; integrated with PAM</td>
+<td>Tickets, such as ServiceNow</td>
+<td>the website (PVWA) checks the ticket number</td>
+<td>vendor guide</td>
 </tr>
 </tbody>
 </table>
-<h2 id="integration-topology">Integration Topology<a class="headerlink" href="#integration-topology" title="Permanent link">&para;</a></h2>
-<p><img alt="Integration Topology diagram: Ansible, Terraform, PVWA web and REST API, CPM changes passwords PSM proxies sessions, Vault port 1858, Active Directory, MFA" src="kroki-generated-ea4aee31-ba4f-3f4e-b076-df1a6a5fa92f.svg" /></p>
-<hr />
-<h2 id="active-directory-ldap-integration">Active Directory / LDAP Integration<a class="headerlink" href="#active-directory-ldap-integration" title="Permanent link">&para;</a></h2>
-<p>The Vault asks AD if a user may sign in, and uses AD groups to decide who can open which Safe.</p>
-<p>Configuration in PVWA (Administration &gt; LDAP Integration):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>LDAP Host:   ldaps://dc01.corp.example.com:636
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Base DN:     DC=corp,DC=example,DC=com
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Bind DN:     CN=svc-cyberark-ldap,OU=Service Accounts,OU=Managed,DC=corp,DC=example,DC=com
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Bind Pwd:    &lt;managed by CyberArk itself in the Vault&gt;
+<p>Firewall openings: <a href="../ports/">Ports</a>.</p>
+<h2 id="siem">SIEM<a class="headerlink" href="#siem" title="Permanent link">&para;</a></h2>
+<p>The Vault sends its events itself. The settings are in <code>DBParm.ini</code> on the Vault, in the part <code>[SYSLOG]</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">[SYSLOG]</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="na">SyslogServerIP</span><span class="o">=</span><span class="s">siem.corp.example.com</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="na">SyslogServerPort</span><span class="o">=</span><span class="s">6514</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="na">SyslogServerProtocol</span><span class="o">=</span><span class="s">TLS</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="na">SyslogTrustedCAPath</span><span class="o">=</span><span class="s">&lt;full-path-of-the-CA-certificate&gt;</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="na">SyslogTranslatorFile</span><span class="o">=</span><span class="s">Syslog\&lt;file-for-your-siem&gt;.xsl</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="na">SyslogMessageCodeFilter</span><span class="o">=</span><span class="s">&lt;codes-that-you-need&gt;</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="na">UseLegacySyslogFormat</span><span class="o">=</span><span class="s">No</span>
 </code></pre></div>
-<p>AD groups mapped to Vault access:
-- <code>GG_CyberArk_Auditors</code> → Auditors role (read-only access to all safes)
-- <code>GG_CyberArk_SafeOwners</code> → Safe Owner role (manage assigned safes)
-- <code>GG_CyberArk_VaultAdmins</code> → Vault Admins (full administrative rights)</p>
-<p>The Vault makes this connection, and not the PVWA. If it fails, look in <code>italog.log</code> on the Vault. See <a href="../../security/authentication/#connect-active-directory">Authentication</a>.</p>
-<hr />
-<h2 id="mfa-integration-duo-rsa">MFA Integration (Duo / RSA)<a class="headerlink" href="#mfa-integration-duo-rsa" title="Permanent link">&para;</a></h2>
-<p>PVWA supports RADIUS-based MFA enforcement at logon. All privileged user logons require MFA.</p>
-<p>RADIUS is set up <strong>on the Vault</strong>, and not on the PVWA. The Vault and the DR Vault are the clients of the RADIUS server, on UDP 1812. See the <a href="../../security/authentication/#radius">steps</a>.</p>
-<p>For Duo, install the <em>Duo Authentication Proxy</em> in your network, and add the Vault and the DR Vault as its clients.</p>
-<hr />
-<h2 id="vmware-vcenter-integration">VMware vCenter Integration<a class="headerlink" href="#vmware-vcenter-integration" title="Permanent link">&para;</a></h2>
-<p>CyberArk manages vCenter service accounts and administrator credentials via the VMware vSphere plugin for CPM.</p>
+<ul>
+<li><strong>Use TLS.</strong> Without it, the Vault uses UDP, and everybody on the way can read along</li>
+<li>The name must be the same as in the certificate of the SIEM</li>
+<li><strong>Only the codes that you need.</strong> Everything (<code>0-999</code>) puts load on the Vault</li>
+<li>It counts only after a <strong>restart of the Vault</strong>. Plan a time: nobody gets a password during it. Make sure that the <strong>DR Vault doesn't take over by itself</strong></li>
+<li>Do the same on the <strong>DR Vault</strong></li>
+<li>No events? Look in <code>italog.log</code></li>
+</ul>
+<p>More about safe settings: <a href="../../security/hardening/">Hardening</a>.</p>
+<h2 id="servers-and-vmware">Servers and VMware<a class="headerlink" href="#servers-and-vmware" title="Permanent link">&para;</a></h2>
+<p>The CPM signs in to the system and sets a new password. Each kind of system needs a <strong>platform</strong>, a set of rules.</p>
 <ol>
-<li>Install the vSphere CPM plugin on the CPM server (from CyberArk Marketplace).</li>
-<li>Create a Platform in PVWA for <code>VMware-vCenter</code> using the plugin.</li>
-<li>Onboard vCenter accounts to the appropriate safe.</li>
-<li>CPM will rotate the password and update vCenter via the vSphere API.</li>
+<li>Look if the platform is already there. If not, get it from the CyberArk Marketplace</li>
+<li>Add <strong>one test account</strong>: <a href="../../operations/procedures/#add-an-account">Add an Account</a></li>
+<li>Run <em>Verify</em>, then <em>Change</em>. Does the password still work afterwards?</li>
+<li>Only then add the others</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c"># Onboard a vCenter account</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">Add-PASAccount</span> <span class="p">`</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">-userName</span> <span class="s2">"svc-cyberark-vcenter"</span> <span class="p">`</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">-address</span>  <span class="s2">"vcenter01.corp.example.com"</span> <span class="p">`</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">-name</span> <span class="s2">"vcenter01-svc-cyberark"</span> <span class="p">`</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">-platformID</span> <span class="s2">"VMware-vCenter"</span> <span class="p">`</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">-SafeName</span> <span class="s2">"VMware-vCenter-Accounts"</span> <span class="p">`</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">-secret</span> <span class="p">(</span><span class="nb">Read-Host</span> <span class="s2">"Account password"</span> <span class="n">-AsSecureString</span><span class="p">)</span> <span class="p">`</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">-automaticManagementEnabled</span> <span class="nv">$true</span>
+<div class="admonition danger">
+<p class="admonition-title">First find out who uses the account</p>
+<p>Backup, monitoring or a script may use the same password. After the first change, <strong>they all stop</strong>. So don't start with service accounts.</p>
+</div>
+<p><strong>Linux with SSH keys:</strong> the platform is called <em>Unix via SSH Keys</em>. The CPM makes a new key pair, and writes the public key into <code>authorized_keys</code>. It needs SFTP on the server. Look at the result:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># For root the folder is /root, not /home/root</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>ls<span class="w"> </span>-l<span class="w"> </span>/root/.ssh/authorized_keys
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sudo<span class="w"> </span>sshd<span class="w"> </span>-T<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">'pubkeyauthentication|authorizedkeysfile|permitrootlogin'</span>
 </code></pre></div>
-<p>Session recording for vCenter: PSM for Web is used to proxy browser-based vSphere Client sessions. No credential is exposed to the user.</p>
-<hr />
-<h2 id="linux-ssh-key-rotation">Linux SSH Key Rotation<a class="headerlink" href="#linux-ssh-key-rotation" title="Permanent link">&para;</a></h2>
-<p>CyberArk manages SSH private keys for privileged Linux accounts. CPM rotates keys by generating a new key pair, placing the public key on the target host, and storing the private key in the Vault.</p>
-<ol>
-<li>Deploy the SSH Key Manager CPM plugin.</li>
-<li>Create a platform for <code>Unix-SSH-Key</code> in PVWA.</li>
-<li>Onboard the account with <code>sshKey</code> secret type.</li>
-<li>CPM connects via SSH (as the account itself or via sudo) to rotate the <code>authorized_keys</code> entry.</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Verify CyberArk public key is in place after rotation</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>grep<span class="w"> </span><span class="s2">"CyberArk"</span><span class="w"> </span>/home/root/.ssh/authorized_keys
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Ensure sshd allows key-based auth and CyberArk's CPM source IP</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>cat<span class="w"> </span>/etc/ssh/sshd_config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"AuthorizedKeysFile|PubkeyAuthentication"</span>
+<p>Keep a second way into the server until the new key works.</p>
+<h2 id="ansible">Ansible<a class="headerlink" href="#ansible" title="Permanent link">&para;</a></h2>
+<p>The module asks the <strong>Central Credential Provider</strong>, a web service that you install separately:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Get the password</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">cyberark.pas.cyberark_credential</span><span class="p">:</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">api_base_url</span><span class="p">:</span><span class="w"> </span><span class="s">"https://ccp.corp.example.com"</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="nt">app_id</span><span class="p">:</span><span class="w"> </span><span class="s">"Ansible-Automation"</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="nt">query</span><span class="p">:</span><span class="w"> </span><span class="s">"Safe=&lt;safe&gt;;Object=&lt;account-name&gt;"</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="nt">client_cert</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/etc/ansible/certs/ccp-client.pem</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="nt">client_key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/etc/ansible/certs/ccp-client.key</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="nt">reason</span><span class="p">:</span><span class="w"> </span><span class="s">"Ansible</span><span class="nv"> </span><span class="s">job"</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="nt">register</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cred</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="nt">no_log</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span><span class="nt">delegate_to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">localhost</span>
 </code></pre></div>
-<hr />
-<h2 id="ansible-integration">Ansible Integration<a class="headerlink" href="#ansible-integration" title="Permanent link">&para;</a></h2>
-<p>The <code>cyberark.pas</code> Ansible collection retrieves credentials from the Vault at playbook runtime. No secrets are stored in Ansible inventory, vars files, or Ansible Tower/AWX credentials for managed accounts.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># playbook example: retrieve a password at runtime</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Retrieve DB password from CyberArk</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">cyberark.pas.cyberark_credential</span><span class="p">:</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="nt">api_base_url</span><span class="p">:</span><span class="w"> </span><span class="s">"https://pvwa.corp.example.com"</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="nt">app_id</span><span class="p">:</span><span class="w"> </span><span class="s">"Ansible-Automation"</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="nt">query</span><span class="p">:</span><span class="w"> </span><span class="s">"Safe=APP-DB01-Accounts;Folder=Root;Object=db01-svc-app01"</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="nt">connection_timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="nt">register</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cyberark_result</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span><span class="nt">no_log</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Use the retrieved credential</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span><span class="nt">community.mysql.mysql_db</span><span class="p">:</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">    </span><span class="nt">login_user</span><span class="p">:</span><span class="w"> </span><span class="s">"svc-app01"</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">    </span><span class="nt">login_password</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">cyberark_result.result.Content</span><span class="nv"> </span><span class="s">}}"</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">appdb</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">present</span>
+<ul>
+<li><strong><code>no_log: true</code></strong> also on every task that <strong>uses</strong> the password. Otherwise it's in the log</li>
+<li>The application needs more than an address as proof: use a <strong>client certificate</strong></li>
+<li>It should see only the safes that it needs</li>
+</ul>
+<p>Source: <a href="https://github.com/cyberark/ansible-security-automation-collection/blob/master/docs/cyberark_credential.md">CyberArk on GitHub</a>.</p>
+<h2 id="terraform">Terraform<a class="headerlink" href="#terraform" title="Permanent link">&para;</a></h2>
+<p>The CyberArk provider <code>cyberark/conjur</code> reads from <strong>Secrets Manager (Conjur)</strong>, not from the Vault. So you need that product too.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">terraform</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nb">required_providers</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="nb">conjur</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="na">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"cyberark/conjur"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">}</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Terraform 1.10 or later. The value is not stored in the state</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="err">ephemeral</span><span class="w"> </span><span class="s2">"conjur_secret" "db"</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"data/&lt;path&gt;/&lt;secret&gt;"</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="p">}</span>
 </code></pre></div>
-<p>The Ansible <code>app_id</code> must be defined in CyberArk Application Access Manager (AAM) with the Ansible Tower/AWX host IP as an allowed machine.</p>
-<hr />
-<h2 id="terraform-integration">Terraform Integration<a class="headerlink" href="#terraform-integration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Retrieve a CyberArk secret in Terraform</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kr">provider</span><span class="w"> </span><span class="nv">"cyberark"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="na">tenant</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s2">"corp"</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="na">client_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.cyberark_client_id</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="na">client_secret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.cyberark_client_secret</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="p">}</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="kr">data</span><span class="w"> </span><span class="nc">"cyberark_secret"</span><span class="w"> </span><span class="nv">"db_password"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span><span class="na">name</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"db01-svc-app01"</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span><span class="na">safe_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"APP-DB01-Accounts"</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="p">}</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="kr">resource</span><span class="w"> </span><span class="nc">"aws_db_instance"</span><span class="w"> </span><span class="nv">"app_db"</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span><span class="na">password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">data.cyberark_secret.db_password.value</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1">  # other config...</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="p">}</span>
-</code></pre></div>
-<hr />
-<h2 id="siem-splunk-integration">SIEM (Splunk) Integration<a class="headerlink" href="#siem-splunk-integration" title="Permanent link">&para;</a></h2>
-<p>The Vault and PVWA forward audit events to Splunk via syslog.</p>
-<p>Vault syslog configuration (<code>DBPARM.ini</code> on Vault server):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">[SYSLOG]</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="na">SyslogServerIP</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s">10.10.10.200</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="na">SyslogServerPort</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s">514</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="na">SyslogServerProtocol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">UDP</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="na">SyslogTranslatorFile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Syslog.xsl</span>
-</code></pre></div>
-<p>Key audit event types to monitor in Splunk:
-- <code>CPM Password Change</code> — credential rotation events
-- <code>Get Password</code> — credential retrievals (who accessed what)
-- <code>PSM Session Start/End</code> — privileged session tracking
-- <code>Safe Member Added/Removed</code> — entitlement changes
-- <code>Logon/Logoff</code> — PVWA authentication events</p>
+<div class="admonition warning">
+<p class="admonition-title">With <code>data</code> instead of <code>ephemeral</code>, the password is in the state file</p>
+<p>Everybody who can read the state can read it, <strong>in plain text</strong>. Did you do this before? Protect the state, and change the password. Source: <a href="https://registry.terraform.io/providers/cyberark/conjur/latest/docs/ephemeral-resources/secret">provider guide</a>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">The old example on this page didn't work</p>
+<p>It used <code>provider "cyberark"</code> and <code>cyberark_secret</code>. We found neither in the provider's guide.</p>
+</div>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A test user from Active Directory can sign in, with MFA</li>
+<li>The SIEM shows this sign-in</li>
+<li><em>Verify</em> and <em>Change</em> work for the test account</li>
+<li>No password is in an Ansible log or in the Terraform state</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../how-it-works/">CyberArk — How It Works</a></li>
+<li><a href="../ports/">CyberArk — Ports</a></li>
+<li><a href="../../operations/procedures/">CyberArk — Procedures</a></li>
+</ul>
 
 
 
@@ -7825,7 +7801,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 09:25:52 UTC"><span class="timeago" datetime="2027-01-02T09:25:52+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 09:25:52 UTC">2027-01-02</span>
   </span>
 
     
