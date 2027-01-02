@@ -6,296 +6,121 @@ tags:
   - vsphere-8
 search:
   boost: 1.5
-description: "How to escalate vCenter Server issues to Broadcom support: what data to collect, how to generate the VCSA support bundle, step-by-step SR submission on the Broadcom portal."
+description: "How to get help from Broadcom for vCenter: what not to touch, which logs to collect, how to open the case, and what to do when it is slow."
 ---
 # vCenter — Escalation
 
 <div class="kb-summary">
-How to escalate vCenter Server issues to Broadcom support: what data to collect, how to generate the VCSA support bundle, step-by-step SR submission on the Broadcom portal, and the escalation path when progress stalls.
+What to leave alone, what to collect, and how to open a vCenter case that gets answered fast.
 
 *Applies to: vCenter 9.x (VCF/VVF 9) · vCenter 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
----
-
-!!! danger "Check for secrets before you share anything with support"
-    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
-
-    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
-    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
-    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
-    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
-    5. **Never put passwords or tokens in commands, cases or screenshots.**
-
-    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+s: "1. Stop changing things"
+c: "2. Collect logs,\nbefore any restart"
+o: "3. Open the case"
+p: "Production down?\nAlso call"
+r: "Too slow?\nRaise Concern"
+s -> c -> o -> p -> r
+```
 
 ## Before you begin
 
-- **Access required:** SSH to VCSA (root credentials); vSphere Client access; Broadcom support account with entitlement to vSphere
-- **Do this first:** collect all data below before touching the VCSA. Broadcom will ask for the bundle and logs in their first response
-- **Do NOT reboot** the VCSA mid-incident unless explicitly instructed. A reboot may rotate logs and lose the state captured at the time of failure
-- **Do NOT snapshot** the VCSA appliance during an active upgrade — this is unsupported and blocks the upgrade from completing
+- **A login** at support.broadcom.com that is linked to your **Site ID**. A new login can take up to 48 hours, so make it before you need it ([KB 142884](https://knowledge.broadcom.com/external/article/142884))
+- **Rights:** root on the appliance, and `administrator@vsphere.local`
+- **VxRail?** Call Dell first, not Broadcom
 
----
+!!! danger "Logs can contain secrets"
+    Bundles can hold passwords, keys and customer data. Ask your security team what you may send. Use only the upload of the case, never email or chat. Was a password sent by mistake? Tell the security team at once, and change it.
 
-## Pre-Escalation Self-Check
+## 1. Don't Make It Worse
 
-Run these before opening the SR. Many vCenter issues are resolvable without Broadcom.
+**Stay calm: your machines go on running without vCenter.** HA also works. You only can't manage them.
 
-| Check | Command / location | Expected result |
-|---|---|---|
-| vCenter UI accessible | Browse to `https://<vcenter-fqdn>/ui/` | Login page loads |
-| VCSA services status | SSH → `service-control --status --all` | All services show `Running` |
-| vpxd service | SSH → `service-control --status vmware-vpxd` | `Running` |
-| SSO service (Security Token Service) | SSH → `service-control --status vmware-stsd` | `Running` |
-| Embedded DB space | SSH → `df -h /storage/db` | Under 70% used |
-| Disk space overall | SSH → `df -h` | No partition at 100% |
-| vCSHA status (if configured) | vSphere Client → vCenter HA | Active node healthy |
-| Recent vpxd errors | SSH → `grep ERROR /var/log/vmware/vpxd/vpxd.log | tail -20` | Review for known error strings |
-| NTP sync | SSH → `timedatectl status` | `System clock synchronized: yes` |
+| Don't | Do |
+|---|---|
+| Change the database by hand | Only with support |
+| Delete files to get space | [Follow the steps](common-issues.md) for a full disk |
+| Remove hosts and add them again | You lose folders, rights and statistics. Ask first |
+| Go back to a snapshot with linked vCenters | All of them must go back together, or none |
+| Start a failed upgrade again and again | Keep the old appliance, and collect its logs |
 
----
-
-## Step-by-Step Data Collection
-
-Run all of these before opening the SR. SSH to the VCSA as root.
-
-### 1. Get the vCenter version and build number
+## 2. Collect
 
 ```bash
-# SSH to vCenter Shell
-ssh root@<vcenter-fqdn>
-
-# Full vCenter version — include this in the SR description
-cat /etc/applmgmt/appliance/update_status.json | python3 -m json.tool | grep -i version
-
-# Or from VAMI (vCenter Appliance Management UI at port 5480):
-# Login → Summary → Software Version — note the full build number (7 digits)
-
-# Via vSphere Client: Administration → Deployment → System Configuration → Nodes → select vCenter → Summary
-```
-
-### 2. Collect the VCSA support bundle (takes 5–20 minutes)
-
-```bash
-# Generate support bundle — run from VCSA shell
-vc-support
-
-# The bundle is saved to /var/core/
-ls -lh /var/core/
-# Example: vc-support-vcenter01-2026-06-14--15.45.tgz
-
-# If /var/core/ is full:
-vc-support -w /tmp/
-```
-
-Upload this .tgz file to the Broadcom case. It contains all VCSA service logs, database state, and configuration.
-
-### 3. Collect the vpxd log (the primary vCenter daemon log)
-
-```bash
-# The most recent vpxd.log is the first file Broadcom requests
-ls -lh /var/log/vmware/vpxd/
-cp /var/log/vmware/vpxd/vpxd.log /tmp/vpxd-$(date +%Y%m%d).log
-
-# Also collect the SSO (STS) log if login is failing — log names per KB 310254
-cp /var/log/vmware/sso/vmware-identity-sts.log /tmp/vmware-identity-sts-$(date +%Y%m%d).log
-
-# For upgrade failures, collect the installer log
-ls -lh /var/log/vmware/install/
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `cp: /var/log/vmware/sso/vmware-identity-sts.log: No such file or directory` | List `/var/log/vmware/sso/` and check the SSO log names for your version in KB 310254; check the STS service with `service-control --status vmware-stsd`. |
-
-### 4. Check VCSA disk space (a common cause of VCSA service failures)
-
-```bash
-# Full disk space check — flag any partition at or near 100%
+# On the appliance, in the shell
 df -h
-
-# If /storage/log is full, see what is large (this only reads)
-du -a /storage/log | sort -n -r | head -20
-
-# For persistent disk-full issues, check database logs
-du -sh /storage/db/
-```
-
-### 5. Check service status and recent errors
-
-```bash
-# List all VCSA services and their state
 service-control --status --all
-
-# Show recent errors in the primary service log
-grep -i "ERROR\|FATAL\|Exception" /var/log/vmware/vpxd/vpxd.log | tail -50
-
-# If SSO/login is failing (STS log, KB 310254)
-grep -i "ERROR\|FATAL" /var/log/vmware/sso/vmware-identity-sts.log | tail -30
-
-# Database health check
-/usr/lib/vmware-vpostgres/bin/psql -U vc -d VCDB -c "SELECT count(*) FROM vpx_task WHERE state = 'running';"
+# The bundle is saved in /storage/log. Move it away afterwards
+vc-support -l
 ```
 
-Official help: [Broadcom KB 344633](https://knowledge.broadcom.com/external/article/344633/stopping-starting-or-restarting-vmware-v.html), [Broadcom KB 310254](https://knowledge.broadcom.com/external/article/310254/enabling-debug-logging-for-sso-and-authe.html). Service-control SSO log files.
+**No space left?** Use the browser instead: `https://<vcenter>:5480` → **Actions → Create Support Bundle**. Source: [KB 330178](https://knowledge.broadcom.com/external/article/330178).
 
-### 6. Write the timeline
+| Problem | Also look at |
+|---|---|
+| Nobody can sign in | `/var/log/vmware/sso/` |
+| vCenter stops, or hosts disconnect | `/var/log/vmware/vpxd/vpxd.log` |
+| An update failed | `/var/log/vmware/applmgmt/` |
+
+They are all in the bundle. Write the exact error text in the case.
+
+**Write down the story.** This saves the most time:
 
 ```text
-vCenter version: 8.0 U2c build 23504390
-VCSA hostname: vcenter-01.corp.local
-Issue first observed: 2026-06-14 14:30 UTC
-Last known good state: 2026-06-14 10:00 UTC
-Changes in the 24h before the issue:
-  - 09:30: vCenter 8.0 U2b → U2c upgrade initiated via VAMI
-  - 14:25: VAMI showed upgrade progress stalled at 70%
-  - 14:30: vpxd service stopped responding; vSphere Client shows "Connection refused"
-Steps already taken:
-  - Checked /var/log/vmware/vpxd/vpxd.log: shows "vc-health: VCDB disk full"
-  - /storage/db is at 98% — cleared old task history
-  - Services still not running
-Blast radius: all ESXi hosts show "Disconnected" in vSphere Client; VMs continue running
+Product and build:
+Problem, in one sentence:
+Started at (with time zone):
+Last time it worked:
+What changed in the 24 hours before:
+What we tried, and what happened:
+How many machines and people are affected:
 ```
 
----
+## 3. Open the Case
 
-## How to Open the SR on Broadcom Support Portal
+1. Sign in at [support.broadcom.com](https://support.broadcom.com/), and open **My Cases**.
+2. Describe the problem, with the product name. Then choose **Create Case**. Is production down? Choose **Log a Production Down Issue**.
+3. Product: **VMware vCenter Server**. Enter the exact build.
+4. Title: what is broken, and for how many. Example: *vCenter 8.0 U3: vpxd does not start after the update, 60 hosts not managed*
+5. Choose the severity from the table, and paste your story.
+6. Upload the bundles in the case ([KB 140731](https://knowledge.broadcom.com/external/article/140731)). For very large files, use [supportftp.broadcom.com](https://knowledge.broadcom.com/external/article/385549).
 
-1. Go to **support.broadcom.com** and sign in with your Broadcom account. If you do not have one: click **Register** and use your company email — entitlement is linked to your support contract.
+| Severity | Meaning | Example | First answer |
+|---|---|---|---|
+| **1** | Production is down, or data is at risk, and there is no way around it | vCenter is down, and an important recovery or change can't wait | 30 minutes |
+| **2** | An important function is badly broken | vCenter stops every day | 2 business hours |
+| **3** | A small effect | The charts are empty | 4 business hours |
+| **4** | A question | How do we plan the upgrade? | 8 business hours |
 
-2. Click **Open a New Case** in the top navigation.
+**Severity 1:** also **call**. The numbers are on the [contact page](https://knowledge.broadcom.com/external/article/206567). Say that production is down, and ask for **continuous efforts**. Without that request, or if nobody on your side is available, work stops at the end of the business day ([Broadcom handbook](https://docs.broadcom.com/doc/broadcom-maintenance-policy-handbook)).
 
-3. Under **Select Product Family**, choose **VMware vSphere**.
+Source for the times: [KB 140745](https://knowledge.broadcom.com/external/article/140745). They are for the first answer, not for the repair.
 
-4. Under **Product**, select **VMware vCenter Server** and pick your exact version from the drop-down.
+## 4. It Goes Too Slowly
 
-5. Under **Request Type**, select **Technical**.
+1. Write in the case what the delay costs: how many machines, people or orders.
+2. Did it get worse? Raise the **severity** in the case, or call.
+3. Use the button **Raise Concern**. A manager contacts you in about 24 hours. The button appears after 12 hours for severity 1, 24 hours for severity 2, and 48 hours for the others ([KB 142527](https://knowledge.broadcom.com/external/article/142527)).
 
-6. Under **Severity**, select:
-   - **S1 — Critical**: vCenter is completely inaccessible; all hosts show Disconnected; you cannot manage any VMs; no workaround
-   - **S2 — Major**: vCenter is partially accessible or repeatedly crashing; specific workflows (migration, provisioning) are broken but VMs are running
-   - **S3 — Minor**: Non-critical vCenter feature is broken (alarms, performance charts); management is possible; cluster is healthy
-   - **S4 — General**: How-to, pre-check, or non-urgent configuration question
-
-7. In the **Summary** field, write one sentence: product + symptom + scope. Example: `vCenter 8.0 U2c upgrade stalled at 70% since 14:25 UTC — vpxd stopped, all ESXi hosts showing Disconnected`.
-
-8. In the **Description** field, paste:
-   - The vCenter version and full build number from Step 1
-   - The disk space output from Step 4
-   - The last 20 ERROR lines from vpxd.log from Step 5
-   - The timeline from Step 6
-   - The current service-control --status output
-
-9. Under **Attachments**, upload:
-   - The VCSA support bundle tgz from Step 2
-   - The vpxd.log copy from Step 3
-   - The SSO log if login is failing
-
-10. Click **Submit**. You will receive a case number by email immediately.
-
-11. **S1 only:** the case confirmation page shows a regional phone number. Call it immediately:
-    - State "Severity 1 — vCenter is completely down" at the start of the call.
-    - Have SSH access to VCSA and the case number ready.
-
----
-
-## Escalation Path
-
-```text
-Step 1 — Open case at support.broadcom.com with VCSA support bundle attached
-         ↓
-Step 2 — T1 support acknowledges and confirms bundle received (typically 30 min–4 hr)
-         ↓
-Step 3 — If no meaningful progress in 4 hours for S1 or 1 business day for S2:
-         → Reply in the case: "Requesting T2 vCenter Senior Engineer assignment"
-         → State: "Impact: [vCenter down / upgrade stalled / all hosts disconnected]"
-         ↓
-Step 4 — T2 vCenter SE is assigned; they will schedule a live Zoom/Webex session
-         → Have SSH access to VCSA and VAMI (port 5480) ready for the call
-         ↓
-Step 5 — If T2 cannot resolve and issue requires appliance-level investigation:
-         → T2 escalates to T3 (vCenter engineering) — you do not need to initiate this
-         ↓
-Step 6 — For vCenter data loss, SSO database corruption, or 24h+ with no resolution:
-         → Request a Critical Situation (CritSit) engagement
-         → Add to case: "Requesting CritSit — [reason: data loss / VCDB corrupted / 24h no progress]"
-```
-
----
-
-## What NOT to Do
-
-| Do NOT do this | Why | What to do instead |
-|---|---|---|
-| Reboot VCSA mid-incident | Rotates logs; loses the service state at time of failure | Capture full logs first; only reboot if GSS says it is safe |
-| Snapshot VCSA during an active upgrade | Explicitly unsupported; blocks upgrade completion | Snapshot before starting the upgrade, not during |
-| Modify vPostgres database directly (SQL) | Can corrupt the vCenter database | Let GSS guide any DB-level intervention |
-| Apply patches mid-incident | Adds variables to an already-broken environment | Freeze all changes until resolution |
-| Delete and re-register hosts | Loses distributed switch state and VM-to-host mappings | Document the disconnected state and wait for GSS guidance |
-| Open multiple SRs for the same issue | Splits diagnostic context across cases | Add information to the existing case; use one case per incident |
-
----
-
-## Useful Commands for Case Updates
-
-These outputs show Broadcom the current state. **Check them for secrets first**, then share them using the secure upload.
-
-```bash
-# VCSA service status — check for secrets first, then use the secure upload
-service-control --status --all
-
-# Most recent vpxd errors (last 50 lines of ERROR-level entries)
-grep -i "ERROR\|FATAL" /var/log/vmware/vpxd/vpxd.log | tail -50
-
-# Disk space (flag anything over 80%)
-df -h
-
-# NTP status
-timedatectl status
-
-# vCenter HA status (if configured): vSphere Client → vCenter → Configure → vCenter HA,
-# or POST /api/vcenter/vcha/cluster?action=get (vSphere Automation API)
-
-# Recent system logs
-journalctl -n 100 --no-pager 2>/dev/null | tail -50
-```
-
-Official help: [vCenter API](https://developer.broadcom.com/xapis/vsphere-automation-api/latest/api/vcenter/vcha/cluster__action=get/post/). Service-control vCenter HA status.
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `grep: /var/log/vmware/vpxd/vpxd.log: No such file or directory` | Verify vpxd service is running with `service-control --status vmware-vpxd`, and make sure you are in the appliance Bash shell (type `shell` first), not the appliance shell. |
-
----
-
-## Support Portal and SLA Reference
-
-| Severity | Definition | Initial Response SLA |
-|---|---|---|
-| S1 — Critical | vCenter inaccessible; all hosts disconnected; data at risk | 30 minutes (24×7) |
-| S2 — Major | Key workflow broken; upgrade stalled; partial access only | 4 hours |
-| S3 — Minor | Non-critical feature broken; management still possible | 1 business day |
-| S4 — General | How-to, pre-check, documentation question | 2 business days |
-
-Your support tier (Production, Premier, Mission Critical) may reduce these SLAs. Check your contract under **My Entitlements** at support.broadcom.com.
-
----
-
-## See also
-
-- [vCenter — Diagnostics](../diagnostics/)
-- [vCenter — Common Issues](../common-issues/)
-
----
+One case for one problem. A second case only splits the information.
 
 ## Verify resolution
 
-- vSphere Client loads the login page and you can authenticate successfully
-- All ESXi hosts show "Connected" in the vSphere Client
-- Run `service-control --status --all` and confirm all services show `Running`
-- Run `df -h` and confirm no partition is above 80%
-- Perform the action that was failing (vMotion a test VM, add a host, provision a VM) and confirm it succeeds
-- Monitor the vSphere Client Alarms view for 15 minutes and confirm no new vCenter-related alarms
+- [ ] You can sign in, and all hosts are *Connected*
+- [ ] `df -h` shows space on every line
+- [ ] The step that failed works again
+- [ ] A new backup is complete
+- [ ] The cause is written down, and who prevents it next time
+
+## See also
+
+- [vCenter — Diagnostics](diagnostics.md)
+- [vCenter — Common Issues](common-issues.md)
+- [vCenter Outage Runbook](../../../operations/runbooks/vcenter-outage.md)

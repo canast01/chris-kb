@@ -6,332 +6,118 @@ tags:
   - vsphere-8
 search:
   boost: 1.5
-description: "How to escalate VMware vSAN issues to Broadcom support: what data to collect, how to run vm-support and cmmds-tool, step-by-step case creation on support.broadcom.com."
+description: "How to get help from Broadcom for vSAN: what not to touch, which logs to collect, how to open the case, and what to do when it is slow."
 ---
 # vSAN — Escalation
 
 <div class="kb-summary">
-How to escalate VMware vSAN issues to Broadcom support: what data to collect, how to run vm-support and cmmds-tool, step-by-step case creation on support.broadcom.com, and the escalation path when progress stalls.
+What to leave alone, what to collect, and how to open a vSAN case that gets answered fast.
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
-```text
-┌────────────────────────────────────────── vSAN — Escalation ──────────────────────────────────────────┐
-│                                                                                                       │
-│  Escalate vSAN issues to VMware GSS when data is at risk, resync is stalled,                          │
-│  or the cluster is degraded below FTT policy with no recovery path.                                   │
-│  Collect vm-support and cmmds-tool output BEFORE any host or disk changes.                            │
-│                                                                                                       │
-│   ┌──────────────────────────────────────────────┐  ┌─────────────────────────────────────────────┐   │
-│   │          Step 1 — Collect Data               │  │          Step 2 — Open the SR               │   │
-│   │  Run vm-support on all hosts                 │  │  Go to support.broadcom.com → sign in       │   │
-│   │  Capture cmmds-tool output + health checks   │  │  Product: VMware vSAN; pick version         │   │
-│   │  Note vSAN build + cluster UUID              │  │  Severity: P1 down / P2 degraded / P3 minor │   │
-│   │  Check vSAN Health in vSphere Client         │  │  Attach vm-support bundles + cmmds output   │   │
-│   │  Write timeline: last good → first failure   │  │  Include cluster UUID and host count        │   │
-│   └──────────────────────────────────────────────┘  └─────────────────────────────────────────────┘   │
-│                                                                                                       │
-│  Do NOT power off hosts or pull disks when data is degraded; further failures                         │
-│  may push below quorum and cause permanent data loss.                                                 │
-│                                                                                                       │
-│                          ▼                                                 ▼                          │
-│                                                                                                       │
-│   ┌──────────────────────────────────────────────┐  ┌─────────────────────────────────────────────┐   │
-│   │          Step 3 — Escalation Path            │  │         What NOT to Do                      │   │
-│   │  T1: triage + confirm vm-support received    │  │  Do not power off hosts when degraded       │   │
-│   │  T2: vSAN SE assigned; deep analysis         │  │  Do not pull disks without GSS guidance     │   │
-│   │  T3: engineering review for code-level fix   │  │  Do not rebuild disk groups mid-incident    │   │
-│   │  CritSit: P1 with data loss or VIP impact    │  │  Do not run repairs until GSS confirms      │   │
-│   └──────────────────────────────────────────────┘  └─────────────────────────────────────────────┘   │
-│                                                                                                       │
-│  Key terms:                                                                                           │
-│                                                                                                       │
-│  GSS          = Global Support Services; Broadcom/VMware support team                                 │
-│  FTT          = Failures to Tolerate; vSAN policy; cluster degrades when disk failures exceed FTT     │
-│  Degraded     = FTT policy not met; one more failure could cause data loss                            │
-│  Quorum       = majority of object components accessible; quorum loss = I/O unavailable               │
-│  cmmds-tool   = vSAN internal tool; shows component placement and health; critical for GSS triage     │
-│  vm-support   = per-host diagnostic bundle; includes vSAN logs, CMMDS metadata, esxcli output         │
-│  CMMDS        = Cluster Monitoring, Membership, and Directory Service; vSAN distributed metadata      │
-│  CritSit      = Critical Situation; escalated war room with VMware engineering; 24×7 engagement       │
-│  Build number = vSAN version from: `esxcli vsan cluster get`; required for every SR                   │
-│  I/O hang     = VMs stalled waiting for storage response; immediate P1 trigger                        │
-│                                                                                                       │
-└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+s: "1. Stop changing things"
+c: "2. Collect logs,\nbefore any restart"
+o: "3. Open the case"
+p: "Production down?\nAlso call"
+r: "Too slow?\nRaise Concern"
+s -> c -> o -> p -> r
 ```
-
----
-
-!!! danger "Check for secrets before you share anything with support"
-    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
-
-    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
-    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
-    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
-    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
-    5. **Never put passwords or tokens in commands, cases or screenshots.**
-
-    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
 
 ## Before you begin
 
-- **Access required:** SSH to each ESXi host (root credentials); vSphere Client admin access; Broadcom support account at support.broadcom.com with active vSAN support entitlement
-- **Do NOT power off hosts** when the cluster is in a degraded state. Every powered-off host removes a portion of CMMDS quorum — this can turn a recoverable degraded state into a permanent data loss
-- **Do NOT pull disks** without GSS guidance — a disk that shows as "failed" in vSAN may still hold component data that is part of an in-progress resync
-- **Do NOT run disk group removals or repairs** until GSS confirms the current state. Each disk group operation changes the component placement GSS is using for analysis
+- **A login** at support.broadcom.com that is linked to your **Site ID**. A new login can take up to 48 hours, so make it before you need it ([KB 142884](https://knowledge.broadcom.com/external/article/142884))
+- **Rights:** root on the hosts, and *Administrator* in vCenter
+- **VxRail?** Call Dell first, not Broadcom
 
----
+!!! danger "Logs can contain secrets"
+    Bundles can hold passwords, keys and customer data. Ask your security team what you may send. Use only the upload of the case, never email or chat. Was a password sent by mistake? Tell the security team at once, and change it.
 
-## Pre-Escalation Self-Check
+## 1. Don't Make It Worse
 
-Run these before opening the case.
+With vSAN, the wrong step can lose data. While objects are *Inaccessible* or *Reduced availability*:
 
-| Check | Command | Expected result |
-|---|---|---|
-| vSAN cluster state | vSphere Client → vSAN cluster → Monitor → vSAN → Health | All health checks green |
-| Resync status | `esxcli vsan debug resync summary get` (any host) or vSphere Client → Monitor → vSAN → Resync | No stalled resync; total remaining bytes ≠ stuck at same value |
-| Cluster member hosts | `esxcli vsan cluster get` | All expected hosts listed as `Member` |
-| vSAN version | `esxcli vsan cluster get` | Note `vSAN cluster UUID` and build |
-| Object health | vSphere Client → vSAN cluster → Monitor → vSAN → Virtual Objects | No objects in `Degraded` or `Absent` state |
-| Disk health | vSphere Client → Configure → vSAN → Disk Management | No disks `Degraded` or `Failed` |
-| Network test | vSphere Client → vSAN cluster → Monitor → vSAN → Health → Connectivity | All hosts pass vSAN network test |
-| Performance | vSphere Client → Monitor → vSAN → Performance | Latency and IOPS within expected baseline |
+| Don't | Do |
+|---|---|
+| Restart or turn off a host | Leave every host on |
+| Put another host in maintenance mode | Take hosts **out** of it, if the disks are good. That alone can fix it ([KB 389599](https://knowledge.broadcom.com/external/article/389599)) |
+| Pull a disk, or delete a disk group | Ask support first. A "failed" disk can still hold the last good copy |
+| Move machines around | Wait until the resync is done |
 
----
-
-## Step-by-Step Data Collection
-
-Run on each affected ESXi host as root.
-
-### 1. Get the vSAN cluster state and build number
+## 2. Collect
 
 ```bash
-# SSH to any host in the cluster
+# On any host
+esxcli system version get
 esxcli vsan cluster get
-
-# Example output:
-# Cluster information:
-#   UUID: 5222a....-....-....-....-......
-#   Node UUID: 5222b....-....-....-....-......
-#   Member count: 4
-#   vSAN Build: 21427...
+esxcli vsan debug object health summary get
+esxcli vsan debug resync summary get
 ```
 
-Note the cluster UUID and build number — include both in the case description.
-
-### 2. Capture cmmds-tool output (component placement)
+Then a log bundle from **every** host, and after that one from vCenter. The logs of the hosts are overwritten first ([KB 327035](https://knowledge.broadcom.com/external/article/327035)).
 
 ```bash
-# Run on one ESXi host (shows component placement for all objects)
-cmmds-tool find -f json > /tmp/cmmds-$(hostname)-$(date +%Y%m%d%H%M).json
-cmmds-tool find -f text > /tmp/cmmds-$(hostname)-$(date +%Y%m%d%H%M).txt
-
-# Object health summary
-cmmds-tool find -t DOM_OBJECT -f text | grep -i "health\|state\|degraded"
-
-# Component summary
-cmmds-tool find -t LSOM_OBJECT -f text | head -200
-
-# Copy output off the host (from a management workstation)
-# scp root@<esxi-ip>:/tmp/cmmds-*.txt /tmp/
-```
-
-This is the most critical data for GSS. Run it on every host, not just the one where the issue first appeared.
-
-### 3. Run vm-support on all hosts
-
-Do this on **every** host in the cluster, not just the affected one. A normal bundle already includes the vSAN traces.
-
-```bash
-# On the ESXi host: save the bundle to a datastore (not the vSAN one) with enough free space
+# On each host. Don't save it on the vSAN datastore
 vm-support -w /vmfs/volumes/<local-datastore>
 ```
 
-```text title="What to look for"
-The last lines give the full path of the .tgz file. Copy it off the host, then delete it from the datastore.
-```
+In the vSphere Client you can do all at once: right-click vCenter → **Export System Logs**, and choose the hosts ([KB 319493](https://knowledge.broadcom.com/external/article/319493)).
 
-Source: [Broadcom KB 327035](https://knowledge.broadcom.com/external/article/327035/how-to-collect-vsan-support-logs-and-upl.html).
-
-### 4. Capture vSAN health checks and resync state
-
-In vSphere Client: navigate to the vSAN cluster → **Monitor** → **vSAN** → **Health**.
-
-Export the health check results (click **Export** at the top right of the Health view).
-
-```bash
-# From ESXi CLI: resync summary (objects and bytes left to resync)
-esxcli vsan debug resync summary get
-
-# Disk health
-esxcli vsan storage list
-
-# Network health (packet loss, latency between vSAN vmkernels)
-esxcli vsan network list
-
-# Object accessibility
-esxcli vsan debug object list | grep -i "inaccessible\|degraded\|absent"
-```
-
-Official help: [Broadcom, esxcli vsan](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html).
-
-### 5. Write the timeline
+**Write down the story.** This saves the most time:
 
 ```text
-vSAN build: 21427XXXX (vSAN 8.0.x)
-Cluster UUID: 5222a....-....-....-....-......
-Cluster: prod-vsan-cluster-01 (4 hosts, PFTT=1)
-Issue first observed: 2026-06-14 14:30 UTC
-Last known good state: 2026-06-14 12:00 UTC
-Changes in 24h before the issue:
-  - 12:00: host esxi-04 went into maintenance mode for patching
-  - 14:30: vSAN health check flagged "resync stalled" on esxi-04
-  - 14:35: 3 VMs on that host show I/O errors
-Steps already taken:
-  - cmmds-tool: several components show "absent" on esxi-04 disk groups
-  - esxcli vsan debug resync summary get: 450 GB stuck at same byte count for 2 hours
-  - Did NOT power off esxi-04 or pull disks
-  - Did NOT remove disk groups
-Blast radius: 3 VMs on esxi-04 have I/O errors; FTT=1 — one more failure = data loss
+Product and build:
+Problem, in one sentence:
+Started at (with time zone):
+Last time it worked:
+What changed in the 24 hours before:
+What we tried, and what happened:
+How many machines and people are affected:
 ```
 
----
+## 3. Open the Case
 
-## How to Open the SR on support.broadcom.com
+1. Sign in at [support.broadcom.com](https://support.broadcom.com/), and open **My Cases**.
+2. Describe the problem, with the product name. Then choose **Create Case**. Is production down? Choose **Log a Production Down Issue**.
+3. Product: **VMware vSAN**. Enter the exact build.
+4. Title: what is broken, and for how many. Example: *vSAN 8.0 U3: 3 objects inaccessible, 12 machines down*
+5. Choose the severity from the table, and paste your story.
+6. Upload the bundles in the case ([KB 140731](https://knowledge.broadcom.com/external/article/140731)). For very large files, use [supportftp.broadcom.com](https://knowledge.broadcom.com/external/article/385549).
 
-1. Go to **support.broadcom.com** and sign in with your Broadcom account. Your account must be linked to your VMware vSAN or vSphere support entitlement (formerly My VMware / Customer Connect).
+| Severity | Meaning | Example | First answer |
+|---|---|---|---|
+| **1** | Production is down, or data is at risk, and there is no way around it | Objects are *Inaccessible*, machines stand still | 30 minutes |
+| **2** | An important function is badly broken | A resync is stuck, and one more failure would lose data | 2 business hours |
+| **3** | A small effect | One disk failed, and the repair is running | 4 business hours |
+| **4** | A question | How big should the cache be? | 8 business hours |
 
-2. Click **Open a Support Request** (or navigate to **Support** → **Create Case**).
+**Severity 1:** also **call**. The numbers are on the [contact page](https://knowledge.broadcom.com/external/article/206567). Say that production is down, and ask for **continuous efforts**. Without that request, or if nobody on your side is available, work stops at the end of the business day ([Broadcom handbook](https://docs.broadcom.com/doc/broadcom-maintenance-policy-handbook)).
 
-3. Under **Product**, select **VMware vSAN**. If your issue is also vSphere-related (ESXi host panic, vCenter issue), select the appropriate product.
+Source for the times: [KB 140745](https://knowledge.broadcom.com/external/article/140745). They are for the first answer, not for the repair.
 
-4. Under **Version**, select your vSAN version (9.x or 8.x).
+## 4. It Goes Too Slowly
 
-5. Under **Severity**, select:
-   - **Severity 1 — Critical**: vSAN objects are inaccessible; VMs have I/O errors and are not responding; data is at immediate risk; no workaround; production is halted
-   - **Severity 2 — High**: Cluster is degraded below FTT policy; resync is stalled; some VMs are affected but still accessible; data is at risk if one more failure occurs
-   - **Severity 3 — Medium**: Single disk or host in degraded state; resync is in progress; no VM impact yet; FTT policy still partially met
-   - **Severity 4 — Low**: How-to question, capacity planning, non-urgent configuration review
+1. Write in the case what the delay costs: how many machines, people or orders.
+2. Did it get worse? Raise the **severity** in the case, or call.
+3. Use the button **Raise Concern**. A manager contacts you in about 24 hours. The button appears after 12 hours for severity 1, 24 hours for severity 2, and 48 hours for the others ([KB 142527](https://knowledge.broadcom.com/external/article/142527)).
 
-6. In the **Summary** field: symptom + scope. Example: `vSAN 8.0 prod-cluster-01 — resync stalled 450 GB for 2 hours, 3 VMs have I/O errors, FTT=1 one failure from data loss`.
-
-7. In the **Description** field, paste:
-   - vSAN build and cluster UUID from Step 1
-   - cmmds-tool component health summary from Step 2
-   - resync state from Step 4
-   - The timeline from Step 5
-
-8. Under **Attachments**, upload:
-   - The cmmds-tool output files from Step 2
-   - The vm-support bundles from Step 3 (one per host)
-   - The health check export from Step 4
-
-9. Click **Submit**. You will receive a case number by email immediately.
-
-10. **Severity 1 only:** call Broadcom/VMware support immediately after submission:
-    - North America: +1 877-486-9273 (24×7 for Severity 1)
-    - EMEA: +44 (0)3453 700 100
-    - State "Severity 1 — vSAN cluster degraded, objects inaccessible, data at risk" at the start of the call.
-
----
-
-## Escalation Path
-
-```text
-Step 1 — Open case at support.broadcom.com with vm-support bundles and cmmds-tool attached
-         ↓
-Step 2 — T1 support engineer acknowledges and reviews the bundle (Sev1: < 30 min)
-         ↓
-Step 3 — If no meaningful progress in 30 minutes for Sev1 or 2 hours for Sev2:
-         → Reply in case: "Requesting escalation to vSAN Senior Engineer"
-         → State: "[objects inaccessible / resync stalled / data at risk — FTT=1]"
-         ↓
-Step 4 — vSAN T2 Senior Engineer is assigned
-         → They will review cmmds-tool output and direct exact recovery steps
-         → Do NOT take any disk or host action until T2 provides direction
-         ↓
-Step 5 — If issue requires code-level investigation (vSAN bug):
-         → T2 escalates to vSAN Engineering (T3)
-         → Engineering may provide a hotfix or specific workaround procedure
-         ↓
-Step 6 — For data loss, ongoing I/O unavailability, or prolonged Sev1:
-         → Request CritSit (Critical Situation) escalation
-         → CritSit triggers a 24×7 war room with senior GSS + Engineering involvement
-         → Contact your Broadcom TAM or Account Executive to initiate CritSit
-```
-
----
-
-## What NOT to Do
-
-| Do NOT do this | Why | What to do instead |
-|---|---|---|
-| Power off a host when the cluster is degraded | Each host holds component data; powering off may push the cluster below quorum, making objects inaccessible | Leave all hosts running; wait for GSS direction before any host power state change |
-| Pull disks from a disk group without GSS guidance | A disk showing "failed" may still hold component data needed for resync | Let GSS review cmmds-tool output to confirm which disk is safe to remove |
-| Remove or rebuild a disk group mid-incident | Destroys all component data on that disk group; may cause data loss | Only remove disk groups when GSS has confirmed the data is fully resync'd elsewhere |
-| Trigger an immediate object repair (e.g. PowerCLI `Add-VsanObjectToRepairQueue`) without GSS | May trigger unnecessary resync that changes the state GSS is analysing | Let GSS direct the exact repair command with parameters |
-| vMotion or Storage vMotion VMs during resync | Adds to resync traffic; may delay or stall the recovery resync | Freeze all migrations until the resync queue is empty and objects are healthy |
-| Enter maintenance mode on additional hosts mid-incident | Takes CMMDS partitions offline; can tip a recoverable state into quorum loss | Freeze all maintenance mode operations during a P1 vSAN incident |
-
----
-
-## Useful Commands for Case Updates
-
-```bash
-# vSAN cluster and host state — check for secrets first, then use the secure upload
-esxcli vsan cluster get
-esxcli vsan storage list
-
-# Component health summary
-cmmds-tool find -t DOM_OBJECT -f text | grep -i "health\|state"
-cmmds-tool find -t LSOM_OBJECT -f text | head -100
-
-# Resync progress
-esxcli vsan debug resync summary get
-
-# Object accessibility
-esxcli vsan debug object list | grep -i "inaccessible\|degraded\|absent"
-
-# Network health (run on one host)
-esxcli vsan network list
-
-# VMDKs on the local vSAN datastore (per-VMDK latency comes from the
-# vSAN performance service in the vSphere Client)
-esxcli vsan debug vmdk list
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: CMMDS server is not running` | Restart the CMMDS daemon with `/etc/init.d/cmmdsd restart` ([Broadcom KB 318410](https://knowledge.broadcom.com/external/article/318410)); open a case if it keeps failing. |
-
----
-
-## Support SLA Reference
-
-| Severity | Definition | Initial Response SLA |
-|---|---|---|
-| Sev 1 — Critical | Objects inaccessible; VMs have I/O errors; data at risk | < 30 min (24×7) |
-| Sev 2 — High | Cluster degraded below FTT; resync stalled; no current data loss | < 2 hours (24×7) |
-| Sev 3 — Medium | Single disk degraded; resync in progress; no VM impact | < 8 hours |
-| Sev 4 — Low | How-to, planning, capacity review | Next business day |
-
----
-
-## See also
-
-- [vSAN — Diagnostics](../diagnostics/)
-- [vSAN — Common Issues](../common-issues/)
-
----
+One case for one problem. A second case only splits the information.
 
 ## Verify resolution
 
-- Run `esxcli vsan debug resync summary get` and confirm remaining bytes is 0 (resync complete)
-- Check vSphere Client → Monitor → vSAN → Health: all health checks show green
-- Check vSphere Client → Monitor → vSAN → Virtual Objects: all objects show `Healthy`
-- Check vSphere Client → Configure → vSAN → Disk Management: no disks in Failed or Degraded state
-- Run an I/O test from a VM that was previously affected and confirm storage responds
-- Monitor for 15 minutes after the fix to confirm no new degraded objects appear
-- Document the root cause and preventive actions in the post-incident RCA
+- [ ] `esxcli vsan debug object health summary get` shows 0 in every row except `healthy`
+- [ ] The resync is done, and Skyline Health is green
+- [ ] The machines run, and their owners have tested them
+- [ ] The cause is written down, and who prevents it next time
+
+## See also
+
+- [vSAN — Diagnostics](diagnostics.md)
+- [vSAN — Common Issues](common-issues.md)
+- [Evidence Collection](../../../operations/runbooks/evidence-collection.md)

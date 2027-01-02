@@ -4,11 +4,10 @@ tags:
   - vmware
 description: "vSphere 8 topics from the old exam VCP-DCV (2V0-21.23), each with a link to our page, plus five sample questions with explained answers."
 ---
-
 # vSphere 8 Topics (VCP-DCV)
 
 <div class="kb-summary">
-The topics of the vSphere 8 exam, each with the page that explains it, and five sample questions.
+The topics of the vSphere 8 exam, each with the page that explains it, and five questions to test yourself.
 
 *Applies to: vSphere 8. Corrected on 2026-12-31*
 </div>
@@ -16,548 +15,183 @@ The topics of the vSphere 8 exam, each with the page that explains it, and five 
 !!! warning "This exam seems to have ended"
     People in [Broadcom's forum](https://community.broadcom.com/vci/discussion/exam-2v0-2123-retired) report December 15, 2025 as the last day of 2V0-21.23. We found no official notice. For the exams of today, see [Exam Tracking](../exam-tracking/index.md).
 
----
-
 ```d2
 vars: {d2-config: {pad: 12}}
 direction: down
 *.style.font-size: 26
 (* -> *)[*].style.font-size: 24
-a: "1. Basics:\nhosts, storage, networks"
-b: "2. Products:\nVCF, recovery"
-c: "4. Install and\nconfigure"
-d: "5. Performance\nand updates"
-e: "6. Troubleshooting"
-f: "7. Daily tasks"
-a -> b -> c -> d -> e -> f
+(* <-> *)[*].style.font-size: 24
+a: "1. Basics"
+b: "2. VCF and recovery"
+c: "4. Install and set up"
+e: "5. Speed and updates"
+f: "6. Find the fault"
+g: "7. Daily tasks"
+a -> b -> c -> e -> f -> g
 ```
 
-## Exam Overview
+**How to use this page:** read the right side of each table. If you can't do it, open the page on the left.
 
-| Item | Detail |
+| Old exam | |
 |---|---|
-| **Exam Code** | 2V0-21.23 |
-| **Certification** | VMware Certified Professional — Data Center Virtualization (VCP-DCV) 8 |
-| **Duration** | 135 minutes |
-| **Passing Score** | 300 out of 500 |
-| **Testing Platform** | Pearson VUE |
+| Code | 2V0-21.23 |
+| Time | 135 minutes |
+| To pass | 300 of 500. It's a scaled score: VMware doesn't say how many answers that is |
 
-> **Score:** 300 is a scaled score. VMware doesn't publish how many answers must be right.
+## Section 1: Basics
 
----
-
-## Section 1 — Architecture and Technologies
-
-This section covers the foundational concepts of vSphere architecture, storage, networking, and security. It is typically the largest section on the exam.
-
-### 1.1 — vSphere Prerequisites and ESXi Architecture
-
-**Objectives:** Understand ESXi hardware requirements, supported server hardware, BIOS vs UEFI, memory requirements, and the role of the VMkernel.
-
-| KB Reference | Content |
+| Topic | You should be able to |
 |---|---|
-| [ESXi Architecture and Operations](../../../virtualization/vmware/products/esxi/) | Host stack, VMkernel, storage adapters, networking adapters |
-| [vCenter Architecture](../../../virtualization/vmware/products/vcenter/) | vCenter Server Appliance and SSO |
+| [ESXi](../../../virtualization/vmware/products/esxi/architecture/index.md) | Name the hardware it needs, UEFI or BIOS, and what the VMkernel does |
+| [vCenter](../../../virtualization/vmware/products/vcenter/architecture/how-it-works.md) | Explain the appliance, sign-in (SSO), linked mode, and the page on port 5480. The separate PSC is gone since version 7 |
+| [Storage types](../../../virtualization/vmware/internals/vsphere-storage/index.md#storage-protocol-overview) | Compare NFS, iSCSI and Fibre Channel, and datastore clusters |
+| [VAAI, VASA, SPBM](../../../virtualization/vmware/internals/vsphere-storage/index.md#vaai-and-vasa) | Tell the three apart. See the note below |
+| [RDM, SIOC, vVols](../../../virtualization/vmware/internals/vsphere-storage/index.md#raw-device-mapping-rdm) | Know what they are. vVols and SIOC are deprecated: learn them, but don't start new projects with them |
+| [HA, DRS, FT](../../../virtualization/vmware/internals/cluster-services/index.md) | Explain admission control, load balancing, and the limits of FT |
+| [Networks](../../../virtualization/vmware/internals/vsphere-networking/index.md) | Compare VSS and VDS, and explain VMkernel types, NIOC, private VLANs and several TCP/IP stacks |
+| [Lifecycle Manager](../../../virtualization/vmware/internals/vsphere-lifecycle/index.md#vsphere-lifecycle-manager-vlcm) | Tell images from baselines, and explain Quick Boot |
+| [vSAN](../../../virtualization/vmware/products/vsan/architecture/how-it-works.md) | Explain disk groups, fault domains and how many failures a policy allows |
+| [Encryption](../../../virtualization/vmware/internals/vsphere-security/index.md#vm-encryption) | Explain VM encryption, key providers, Trust Authority and encrypted vMotion |
+| [vTPM, UEFI, VBS](../../../virtualization/vmware/internals/vsphere-security/index.md#virtual-trusted-platform-module-vtpm) | Know what each one needs, and why Windows uses them |
+| [Sign-in with another provider](../../../virtualization/vmware/internals/vsphere-security/index.md#identity-federation) | Explain federation with AD FS, Okta or Entra ID |
+| [DPU](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0.html) | Explain that a smart network card takes work off the processor. No page here yet |
+| [VMware Tools](../../../virtualization/vmware/products/vcenter/operations/virtual-machines.md) | Explain what it does, and how to update it |
+| [Tanzu](../../../virtualization/vmware/products/tanzu/architecture/index.md) | Explain the Supervisor, namespaces and vSphere Pods |
 
----
+!!! note "VAAI, VASA and SPBM"
+    **VAAI** offloads storage operations (full copy, block zero, locking) to the array. **VASA** allows arrays to report their capabilities to vCenter for SPBM policy matching. **SPBM** is the policy layer that maps VM storage requirements to datastore capabilities — it is the link between VASA (what the array can do) and VM storage profiles (what the VM needs).
 
-### 1.2 — vCenter Architecture
+## Section 2: Products
 
-**Objectives:** Describe vCenter Server components (VCSA and SSO; the separate PSC is gone since vSphere 7), vCenter HA (VCHA), Enhanced Linked Mode, and the vCenter Appliance Management Interface (VAMI).
-
-| KB Reference | Content |
+| Topic | You should be able to |
 |---|---|
-| [vCenter Architecture](../../../virtualization/vmware/products/vcenter/architecture/) | VCSA deployment, SSO, VCHA active/passive/witness |
+| [VCF](../../../virtualization/vmware/products/vmware-cloud-foundation/architecture/index.md) | Explain how vSphere, vSAN and NSX work together |
+| [Site Recovery Manager](../../../virtualization/vmware/products/srm/architecture/index.md) | Explain protection groups and recovery plans |
+| [vSphere Replication](../../../virtualization/vmware/products/vsphere-replication/architecture/index.md) | Explain how it copies VMs, and what the RPO is |
 
----
+!!! note "RTO and RPO"
+    **RTO** (Recovery Time Objective) is how long recovery takes. **RPO** (Recovery Point Objective) is how much data loss is acceptable. vSphere Replication minimum RPO is **5 minutes**. Newer versions can go down to 1 minute with enhanced replication and the right license ([Broadcom](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/replicating-virtual-machines/configure-a-replication.html)). SRM orchestrates the failover — it does not replicate data itself. SRM can use vSphere Replication or array-based replication as the underlying data transport.
 
-### 1.3 — Storage Concepts
+## Section 4: Install and Set Up
 
-**Objectives:** Identify and explain NFS, iSCSI, and FC SAN protocols. Understand VAAI, VASA, SPBM, vSAN, vVOLs, RDMs, SIOC, and datastore clusters. *vVols and SIOC are deprecated: learn them, but don't start new projects with them.*
-
-| KB Reference | Content |
+| Topic | You should be able to |
 |---|---|
-| [vSphere Storage Concepts](../../../virtualization/vmware/internals/vsphere-storage/) | All storage protocols, SPBM, vVOLs, RDMs, SIOC, datastore clusters |
-| [vSAN Architecture](../../../virtualization/vmware/products/vsan/architecture/) | vSAN cluster architecture, fault domains, policies |
+| [Sign-in (SSO)](../../../virtualization/vmware/products/vcenter/operations/procedures.md#sign-in-with-active-directory) | Add Active Directory, and manage users and groups |
+| [Switches](../../../virtualization/vmware/internals/vsphere-networking/index.md#standard-switch-vss-vs-distributed-switch-vds) | Make both kinds, with teaming, port groups and VLANs |
+| [Install vCenter](../../../virtualization/vmware/products/vcenter/deploy/index.md) | Explain stage 1 and stage 2, and choose the size |
+| [HA and DRS](../../../virtualization/vmware/internals/cluster-services/index.md#vsphere-ha) | Choose admission control (percentage, slots, failover hosts), DRS levels and VM rules |
+| [vCenter HA](../../../virtualization/vmware/internals/vcha-internals/index.md) | Explain active, passive and witness |
+| [Content Library](../../../virtualization/vmware/internals/vsphere-lifecycle/index.md#content-library-for-vm-templates) | Tell local, published and subscribed apart, and deploy from a template |
+| [Trust Authority](../../../virtualization/vmware/internals/vsphere-security/index.md#vsphere-trust-authority-vta) | Explain the trusted cluster and its key provider |
+| [Certificates](../../../virtualization/vmware/internals/certificate-chain/index.md) | Explain VMCA, and replace the certificate of vCenter |
+| [Images](../../../virtualization/vmware/internals/vsphere-lifecycle/index.md#cluster-images) | Make an image, check it, and remediate hosts |
+| [Host Profiles](../../../virtualization/vmware/internals/vsphere-lifecycle/index.md#host-profiles) | Make one from a host and check others. Deprecated in version 9: new clusters use Configuration Profiles |
+| [Secure Boot, Quick Boot](../../../virtualization/vmware/internals/vsphere-lifecycle/index.md#secure-boot-for-esxi) | Explain the chain of trust, and what Quick Boot needs |
+| [Protect ESXi](../../../virtualization/vmware/products/esxi/operations/host-settings.md) | Use lockdown mode, firewall and time servers |
+| [Install Tanzu](../../../virtualization/vmware/products/tanzu/deploy/index.md) | Turn on the Supervisor, and make a namespace |
 
-> **VCP-DCV Exam Note:** **VAAI** offloads storage operations (full copy, block zero, locking) to the array. **VASA** allows arrays to report their capabilities to vCenter for SPBM policy matching. **SPBM** is the policy layer that maps VM storage requirements to datastore capabilities — it is the link between VASA (what the array can do) and VM storage profiles (what the VM needs).
+## Section 5: Speed and Updates
 
----
-
-### 1.4 — ESXi Cluster Features (DRS, EVC, HA, FT)
-
-**Objectives:** Explain DRS load balancing, EVC mode purpose, HA admission control, FT requirements and limitations.
-
-| KB Reference | Content |
+| Topic | You should be able to |
 |---|---|
-| [Cluster Services — DRS, HA, FT, and EVC](../../../virtualization/vmware/internals/cluster-services/) | All cluster services, configuration, requirements |
+| [Resource pools](../../../virtualization/vmware/internals/cluster-services/index.md#resource-pools-detailed-reference) | Explain shares, reservations, limits, and *expandable* |
+| [NIOC and SIOC](../../../virtualization/vmware/internals/vsphere-networking/index.md#network-io-control-nioc) | Give traffic types their share when the line is full |
+| [Performance charts](../../../virtualization/vmware/internals/vsphere-monitoring/index.md#performance-charts) | Read CPU, memory, disk and network values |
+| [Snapshots](../../../virtualization/vmware/products/vcenter/operations/virtual-machines.md) | Explain why old snapshots make a VM slow |
+| [Updates](../../../virtualization/vmware/internals/vsphere-lifecycle/index.md#update-planner) | Plan a vCenter update, and update hosts one after the other |
+| [Skyline](../../../virtualization/vmware/internals/vsphere-monitoring/index.md#vmware-skyline-has-ended) | Know that it has ended. Old questions may still ask about it |
 
----
+## Section 6: Find the Fault
 
-### 1.5 — vSphere Networking (VSS, VDS, VMkernel, NIOC)
-
-**Objectives:** Compare VSS and VDS. Identify VMkernel adapter types. Explain networking policies, NIOC, PVLAN, and multiple TCP/IP stacks.
-
-| KB Reference | Content |
+| Topic | You should be able to |
 |---|---|
-| [vSphere Networking Concepts](../../../virtualization/vmware/internals/vsphere-networking/) | VSS/VDS comparison, VMkernel types, NIOC traffic types, PVLAN |
+| [vCLS retreat mode](../../../virtualization/vmware/internals/vsphere-monitoring/index.md#vsphere-cluster-services-vcls-retreat-mode) | Know when to use it, and that DRS stops meanwhile |
+| [Log files](../../../virtualization/vmware/internals/vsphere-monitoring/index.md#log-files) | Say what is in vmkernel, hostd, vpxa, fdm and vpxd |
+| [Logs for support](../../../virtualization/vmware/internals/vsphere-monitoring/index.md#log-bundle-generation) | Collect them with `vm-support`, and from vCenter |
 
----
+## Section 7: Daily Tasks
 
-### 1.6 — vSphere Lifecycle Manager (vLCM)
-
-**Objectives:** Distinguish image-based from baseline-based management. Explain cluster images, Quick Boot, and the remediation workflow.
-
-| KB Reference | Content |
+| Topic | You should be able to |
 |---|---|
-| [vSphere Lifecycle Management](../../../virtualization/vmware/internals/vsphere-lifecycle/) | vLCM, cluster images, Quick Boot, Update Planner |
-
----
-
-### 1.7 — vSAN Basics
-
-**Objectives:** Explain vSAN cluster architecture, disk groups, fault tolerance (FTT), storage policies, and vSAN datastore.
-
-| KB Reference | Content |
-|---|---|
-| [vSAN Architecture](../../../virtualization/vmware/products/vsan/architecture/) | Disk groups, fault domains, FTT, vSAN policies |
-
----
-
-### 1.8 — VM Encryption and vSphere Trust Authority (vTA)
-
-**Objectives:** Describe VM encryption (data-at-rest), vTA architecture, key providers (KMS and vTA), and encrypted vMotion.
-
-| KB Reference | Content |
-|---|---|
-| [vSphere Security Concepts](../../../virtualization/vmware/internals/vsphere-security/) | VM encryption, vSphere Trust Authority, KMS integration |
-
----
-
-### 1.9 — VM Security (vTPM, BIOS/UEFI, VBS)
-
-**Objectives:** Explain virtual TPM (vTPM) requirements and use cases, BIOS vs UEFI VM firmware, and Virtualization-Based Security (VBS) for Windows VMs.
-
-| KB Reference | Content |
-|---|---|
-| [vSphere Security Concepts](../../../virtualization/vmware/internals/vsphere-security/) | vTPM, VBS, VM firmware options |
-
----
-
-### 1.10 — Identity Federation
-
-**Objectives:** Describe vCenter identity federation with external identity providers (Active Directory Federation Services, Okta), the role of External Identity Provider Federation (ADFS), and vCenter SSO.
-
-| KB Reference | Content |
-|---|---|
-| [vSphere Security Concepts](../../../virtualization/vmware/internals/vsphere-security/) | SSO, identity federation, external IdP configuration |
-
----
-
-### 1.11 — DPU / Distributed Services Engine
-
-**Objectives:** Explain the role of Data Processing Units (DPUs/SmartNICs) in vSphere, how the Distributed Services Engine offloads network and storage processing.
-
-| KB Reference | No dedicated KB page yet — see VMware documentation |
-|---|---|
-| Vendor documentation | Pensando/AMD, Nvidia BlueField DPU integration with ESXi 8.0 |
-
----
-
-### 1.12 — VMware Tools
-
-**Objectives:** Describe VMware Tools components, how they improve VM performance and manageability, and how to manage Tools versions.
-
-| KB Reference | Content |
-|---|---|
-| [vCenter Operations](../../../virtualization/vmware/products/vcenter/operations/) | VMware Tools management, updating, open-vm-tools |
-
----
-
-### 1.13 — vSphere with Tanzu
-
-**Objectives:** Describe the Supervisor cluster concept, Namespaces, vSphere Pods, and Tanzu Kubernetes Grid integration with vSphere.
-
-| KB Reference | Content |
-|---|---|
-| [Tanzu on vSphere](../../../virtualization/vmware/products/tanzu/) | Supervisor cluster, Namespaces, vSphere Pods, TKG |
-
----
-
-## Section 2 — Products and Solutions
-
-### 2.1 — vSphere in the SDDC
-
-**Objectives:** Understand how vSphere fits within the VMware Software-Defined Data Center (SDDC) alongside NSX, vSAN, and VMware Cloud Foundation (VCF).
-
-| KB Reference | Content |
-|---|---|
-| [VMware Cloud Foundation](../../../virtualization/vmware/products/vmware-cloud-foundation/) | VCF architecture, BOM, SDDC Manager, bring-up process |
-
----
-
-### 2.4 — Disaster Recovery Use Cases (SRM, vSphere Replication)
-
-**Objectives:** Explain RTO/RPO concepts, SRM failover workflow, vSphere Replication as a DR transport, and recovery plan configuration.
-
-| KB Reference | Content |
-|---|---|
-| [Site Recovery Manager (SRM)](../../../virtualization/vmware/products/srm/) | SRM architecture, protection groups, recovery plans |
-| [vSphere Replication](../../../virtualization/vmware/products/vsphere-replication/) | Replication targets, RPO configuration, failover |
-
-> **VCP-DCV Exam Note:** **RTO** (Recovery Time Objective) is how long recovery takes. **RPO** (Recovery Point Objective) is how much data loss is acceptable. vSphere Replication minimum RPO is **5 minutes**. Newer versions can go down to 1 minute with enhanced replication and the right license ([Broadcom](https://techdocs.broadcom.com/us/en/vmware-cis/live-recovery/vsphere-replication/9-0/vr-help-plug-in-9-0/replicating-virtual-machines/configure-a-replication.html)). SRM orchestrates the failover — it does not replicate data itself. SRM can use vSphere Replication or array-based replication as the underlying data transport.
-
----
-
-## Section 4 — Installing, Configuring, and Setup
-
-### 4.1 — SSO Configuration
-
-**Objectives:** Configure vCenter Single Sign-On, add identity sources (AD over LDAP, Integrated Windows Auth), manage SSO users and groups.
-
-| KB Reference | Content |
-|---|---|
-| [vCenter Security and SSO](../../../virtualization/vmware/products/vcenter/architecture/) | SSO domains, identity sources, STS token configuration |
-
----
-
-### 4.2–4.3 — VDS and VSS Configuration
-
-**Objectives:** Create and configure vSphere Standard Switches and Distributed Switches. Configure uplink teaming, port groups, and VLANs.
-
-| KB Reference | Content |
-|---|---|
-| [vSphere Networking Concepts](../../../virtualization/vmware/internals/vsphere-networking/) | VSS/VDS creation, port group VLAN modes, uplink policies |
-
----
-
-### 4.5 — VCSA Deployment
-
-**Objectives:** Deploy the vCenter Server Appliance using the installer, understand Stage 1 (OVA deployment) vs Stage 2 (configuration), and configure VCSA sizing.
-
-| KB Reference | Content |
-|---|---|
-| [vCenter Deployment](../../../virtualization/vmware/products/vcenter/deploy/) | VCSA installer, deployment sizing, initial configuration |
-
----
-
-### 4.6 — HA and DRS Configuration
-
-**Objectives:** Configure vSphere HA admission control policies (percentage, failover hosts, slot-based), configure DRS automation levels, and set VM-Host affinity/anti-affinity rules.
-
-| KB Reference | Content |
-|---|---|
-| [Cluster Services — DRS, HA, FT](../../../virtualization/vmware/internals/cluster-services/) | HA admission control options, DRS automation levels, rules |
-
----
-
-### 4.7 — vCenter HA (VCHA)
-
-**Objectives:** Explain VCHA active/passive/witness topology, automatic vs manual failover, and VCHA requirements.
-
-| KB Reference | Content |
-|---|---|
-| [vCenter Architecture — How It Works](../../../virtualization/vmware/products/vcenter/architecture/how-it-works.md) | VCHA topology, failover triggers, RPO (near-zero) |
-
----
-
-### 4.8–4.10 — Content Library
-
-**Objectives:** Create and configure Content Libraries (local, published, subscribed). Deploy VMs from library templates and manage template versions.
-
-| KB Reference | Content |
-|---|---|
-| [vSphere Lifecycle Management](../../../virtualization/vmware/internals/vsphere-lifecycle/) | Content Library types, publish/subscribe, template deployment |
-
----
-
-### 4.12 — vSphere Trust Authority
-
-**Objectives:** Configure vSphere Trust Authority, trusted hosts, key providers, and encrypted VM deployment in a vTA environment.
-
-| KB Reference | Content |
-|---|---|
-| [vSphere Security Concepts](../../../virtualization/vmware/internals/vsphere-security/) | vTA architecture, trusted cluster, key provider config |
-
----
-
-### 4.13 — Certificate Management
-
-**Objectives:** Understand VMCA (VMware Certificate Authority) and its role in vSphere, replace machine SSL certificates, and configure custom CA certificates.
-
-| KB Reference | Content |
-|---|---|
-| [PKI and Certificate Management](../../../security/certificates/) | VMCA, certificate replacement, VECS, certificate stores |
-| [vCenter Security](../../../virtualization/vmware/products/vcenter/) | Certificate management from the vSphere Client and `certificate-manager` |
-
----
-
-### 4.14 — vLCM Configuration
-
-**Objectives:** Configure vLCM depots, create cluster images, stage and remediate hosts, enable Quick Boot.
-
-| KB Reference | Content |
-|---|---|
-| [vSphere Lifecycle Management](../../../virtualization/vmware/internals/vsphere-lifecycle/) | vLCM setup, depot configuration, image creation, remediation |
-
----
-
-### 4.16 — Host Profiles
-
-**Objectives:** Create host profiles from a reference host, attach to clusters, run compliance checks, and manage answer files for host-specific settings. *Deprecated in vSphere 9. New clusters use vSphere Configuration Profiles.*
-
-| KB Reference | Content |
-|---|---|
-| [vSphere Lifecycle Management](../../../virtualization/vmware/internals/vsphere-lifecycle/) | Host profiles, answer files, compliance checks, remediation |
-
----
-
-### 4.17 — ESXi Boot Options (Secure Boot, Quick Boot)
-
-**Objectives:** Configure Secure Boot for ESXi, explain the Secure Boot chain of trust, and identify Quick Boot hardware requirements.
-
-| KB Reference | Content |
-|---|---|
-| [vSphere Lifecycle Management](../../../virtualization/vmware/internals/vsphere-lifecycle/) | Secure Boot chain, Quick Boot requirements (supported server, no passthrough devices) |
-
----
-
-### 4.19 — ESXi Host Configuration and Hardening
-
-**Objectives:** Configure lockdown mode (normal and strict), manage ESXi firewall rules, configure NTP, and harden ESXi host settings.
-
-| KB Reference | Content |
-|---|---|
-| [ESXi Security](../../../virtualization/vmware/products/esxi/) | Lockdown modes, firewall, SSH/Shell management, syslog |
-
----
-
-### 4.20 — vSphere with Tanzu Deployment
-
-**Objectives:** Enable vSphere with Tanzu on a cluster, configure Supervisor Namespaces, and manage workload management settings.
-
-| KB Reference | Content |
-|---|---|
-| [Tanzu Deployment](../../../virtualization/vmware/products/tanzu/deploy/) | Supervisor cluster enablement, Namespace configuration |
-
----
-
-## Section 5 — Performance and Upgrades
-
-### 5.1 — Resource Pools
-
-**Objectives:** Configure resource pools with CPU/memory shares, reservations, and limits. Explain expandable reservations and the resource pool tree.
-
-| KB Reference | Content |
-|---|---|
-| [Cluster Services — Resource Pools](../../../virtualization/vmware/internals/cluster-services/) | Shares, reservations, limits, expandable reservations |
-
----
-
-### 5.3–5.5 — NIOC, SIOC, and Performance Monitoring
-
-**Objectives:** Configure NIOC traffic shares and limits. Explain SIOC thresholds for I/O prioritization. Interpret performance charts for CPU, memory, disk, and network.
-
-| KB Reference | Content |
-|---|---|
-| [vSphere Networking — NIOC](../../../virtualization/vmware/internals/vsphere-networking/) | NIOC traffic types, shares, limits, VDS requirement |
-| [vSphere Monitoring](../../../virtualization/vmware/internals/vsphere-monitoring/) | Performance charts, key metrics, ESXTOP, thresholds |
-
----
-
-### 5.7 — Snapshot Performance
-
-**Objectives:** Explain the performance impact of VM snapshots (snapshot chains, delta disks), best practices for snapshot management, and consolidation.
-
-| KB Reference | Content |
-|---|---|
-| [vCenter Operations — Snapshots](../../../virtualization/vmware/products/vcenter/operations/) | Snapshot chains, delta disk types, consolidation, impact |
-
----
-
-### 5.9 — vLCM Updates and Patching
-
-**Objectives:** Use vLCM to stage and apply updates, use Update Planner for vCenter upgrades, and validate post-update compliance.
-
-| KB Reference | Content |
-|---|---|
-| [vSphere Lifecycle Management](../../../virtualization/vmware/internals/vsphere-lifecycle/) | Update Planner, staged remediation, compliance verification |
-
----
-
-### 5.11 — Skyline
-
-**Skyline Advisor has ended.** Old questions may still ask what it did: it collected data and warned about known problems.
-
-| KB Reference | Content |
-|---|---|
-| [vSphere Monitoring — Skyline](../../../virtualization/vmware/internals/vsphere-monitoring/) | What ended and what to use now |
-
----
-
-## Section 6 — Troubleshooting
-
-### 6.1 — vCLS Retreat Mode
-
-**Objectives:** Explain when to use vCLS retreat mode, its impact on HA Optimal Placement and DRS, and how to enable/disable it.
-
-| KB Reference | Content |
-|---|---|
-| [vSphere Monitoring — vCLS Retreat Mode](../../../virtualization/vmware/internals/vsphere-monitoring/) | Retreat mode trigger, HA impact, DRS impact, re-enabling vCLS |
-
----
-
-### 6.2 — Log File Locations and Contents
-
-**Objectives:** Identify key ESXi and vCenter log files by name and purpose (vmkernel.log, fdm.log, vpxd.log, hostd.log, vpxa.log).
-
-| KB Reference | Content |
-|---|---|
-| [vSphere Monitoring — Log Files](../../../virtualization/vmware/internals/vsphere-monitoring/) | Full table of log files, locations, contents |
-
----
-
-### 6.3 — Log Bundle Collection
-
-**Objectives:** Generate an ESXi support bundle using vm-support. Generate a vCenter support bundle from VAMI or the API. Understand what is included in each bundle.
-
-| KB Reference | Content |
-|---|---|
-| [vSphere Monitoring — Log Bundle](../../../virtualization/vmware/internals/vsphere-monitoring/) | vm-support commands, VCSA VAMI bundle, API method |
-| ESXi Troubleshooting | Host support bundle collection, log forwarding to syslog |
-
----
-
-## Section 7 — Administrative Tasks
-
-### 7.1 — Snapshot Management
-
-**Objectives:** Create, revert, and delete VM snapshots. Understand snapshot consolidation and the impact of long-lived snapshots.
-
-| KB Reference | Content |
-|---|---|
-| [vCenter Operations — Snapshots](../../../virtualization/vmware/products/vcenter/operations/) | Snapshot workflow, consolidation, disk growth, best practices |
-
----
-
-### 7.2–7.3 — VM Management
-
-**Objectives:** Perform cold and hot migrations (vMotion, Storage vMotion). Configure VM hardware (CPU, memory, disks, NICs) and VM options (boot options, VMware Tools settings).
-
-| KB Reference | Content |
-|---|---|
-| [vCenter Operations](../../../virtualization/vmware/products/vcenter/operations/) | vMotion, Storage vMotion, VM hardware configuration |
-
----
-
-### 7.4 — Storage Management
-
-**Objectives:** Create and manage VMFS and NFS datastores. Expand datastores, manage storage policies (SPBM), and manage multipathing (PSPs, SASPs).
-
-| KB Reference | Content |
-|---|---|
-| [vSphere Storage Concepts](../../../virtualization/vmware/internals/vsphere-storage/) | Datastore types, VMFS expansion, PSPs, SPBM, vVOLs |
-
----
-
-### 7.5 — DRS Rules
-
-**Objectives:** Configure VM-VM affinity rules (keep together / keep apart) and VM-Host rules (must run on / should run on). Understand the precedence of mandatory vs optional rules.
-
-| KB Reference | Content |
-|---|---|
-| [Cluster Services — DRS Rules](../../../virtualization/vmware/internals/cluster-services/) | Affinity/anti-affinity, VM-Host rules, mandatory vs optional |
-
----
-
-## Sample Question Analysis
-
-The following questions represent the type of scenario-based questions on the 2V0-21.23 exam. Each answer is explained with the underlying reasoning.
-
----
+| [Snapshots](../../../virtualization/vmware/products/vcenter/operations/virtual-machines.md) | Make, go back, delete and consolidate |
+| [Move VMs](../../../virtualization/vmware/products/vcenter/operations/virtual-machines.md) | Use vMotion and Storage vMotion, and change VM hardware |
+| [Datastores](../../../virtualization/vmware/internals/vsphere-storage/index.md#datastore-types) | Make and grow VMFS and NFS, and choose path settings |
+| [DRS rules](../../../virtualization/vmware/internals/cluster-services/index.md#vsphere-drs) | Tell *must* rules from *should* rules |
+
+## Learn These by Heart
+
+- **Networking:** PVLAN types and their communication rules; NIOC traffic types; IP hash vs originating port ID; beacon probing requirements
+- **Storage:** SPBM, VAAI vs VASA, SIOC, vVOLs, RDM types (physical vs virtual)
+- **Cluster Services:** HA admission control types (percentage vs slot vs dedicated failover hosts); DRS automation levels; FT requirements (max vCPUs, no unsupported features)
+- **Lifecycle:** Quick Boot requirements (supported server, no passthrough devices); image-based vs baseline mutual exclusivity; answer files for host profiles
+- **Monitoring:** CPU Ready threshold; memory reclamation order (TPS → balloon → compress → swap); log file names and their contents; vCLS retreat mode impact
+- **Security:** vTPM requirements; VM encryption key providers; vSphere Trust Authority topology
+
+## Five Sample Questions
+
+Think first, then tap to see the answer.
 
 ### Question 1
 
-**A vSphere administrator notices VMs are experiencing high CPU latency. `esxtop` shows `%RDY` of 25% for each vCPU on several VMs. What is the most likely cause?**
+A vSphere administrator notices VMs are experiencing high CPU latency. `esxtop` shows `%RDY` of 25% for each vCPU on several VMs. What is the most likely cause?
 
-A. The host has insufficient physical RAM
-B. The VMs wait for physical cores, because too many vCPUs are active
-C. The storage array is experiencing high latency
-D. The vMotion network is saturated
+- **A.** The host has insufficient physical RAM
+- **B.** The VMs wait for physical cores, because too many vCPUs are active
+- **C.** The storage array is experiencing high latency
+- **D.** The vMotion network is saturated
 
-**Correct Answer: B**
-
-**Explanation:** `%RDY` is the share of time in which a vCPU was ready but got no physical core. Look closer above about 5% per vCPU. 25% is a clear sign of too many active vCPUs on the host. Too little memory (A) would show ballooning or swapping. Slow storage (C) would show in DAVG and KAVG. A full vMotion network (D) slows down migrations, not the processors. **Note:** the charts in vCenter show ready time in milliseconds. 1,000 ms in a 20-second interval is 5%.
-
----
+??? success "Show the answer"
+    **B.** `%RDY` is the share of time in which a vCPU was ready but got no physical core. Look closer above about 5% per vCPU. 25% is a clear sign of too many active vCPUs on the host. Too little memory (A) would show ballooning or swapping. Slow storage (C) would show in DAVG and KAVG. A full vMotion network (D) slows down migrations, not the processors. **Note:** the charts in vCenter show ready time in milliseconds. 1,000 ms in a 20-second interval is 5%.
 
 ### Question 2
 
-**An administrator wants to ensure that traffic from vSAN does not starve vMotion traffic during periods of peak storage I/O. The cluster uses a VDS. What should the administrator configure?**
+An administrator wants to ensure that traffic from vSAN does not starve vMotion traffic during periods of peak storage I/O. The cluster uses a VDS. What should the administrator configure?
 
-A. Beacon probing on the VDS uplinks
-B. Network I/O Control (NIOC) with shares assigned to each system traffic type
-C. A separate VSS for vSAN traffic
-D. Route based on IP hash load balancing
+- **A.** Beacon probing on the VDS uplinks
+- **B.** Network I/O Control (NIOC) with shares assigned to each system traffic type
+- **C.** A separate VSS for vSAN traffic
+- **D.** Route based on IP hash load balancing
 
-**Correct Answer: B**
-
-**Explanation:** NIOC is the correct mechanism to allocate bandwidth between competing traffic types (vSAN, vMotion, management, VM traffic) on shared uplinks. NIOC is a VDS feature that assigns relative shares and optional hard limits per system traffic type — ensuring that a surge in vSAN traffic cannot monopolize uplink capacity to the exclusion of vMotion. Beacon probing (A) is failover detection, not bandwidth management. Creating a separate VSS (C) would not solve the contention if both shares the same physical NICs. IP hash (D) is a load balancing policy that helps distribute traffic across uplinks but does not prioritize one traffic type over another.
-
----
+??? success "Show the answer"
+    **B.** NIOC is the correct mechanism to allocate bandwidth between competing traffic types (vSAN, vMotion, management, VM traffic) on shared uplinks. NIOC is a VDS feature that assigns relative shares and optional hard limits per system traffic type — ensuring that a surge in vSAN traffic cannot monopolize uplink capacity to the exclusion of vMotion. Beacon probing (A) is failover detection, not bandwidth management. Creating a separate VSS (C) would not solve the contention if both shares the same physical NICs. IP hash (D) is a load balancing policy that helps distribute traffic across uplinks but does not prioritize one traffic type over another.
 
 ### Question 3
 
-**An administrator needs to migrate a cluster from baseline-based (VUM) management to image-based management using vLCM. Which statement is correct about this migration?**
+An administrator needs to migrate a cluster from baseline-based (VUM) management to image-based management using vLCM. Which statement is correct about this migration?
 
-A. Baselines and image-based management can coexist on the same cluster after migration
-B. The migration removes all baseline associations from the cluster
-C. Image-based management is only available for clusters with fewer than 32 hosts
-D. Quick Boot is automatically enabled when switching to image-based management
+- **A.** Baselines and image-based management can coexist on the same cluster after migration
+- **B.** The migration removes all baseline associations from the cluster
+- **C.** Image-based management is only available for clusters with fewer than 32 hosts
+- **D.** Quick Boot is automatically enabled when switching to image-based management
 
-**Correct Answer: B**
-
-**Explanation:** When a cluster is switched to vLCM image-based management, all baseline associations are removed from that cluster — baselines and image-based management cannot coexist on the same cluster (eliminates A). There is no 32-host limit for image-based management (eliminates C). Quick Boot is not automatically enabled — it depends on hardware eligibility and must be verified separately (eliminates D). The key exam point is that image-based and baseline-based are mutually exclusive per cluster.
-
----
+??? success "Show the answer"
+    **B.** When a cluster is switched to vLCM image-based management, all baseline associations are removed from that cluster — baselines and image-based management cannot coexist on the same cluster (eliminates A). There is no 32-host limit for image-based management (eliminates C). Quick Boot is not automatically enabled — it depends on hardware eligibility and must be verified separately (eliminates D). The key exam point is that image-based and baseline-based are mutually exclusive per cluster.
 
 ### Question 4
 
-**A vSphere Distributed Switch is configured with two port groups: PG-Web and PG-DB. The administrator enables Private VLANs. VMs in PG-Web must be able to communicate with each other and with the gateway firewall VM, but must NOT communicate with VMs in PG-DB. VMs in PG-DB must also reach each other. Which PVLAN types should be assigned?**
+A vSphere Distributed Switch is configured with two port groups: PG-Web and PG-DB. The administrator enables Private VLANs. VMs in PG-Web must be able to communicate with each other and with the gateway firewall VM, but must NOT communicate with VMs in PG-DB. VMs in PG-DB must also reach each other. Which PVLAN types should be assigned?
 
-A. PG-Web: Isolated; PG-DB: Community; Firewall: Promiscuous
-B. PG-Web: Community; PG-DB: Isolated; Firewall: Promiscuous
-C. PG-Web: Promiscuous; PG-DB: Community; Firewall: Isolated
-D. PG-Web: Community; PG-DB: Community (different community); Firewall: Promiscuous
+- **A.** PG-Web: Isolated; PG-DB: Community; Firewall: Promiscuous
+- **B.** PG-Web: Community; PG-DB: Isolated; Firewall: Promiscuous
+- **C.** PG-Web: Promiscuous; PG-DB: Community; Firewall: Isolated
+- **D.** PG-Web: Community; PG-DB: Community (different community); Firewall: Promiscuous
 
-**Correct Answer: D**
-
-**Explanation:** Community ports can communicate with each other (within the same community) and with promiscuous ports — but not with ports in a different community or isolated ports. By placing PG-Web and PG-DB in separate communities with the firewall VM on a promiscuous port: web VMs can reach each other (same community) and can reach the firewall (promiscuous), but cannot reach DB VMs (different community). Option B puts the DB VMs on Isolated ports. Then they can't reach each other. Option A does the same to the web VMs. Option C incorrectly places the gateway on an Isolated port, which would prevent it from reaching community ports.
-
----
+??? success "Show the answer"
+    **D.** Community ports can communicate with each other (within the same community) and with promiscuous ports — but not with ports in a different community or isolated ports. By placing PG-Web and PG-DB in separate communities with the firewall VM on a promiscuous port: web VMs can reach each other (same community) and can reach the firewall (promiscuous), but cannot reach DB VMs (different community). Option B puts the DB VMs on Isolated ports. Then they can't reach each other. Option A does the same to the web VMs. Option C incorrectly places the gateway on an Isolated port, which would prevent it from reaching community ports.
 
 ### Question 5
 
-**An administrator enables vCLS retreat mode on a cluster. Which immediate impact should they expect?**
+An administrator enables vCLS retreat mode on a cluster. Which immediate impact should they expect?
 
-A. vSphere HA is completely disabled and VMs will not be restarted if a host fails
-B. DRS stops working, and HA may choose a less suitable host
-C. All vCLS agent VMs are migrated to a different cluster
-D. The cluster enters lockdown mode and prevents new VM deployments
+- **A.** vSphere HA is completely disabled and VMs will not be restarted if a host fails
+- **B.** DRS stops working, and HA may choose a less suitable host
+- **C.** All vCLS agent VMs are migrated to a different cluster
+- **D.** The cluster enters lockdown mode and prevents new VM deployments
 
-**Correct Answer: B**
+??? success "Show the answer"
+    **B.** Retreat mode removes the vCLS VMs. DRS needs them, so **DRS stops** until you turn retreat mode off, even if DRS is switched on. HA still restarts VMs after a host failure (so A is wrong), but without the advice of DRS it may pick a less suitable host. The vCLS VMs are removed, not moved (C). Lockdown mode has nothing to do with it (D). In vSphere 9, DRS and HA no longer need vCLS. Source: [Broadcom, retreat mode](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-resource-management-8-0/vsphere-cluster-services-vcls/putting-a-cluster-in-retreat-mode.html).
 
-**Explanation:** Retreat mode removes the vCLS VMs. DRS needs them, so **DRS stops** until you turn retreat mode off, even if DRS is switched on. HA still restarts VMs after a host failure (so A is wrong), but without the advice of DRS it may pick a less suitable host. The vCLS VMs are removed, not moved (C). Lockdown mode has nothing to do with it (D). In vSphere 9, DRS and HA no longer need vCLS. Source: [Broadcom, retreat mode](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-resource-management-8-0/vsphere-cluster-services-vcls/putting-a-cluster-in-retreat-mode.html).
+## See also
 
----
-
-## Study Tips
-
-| Area | High-Yield Topics |
-|---|---|
-| Networking | PVLAN types and their communication rules; NIOC traffic types; IP hash vs originating port ID; beacon probing requirements |
-| Storage | SPBM, VAAI vs VASA, SIOC, vVOLs, RDM types (physical vs virtual) |
-| Cluster Services | HA admission control types (percentage vs slot vs dedicated failover hosts); DRS automation levels; FT requirements (max vCPUs, no unsupported features) |
-| Lifecycle | Quick Boot requirements (supported server, no passthrough devices); image-based vs baseline mutual exclusivity; answer files for host profiles |
-| Monitoring | CPU Ready threshold; memory reclamation order (TPS → balloon → compress → swap); log file names and their contents; vCLS retreat mode impact |
-| Security | vTPM requirements; VM encryption key providers; vSphere Trust Authority topology |
+- [VMware exams of today](../exam-tracking/index.md)
+- [Weak areas](../weak-areas/index.md)

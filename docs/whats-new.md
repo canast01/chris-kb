@@ -18,6 +18,15 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — Getting help from Broadcom, in four short pages
+
+- **Support pages for** [vSAN](virtualization/vmware/products/vsan/troubleshooting/escalation.md), [ESXi](virtualization/vmware/products/esxi/troubleshooting/escalation.md), [vCenter](virtualization/vmware/products/vcenter/troubleshooting/escalation.md) and [NSX](virtualization/vmware/products/nsx/troubleshooting/escalation.md): what not to touch, what to collect, how to open the case. From 1,230 lines to about 510
+- **Good to know:** for severity 1, **ask for "continuous efforts"**. Without it, work stops at the end of the business day
+- **Corrected:** old phone numbers, answer times, and steps to escalate that had no source. The real way is the button *Raise Concern*
+- **Corrected:** after a purple screen, wait for *Disk dump successful*, then restart. The old page said to leave the host alone
+- [vSAN diagnostics](virtualization/vmware/products/vsan/troubleshooting/diagnostics.md): five checks in order, each with what a good answer looks like
+- [vSphere 8 topics](certifications/vmware/vcp-dcv/index.md): one table per section, and the answers to the questions stay hidden until you tap
+
 ### 2027-01-01 — Installing ESXi, vCenter, vSAN and NSX is shorter
 
 - Four install pages went from 1,986 lines to about 620, with a check after each step: [ESXi](virtualization/vmware/products/esxi/deploy/index.md), [vCenter](virtualization/vmware/products/vcenter/deploy/index.md), [vSAN](virtualization/vmware/products/vsan/deploy/index.md) and [NSX](virtualization/vmware/products/nsx/deploy/index.md)

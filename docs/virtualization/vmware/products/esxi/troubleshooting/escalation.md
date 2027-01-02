@@ -1,304 +1,132 @@
 ---
 tags:
-  - esxi
   - troubleshooting
+  - esxi
   - vmware
   - vsphere-8
 search:
   boost: 1.5
-description: "How to escalate ESXi host issues to Broadcom support: what data to collect, how to run the support bundle, step-by-step SR submission on the Broadcom portal."
+description: "How to get help from Broadcom for ESXi: what to do after a purple screen, which logs to collect, how to open the case, and what to do when it is slow."
 ---
 # ESXi — Escalation
 
 <div class="kb-summary">
-How to escalate ESXi host issues to Broadcom support: what data to collect, how to run the support bundle, step-by-step SR submission on the Broadcom portal, and the escalation path when progress stalls.
+What to leave alone, what to collect, and how to open an ESXi case that gets answered fast.
 
 *Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
 </div>
 
----
-
-!!! danger "Check for secrets before you share anything with support"
-    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
-
-    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
-    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
-    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
-    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
-    5. **Never put passwords or tokens in commands, cases or screenshots.**
-
-    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+s: "1. Stop changing things"
+c: "2. Collect logs,\nbefore any restart"
+o: "3. Open the case"
+p: "Production down?\nAlso call"
+r: "Too slow?\nRaise Concern"
+s -> c -> o -> p -> r
+```
 
 ## Before you begin
 
-- **Access required:** SSH access to the ESXi host (root or equivalent); vSphere Client read access; Broadcom support account with entitlement to vSphere
-- **Do this first:** collect all data below before touching anything. Broadcom will ask for the bundle and timeline in their first response
-- **Do NOT reboot:** if the host has PSOD'd, leave it. A reboot overwrites the memory dump stored in `/vmfs/volumes/<local-ds>/vmkdump/`. Broadcom needs that dump to diagnose the crash
-- **Do NOT enter maintenance mode** unless Broadcom specifically instructs you to — evacuating VMs may mask the issue or make diagnosis harder
+- **A login** at support.broadcom.com that is linked to your **Site ID**. A new login can take up to 48 hours, so make it before you need it ([KB 142884](https://knowledge.broadcom.com/external/article/142884))
+- **Rights:** root on the host, and its iDRAC or iLO
+- **VxRail?** Call Dell first, not Broadcom
 
----
+!!! danger "Logs can contain secrets"
+    Bundles can hold passwords, keys and customer data. Ask your security team what you may send. Use only the upload of the case, never email or chat. Was a password sent by mistake? Tell the security team at once, and change it.
 
-## Pre-Escalation Self-Check
+## 1. Don't Make It Worse
 
-Run these before opening the SR. Many ESXi issues are resolvable without Broadcom.
+| Don't | Do |
+|---|---|
+| Reset a host with a **purple screen** | Take a picture of **all** the text. Wait for `Disk dump successful`, up to an hour. **Then** restart it ([KB 337182](https://knowledge.broadcom.com/external/article/337182)) |
+| Run `services.sh restart` to be quick | First collect logs. With vSAN, LACP or NSX, ask support |
+| Update or change drivers now | Wait until the cause is known |
+| Use maintenance mode with vSAN problems | Look at [vSAN](../../vsan/troubleshooting/escalation.md) first |
 
-| Check | Command | Expected result |
-|---|---|---|
-| ESXi version | `esxcli system version get` | Matches your change record |
-| Host connectivity | `ping <host-mgmt-ip>` from management workstation | Replies received |
-| Storage paths | `esxcli storage nmp path list \| grep -i dead` | Empty output (no dead paths) |
-| vSAN health (if applicable) | `esxcli vsan health cluster list` | All checks GREEN |
-| HA status | vSphere Client → Host → Summary → HA state | Connected and protected |
-| HCL status | [https://compatibilityguide.broadcom.com](https://compatibilityguide.broadcom.com) | NIC/HBA on HCL for this ESXi build |
-| Recent VIBs installed | `esxcli software vib list \| sort -k5 -r \| head -10` | No unexpected recent installs |
-| Uptime | `esxcli system stats uptime get` | Consistent with known reboots |
+All steps after a crash: [Purple screen](../../../topics/scenarios/psod-esxi-kernel-panic.md).
 
----
+## 2. Collect
 
-## Step-by-Step Data Collection
+**With vCenter:** right-click the host → **Export System Logs** ([KB 319493](https://knowledge.broadcom.com/external/article/319493)).
 
-Run all of these before opening the SR. SSH to the ESXi host as root.
-
-### 1. Get the ESXi version and build number
+**Without vCenter,** on the host ([KB 313542](https://knowledge.broadcom.com/external/article/313542)):
 
 ```bash
-# ESXi version — note the full build number, not just the release
 esxcli system version get
-
-# Also get hardware info for the SR description
-esxcli hardware cpu global get
-esxcli hardware memory get
+# It takes several minutes. The last lines show where the file is
+vm-support -w /vmfs/volumes/<datastore-with-space>
 ```
 
-Official help: [Broadcom, esxcli hardware](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_hardware.html). Product, version, build; CPU package/core/thread counts; physical memory.
+After a crash, the bundle also holds the memory dump.
 
-### 2. Run the vm-support diagnostic bundle (takes 5–15 minutes)
+**Storage problem?** Save this while it happens:
 
 ```bash
-# Generate the support bundle — run from ESXi SSH shell
-vm-support
-
-# The bundle is saved to /var/core/ or /scratch/
-# Find it:
-ls -lh /var/core/
-# Example: vm-support-esx-hostname-2026-06-14--15.45.tar.gz
-
-# If /var/core/ is full, specify an alternate location:
-vm-support -w /vmfs/volumes/<datastore>/support-bundle/
+esxcli storage core path list > /vmfs/volumes/<datastore>/paths.txt
 ```
 
-Upload this tar.gz file to the Broadcom case. It contains all ESXi logs, configuration, and hardware info.
-
-### 3. Capture PSOD information (if host has crashed)
-
-If the host showed a Purple Screen of Death (PSOD) and is now running again after an automatic reboot:
+**Slow?** Record all values for 5 minutes, while it is slow:
 
 ```bash
-# Find the memory dump file — this is the most valuable data for a PSOD crash
-ls -lh /vmfs/volumes/*/vmkdump/
-# Look for a .dumpfile or .zdumpfile with the timestamp of the crash
-
-# Also check the vmkernel log for the panic line
-grep -i "PSOD\|BUG\|panic\|backtrace" /var/log/vmkernel.log | tail -50
-
-# Get the vmkernel log from the time of the crash (system log is persistent)
-grep "$(date -d 'yesterday' '+%Y-%m-%d')" /var/log/vmkernel.log | grep -i "error\|fail\|panic" | head -50
+esxtop -b -a -d 5 -n 60 | gzip > /vmfs/volumes/<datastore>/esxtop.csv.gz
 ```
 
-Include the dump file path in your SR description. Broadcom will provide SFTP transfer instructions to upload it.
+Also save the hardware log from iDRAC or iLO. For a hardware fault, open a case with the **server maker** too.
 
-### 4. Capture esxtop performance data (for performance or APD issues)
-
-```bash
-# Batch esxtop — captures 5 snapshots at 2-second intervals
-# Run during or immediately after the issue
-esxtop -b -n 5 > /tmp/esxtop-$(date +%Y%m%d-%H%M).txt
-
-# For storage-specific issues, add storage stats
-esxtop -b -n 5 -s > /tmp/esxtop-storage-$(date +%Y%m%d-%H%M).txt
-
-# Copy the file off the host (via scp from a jump box):
-# scp root@<esxi-host>:/tmp/esxtop-*.txt ./
-```
-
-### 5. Collect storage path state (for APD or PDL issues)
-
-```bash
-# All storage paths and their state
-esxcli storage nmp path list
-
-# Devices in APD or PDL
-esxcli storage nmp path list | grep -i "state\|dead\|error"
-
-# HBA port status
-esxcli storage san fc list        # Fibre Channel
-esxcli storage san iscsi list     # iSCSI
-
-# Datastore accessibility
-esxcli storage filesystem list | grep -v "^[[:space:]]*$"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `State: dead` | A dead path reflects lost connectivity: verify SAN connectivity and zoning, then rescan with `esxcli storage core adapter rescan --all`. (`esxcli storage core path set --state active|off --path <path>` only toggles a path's administrative state.) |
-
-### 6. Write the timeline
-
-Create a plain text file with this structure and **check it for secrets first**. Then share it using the secure upload:
+**Write down the story.** This saves the most time:
 
 ```text
-ESXi version: 8.0.2 build 23305546
-Host: esxi-prod-01.corp.local
-Issue first observed: 2026-06-14 14:30 UTC
-Last known good state: 2026-06-14 10:00 UTC
-Changes in the 24h before the issue:
-  - 09:30: VUM patch applied (ESXi 8.0 U2c)
-  - 14:25: Host showed storage APD for datastore vsanDatastore
-Steps already taken:
-  - Checked storage path count: currently 0 paths to vsanDatastore
-  - Did NOT enter maintenance mode or reboot the host
-  - Confirmed other hosts in cluster still show paths
-Blast radius: VMs on this host have read/write I/O stalled
+Product and build:
+Problem, in one sentence:
+Started at (with time zone):
+Last time it worked:
+What changed in the 24 hours before:
+What we tried, and what happened:
+How many machines and people are affected:
 ```
 
----
+## 3. Open the Case
 
-## How to Open the SR on Broadcom Support Portal
+1. Sign in at [support.broadcom.com](https://support.broadcom.com/), and open **My Cases**.
+2. Describe the problem, with the product name. Then choose **Create Case**. Is production down? Choose **Log a Production Down Issue**.
+3. Product: **VMware vSphere ESXi**. Enter the exact build.
+4. Title: what is broken, and for how many. Example: *ESXi 8.0 U3: purple screen on 2 of 6 hosts, 40 machines restarted*
+5. Choose the severity from the table, and paste your story.
+6. Upload the bundles in the case ([KB 140731](https://knowledge.broadcom.com/external/article/140731)). For very large files, use [supportftp.broadcom.com](https://knowledge.broadcom.com/external/article/385549).
 
-1. Go to **support.broadcom.com** and sign in with your Broadcom account. If you do not have an account, click **Register** and use your company email — entitlement is linked to your support contract.
+| Severity | Meaning | Example | First answer |
+|---|---|---|---|
+| **1** | Production is down, or data is at risk, and there is no way around it | Several hosts are down, and machines can't start | 30 minutes |
+| **2** | An important function is badly broken | One host crashes again and again. HA keeps the machines running | 2 business hours |
+| **3** | A small effect | One card shows errors, but the second path works | 4 business hours |
+| **4** | A question | Which driver is right? | 8 business hours |
 
-2. Click **Open a New Case** in the top navigation.
+**Severity 1:** also **call**. The numbers are on the [contact page](https://knowledge.broadcom.com/external/article/206567). Say that production is down, and ask for **continuous efforts**. Without that request, or if nobody on your side is available, work stops at the end of the business day ([Broadcom handbook](https://docs.broadcom.com/doc/broadcom-maintenance-policy-handbook)).
 
-3. Under **Select Product Family**, choose **VMware vSphere**.
+Source for the times: [KB 140745](https://knowledge.broadcom.com/external/article/140745). They are for the first answer, not for the repair.
 
-4. Under **Product**, select **VMware ESXi** and choose your exact version from the drop-down.
+## 4. It Goes Too Slowly
 
-5. Under **Request Type**, select **Technical**.
+1. Write in the case what the delay costs: how many machines, people or orders.
+2. Did it get worse? Raise the **severity** in the case, or call.
+3. Use the button **Raise Concern**. A manager contacts you in about 24 hours. The button appears after 12 hours for severity 1, 24 hours for severity 2, and 48 hours for the others ([KB 142527](https://knowledge.broadcom.com/external/article/142527)).
 
-6. Under **Severity**, select:
-   - **S1 — Critical**: Host is down (PSOD, unreachable), VMs are inaccessible, data is at risk, no workaround
-   - **S2 — Major**: Host degraded (APD, high latency, HA not recovering), VMs running but at risk
-   - **S3 — Minor**: Non-critical feature broken, single-host issue, cluster remains healthy
-   - **S4 — General**: How-to question, pre-check, or non-urgent configuration question
-
-7. In the **Summary** field, write one sentence: host + symptom + scope. Example: `ESXi 8.0.2 host esxi-prod-01 in APD state since 14:25 UTC — all VMs on this host have I/O stalled`.
-
-8. In the **Description** field, paste:
-   - The ESXi version and build number from Step 1
-   - The timeline you wrote in Step 6
-   - The storage path output if relevant
-   - The PSOD dump file path if applicable
-   - What you have already tried and what happened
-
-9. Under **Attachments**, upload:
-   - The vm-support tar.gz bundle from Step 2
-   - The esxtop file from Step 4 (if collected)
-   - The PSOD dump file (if applicable) — provide the file path in the description; Broadcom will send SFTP details for large files
-
-10. Click **Submit**. You will receive a case number by email immediately.
-
-11. **S1 only:** the case confirmation page shows a regional phone number. Call it immediately:
-    - North America: shown on the confirmation page (typically +1-877-486-9273)
-    - EMEA: shown on the confirmation page
-    - State "Severity 1 — production host down" at the start of the call.
-
----
-
-## Escalation Path
-
-If progress stalls after initial assignment:
-
-```text
-Step 1 — Open case at support.broadcom.com with vm-support bundle attached (see above)
-         ↓
-Step 2 — T1 support acknowledges and confirms bundle received (typically 30 min–4 hr)
-         ↓
-Step 3 — If no meaningful progress in 4 hours for S1 or 1 business day for S2:
-         → Reply in the case: "Requesting T2 ESXi Senior Engineer assignment"
-         → State impact: "[X] VMs inaccessible / host offline / storage degraded"
-         ↓
-Step 4 — T2 Senior Engineer is assigned; they will schedule a live Zoom/Webex session
-         → Have SSH access to ESXi host and vSphere Client ready for the call
-         ↓
-Step 5 — If T2 cannot resolve and issue requires kernel/driver-level investigation:
-         → T2 escalates to T3 (engineering) — you do not need to initiate this
-         ↓
-Step 6 — For data loss risk, PSOD in production, or 24h+ with no resolution:
-         → Request a Critical Situation (CritSit) engagement
-         → Add to case: "Requesting CritSit — [reason: PSOD in prod / data at risk / 24h outage]"
-```
-
----
-
-## What NOT to Do
-
-| Do NOT do this | Why | What to do instead |
-|---|---|---|
-| Reboot a host with a fresh PSOD | Overwrites the memory dump that Broadcom needs | Leave the host and collect the dump first; then discuss reboot with GSS |
-| Enter maintenance mode on a degraded vSAN host | Evacuating objects may push below quorum | Wait for GSS to advise on safe maintenance window |
-| Apply patches mid-incident | Adds variables; may reset the issue state | Freeze all changes until Broadcom gives the go-ahead |
-| Replace hardware components without GSS guidance | May not fix root cause; voids diagnostic trail | Wait for GSS to confirm the failing component |
-| Run `esxcli storage core claiming unclaim` | Unclaims all storage paths; can cause APD | Only run this if explicitly instructed by GSS |
-| Open a case without the vm-support bundle | First GSS response will just ask for it — delays by hours | Always attach bundle at case creation |
-
----
-
-## Useful Commands for Case Updates
-
-These outputs show Broadcom the current state. **Check them for secrets first**, then share them using the secure upload.
-
-```bash
-# ESXi service status
-/etc/init.d/hostd status
-/etc/init.d/vpxa status
-
-# Current host events
-tail -100 /var/log/hostd.log
-tail -100 /var/log/vmkernel.log
-
-# Storage path count (paste full output)
-esxcli storage nmp path list | grep -E "Runtime Name|State"
-
-# vSAN health (if applicable)
-esxcli vsan health cluster list
-
-# HA agent status
-/etc/init.d/fdm status
-
-# Running VMs on this host
-esxcli vm process list
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `hostd is stopped.` | **Don't run `services.sh restart` or restart the host to fix this.** That restarts every management service, and a host restart stops its VMs. If vSAN is involved, it could also make data unavailable. Check the host and its VMs in vCenter, and follow Broadcom's guide to restart **one** management agent, with approval. If it still fails, contact Broadcom support. |
-
----
-
-## Support Portal and SLA Reference
-
-| Severity | Definition | Initial Response SLA |
-|---|---|---|
-| S1 — Critical | Production host down; data loss; no workaround | 30 minutes (24×7) |
-| S2 — Major | Host degraded; key feature broken; workaround exists | 4 hours |
-| S3 — Minor | Non-critical issue; cluster still healthy | 1 business day |
-| S4 — General | How-to, pre-check, feature request | 2 business days |
-
----
-
-## See also
-
-- [ESXi — Diagnostics](../diagnostics/)
-- [ESXi — Common Issues](../common-issues/)
-
----
+One case for one problem. A second case only splits the information.
 
 ## Verify resolution
 
-- Confirm the host shows "Connected" in vSphere Client and is no longer in warning or error state
-- Run `esxcli storage nmp path list` and confirm all expected paths are active
-- Run `vm-support` one more time after resolution and note in the case that issue is resolved
-- Power on a test VM on the affected host and confirm I/O is healthy
-- Monitor ESXi host for 15 minutes in vSphere Client and confirm no new alarms
+- [ ] The host is *Connected*, without warnings
+- [ ] All storage paths are active
+- [ ] One test machine runs on the host for a day, before the others come back
+- [ ] The cause is written down, and who prevents it next time
+
+## See also
+
+- [ESXi — Diagnostics](diagnostics.md)
+- [ESXi — Common Issues](common-issues.md)
+- [Evidence Collection](../../../operations/runbooks/evidence-collection.md)

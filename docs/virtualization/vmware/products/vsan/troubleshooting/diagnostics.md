@@ -6,447 +6,148 @@ tags:
   - vsphere-8
 search:
   boost: 1.5
-description: "vSAN diagnostic commands: check all vSAN health checks from the Skyline Health UI and esxcli, inspect object and component health with esxcli vsan debug."
+description: "Find a vSAN problem step by step: health, objects, network, disks and speed, with the command and what a good answer looks like."
 ---
 # vSAN — Diagnostics
 
 <div class="kb-summary">
-vSAN diagnostic commands: check all vSAN health checks from the Skyline Health UI and esxcli, inspect object and component health with esxcli vsan debug, run MTU tests and vmkping to isolate network partition issues, collect SMART data and LSOM errors for disk failures, and generate the vCenter and ESXi support bundle for VMware SRs.
+Five checks, in this order: health, objects, network, disks, speed. Each shows what a good answer looks like.
 
 *Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)*
 </div>
 
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+h: "1. Skyline Health:\nwhat is red?"
+o: "2. Objects:\nis data in danger?"
+n: "3. Network:\ndo all hosts\nsee each other?"
+k: "4. Disks:\nis one broken?"
+s: "5. Speed"
+h -> o -> n -> k -> s
+```
 
 ## Before you begin
 
-- **Access:** vSphere Client with cluster admin privileges; SSH to ESXi hosts as root; SSH to VCSA as root
-- **Gather first:** the specific symptom (object UUID from vSAN alarm, affected VM name, latency metric, health check name), the affected host or disk, and when the issue started
-- **Scope:** confirm whether the issue affects one object, one disk group, one host, or the whole cluster — check vSAN health UI first before running CLI commands
-- **Performance Service:** vSAN performance graphs require the vSAN Performance Service to be enabled on the cluster; without it, no historical data is available
+- **Access:** *Administrator* in vCenter, and root on the hosts over SSH
+- **These commands only read.** They change nothing
+- **Objects are *Inaccessible*?** Don't restart hosts and don't pull disks. Read [Escalation](escalation.md) first
 
----
+## 1. Skyline Health
 
-## Step 1 — Check vSAN Skyline Health
+Cluster → **Monitor → vSAN → Skyline Health → Retest**. Open the red lines first. Each one has a button that explains it.
+
+Without vCenter, on any host:
 
 ```bash
-# From ESXi shell — run the built-in health check
 esxcli vsan health cluster list
-
-# Or run it from vSphere Client:
-# vSphere Client → Cluster → Monitor → vSAN → Skyline Health → Retest
 ```
 
-| Health category | What it checks |
-|---|---|
-| Data | Object policy compliance, rebuild capacity, resync status |
-| Network | MTU, multicast, vSAN VMkernel reachability |
-| Physical disk | SMART, capacity tier health, deduplication metadata |
-| Cluster | Advanced configuration consistency, vCenter connectivity |
-| Performance | Performance service status, stats DB disk usage |
+**Good:** every line is `green`.
 
-**Key CLI checks from ESXi shell:**
+## 2. Is Data in Danger?
 
 ```bash
-# Cluster partition status
-esxcli vsan cluster get
-# Expected: Sub-Cluster Master UUID matches across all hosts
-
-# All hosts in the vSAN cluster
-esxcli vsan cluster unicastagent list
-
-# vSAN network interfaces and tagged VMkernel adapters
-esxcli vsan network list
-# Expected: a VMkernel adapter with vSAN traffic type
+esxcli vsan debug object health summary get
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Agent State: AGENT_UNREACHABLE` | Check the vSAN daemons on the affected host (cmmdsd, clomd, epd, vsanmgmtd) and restart any that are stopped, per [Broadcom KB 318410](https://knowledge.broadcom.com/external/article/318410). |
-    | `No VMkernel adapter with vSAN traffic type found` | Configure a vSAN-enabled VMkernel adapter on the host using `esxcli vsan network ip add -i vmk1 -T vsan`. |
+**Good:** only the line `healthy` has a number above 0.
 
----
+| State | Meaning | Do this |
+|---|---|---|
+| **inaccessible** | Too many copies are missing. The machine can't read its disk | Bring back the missing hosts, disks or network. Then [support](escalation.md) |
+| **reduced-availability-with-no-rebuild** | One copy is missing, and vSAN **can't** repair it | Look for free space and enough hosts ([KB 385514](https://knowledge.broadcom.com/external/article/385514)) |
+| **…no-rebuild-delay-timer** | One copy is missing. vSAN waits 60 minutes, in case the host comes back | Bring the host back. Or start the repair now in Skyline Health |
+| **reduced-availability-with-active-rebuild** | vSAN is repairing | [Watch the resync](../operations/procedures.md#watch-a-resync) |
 
-## Step 2 — Performance diagnostics
+Source: [KB 326929](https://knowledge.broadcom.com/external/article/326929).
 
-### Baseline CLI checks
+**Which machine is it?** Take the UUID from Monitor → vSAN → *Virtual Objects*, or list the bad ones:
 
 ```bash
-# SSH to ESXi host as root
-
-# Real-time vSAN performance statistics
-esxcli vsan perf get
-
-# VMDK-level performance (per running virtual disk)
-esxcli vsan debug vmdk list
-
-# Physical disk I/O breakdown
-esxcli vsan debug disk list
-```
-
-### vSAN Performance from vCenter UI
-
-vSphere Client → Cluster → Monitor → vSAN → Performance
-
-| View | Key Metrics |
-|---|---|
-| Cluster | Read IOPS, Write IOPS, Read Throughput, Write Throughput, Read Latency, Write Latency |
-| Host | Per-host breakdown of the above |
-| Disk Group | Cache write buffer utilisation, capacity disk IOPS |
-| VM | Per-VM front-end IOPS and latency (requires Performance Service) |
-| Virtual Disk | Per-VMDK IOPS and latency |
-
-**Alert thresholds for investigation:**
-
-| Metric | Investigate at |
-|---|---|
-| Read latency (front-end) | > 10 ms sustained |
-| Write latency (front-end) | > 20 ms sustained |
-| Back-end read latency | > 30 ms (indicates disk issue, not just resync) |
-| Congestion | > 0 for > 5 minutes |
-| Cache write buffer (OSA) | > 95% sustained |
-
-### Collect performance statistics via CLI
-
-```bash
-# Per-disk vSAN detail (health, capacity, congestion). Per-disk IOPS and
-# latency come from the vSAN performance service (vSphere Client / Get-VsanStat)
-esxcli vsan debug disk list
-
-# Network latency between hosts (MTU-sized packets)
-vmkping -I vmk2 -d -s 8972 <peer_vmk_ip> -c 100
-
-# Check for NIC errors (drops, errors, retransmits)
-esxcli network nic stats get -n vmnic2
-```
-
-Official help: [Broadcom, esxcli vsan](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html).
-
-### Identify noisy VMs
-
-```powershell
-# PowerCLI — top 10 VMs by write IOPS over last 1 hour
-$cluster = Get-Cluster "VSAN-LON-01"
-$end   = Get-Date
-$start = $end.AddHours(-1)
-
-Get-VM -Location $cluster | ForEach-Object {
-    $stats = Get-Stat -Entity $_ -Stat "disk.write.average" `
-        -Start $start -Finish $end -IntervalMins 5 -ErrorAction SilentlyContinue
-    if ($stats) {
-        [PSCustomObject]@{
-            VM   = $_.Name
-            AvgWriteKBps = [Math]::Round(($stats | Measure-Object -Property Value -Average).Average, 0)
-        }
-    }
-} | Sort-Object AvgWriteKBps -Descending | Select -First 10
-```
-
----
-
-## Step 3 — Object and component diagnostics
-
-### List all objects and health
-
-```bash
-# List all vSAN objects
-esxcli vsan debug object list
-
-# Objects that are not healthy
 esxcli vsan debug object list | awk '/Object UUID:/{u=$NF} /Health:/ && !/Health: healthy/{print u, $0}'
-
-# Filter by specific health states
-esxcli vsan debug object list | grep -i "absent"
-esxcli vsan debug object list | grep -i "degraded"
-esxcli vsan debug object list | grep -i "inaccessible"
-```
-
-### Object detail
-
-```bash
-# Detailed view of a specific object (get UUID from object list)
+# The line "Path" shows the name of the machine
 esxcli vsan debug object list -u <object-uuid>
 ```
 
-This shows:
-- Object type (vmnamespace, vmswap, vdisk)
-- Component locations (which host/disk each component is on)
-- Component health state
-- Active policy and current compliance
+!!! tip "Only swap files are inaccessible?"
+    Skyline Health then offers **Purge inaccessible VM Swap Objects**. That's safe.
 
-### Component detail
+## 3. The Network
 
-```bash
-# esxcli has no separate component list: components are shown per object
-# by `vsan debug object list`. Objects filtered by component owner:
-esxcli vsan debug object list --comp-owner <component-owner-uuid>
-
-# Objects with absent components
-esxcli vsan debug object list | grep -i "absent"
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Could not connect to the local dcui or hostd process after 30 seconds.` | Restart the management agent with `/etc/init.d/hostd restart` ([Broadcom KB 320280](https://knowledge.broadcom.com/external/article/320280)). |
-
-### Map object to VM
-
-```powershell
-# Find which VM owns a specific vSAN object UUID
-Connect-VIServer <vcenter>
-
-$targetUUID = "<object-uuid>"
-Get-VM | ForEach-Object {
-    $vm = $_
-    $vm.ExtensionData.Config.Hardware.Device |
-        Where-Object { $_ -is [VMware.Vim.VirtualDisk] } |
-        ForEach-Object {
-            if ($_.Backing.BackingObjectId -eq $targetUUID) {
-                Write-Host "VM: $($vm.Name), Disk: $($_.DeviceInfo.Label)"
-            }
-        }
-}
-```
-
----
-
-## Step 4 — Network diagnostics
-
-### End-to-end connectivity test
+Most vSAN problems are network problems. Run this on **every** host:
 
 ```bash
-# Unicast agents (peer vSAN IPs) known to this host
-esxcli vsan cluster unicastagent list
-
-# Manual ping to specific peer (replace with peer vSAN vmkernel IP)
-vmkping -I vmk2 192.168.100.11
-
-# Large packet test (MTU 9000)
-vmkping -I vmk2 -d -s 8972 192.168.100.11
-
-# Test to all cluster hosts (scripted)
-PEERS="192.168.100.11 192.168.100.12 192.168.100.13"
-for p in $PEERS; do
-    echo -n "Ping $p: "
-    vmkping -I vmk2 -d -s 8972 $p -c 10 | grep -E "loss|received"
-done
+esxcli vsan cluster get
 ```
 
-### Verify vSAN VMkernel configuration
+**Good:** the same number of members on every host, and it's the number of your hosts. Do some hosts show a smaller number? Then the cluster is split.
 
 ```bash
-# Confirm vmkernel adapter and vSAN tag
+# Is the adapter there, and does it have an address?
 esxcli vsan network list
-esxcli network ip interface tag get -i vmk2
-# Expected output: VSAN tag present
-
-# Verify IP and MTU
-esxcli network ip interface list | grep -A10 vmk2
-
-# Check routing — all vSAN peers must be on same subnet or route must exist
-esxcli network ip route ipv4 list
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `VSAN tag not present on vmk2` | Assign the VSAN tag to vmk2 with `esxcli vsan network ip add -i vmk2`. |
-
-### NIC and switch diagnostics
-
-```bash
-# Check NIC link speed and duplex
-esxcli network nic get -n vmnic2
-
-# Check for NIC errors
+esxcli network ip interface ipv4 get
+# Does this host know all the others?
+esxcli vsan cluster unicastagent list
+# Can it reach them?
+vmkping -I vmk2 <vsan-address-of-other-host>
+# Only with MTU 9000
+vmkping -I vmk2 -d -s 8972 <vsan-address-of-other-host>
+# Errors on the card?
 esxcli network nic stats get -n vmnic2
-
-# Check CDP/LLDP — what switch port is connected
-esxcli network nic get -n vmnic2 | grep -i "CDP\|LLDP\|switch"
 ```
 
-Expected NIC state: 25 GbE or 10 GbE, full duplex, zero errors. Any errors/discards on the NIC indicate physical layer issues (cable, SFP, switch port).
+| You see | Look at |
+|---|---|
+| No answer at all | VLAN on the switch port, address, cable |
+| Small packets work, large ones don't | A device on the way with a smaller MTU |
+| `unicastagent list` is missing a host | [KB 326954](https://knowledge.broadcom.com/external/article/326954). Ask support before you add it by hand |
+| Errors on the card go up | Cable, optic or switch port |
 
----
-
-## Step 5 — Disk and disk group diagnostics
-
-### Disk health
+## 4. The Disks
 
 ```bash
-# All vSAN storage devices and their health
+esxcli vsan debug disk summary get
 esxcli vsan storage list
-
-# SMART data for a specific disk
-esxcli storage core device smart get -d <naa>
-# Check: Reallocated sectors, Pending sectors, Uncorrectable errors — any non-zero = failing drive
-
-# Disk I/O errors in vmkernel log
-grep "naa.<device-id>" /var/log/vmkernel.log | grep -i "err\|fail\|abort" | tail -20
+# One disk: its own error counters
+esxcli storage core device smart get -d <naa-name>
+# What did ESXi say about it?
+grep "<naa-name>" /var/run/log/vmkernel.log | tail -20
 ```
 
-### Disk group status
+**Good:** every disk is green, and `In CMMDS` is `true`.
 
-```bash
-# Disk group composition — cache and capacity disks
-esxcli vsan storage list | grep -E "Is SSD|Disk Group UUID|naa\.|Display Name|Tier"
+*Impending permanent disk failure* means: vSAN has found a dying disk, and moves the data away by itself. Wait until that is done, then [replace the disk](../operations/disks-and-hosts.md#replace-a-failed-disk). Source: [KB 326878](https://knowledge.broadcom.com/external/article/326878).
 
-# Check for LSOM errors
-grep -i "lsom\|diskgroup" /var/log/vmkernel.log | grep -i "err\|fail" | tail -30
-```
+## 5. Speed
 
-> There is no `esxcli vsan` disk consistency-check command. Use the vSAN health service physical disk checks (`esxcli vsan health cluster list`), or `esxcli vsan debug disk summary get` for a per-disk summary ([ESXCLI vsan reference](https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html)).
+Start with [A machine is slow](../operations/cluster-services.md#a-machine-is-slow). It leads you to the host, the network or the disk.
 
----
+**Congestion** tells you that the disks can't keep up. Skyline Health shows it: below 200 is green, 200 to 220 is yellow, above is red. A low number with normal speed is no problem ([KB 326891](https://knowledge.broadcom.com/external/article/326891)).
 
-## Step 6 — Advanced diagnostics (vsish and RVC)
+## Where Are the Logs?
 
-### vsish diagnostics
-
-`vsish` (vSphere Internal Shell) provides low-level kernel statistics. Use only when directed by VMware Support.
-
-```bash
-# Access vsish
-vsish
-
-# List vSAN disk information at kernel level
-get /vmkModules/lsom/disks/
-
-# Get specific disk stats
-get /vmkModules/lsom/disks/<disk-uuid>/stats
-
-# CMMDS internal state
-get /reliability/cmmds/
-
-# Exit vsish
-exit
-```
-
-### RVC diagnostic commands (legacy)
-
-!!! warning "RVC is deprecated starting with VCF 9.0"
-    Starting with VCF 9.0, RVC and its Ruby components (Rbvmomi) in vCenter are deprecated; Broadcom recommends PowerCLI, DCLI or the vCenter UI ([VCF 9.0 vSAN product support notes](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/release-notes/vmware-cloud-foundation-90-release-notes/platform-product-support-notes/product-support-notes-vsan.html)). The commands below are legacy (vSAN 8.x and earlier) and limited to names listed in [Broadcom KB 326527](https://knowledge.broadcom.com/external/article/326527).
-
-```bash
-# SSH to VCSA, then launch RVC (legacy 8.x)
-rvc administrator@vsphere.local@localhost
-
-# Navigate to cluster
-ls
-cd localhost/Production/computers/VSAN-LON-01/
-
-# Cluster summary per host
-vsan.cluster_info .
-
-# Disk stats per host
-vsan.disks_stats .
-
-# Resync dashboard
-vsan.resync_dashboard .
-
-# Full state check
-vsan.check_state -re .
-```
-
-Official help: [Broadcom KB 326527](https://knowledge.broadcom.com/external/article/326527).
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Unable to connect to vCenter. Connection refused` | Verify vCenter hostname/IP is reachable; on VCF 9.0 and later RVC is deprecated, so use PowerCLI or the vSphere Client instead. |
-    | `command not found` for a `vsan.*` name | Use only the names in Broadcom KB 326527 (`vsan.cluster_info`, `vsan.resync_dashboard`, `vsan.disks_stats`, `vsan.disks_info`, `vsan.object_info`, `vsan.vm_object_info`, `vsan.vm_perf_stats`, `vsan.check_state`) and run them from the cluster path (use `ls` to navigate). |
-
-RVC is deprecated starting with VCF 9.0. vSAN 9.x clusters should use `esxcli vsan`, PowerCLI, DCLI and the Skyline Health UI.
-
----
-
-## Step 7 — Collect support bundle
-
-Collect a support bundle before opening a VMware support case. The bundle includes logs from all cluster hosts and vCenter.
-
-### From vCenter UI
-
-vSphere Client → Menu → Administration → Export System Logs
-
-Select:
-- vCenter Server logs
-- All ESXi hosts in the vSAN cluster
-- Include vSAN logs (checkbox in the export dialog)
-
-This generates a `.zip` file with all logs consolidated.
-
-### From VCSA shell
-
-```bash
-# Sign in to vCenter over SSH, type "shell", then run:
-vc-support -l
-```
-
-```text title="What to look for"
-The name of the finished bundle. It's saved in /storage/log.
-Copy it to your computer, then delete it so the log disk doesn't fill up.
-```
-
-Source: [Broadcom KB 330178](https://knowledge.broadcom.com/external/article/330178/collecting-diagnostic-information-for-vm.html).
-
-### From ESXi shell (individual host)
-
-```bash
-# On the ESXi host: save the bundle to a datastore with enough free space
-vm-support -w /vmfs/volumes/<datastore>
-```
-
-```text title="What to look for"
-The last lines give the full path of the .tgz file. Copy it off the host, then delete it from the datastore.
-```
-
-**A normal host bundle already includes the vSAN traces.** Collect one from **every host in the cluster**, then collect the vCenter bundle. Collect the hosts first, because their logs are overwritten sooner.
-
-From vSAN 8.0 Update 1, `vm-support -a Storage:VSANTracesExtended -w <local datastore path>` can also collect longer traces. **They can be over 500 GB**, so check the size first and only do this if support asks.
-
-Source: [Broadcom KB 327035](https://knowledge.broadcom.com/external/article/327035/how-to-collect-vsan-support-logs-and-upl.html).
-
-### vSAN-specific log collection
-
-```bash
-# Show the vSAN trace configuration (trace file path, rotation, sizes)
-esxcli vsan trace get
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | A vSAN daemon is not running | Restart it on the host, e.g. `/etc/init.d/cmmdsd restart` or `/etc/init.d/vsanmgmtd restart` ([Broadcom KB 318410](https://knowledge.broadcom.com/external/article/318410)). |
-
----
-
-## Log locations
-
-| Log / Source | Path / Command | What to look for |
+| Log | Where | For |
 |---|---|---|
-| vSAN health | vSphere Client → Cluster → Monitor → vSAN → Skyline Health | Failed health checks with recommended actions |
-| vmkernel.log | `/var/log/vmkernel.log` on ESXi | LSOM errors, disk faults, network partition events |
-| vsan_health.log | `/var/log/vmware/vsan-health/vsan-health.log` on VCSA | Health service internal errors |
-| vSAN performance | vSphere Client → Monitor → vSAN → Performance | Latency, IOPS, throughput graphs |
-| cmmds dump | `cmmds-tool.py enumerate -d /tmp/dump.json` on ESXi | Object/component UUID mapping and state |
-| vSAN trace | `esxcli vsan trace get` on ESXi | Detailed I/O path events for VMware Support |
-| Support bundle | `vc-support -l` on VCSA + `vm-support` on every ESXi host | All-in-one — required for VMware SR |
+| `vmkernel.log` | Host, `/var/run/log/` | Disks and network |
+| `clomd.log` | Host, `/var/run/log/` | Why vSAN doesn't repair |
+| `vsanmgmt.log` | Host, `/var/run/log/` | Health and performance service |
+| `vmware-vsan-health-service.log` | vCenter, `/var/log/vmware/vsan-health/` | Skyline Health itself |
 
----
-
-## See also
-
-- [vSAN — Common Issues](../common-issues/)
-- [vSAN — Escalation](../escalation/)
+**RVC** is deprecated since VCF 9.0. Use the commands on this page.
 
 ## Verify resolution
 
-- vSAN Skyline Health shows all checks green: vSphere Client → Cluster → Monitor → vSAN → Skyline Health
-- `esxcli vsan debug object health summary get` shows 0 in every row except `healthy`
-- `vmkping -I vmk2 -d -s 8972 <peer-vmk-ip>` shows 0% packet loss to all cluster peers
-- vSAN Performance graphs show latency below thresholds (read < 10 ms, write < 20 ms)
-- No new LSOM or disk errors: `grep -i "lsom\|fail" /var/log/vmkernel.log | tail -10`
-- `esxcli vsan cluster get` shows consistent Sub-Cluster Master UUID across all hosts
+- [ ] Skyline Health is green after a *Retest*
+- [ ] Only `healthy` has a number in the object summary
+- [ ] Every host shows all members
+- [ ] The resync is done
+
+## See also
+
+- [vSAN — Common Issues](common-issues.md)
+- [vSAN — Escalation](escalation.md)
+- [vSAN — Commands](../operations/cli-reference.md)
