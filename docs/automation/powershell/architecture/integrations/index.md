@@ -2,197 +2,142 @@
 tags:
   - architecture
   - powershell
-description: "PowerShell with VMware (PowerCLI), Windows services and disks, event logs, WMI and CIM: which commands to use for what."
+description: "Use PowerShell with VMware, Active Directory, disks, services, event logs and installed software. Commands that only look, and the traps."
 ---
 # PowerShell — Integrations
 
 <div class="kb-summary">
-PowerShell with VMware (PowerCLI), Windows services and disks, event logs, WMI and CIM: which commands to use for what.
+Look things up on Windows and VMware with PowerShell. Every command here **only shows** something.
 
 *Applies to: PowerShell 7.6 (LTS) and 7.7*
 </div>
 
-## PowerCLI VM Management Flow
-
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-c: "Connect-VIServer" {shape: rectangle}
-g: "Get-VM\nCheck the list is what you expect" {shape: rectangle}
-q: "What do you\nneed to do?" {shape: diamond}
-pw: "Start-VM or\nShutdown-VMGuest" {shape: rectangle}
-s: "New-Snapshot\nbefore a change" {shape: rectangle}
-cf: "Set-VM\nCPU or memory" {shape: rectangle}
-m: "Move-VM\nhost or datastore" {shape: rectangle}
-r: "Remove-Snapshot once the\nchange is confirmed good" {shape: rectangle}
-x: "Disconnect-VIServer" {shape: rectangle}
-
-c -> g
-g -> q
-q -> pw: "power"
-q -> s: "snapshot"
-q -> cf: "settings"
-q -> m: "move"
-s -> r
-pw -> x
-r -> x
-cf -> x
-m -> x
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+p: "PowerShell"
+v: "VMware: PowerCLI"
+w: "Windows and\nActive Directory"
+r: "Other servers"
+p -> v
+p -> w
+w -> r: "Invoke-Command"
 ```
+!!! tip "An error or an empty list isn't good news"
+    The command may have asked the wrong server, or you may not have the rights. Test with something that you know exists.
 
-### Snapshots
+## VMware
+
+PowerCLI is an extra module. Installing it, and safe ways to change something: [PowerCLI](../../../../virtualization/vmware/products/powercli/index.md).
 
 ```powershell
-# List all snapshots for a VM
-Get-Snapshot -VM web01
-
-# List all snapshots across all VMs (useful for audit)
-Get-VM | Get-Snapshot | Select-Object VM, Name, Created, SizeMB |
-    Sort-Object Created | Format-Table -AutoSize
-
-# Revert and delete commands removed. Read the warnings below.
+# Asks for name and password
+Connect-VIServer -Server vcenter.example.com
+# Which snapshots are there, and how old?
+Get-VM | Get-Snapshot | Select-Object VM, Name, Created, SizeMB | Sort-Object Created
+# Which datastores are nearly full?
+Get-Datastore | Sort-Object FreeSpaceGB | Select-Object Name, CapacityGB, FreeSpaceGB -First 10
+Disconnect-VIServer -Confirm:$false
 ```
 
-!!! danger "Going back to a snapshot loses newer changes"
-    It discards the VM's changes since then, so the command was removed. Protect the current data first, check the exact VM and snapshot with a second person, and get the app owner's approval. If you aren't sure, stop and get help. This is a general safety rule, not a vendor procedure.
+- **A snapshot isn't a backup.** It grows, and slows the VM down
+- **Going back to a snapshot** throws away everything since then
+- **Deleting an old one** needs free space and takes time. Ask the owner and the backup team, and do [one at a time](../../../../virtualization/vmware/products/powercli/operations/procedures.md#remove-one-snapshot)
 
-!!! danger "Snapshot delete command removed"
-    Don't delete snapshots in bulk, or just because of their age or name. Check each one with the app and backup teams, make sure no backup or other job needs it, and check free space. Combining a snapshot needs free space, so deleting one on a full datastore can make things worse. If space is low, get help from the storage and VMware teams first. Then use [the safe steps for one snapshot](../../../../virtualization/vmware/products/powercli/operations/procedures.md#remove-one-snapshot). This is a general safety rule, not a vendor procedure.
+## Active Directory
 
-
-### Datastores and Storage
+Needs the RSAT tools on your computer.
 
 ```powershell
-# List all datastores with capacity info
-Get-Datastore | Select-Object Name,
-    @{N='CapacityGB';E={[math]::Round($_.CapacityGB,0)}},
-    @{N='FreeGB';E={[math]::Round($_.FreeSpaceGB,0)}},
-    @{N='UsedPct';E={[math]::Round((1-$_.FreeSpaceGB/$_.CapacityGB)*100,1)}} |
-    Sort-Object UsedPct -Descending | Format-Table
+Import-Module ActiveDirectory
+Get-ADUser -Identity '<username>' -Properties LastLogonDate, LockedOut, Enabled
+# Accounts that nobody used for 90 days
+Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly |
+    Select-Object SamAccountName, LastLogonDate, Enabled
+# Who is a domain admin, also through other groups?
+Get-ADGroupMember -Identity 'Domain Admins' -Recursive | Select-Object Name, objectClass
 ```
 
-!!! danger "Commands that created a snapshot and moved a VM removed"
-    They were in the same blocks as commands that only show information. The move didn't ask first. A snapshot or move can slow down a VM or fill a datastore, and **a snapshot isn't a backup**. Before either one, check the exact VM, free space, backups and running work. Then get approval from the VMware, storage and app teams. This is general safety guidance.
+`LastLogonDate` can be **up to two weeks old**. So don't delete an account only because of it.
 
+??? info "Did you use the old account commands from this page?"
 
-### PowerCLI Command Reference
+    They set a **password that was printed on this page** for `jdoe` and `jdoe2`, and made `jdoe` a **domain administrator**.
 
-| Cmdlet | Purpose |
-|---|---|
-| `Get-VM` | List VMs |
-| `Start-VM / Stop-VM` | Power on/off |
-| `New-Snapshot / Remove-Snapshot` | Snapshot management |
-| `Get-VMHost` | List ESXi hosts |
-| `Get-Datastore` | List datastores |
-| `Move-VM` | Migrate VM via Storage vMotion |
-| `Get-VIEvent` | Query vCenter event log |
-| `Invoke-VMScript` | Run script inside guest OS |
+    Did somebody run them with a real name? Tell the security team straight away. They should check the members of *Domain Admins*, and change those passwords.
 
-## Windows
-
-The `ActiveDirectory` module ships with RSAT or Windows Server.
-
-!!! danger "Commands that changed accounts and Domain Admins removed"
-    The old block looked up users, then **reset `jdoe`'s password to one published on this page**, unlocked the account and **added it to Domain Admins**. It also created `jdoe2`, with another published password. If anyone used it, contact the Active Directory and security teams **straight away**. Let the security team lead, and keep the logs. **Don't delete, reset or change accounts yourself.** Treat both published passwords as unsafe, and never use them.
-
-    Never give someone domain administrator access with a copied command. Use your organization's approved process, with a named owner, a time limit and a second person to check it. Never put passwords in commands. This is general safety guidance.
+## Disks
 
 ```powershell
-Import-Module ActiveDirectory -ErrorAction Stop
-
-# Search for a user (this only shows information)
-Get-ADUser -Identity '<username>' -ErrorAction Stop
-
-# Find all disabled accounts (this only shows information)
-Get-ADUser -Filter { Enabled -eq $false } -Properties LastLogonDate -ErrorAction Stop |
-    Select-Object SamAccountName, Name, LastLogonDate
-
-# Show Domain Admins members, including people in nested groups
-Get-ADGroupMember -Identity 'Domain Admins' -Recursive -ErrorAction Stop |
-    Select-Object Name, SamAccountName, objectClass
+Get-Disk | Select-Object Number, FriendlyName, SerialNumber, Size, PartitionStyle, OperationalStatus
+Get-Volume | Select-Object DriveLetter, FileSystemLabel, FileSystem, Size, SizeRemaining, HealthStatus
 ```
 
-**If a command shows an error, its check failed. Blank output doesn't prove that there are no accounts.** Install the Active Directory tools using Microsoft's guide for your Windows version.
+**Before you format a disk:** compare the **serial number** with the storage team. Disk 1 on one server can be another disk on the next, and the number can change after a restart.
 
-### Disk Management
-
-!!! danger "Disk setup and formatting commands removed"
-    The old block listed the disks, then set up **disk 1** and **formatted D: without asking first**. **Disk numbers and drive letters can be different on every computer**, so this could affect the wrong disk. If anyone used it, **stop using the affected disk**. Don't format, repair or write anything to it. Keep a record of what happened, then contact the storage and backup teams.
-
-    Before any disk change, check that you're on the right computer. Check the disk's serial number and size with the storage team, and test a restore to a safe, separate place. Get the change approved, and have a second person check it. This is general safety guidance.
+## Services
 
 ```powershell
-# List all disks, including their serial numbers (this only shows information)
-Get-Disk -ErrorAction Stop |
-    Select-Object Number, FriendlyName, SerialNumber, OperationalStatus, Size, PartitionStyle
-
-# List partitions and volumes (this only shows information)
-Get-Partition -ErrorAction Stop | Select-Object DiskNumber, PartitionNumber, DriveLetter, Size, Type
-Get-Volume -ErrorAction Stop | Select-Object DriveLetter, FileSystem, Size, SizeRemaining, HealthStatus
+# Should run, but doesn't
+Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } |
+    Select-Object Name, DisplayName, Status
 ```
 
-### Services
+Some stop by themselves when their work is done. So find out **why**, before you start one.
 
-!!! danger "Commands that changed services removed"
-    The old block listed services, then started Windows Update and restarted the time service. It also **stopped the print service and turned it off**, and created a new service. If anyone used it, check those services with the server team before you change anything. Before you stop or restart a service, find out what depends on it and get the change approved. This is general safety guidance.
-
-```powershell
-# List automatic services that are stopped (this only shows information)
-Get-Service -ErrorAction Stop |
-    Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' } |
-    Select-Object Name, DisplayName, StartType | Format-Table
-```
-
-A stopped service isn't always a fault. Find out why it stopped before you start it.
-
-### Event Logs
+## Event Logs
 
 ```powershell
-# Query System event log for errors in last 24 hours
-Get-WinEvent -FilterHashtable @{
-    LogName   = 'System'
-    Level     = 2        # 2=Error, 3=Warning, 4=Information
-    StartTime = (Get-Date).AddHours(-24)
-} | Select-Object TimeCreated, Id, Message | Format-Table -Wrap
-
-# Query Application log for specific event ID
+# Errors of the last 24 hours. Level 1 = critical, 2 = error, 3 = warning
+Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 1, 2; StartTime = (Get-Date).AddDays(-1) } |
+    Select-Object TimeCreated, Id, ProviderName, Message
+# Programs that crashed
 Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000 } -MaxEvents 20
-
-# Export events to CSV
-Get-WinEvent -LogName System -MaxEvents 100 |
-    Select-Object TimeCreated, LevelDisplayName, Id, Message |
-    Export-Csv -Path C:\Reports\events.csv -NoTypeInformation
 ```
 
-### WMI and CIM
+- *No events were found* is shown as an **error**. Here it's good news
+- `Get-EventLog` from old scripts is gone in PowerShell 7
+
+## Installed Software
+
+!!! danger "Don't use `Win32_Product`"
+    Older versions of this page did. It doesn't only look: Windows then **checks every installed program, and may repair it**. That's slow, and can change settings on a live server. See [Microsoft's page](https://learn.microsoft.com/en-us/troubleshoot/windows-server/admin-development/windows-installer-reconfigured-all-applications).
+
+This reads the same list from the registry:
 
 ```powershell
-# Get OS information
-Get-CimInstance -ClassName Win32_OperatingSystem |
-    Select-Object Caption, Version, OSArchitecture, LastBootUpTime
-
-# List installed software
-Get-CimInstance -ClassName Win32_Product |
-    Select-Object Name, Version, InstallDate | Sort-Object Name
-
-# Get hardware info
-Get-CimInstance -ClassName Win32_ComputerSystem |
-    Select-Object Name, Manufacturer, Model, TotalPhysicalMemory
+$keys = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+        'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+Get-ItemProperty -Path $keys -ErrorAction SilentlyContinue |
+    Where-Object DisplayName |
+    Select-Object DisplayName, DisplayVersion, Publisher | Sort-Object DisplayName
 ```
 
-### Windows Administration Reference
+## Facts About the Computer
 
-| Area | Key Cmdlets |
-|---|---|
-| Active Directory | `Get-ADUser`, `Set-ADAccountPassword`, `New-ADUser`, `Add-ADGroupMember` |
-| Disk | `Get-Disk`, `Get-Partition`, `Get-Volume`, `Resize-Partition` |
-| Services | `Get-Service`, `Start-Service`, `Stop-Service`, `Set-Service` |
-| Event Logs | `Get-WinEvent` (`Get-EventLog` is Windows PowerShell 5.1 only; removed in PowerShell 7) |
-| WMI/CIM | `Get-CimInstance`, `Invoke-CimMethod` |
-| Firewall | `Get-NetFirewallRule`, `New-NetFirewallRule`, `Set-NetFirewallRule` |
+```powershell
+Get-CimInstance -ClassName Win32_OperatingSystem | Select-Object Caption, Version, LastBootUpTime
+Get-CimInstance -ClassName Win32_ComputerSystem | Select-Object Name, Manufacturer, Model, TotalPhysicalMemory
+Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object HotFixID, InstalledOn -First 10
+```
 
----
+## The Same on Many Servers
+
+```powershell
+$servers = 'srv01', 'srv02'
+Invoke-Command -ComputerName $servers -ScriptBlock { Get-Volume } -ErrorVariable failed |
+    Select-Object PSComputerName, DriveLetter, SizeRemaining
+# Which servers didn't answer?
+$failed
+```
+
+Needs WinRM: TCP 5985, or 5986 with a certificate.
 
 ## See also
 
-- [Powershell — Design Standards](../design-standards/)
+- [PowerShell — Scripts](../../operations/scripts/index.md)
+- [PowerShell — Security](../../security/index.md)
+- [PowerCLI — Procedures](../../../../virtualization/vmware/products/powercli/operations/procedures.md)

@@ -4,180 +4,131 @@ tags:
   - nsx-4
   - troubleshooting
   - vmware
-search:
-  boost: 2
+description: "NSX problem? Find your symptom: VM has no network, large packets fail, firewall rule does nothing, manager down, host setup fails, BGP or load balancer down."
 ---
 # NSX — Common Issues
 
-*Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line*
+<div class="kb-summary">
+Find your symptom, and try the usual reasons in this order.
 
-```bash
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Step 1 — Confirm the VM's segment and gateway IP
-# Check segment config in NSX Manager UI or API
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/policy/api/v1/infra/segments/<segment-id>"
+*Applies to: NSX 9.x · NSX 4.2*
+</div>
 
-# Step 2 — Check DFW on the VM's ESXi host
-# SSH to the ESXi host running the VM
-summarize-dvfilter | grep <vm-name>
-vsipioctl getrules -f <filter-name>
-vsipioctl getrules -f <filter-name> -s
-
-# Look for a DENY or DROP rule with non-zero packet count
-# The default rule (ID 2) being hit with high counts = default deny is blocking
-
-# Step 3 — Traceflow from the VM to the gateway
-# NSX Manager UI: Plan & Troubleshoot → Traceflow
-# Source: VM vNIC, Destination: gateway IP, Protocol: ICMP
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+q: "Who has the problem?" {shape: diamond}
+a: "One VM:\nport, group,\nfirewall"
+b: "VMs on two hosts:\ntunnel, MTU"
+c: "Only outside:\nedge, BGP"
+q -> a
+q -> b
+q -> c
 ```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-# From an NSX Edge node CLI
-# Tunnel endpoints (TEPs) on this node
-get vteps
-
-# Tunnel ports and BFD sessions to remote TEPs — look for DOWN sessions
-get tunnel-ports
-get bfd-sessions
-
-# From the ESXi host — verify TEP IP is assigned
-esxcli network ip interface ipv4 get | grep vmk
-
-# Test TEP reachability
-vmkping -S vxlan -I vmk<n> <remote-tep-ip>
-
-# Test with the right MTU
-vmkping -S vxlan -I vmk<n> -d -s 1572 <remote-tep-ip>
-```
-
-Official help: [all NSX commands](https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html).
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `vmkping: Unknown option` | Use correct vmkping syntax with interface flag as `-I vmk<n>` (capital I) and ensure the vmkernel port exists (`esxcli network ip interface list`). |
-
-```bash
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-read -rsp 'admin password: ' PW; echo   # typed, not saved in shell history
-# api = curl with the password sent through a curl config, not the command line
-api() { curl -s --cacert "$CA" -K <(printf 'user = "admin:%s"\n' "$PW") "$@"; }
-# Step 1 — Confirm the policy is published (not in draft)
-api \
-  "https://<nsx-manager>/policy/api/v1/infra/domains/default/security-policies/<policy-id>"
-# Check: "publish_state": "realized"
-
-# Step 2 — Check realisation status on the transport node
-api \
-  "https://<nsx-manager>/policy/api/v1/infra/realized-state/realized-entities?intent_path=<policy-path>"
-
-# Step 3 — Check rules on the ESXi host
-# SSH to ESXi host running the VM
-summarize-dvfilter | grep <vm-name>
-vsipioctl getrules -f <filter-name> | grep <rule-id>
-
-# Step 4 — Check group membership
-# Is the VM actually in the security group referenced by the rule?
-api \
-  "https://<nsx-manager>/policy/api/v1/infra/domains/default/groups/<group-id>/members/virtual-machines"
-unset PW
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-# From any reachable Manager node
-nsxcli
-get cluster status
-get managers
-
-# Check services on this node
-get services
-get service http
-get service manager
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: Service manager is DOWN` | Restart the manager service with `restart service manager` and check system logs via `get log-file manager.log` if the service fails to come back up. |
-
-```bash
-CA=/path/to/nsx-ca.pem  # the CA certificate that signed the appliance certificate. Never skip the check with -k
-# curl asks for the password (-u with a user name only), so it stays out of the command and history
-# Check transport node state details
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/api/v1/transport-nodes/<tn-id>/state"
-
-# Check the specific error message
-# It will indicate which step failed: VIB install, TEP IP allocation, etc.
-
-# On the ESXi host (SSH)
-esxcli software vib list | grep -i nsx
-# If VIBs are missing or showing wrong version, re-run preparation
-
-# Check IP pool has available IPs
-curl -s --cacert "$CA" -u admin \
-  "https://<nsx-manager>/policy/api/v1/infra/ip-pools/<pool-id>/ip-allocations"
-```
-
-Official help: [NSX API reference](https://developer.broadcom.com/xapis/nsx-t-data-center-rest-api/9.1.0/).
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Check the address uses `https://`. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's `--cacert` option. If the name or certificate is wrong, have its owner fix it. |
-
-```bash
-# SSH to Edge node
-get cpu-stats
-get dataplane cpu stats
-
-# Load balancer status and virtual servers on this Edge
-get load-balancers status
-get load-balancer <lb-uuid> virtual-servers stats
-```
-
-## Diagnostic Flow
-
-!!! danger "Flowchart removed: don't use old copies"
-    The flowchart that was here had lost some of its questions, labels or arrows, so it could send you down the wrong path. **Don't use saved or printed copies of it.** During an outage or recovery, contact your incident lead and the vendor before you change, restart, reset or delete anything.
-
----
-
 ## Before you begin
 
-- **Access:** SSH to vCenter Shell and ESXi hosts; vSphere Client read access
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
+- **Access:** read rights in NSX Manager. For some checks, SSH to the host or edge
+- **First look:** **Home → Alarms**. NSX often names the reason there
+- **What changed?** Look at the last firewall and network changes
+- **Commands** with more explanation: [Diagnostics](diagnostics.md)
 
----
+!!! tip "Try Traceflow first"
+    **Plan & Troubleshoot → Traffic Analysis → Traceflow**. It sends a test packet and shows where it stops. That saves most of the steps below.
 
----
+## One VM Has No Network
 
-## See also
+1. Is the VM's network card **connected**, and on the right segment?
+2. Inside the VM: is the address, the mask and the gateway right?
+3. Does another VM on the **same segment and host** work?
+4. Is the segment connected to a gateway? **Networking → Segments**
+5. Does a firewall rule stop it? [Look on the host](diagnostics.md#4-firewall-on-the-host)
 
-- [NSX Data Plane — Internals](../../../../internals/nsx-data-plane/)
-- [NSX — Operations](../../operations/)
-- [Scenarios — NSX Connectivity Broken](../../../../topics/scenarios/nsx-connectivity-broken/)
+## VMs on the Same Host Work, on Other Hosts They Don't
 
----
+That's nearly always the **tunnel** between the hosts.
+
+- **Nothing gets through:** wrong VLAN for the tunnel, or a firewall blocks UDP 6081 (Geneve)
+- **Ping works, but web pages or copies hang:** the MTU is too small somewhere. It must be at least 1600 on the **whole** way
+
+Test both with `vmkping`: [Tunnels between hosts](diagnostics.md#3-tunnels-between-hosts).
+
+## A Firewall Rule Does Nothing
+
+1. Did you press **Publish**? Before that, nothing changes
+2. Is the rule's state *Success*?
+3. Does a rule **above** it match first? The first match wins
+4. *Applied To*: is the VM in there?
+5. Is the VM really in the group? **Inventory → Groups → View Members**. Look at the **IP addresses** too, not only the VMs
+6. No address? Is VMware Tools running in the VM?
+7. Is the VM on the exclusion list? Then no rule works for it
+
+With the API you can ask who's in the group. `curl` asks for the password:
+
+```bash
+CA=/path/to/nsx-ca.pem   # the certificate of your NSX. Never skip the check
+curl -s --cacert "$CA" -u admin "https://<nsx-manager>/policy/api/v1/infra/domains/default/groups/<group-id>/members/virtual-machines"
+curl -s --cacert "$CA" -u admin "https://<nsx-manager>/policy/api/v1/infra/domains/default/groups/<group-id>/members/ip-addresses"
+```
+
+## An NSX Manager Is Down
+
+**The VMs keep their network.** You only can't change anything.
+
+1. On a manager that works: `get cluster status`
+2. Is the disk full? `get filesystem-stats`
+3. Is the VM running, with the right time and DNS?
+4. One service is down? `get services`. Before you restart one, collect the logs
+
+**Don't delete the broken manager** while a second one has problems. Two or three are down? Open a case with severity 1.
+
+## Adding a Host to NSX Fails
+
+Open **System → Fabric → Hosts**, and click the error. Usual reasons:
+
+| Message is about | Look at |
+|---|---|
+| Installing software (VIB) | free space on the host, its version, and old NSX parts: `esxcli software vib list` |
+| No address for the tunnel | the address pool is full, or DHCP doesn't answer |
+| Connection | TCP 1234 and 1235 from the host to **all** managers |
+| Network card | it's in use by another switch |
+
+Repaired? Then use **Resolve** or *Retry*. Don't remove NSX from a host that has running VMs.
+
+## No Way to the Outside
+
+1. Is the edge up, and which one is active? `get high-availability status`
+2. Is BGP *Established*? [What the states mean](diagnostics.md#5-edge-and-bgp)
+3. Does the physical router get your networks? *Route advertisement* must be on, on **both** Tier-1 and Tier-0
+
+## The Load Balancer Doesn't Answer
+
+On the active edge:
+
+```bash
+get load-balancers status
+get load-balancer <uuid> virtual-servers stats
+```
+
+- **Pool is down:** the health check fails. Can the edge reach the servers on this port?
+- **Pool is up, but no answer:** the way back. The servers must answer **through** the load balancer, or you need SNAT
+
+## Slow
+
+- On the edge: `get dataplane cpu stats`. Near 100 % all the time? The edge is too small, or one connection takes everything
+- On the host: compare two VMs on the same host with two on different hosts. That shows whether the network between them is the problem
 
 ## Verify resolution
 
-- **Alarms cleared:** Home → Alarms — the triggering alarm is no longer active
-- **Event log:** confirm no new related error events in the last 5 minutes
-- **Safe check:** check the status without changing anything. Don't repeat a recovery, failover, deletion or other live change just to prove the fix worked
-- **Monitor:** leave the vSphere Client open for 10 minutes and confirm the issue does not recur
+- Traceflow shows *Delivered*, and the program works too
+- The alarm is gone by itself
+- You wrote down the reason and the change
+
+## See also
+
+- [NSX — Diagnostics](diagnostics.md)
+- [NSX — Known Issues](known-issues.md)
+- [NSX — Escalation](escalation.md)
+- [NSX — Ports](../architecture/ports.md)

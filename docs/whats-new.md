@@ -18,6 +18,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — Old steps that did not work, now fixed
+
+- **Moving VMs from vSAN to NetApp:** the [runbook](storage/runbooks/vmware-vsan-to-ontap-migration.md) missed an access rule, so ESXi couldn't mount the datastore
+- **Ceph:** on [Integrations](storage/products/ceph/architecture/integrations/index.md), the NFS command and the Kubernetes storage classes were wrong
+- **ESXi:** since 8.0 U2, don't edit the SSH file by hand. [The new way](virtualization/vmware/products/esxi/security/authentication.md#ssh-settings)
+- **Windows:** the old command for [installed software](automation/powershell/architecture/integrations/index.md#installed-software) could start repairs on a server
+- **NSX:** [Common Issues](virtualization/vmware/products/nsx/troubleshooting/common-issues.md) is now sorted by what you see
+
 ### 2027-01-02 — vCenter, vSAN or NSX has a problem
 
 - Shorter, and sorted by what you see: [vCenter](virtualization/vmware/products/vcenter/troubleshooting/common-issues.md), [vSAN](virtualization/vmware/products/vsan/troubleshooting/common-issues.md) and [NSX](virtualization/vmware/products/nsx/troubleshooting/diagnostics.md)

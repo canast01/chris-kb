@@ -2,288 +2,158 @@
 tags:
   - architecture
   - ceph
-description: "Ceph integrations: Kubernetes CSI (Rook-Ceph), OpenShift ODF, OpenStack Cinder/Glance/Swift, Prometheus MGR module, and NFS/Ganesha CephFS export."
+description: "Connect Ceph to Kubernetes (Rook), OpenShift Data Foundation, OpenStack, Linux servers, NFS, S3 and Prometheus: what to use, and the usual mistakes."
 ---
 # Ceph — Integrations
 
 <div class="kb-summary">
-Ceph integrations: Kubernetes CSI (Rook-Ceph), OpenShift ODF, OpenStack Cinder/Glance/Swift, Prometheus MGR module, and NFS/Ganesha CephFS export.
+What can use Ceph, which way is right, and where to be careful.
 
-*Applies to: Red Hat Ceph Storage · Upstream Ceph*
+*Applies to: Ceph Tentacle (20.2) and Umbrella (21.2) · Red Hat Ceph Storage*
 </div>
 
 ```d2
-direction: right
-
-c: "Ceph cluster" {shape: cylinder}
-odf: "OpenShift ODF\nRBD and CephFS storage" {shape: rectangle}
-rook: "Kubernetes with Rook\nRBD and CephFS storage" {shape: rectangle}
-os: "OpenStack\nCinder, Nova, Glance" {shape: rectangle}
-prom: "Prometheus\nManager module, port 9283" {shape: rectangle}
-nfs: "NFS Ganesha\nCephFS exports" {shape: rectangle}
-
-c -> odf
-c -> rook
-c -> os
-c -> prom: "metrics"
-c -> nfs
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+c: "Ceph"
+r: "RBD: disks"
+f: "CephFS: shared files"
+s: "RGW: S3"
+k: "Kubernetes, OpenStack"
+l: "Linux, NFS"
+p: "Programs, backup"
+c -> r -> k
+c -> f -> l
+c -> s -> p
 ```
+| You want | Use |
+|---|---|
+| A disk for one VM or container | RBD |
+| Files that many use at once | CephFS |
+| Files for systems without a Ceph client | CephFS over NFS |
+| Object storage (S3) | RGW |
 
-## OpenShift ODF
+**One rule for all:** each system gets its **own** Ceph user, with rights only on its own pool or folder. Never give out `client.admin`. See [Access Control](../../security/access-control/index.md).
 
-OpenShift Data Foundation (ODF) is Red Hat's converged storage layer for OpenShift. It deploys Ceph internally via the Rook operator in the `openshift-storage` namespace.
+## Kubernetes With Rook
 
-| StorageClass | Access Mode | Backend | Use Case |
-|---|---|---|---|
-| `ocs-storagecluster-ceph-rbd` | RWO | Ceph RBD | VM disks, database PVCs, stateful apps |
-| `ocs-storagecluster-cephfs` | RWX | CephFS | Shared config, CI artifacts, pipelines |
-| `ocs-storagecluster-ceph-rgw` | Object (S3) | RGW | Noobaa-backed or direct S3 workloads |
+Rook runs Ceph inside Kubernetes. Use **Rook's own example files for your version**, and only change what you need:
 
-**Install ODF via OperatorHub:**
-1. OpenShift console → OperatorHub → search "OpenShift Data Foundation"
-2. Install ODF operator into `openshift-storage` namespace
-3. Create `StorageSystem` → `StorageCluster` CR to provision Ceph
+| File | What to decide |
+|---|---|
+| [cluster.yaml](https://rook.io/docs/rook/latest-release/CRDs/Cluster/ceph-cluster-crd/) | which servers, and **which disks** |
+| [storageclass.yaml for RBD](https://rook.io/docs/rook/latest-release/Storage-Configuration/Block-Storage-RBD/block-storage/) | 3 copies, on 3 servers |
+| [filesystem.yaml](https://rook.io/docs/rook/latest-release/Storage-Configuration/Shared-Filesystem-CephFS/filesystem-storage/) | only if pods share files |
+
+!!! danger "Name the disks one by one"
+    `useAllDevices: true`, or a filter such as `^sd[b-z]`, takes **every empty disk** that fits. And `sdb` can be another disk after a restart. Use names from `/dev/disk/by-id/`.
+
+!!! warning "The old examples on this page were incomplete"
+    The storage classes had no `node-stage-secret`. With them, Kubernetes creates the disk, but the **pod can't mount it** and waits. Did you copy one? You can't change a storage class: make a new one from Rook's file.
+
+`reclaimPolicy: Delete` means: somebody deletes the PVC, and **the data is gone**. For important data, use `Retain`.
+
+## OpenShift Data Foundation
+
+ODF is Red Hat's package of Rook and Ceph. Let the operator do the work, and don't change Ceph by hand.
+
+| Storage class | For |
+|---|---|
+| `ocs-storagecluster-ceph-rbd` | databases, VMs: one user at a time |
+| `ocs-storagecluster-cephfs` | shared files |
+| `ocs-storagecluster-ceph-rgw` | S3, on your own hardware |
 
 ```bash
-# Access Ceph toolbox inside OpenShift ODF
-oc rsh -n openshift-storage $(oc get pod -n openshift-storage -l app=rook-ceph-tools -o name)
-
-# Once inside the toolbox
-ceph status
-ceph osd df
-ceph df
-
-# Check ODF StorageCluster health
 oc get storagecluster -n openshift-storage
-oc describe storagecluster ocs-storagecluster -n openshift-storage
-
-# Check CSI pods
-oc get pods -n openshift-storage | grep csi
-
-# List ODF-backed PVCs in all namespaces
+oc get cephcluster -n openshift-storage
+oc get pods -n openshift-storage
 oc get pvc -A | grep ocs-storagecluster
 ```
 
-## Kubernetes / Rook-Ceph
+## OpenStack
 
-Rook is the Kubernetes operator that manages the full Ceph lifecycle: deployment, configuration, upgrades, and failure handling.
+| Service | Pool | Good to know |
+|---|---|---|
+| Cinder (disks) | `volumes` | |
+| Nova (VM disks) | `vms` | live migration doesn't have to copy the disk. The memory still has to be copied, so a busy VM takes time |
+| Glance (images) | `images` | use the **raw** format. Ceph advises against QCOW2. Then a new disk is only a quick clone |
 
-```yaml
-# CephCluster custom resource — defines the cluster layout
-apiVersion: ceph.rook.io/v1
-kind: CephCluster
-metadata:
-  name: rook-ceph
-  namespace: rook-ceph
-spec:
-  dataDirHostPath: /var/lib/rook
-  mon:
-    count: 3
-    allowMultiplePerNode: false
-  mgr:
-    count: 2
-  storage:
-    useAllNodes: true
-    useAllDevices: false
-    deviceFilter: "^sd[b-z]"   # use all sdX disks except sda (OS)
-```
+Steps, with the right user rights for each service: [Ceph's OpenStack guide](https://docs.ceph.com/en/latest/rbd/rbd-openstack/).
 
-```yaml
-# CephBlockPool — defines the RBD pool
-apiVersion: ceph.rook.io/v1
-kind: CephBlockPool
-metadata:
-  name: rbd-pool
-  namespace: rook-ceph
-spec:
-  failureDomain: host
-  replicated:
-    size: 3
-```
-
-```yaml
-# StorageClass for RBD (RWO block storage)
-apiVersion: storage.k8s.io/v1
-kind: StorageClass
-metadata:
-  name: rook-ceph-block
-provisioner: rook-ceph.rbd.csi.ceph.com
-parameters:
-  clusterID: rook-ceph
-  pool: rbd-pool
-  imageFormat: "2"
-  imageFeatures: layering
-  csi.storage.k8s.io/provisioner-secret-name: rook-csi-rbd-provisioner
-  csi.storage.k8s.io/provisioner-secret-namespace: rook-ceph
-reclaimPolicy: Delete
-allowVolumeExpansion: true
-```
-
-```yaml
-# CephFilesystem — defines MDS-backed CephFS
-apiVersion: ceph.rook.io/v1
-kind: CephFilesystem
-metadata:
-  name: myfs
-  namespace: rook-ceph
-spec:
-  metadataPool:
-    replicated:
-      size: 3
-  dataPools:
-    - replicated:
-        size: 3
-  metadataServer:
-    activeCount: 1
-    activeStandby: true
-```
-
-```yaml
-# StorageClass for CephFS (RWX shared filesystem)
-apiVersion: storage.k8s.io/v1
-kind: StorageClass
-metadata:
-  name: rook-cephfs
-provisioner: rook-ceph.cephfs.csi.ceph.com
-parameters:
-  clusterID: rook-ceph
-  fsName: myfs
-  pool: myfs-data0
-  csi.storage.k8s.io/provisioner-secret-name: rook-csi-cephfs-provisioner
-  csi.storage.k8s.io/provisioner-secret-namespace: rook-ceph
-reclaimPolicy: Delete
-allowVolumeExpansion: true
-```
-
-PVC provisioning creates an RBD image (for block) or CephFS subvolume (for filesystem) automatically. No manual `ceph` commands required.
-
-## OpenStack Integration
-
-Ceph provides block, image, and object backends for OpenStack.
-
-
-!!! danger "OpenStack setup commands removed"
-    They created Cinder and Glance accounts, and returned their **keys**. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, **let them lead straight away**. Use the guides for your exact Ceph and OpenStack versions. Give each service its own account, and test its access. See [Ceph keys and permissions](../../security/authentication/). This is general safety guidance. Use the guide for your exact Ceph version.
-
-| Service | Ceph Backend | Pool | Benefit |
-|---|---|---|---|
-| Cinder | RBD | `volumes` | Thin provisioning, snapshots, live resize |
-| Nova (ephemeral) | RBD | `vms` | Live migration without shared NFS; disk stays in Ceph |
-| Glance | RBD | `images` | Fast copy-on-write cloning from image to Cinder volume |
-| Swift / Object | RGW | N/A | S3/Swift endpoint; no separate Swift cluster needed |
-
-**Live migration with Ceph RBD**: when Nova ephemeral disks are stored in Ceph (`rbd_ephemeral_storage=True`), live migration copies no disk data — only VM memory is transferred. This makes migration instant regardless of disk size.
-
-## Prometheus Integration
-
-The Ceph MGR includes a built-in Prometheus exporter module.
+## CephFS on a Linux Server
 
 ```bash
-# Enable the Prometheus MGR module
+# Creates the pools and starts the MDS servers too
+ceph fs volume create myfs
+ceph fs status myfs
+```
+
+Ask your Ceph admin for a user that may only use **its own folder**. The key goes into a file that only `root` can read:
+
+```bash
+mkdir -p /mnt/app01
+mount -t ceph app01@.myfs=/app01 /mnt/app01 -o secretfile=/etc/ceph/app01.secret
+```
+
+Older versions of this page mounted with `name=admin`. **Don't:** anybody who's root on that server then controls the whole cluster. Guides: [mount](https://docs.ceph.com/en/latest/cephfs/mount-using-kernel-driver/), [rights](https://docs.ceph.com/en/latest/cephfs/client-auth/).
+
+## CephFS Over NFS
+
+```bash
+# Two NFS servers, and one address that moves if a server fails
+ceph nfs cluster create mynfs "2 host1 host2" --ingress --virtual_ip 192.0.2.100/24
+ceph nfs cluster info mynfs
+# Share one folder, only with one network
+ceph nfs export create cephfs --cluster-id mynfs --pseudo-path /app01 --fsname myfs --path=/app01 --client_addr 192.0.2.0/24
+ceph nfs export ls mynfs
+```
+
+On the client: `mount -t nfs 192.0.2.100:/app01 /mnt/app01`
+
+- **Without `--ingress`** there's no moving address. If that NFS server fails, its clients hang
+- **Without `--client_addr`**, everybody in the network can mount it
+- **By default, `root` on a client is `root` on the files.** Add `--squash root_squash` if you don't want that
+- Only NFS version 4 is on. For version 3, add `--enable-nfsv3`
+- After a failover, clients wait a short time. That's normal
+
+Guide: [NFS](https://docs.ceph.com/en/latest/mgr/nfs/).
+
+## S3 (RGW)
+
+Set it up with [Ceph's RGW guide](https://docs.ceph.com/en/latest/radosgw/), always with HTTPS. Make one user for each program. The command that creates a user also **shows its secret key**, so don't run it while you share your screen.
+
+## Prometheus
+
+**Did you install with cephadm?** Then Prometheus, Grafana and the alarms are normally there already. Otherwise:
+
+```bash
 ceph mgr module enable prometheus
-
-# Verify it's listening
-ceph mgr module ls | grep prometheus
-curl http://<mgr-host>:9283/metrics | head -40
+# Shows the address
+ceph mgr services
 ```
 
-**Prometheus scrape config:**
+- Enter **all** manager servers with port 9283. Only the active one gives numbers, and that can change
+- Use the same interval on both sides. Ceph's default is **15 seconds**
 
-```yaml
-# prometheus.yml
-scrape_configs:
-  - job_name: ceph
-    static_configs:
-      - targets:
-          - mgr-host1:9283
-          - mgr-host2:9283   # standby MGR (will return empty if not active)
-    scrape_interval: 30s
-    scrape_timeout: 10s
-```
+| Number | Set an alarm for |
+|---|---|
+| `ceph_health_status` | 1 (warning) for longer than some minutes, 2 (error) at once |
+| `ceph_osd_up`, `ceph_osd_in` | 0 |
+| `ceph_mon_quorum_status` | 0 |
+| `ceph_cluster_total_used_bytes` / `ceph_cluster_total_bytes` | over 0.75. At 85 % Ceph warns, at 95 % it **stops writing** |
+| `rate(ceph_pool_rd[5m])`, `rate(ceph_pool_wr[5m])` | reads and writes per second. Without `rate()` it's only a counter that grows |
 
-**Key metrics:**
+Guide: [Prometheus module](https://docs.ceph.com/en/latest/mgr/prometheus/).
 
-| Metric | Description | Alert threshold |
-|---|---|---|
-| `ceph_health_status` | 0=OK, 1=WARN, 2=ERR | Alert on ≥ 1 for > 5 min |
-| `ceph_osd_up` | 1 if OSD is up | Alert on any OSD down > 5 min |
-| `ceph_osd_in` | 1 if OSD is in the cluster | Alert if in=0 unexpectedly |
-| `ceph_pg_active` | Count of active PGs | Alert if drops below total expected |
-| `ceph_cluster_total_bytes` | Raw total cluster capacity | Capacity planning |
-| `ceph_cluster_total_used_bytes` | Raw used bytes | Alert at 80% utilization |
-| `ceph_pool_rd` / `ceph_pool_wr` | Read/write IOPS per pool | Workload characterization |
-| `ceph_osd_op_r_latency_sum` | OSD read latency | Alert if p99 > 10 ms |
-| `ceph_mon_quorum_status` | 1 = MON in quorum | Alert if any MON leaves quorum |
+??? info "Did you use the old OpenStack or S3 commands?"
 
-## RGW (S3-Compatible Object Storage)
-
-
-!!! danger "S3 setup commands removed"
-    The old block set up an S3 service. It also created a user with a **sample secret in the command**, then changed its storage limits. Its test used plain HTTP. `radosgw-admin user info`, `user create` and `key create` can **show S3 secret keys**, even when you only want to check an account. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, **let them lead straight away**. Never use the sample secret. Use HTTPS, a secure way to enter secrets, and the guide for your version. This is general safety guidance. Use the guide for your exact Ceph version.
-
-## CephFS (Shared Filesystem)
-
-```bash
-# Create CephFS filesystem
-ceph fs new myfs cephfs-meta cephfs-data
-
-# Mount via kernel driver (Linux clients)
-mount -t ceph ceph-mon1,ceph-mon2,ceph-mon3:/ /mnt/cephfs \
-  -o name=admin,secretfile=/etc/ceph/admin.secret
-
-# Mount via FUSE (userspace; slower but more portable)
-ceph-fuse -m ceph-mon1:6789 /mnt/cephfs
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `ceph fs new: Error EINVAL: filesystem name already exists` | **Don't remove the existing file system: you could lose its data.** Find out who uses it, then choose a new name. |
-
-## NFS / Ganesha
-
-NFS-Ganesha provides an NFS v4.1 export layer over CephFS, enabling non-Linux clients (ESXi, Windows via NFS client) to access Ceph storage.
-
-```bash
-# Enable NFS MGR module
-ceph mgr module enable nfs
-
-# Create NFS cluster (deploys Ganesha containers via cephadm)
-ceph nfs cluster create my-nfs "2 nfs-host1 nfs-host2"
-
-# List NFS clusters
-ceph nfs cluster ls
-
-# Create export: expose root of CephFS filesystem over NFS
-ceph nfs export create cephfs my-nfs /export myfs
-
-# Create export for a sub-path
-ceph nfs export create cephfs my-nfs /export/apps myfs --path=/apps
-
-# List active exports
-ceph nfs export ls my-nfs
-
-# Mount from a Linux client
-mount -t nfs4 -o proto=tcp nfs-host1:/export /mnt/nfs-cephfs
-
-# Check Ganesha service status
-ceph orch ps | grep nfs
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: NFS cluster 'my-nfs' already exists` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-| Parameter | Value | Notes |
-|---|---|---|
-| NFS version | v4.1 | v4.0 and v3 also supported with extra config |
-| Placement | 2+ Ganesha nodes | Active/active; client mounts either node |
-| Export path | `/export/<name>` | Maps to CephFS path; sub-path exports supported |
-| Auth | `sys` (default) or Kerberos | Kerberos requires `sec=krb5` mount option |
-| HA | RAFT quorum (built-in) | Ganesha grace period handles failover transparently |
+    They showed keys on the screen, and one created an S3 user with a **secret that was printed on this page**. Ask the security team, and make new keys: [Replace a key safely](../../security/authentication/index.md#replace-a-key-safely).
 
 ## See also
 
-- [Ceph — How It Works](../how-it-works/)
-- [Ceph — Deploy](../../deploy/)
+- [Ceph — How It Works](../how-it-works/index.md)
+- [Ceph — Ports](../ports.md)
+- [Ceph — Procedures](../../operations/procedures/index.md)

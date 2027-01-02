@@ -4,129 +4,113 @@ tags:
   - security
   - vmware
   - vsphere-8
-description: "How people sign in to ESXi: local accounts, password rules and Active Directory, and how to make it safer."
+description: "How people sign in to an ESXi host: through vCenter, passwords, lockout, SSH keys, Active Directory and the ESX Admins risk, and login texts."
 ---
 # ESXi — Authentication
 
 <div class="kb-summary">
-How people sign in to ESXi: local accounts, password rules and Active Directory, and how to make it safer.
+How people sign in to a host, and how to make that safe.
 
-*Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)*
+*Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3*
 </div>
 
-ESXi Authentication Paths
-
-## Authentication Flow
-
-```plantuml
-@startuml
-skinparam sequenceMessageAlign center
-
-participant "Admin" as Admin
-participant "vCenter\n(via vSphere Client)" as VC
-participant "ESXi Host" as ESXi
-participant "AD Domain\nController" as AD
-
-note over Admin,AD: Path 1 — Login via vCenter (recommended)
-Admin -> VC: Login (DOMAIN\\user)
-VC -> AD: Validate via SSO identity source
-AD --> VC: Auth OK + group membership
-VC -> ESXi: Propagate session token
-ESXi --> Admin: Access granted per role
-
-note over Admin,AD: Path 2 — Direct ESXi login (LDAP/AD joined host)
-Admin -> ESXi: SSH or DCUI (DOMAIN\\user)
-ESXi -> AD: Kerberos / LDAP bind (svc-esxi account)
-AD --> ESXi: Auth result + ESX Admins group check
-ESXi --> Admin: Shell session opened
-@enduml
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+p: "Admin"
+v: "vCenter\n(every day)"
+h: "ESXi host"
+e: "Direct: console or SSH\n(only emergencies)"
+p -> v -> h
+p -> e -> h
 ```
-
-## Local Account Management
-
-### Check Local Accounts
-
-
-!!! danger "Command that deleted a local account removed"
-    The old block listed accounts, then **deleted one**. Its sample list included **`vpxuser`, which vCenter uses to manage the host**, as well as other accounts the system may need. **An account you don't recognise may still be needed.** If anyone used the command, check the host's connection in vCenter and what used the account. Make sure another approved administrator can sign in. **Don't recreate accounts, reset passwords, reconnect the host or restart it.** Keep the logs, and contact VMware support. This is general safety guidance, not a vendor procedure.
-
-```bash
-# Show all local accounts
-esxcli system account list
-```
-
-**No output, or an error?** Then this check hasn't passed.
-
----
-
 ## Before you begin
 
 - **Access:** the *Administrator* role on the host
-- **Way back:** save the current settings first, and keep a second way to sign in. Security settings can lock you out
-- **Test:** try it on one test system first, and get approval for the real one
+- **Way back:** keep one session open, and know your second way in. These settings can lock you out
+- **Test:** one test host first. Then get approval for the others
 
----
+## The Short Advice
 
-## Password Policy
+1. Everybody works through **vCenter**, with their own account
+2. Turn on [lockdown mode](../../vcenter/security/hardening.md#lockdown-mode-on-hosts), so nobody goes around vCenter
+3. SSH and the Shell stay **off**, until you need them
+4. `root` has a different, long password on each host, in a password safe
+5. Don't join the hosts to Active Directory, unless you have a good reason
 
-Apply the following via host profile or ESXCLI on each host.
+Accounts, root password, and switching SSH on and off: [Access Control](access-control.md).
 
-| Parameter | Recommended Value | ESXCLI Path |
+## Passwords
+
+The default allows **7 characters**. That's short. Broadcom's security baseline says 15.
+
+*Host → Configure → System → Advanced System Settings*:
+
+| Setting | Default | Recommended |
 |---|---|---|
-| Minimum password length | 12 characters | `Security.PasswordQualityControl` |
-| Complexity | Upper, lower, digit, and special | `Security.PasswordQualityControl` |
-| Password history | Last 5 passwords | `Security.PasswordHistory` |
-| Failed login lockout threshold | 5 attempts | `Security.AccountLockFailures` |
-| Lockout duration | 15 minutes | `Security.AccountUnlockTime` |
-| Root password expiry | 365 days (or manage manually) | Managed via `chage` in ESXi Shell |
+| `Security.PasswordQualityControl` | `retry=3 min=disabled,disabled,disabled,7,7` | `retry=3 min=disabled,15,15,15,15 max=64 similar=deny passphrase=3` |
+| `Security.PasswordHistory` | 5 | 5 |
+| `Security.AccountLockFailures` | 5 | 5 |
+| `Security.AccountUnlockTime` | 900 seconds | 900 seconds |
 
-Configure via advanced settings:
+- **Test it with your other products.** Broadcom warns that some installers don't expect this rule
+- **The lock also hits `root`**, and works for SSH and the API. The console in front of the host doesn't lock. So a tool with an old password can lock `root` again and again
+- Old passwords stay as they are. The rule counts for the next change
 
 ```bash
-# View current password quality settings
+# What is set now? Only reading
 esxcli system settings advanced list -o /Security/PasswordQualityControl
-
-# Set password complexity requirements
-esxcli system settings advanced set \
-  -o /Security/PasswordQualityControl \
-  -s "similar=deny retry=3 min=disabled,disabled,disabled,7,7"
-
-# Failed login lockout
-esxcli system settings advanced set -o /Security/AccountLockFailures -i 5
-esxcli system settings advanced set -o /Security/AccountUnlockTime -i 900
+esxcli system settings advanced list -o /Security/AccountLockFailures
 ```
 
+Sources: [Passwords and lockout](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/general-security-recommendations/esxi-passwords-and-lockout.html), [Security baseline](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/understanding-vsphere-hardening-and-compliance/understanding-vsphere-security-configuration-guide/esxi-security-controls-reference.html).
 
-```text title="Expected output"
-The set commands return no output on success. The list output shows the option's
-current and default values; exact fields vary by host and release. See
-https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_system.html
+## SSH Settings
+
+!!! warning "Don't edit `/etc/ssh/sshd_config`"
+    Since **8.0 U2**, changes in this file aren't supported, and they don't last. Older versions of this page told you to edit it. Use `esxcli` instead.
+
+```bash
+# All settings, only reading
+esxcli system ssh server config list
+# Example: no port forwarding
+esxcli system ssh server config set -k allowtcpforwarding -v no
 ```
 
-Or via Host Profile: **Policies and Profiles → Host Profile → Security → Security Settings → Login Banner / Password Policy**
+To allow SSH only from some addresses, use the host's [firewall](hardening.md#firewall), not SSH. Source: [KB 408319](https://knowledge.broadcom.com/external/article/408319).
 
----
+## SSH With a Key
 
-## Active Directory Integration
+A key is better than a password, if its private half is well kept. It works for local accounts, **not** for Active Directory users.
 
-### Join ESXi Host to Active Directory Domain
+1. On your computer, make a key with a passphrase. **Ed25519 doesn't work** on ESXi, so use RSA or ECDSA:
 
-> **Note**: Joining ESXi directly to AD is supported but not the recommended pattern for most environments. The preferred approach is to use vCenter as the AD identity broker and maintain lockdown mode on hosts. Only join ESXi hosts to AD if there is a specific operational requirement.
+```bash
+ssh-keygen -t rsa -b 4096 -f ~/.ssh/esxi_emergency
+```
 
-There is no ESXCLI command for joining a domain. Join the host from the vSphere Client (or Host Profiles / vSphere Authentication Proxy); see the vSphere Security guide: https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security-8-0.html
+2. On the host, add the **public** half:
 
-Via vSphere Client: **Host → Configure → System → Authentication Services → Change**
+```bash
+esxcli system ssh key add -u root -k "<content-of-the-.pub-file>"
+esxcli system ssh key list -u root
+```
 
-After joining, AD users can be assigned roles in vCenter on this host. Before 8.0 U3, the AD group `ESX Admins` gets administrator access by itself. See below.
+3. Test it in a **new** window. Somebody leaves the team? Remove their key with `esxcli system ssh key remove`
 
-### ESX Admins Group (Security Note)
+**Only keys, no password at all?** Broadcom describes it in [KB 450156](https://knowledge.broadcom.com/external/article/450156). Test the key first, or you lock yourself out. More about key types: [KB 394011](https://knowledge.broadcom.com/external/article/394011).
 
-Before 8.0 U3, every member of an AD group called `ESX Admins` is administrator on each joined host.
+## ESX Admins Group (Security Note)
 
-!!! danger "It's also a risk if the group doesn't exist"
-    Anyone who may create groups in AD can then **make** this group, join it, and control all hosts. Attackers did this (CVE-2024-37085). Deleting or renaming the group doesn't help.
+**Active Directory:** if you do need it: *Host → Configure → System → Authentication Services → Join Domain*. Then give a group a role on the host.
 
-**What to do:** update to 8.0 U3 or newer. For 7.0 there's no patch. Until then, change these three settings on each host, as in [KB 369707](https://knowledge.broadcom.com/external/article/369707):
+!!! danger "The group *ESX Admins*"
+    Before **8.0 U3**, everybody in an AD group with this name is administrator on each joined host. **It's also a risk if the group doesn't exist:** whoever may create groups can make it. Attackers did this (CVE-2024-37085).
+
+**What to do:** update to 8.0 U3 or newer. For 7.0 there's no patch. Until then, change these on each host, as in [KB 369707](https://knowledge.broadcom.com/external/article/369707):
 
 | Advanced setting | Change it to |
 |---|---|
@@ -134,132 +118,40 @@ Before 8.0 U3, every member of an AD group called `ESX Admins` is administrator 
 | `Config.HostAgent.plugins.hostsvc.esxAdminsGroup` | empty |
 | `Config.HostAgent.plugins.vimsvc.authValidateInterval` | `90` |
 
-Host → Configure → System → **Advanced System Settings → Edit**. Do your own admins use this group? Then give another group a role first.
+Do your own admins use this group? Give another group a role first.
 
----
+## A Text Before the Sign-In
 
-## Authentication Hardening
+There are **two** settings. Ask your legal team for the text.
 
-### Disable PAM Telnet and FTP (If Enabled)
-
-```bash
-# Check if telnet or FTP is enabled
-esxcli network firewall ruleset list | grep -E "telnet|ftp"
-
-# Disable them
-esxcli network firewall ruleset set --enabled false --ruleset-id ftpClient
-esxcli network firewall ruleset set --enabled false --ruleset-id ftpServer
-```
-
-### SSH Key-Based Authentication
-
-For break-glass SSH access, prefer key-based authentication over passwords:
-
-```bash
-# On the ESXi host — create authorized_keys directory
-mkdir -p /etc/ssh/keys-root
-# Add the public key
-chmod 600 /etc/ssh/keys-root/authorized_keys
-chown root:root /etc/ssh/keys-root/authorized_keys
-
-# Verify key is loaded
-ssh -i ~/.ssh/id_rsa root@<esxi-host> "esxcli system version get"
-```
-
-Keys are not persisted across reboots on stateless ESXi (Auto Deploy) without configuration in the host profile.
-
-### SSH Hardening (ESXi SSHD)
-
-If SSH must remain enabled temporarily, review `/etc/ssh/sshd_config`:
-
-```bash
-# View current SSH config
-cat /etc/ssh/sshd_config | grep -v "^#" | grep -v "^$"
-
-# Key hardening settings to verify:
-# PermitRootLogin yes          (required for break-glass on ESXi)
-# PasswordAuthentication yes   (ESXi default; disable if using key-only)
-# ClientAliveInterval 300      (disconnect idle sessions after 5 minutes)
-# ClientAliveCountMax 0        (strict: no keepalive retries before disconnect)
-# AllowTcpForwarding no        (disable port forwarding)
-# X11Forwarding no             (disable X11)
-```
-
-Note: `/etc/ssh/sshd_config` changes do not persist across reboots unless stored in a persistent config location or enforced via host profile.
-
----
-
-## Login Banner
-
-Display a legal / unauthorised access warning banner on SSH and DCUI logins:
-
-```bash
-# Set login banner
-esxcli system settings advanced set \
-  -o /Config/Etc/issue \
-  -s "AUTHORISED USERS ONLY. This system is monitored. Unauthorised access is prohibited."
-
-# Verify
-esxcli system settings advanced list -o /Config/Etc/issue
-```
-
-
-```text title="Expected output"
-The set command returns no output on success. The list output shows the option's
-current string value; exact fields vary by host and release. See
-https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_system.html
-```
-
-The banner appears on SSH login and in the DCUI. Configure via Host Profile to enforce consistently.
-
----
-
-## Authentication Audit
-
-### Events to Monitor
-
-Forward `/var/log/auth.log` and `/var/log/shell.log` to SIEM. Alert on:
-
-| Event | Alert Priority |
+| Setting | Where people see it |
 |---|---|
-| Multiple failed SSH logins (>3 in 1 minute) | High — brute force attempt |
-| Successful root SSH login | Medium — unusual; should be near zero |
-| Shell commands executed as root | High — log all commands |
-| Account locked out (PAM lockout) | Medium |
-| Local account added | High — unexpected account creation |
+| `Config.Etc.issue` | SSH |
+| `Annotations.WelcomeMessage` | the host's console and its web page |
 
-```bash
-# View recent authentication failures
-grep "Failed\|Invalid\|Authentication failure" /var/log/auth.log | tail -20
+## Watch for These
 
-# View shell commands
-grep -v "^#" /var/log/shell.log | tail -50
+Send the logs [to another server](hardening.md#logs), and set an alarm for:
 
-# View DCUI logins
-grep "dcui\|DCUI\|login" /var/log/vobd.log | tail -20
-```
+- `root` signs in with SSH
+- SSH or the Shell is switched on
+- many failed sign-ins
+- a new local account, or a new member in an AD group with rights on hosts
 
-Official help: [Broadcom, vsphere security 8 0](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security-8-0.html).
+How to read the logs on the host: [Who was here?](access-control.md#who-was-here)
 
-### Verify Logs Are Forwarding
+??? info "Did you use the old command that deleted an account?"
 
-```bash
-# Confirm syslog configuration
-esxcli system syslog config get
+    Its sample list contained `vpxuser`, which vCenter needs to manage the host. Is a host shown as *Not responding* or *Disconnected* since then? Check `esxcli system account list`, and reconnect the host in vCenter.
 
-# Confirm log forwarding is working (check SIEM for recent ESXi entries)
-# Or generate a test entry
-logger -t esxi-auth-test "Test auth log entry $(date)"
-```
+## Verify
 
----
-
-## Related Reference
-
-- [Standard LDAP Integration](../../../../../security/ldap-integration/index.md) — field reference, service account standards, TLS requirements, and connectivity testing
-- [Standard SAML Configuration](../../../../../security/saml-configuration/index.md) — SP/IdP setup, Azure AD and Okta steps, attribute mapping, and security requirements
+- You can sign in through vCenter, and with the emergency account
+- Backup and monitoring still work
+- SSH is off again
 
 ## See also
 
-- [ESXi Access Control](../access-control/)
-- [ESXi — Hardening](../hardening/)
+- [ESXi Access Control](access-control.md)
+- [ESXi — Hardening](hardening.md)
+- [LDAP Integration](../../../../../security/ldap-integration/index.md)
