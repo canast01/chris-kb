@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Integrations", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How ONTAP works with VMware, Active Directory, SnapCenter, Veeam, the REST API, cloud storage and monitoring tools.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Integrations", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/architecture/integrations/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How ONTAP works with VMware, Active Directory, SnapCenter, Veeam, the REST API, cloud storage and monitoring tools.", "dateModified": "2027-01-02", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -8493,8 +8493,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-fields<span class="w"> </span>vstorage
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>svm_vmware<span class="w"> </span>-vstorage<span class="w"> </span>enabled
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/nfs-admin/enable-disable-vmware-vstorage-over-nfs-task.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap/nfs-admin/enable-disable-vmware-vstorage-over-nfs-task.html">NetApp, enable disable vmware vstorage over nfs</a>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Don't start with vVols</p>
 <p>Broadcom says that vVols are <a href="https://knowledge.broadcom.com/external/article/401070/deprecation-of-vmware-vsphere-virtual-vo.html">deprecated from VCF 9.0</a>, and a later version will remove them. On vSphere 8, only critical bugs still get a fix. Use NFS or VMFS for new storage, and plan to move old vVols.</p>
@@ -8503,14 +8502,13 @@
 <p>SnapCenter makes backups that a database can use straight away. For virtual machines, the <a href="https://docs.netapp.com/us-en/sc-plugin-vmware-vsphere/">SnapCenter plug-in for VMware</a> is a separate appliance. See <a href="../../../snapcenter/">SnapCenter</a>.</p>
 <h2 id="active-directory-and-smb">Active Directory and SMB<a class="headerlink" href="#active-directory-and-smb" title="Permanent link">&para;</a></h2>
 <p>Set up DNS and time first. Most failed joins come from those two:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>dns<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>svm1
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>cluster<span class="w"> </span>date<span class="w"> </span>show
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-cifs-server<span class="w"> </span>FILES01<span class="w"> </span>-domain<span class="w"> </span>corp.example.com<span class="w"> </span>-ou<span class="w"> </span><span class="s2">"OU=Storage,DC=corp,DC=example,DC=com"</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>domain<span class="w"> </span>discovered-servers<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>dns<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cluster<span class="w"> </span>date<span class="w"> </span>show
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-cifs-server<span class="w"> </span>FILES01<span class="w"> </span>-domain<span class="w"> </span>corp.example.com<span class="w"> </span>-ou<span class="w"> </span><span class="s2">"OU=Storage,DC=corp,DC=example,DC=com"</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>domain<span class="w"> </span>discovered-servers<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>svm1
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/smb-config/create-server-active-directory-domain-task.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap/smb-config/create-server-active-directory-domain-task.html">NetApp, create server active directory domain</a>.</p>
 <p><code>vserver cifs create</code> asks for a domain account that may add computers to that OU. Type the password only when ONTAP asks.</p>
 <h2 id="veeam">Veeam<a class="headerlink" href="#veeam" title="Permanent link">&para;</a></h2>
 <p>Veeam can back up from ONTAP snapshots, so a virtual machine is held for a shorter time. Add the cluster or one SVM, with the <a href="https://helpcenter.veeam.com/docs/vbr/userguide/netapp_ontap_permissions.html?ver=13">rights that Veeam lists</a>.</p>
@@ -8522,13 +8520,12 @@
 </ul>
 <h2 id="rest-api">REST API<a class="headerlink" href="#rest-api" title="Permanent link">&para;</a></h2>
 <p>Scripts talk to <code>https://</code> and the cluster management address, with <code>/api</code>. Your cluster has its own manual at <code>/docs/api</code>. NetApp also has a Python library (<code>netapp-ontap</code>) and an Ansible collection (<code>netapp.ontap</code>).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/cluster-ca.pem
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">CLUSTER</span><span class="o">=</span>cluster1.example.com
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>api_reader<span class="w"> </span><span class="s2">"https://</span><span class="nv">$CLUSTER</span><span class="s2">/api/cluster?fields=version"</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>api_reader<span class="w"> </span><span class="s2">"https://</span><span class="nv">$CLUSTER</span><span class="s2">/api/storage/volumes?fields=svm.name,space.used,space.size"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/cluster-ca.pem
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">CLUSTER</span><span class="o">=</span>cluster1.example.com
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>api_reader<span class="w"> </span><span class="s2">"https://</span><span class="nv">$CLUSTER</span><span class="s2">/api/cluster?fields=version"</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>api_reader<span class="w"> </span><span class="s2">"https://</span><span class="nv">$CLUSTER</span><span class="s2">/api/storage/volumes?fields=svm.name,space.used,space.size"</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-automation/
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-automation/">NetApp, ontap automation</a>.</p>
 <p><code>curl</code> asks for the password, so it doesn't end up in your command history. <strong>Never use <code>-k</code>.</strong> It skips the certificate check. If the certificate fails, get the right CA certificate from the cluster's owner.</p>
 <p>For programs, use certificates or <a href="https://docs.netapp.com/us-en/ontap/authentication/overview-oauth2.html">OAuth 2.0</a>, and a read-only role if they only read.</p>
 <h2 id="cloud-and-object-storage">Cloud and object storage<a class="headerlink" href="#cloud-and-object-storage" title="Permanent link">&para;</a></h2>
@@ -8597,7 +8594,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 01:38:43 UTC"><span class="timeago" datetime="2026-12-29T01:38:43+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 01:38:43 UTC">2026-12-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
   </span>
 
     

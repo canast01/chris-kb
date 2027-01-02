@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenShift — Encryption", "url": "https://chrisanastasiadis.com/virtualization/openshift/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to encrypt etcd, replace certificates, trust a private CA and check image signatures.", "dateModified": "2026-11-30", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenShift — Encryption", "url": "https://chrisanastasiadis.com/virtualization/openshift/security/encryption/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to encrypt etcd, replace certificates, trust a private CA and check image signatures.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -7531,8 +7531,7 @@ authorize tokens. They don't encrypt resource types, namespaces or object names.
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>oc<span class="w"> </span>get<span class="w"> </span>kubeapiserver<span class="w"> </span>-o<span class="o">=</span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{range .items[0].status.conditions[?(@.type=="Encrypted")]}{.reason}{"\n"}{.message}{"\n"}{end}'</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>oc<span class="w"> </span>get<span class="w"> </span>authentication.operator.openshift.io<span class="w"> </span>-o<span class="o">=</span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{range .items[0].status.conditions[?(@.type=="Encrypted")]}{.reason}{"\n"}{.message}{"\n"}{end}'</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/etcd/etcd-encrypt
-</code></pre></div>
+<p>Official help: <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/etcd/etcd-encrypt">Red Hat, etcd encrypt</a>.</p>
 <p>No output isn't proof that it finished. Then take a new
 <a href="../../operations/backup-restore/#etcd-backup-procedure">etcd backup</a>. Its
 <code>static_kuberesources</code> file holds the keys. <strong>Store it separately from the snapshot, but
@@ -7552,18 +7551,15 @@ CRI-O</strong> on each one. Changing other proxy settings, such as <code>noProxy
 node</strong>. Plan a maintenance window.</p>
 </div>
 <p>If your CA isn't already trusted, do the <a href="#add-custom-ca-trust-bundle">next section</a> first.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>oc<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>tls<span class="w"> </span>&lt;secret&gt;<span class="w"> </span>--cert<span class="o">=</span>&lt;chain.crt&gt;<span class="w"> </span>--key<span class="o">=</span>&lt;private.key&gt;<span class="w"> </span>-n<span class="w"> </span>openshift-ingress
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>oc<span class="w"> </span>patch<span class="w"> </span>ingresscontroller.operator<span class="w"> </span>default<span class="w"> </span>-n<span class="w"> </span>openshift-ingress-operator<span class="w"> </span>--type<span class="o">=</span>merge<span class="w"> </span>-p<span class="w"> </span><span class="s1">'{"spec":{"defaultCertificate":{"name":"&lt;secret&gt;"}}}'</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>oc<span class="w"> </span>get<span class="w"> </span>clusteroperators<span class="w"> </span>ingress
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>oc<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>tls<span class="w"> </span>&lt;secret&gt;<span class="w"> </span>--cert<span class="o">=</span>&lt;chain.crt&gt;<span class="w"> </span>--key<span class="o">=</span>&lt;private.key&gt;<span class="w"> </span>-n<span class="w"> </span>openshift-ingress
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>oc<span class="w"> </span>patch<span class="w"> </span>ingresscontroller.operator<span class="w"> </span>default<span class="w"> </span>-n<span class="w"> </span>openshift-ingress-operator<span class="w"> </span>--type<span class="o">=</span>merge<span class="w"> </span>-p<span class="w"> </span><span class="s1">'{"spec":{"defaultCertificate":{"name":"&lt;secret&gt;"}}}'</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>oc<span class="w"> </span>get<span class="w"> </span>clusteroperators<span class="w"> </span>ingress
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/configuring-certificates
-</code></pre></div>
+<p>Official help: <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/configuring-certificates">Red Hat, configuring certificates</a>.</p>
 <p>Don't edit or delete the keys in <code>router-certs-default</code> to force a new certificate. To
 renew your own certificate, replace the contents of <strong>your</strong> secret and keep its name. The
 router loads the new certificate without a rollout:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>oc<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>tls<span class="w"> </span>&lt;secret&gt;<span class="w"> </span>--cert<span class="o">=</span>&lt;new-chain.crt&gt;<span class="w"> </span>--key<span class="o">=</span>&lt;new-private.key&gt;<span class="w"> </span>-n<span class="w"> </span>openshift-ingress<span class="w"> </span>--dry-run<span class="o">=</span>client<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span><span class="p">|</span><span class="w"> </span>oc<span class="w"> </span>replace<span class="w"> </span>-f<span class="w"> </span>-
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/configuring-certificates
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>oc<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>tls<span class="w"> </span>&lt;secret&gt;<span class="w"> </span>--cert<span class="o">=</span>&lt;new-chain.crt&gt;<span class="w"> </span>--key<span class="o">=</span>&lt;new-private.key&gt;<span class="w"> </span>-n<span class="w"> </span>openshift-ingress<span class="w"> </span>--dry-run<span class="o">=</span>client<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span><span class="p">|</span><span class="w"> </span>oc<span class="w"> </span>replace<span class="w"> </span>-f<span class="w"> </span>-
 </code></pre></div>
 <p>Check the new expiry date and test several routes.</p>
 <h2 id="custom-api-server-certificate">Custom API Server Certificate<a class="headerlink" href="#custom-api-server-certificate" title="Permanent link">&para;</a></h2>
@@ -7575,33 +7571,29 @@ router loads the new certificate without a rollout:</p>
 <p>The first one you add starts a rollout of the API server pods, but doesn't reboot any
 nodes. First, check <code>spec.servingCerts.namedCertificates</code>. Keep any existing entries,
 because a merge patch <strong>replaces the whole list</strong>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>oc<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>tls<span class="w"> </span>&lt;secret&gt;<span class="w"> </span>--cert<span class="o">=</span>&lt;chain.crt&gt;<span class="w"> </span>--key<span class="o">=</span>&lt;private.key&gt;<span class="w"> </span>-n<span class="w"> </span>openshift-config
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>oc<span class="w"> </span>get<span class="w"> </span>apiserver<span class="w"> </span>cluster<span class="w"> </span>-o<span class="w"> </span>yaml
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Add your certificate and keep the others</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>oc<span class="w"> </span>edit<span class="w"> </span>apiserver<span class="w"> </span>cluster
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Wait until AVAILABLE is True and PROGRESSING is False</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>oc<span class="w"> </span>get<span class="w"> </span>clusteroperators<span class="w"> </span>kube-apiserver
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/configuring-certificates
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>oc<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>tls<span class="w"> </span>&lt;secret&gt;<span class="w"> </span>--cert<span class="o">=</span>&lt;chain.crt&gt;<span class="w"> </span>--key<span class="o">=</span>&lt;private.key&gt;<span class="w"> </span>-n<span class="w"> </span>openshift-config
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>oc<span class="w"> </span>get<span class="w"> </span>apiserver<span class="w"> </span>cluster<span class="w"> </span>-o<span class="w"> </span>yaml
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Add your certificate and keep the others</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>oc<span class="w"> </span>edit<span class="w"> </span>apiserver<span class="w"> </span>cluster
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Wait until AVAILABLE is True and PROGRESSING is False</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>oc<span class="w"> </span>get<span class="w"> </span>clusteroperators<span class="w"> </span>kube-apiserver
 </code></pre></div>
 <p>If a renewed certificate comes from a different root CA, some apps may reject it until they
 trust the new one. Make sure clients trust that CA <strong>before</strong> you switch.</p>
 <h2 id="add-custom-ca-trust-bundle">Add Custom CA Trust Bundle<a class="headerlink" href="#add-custom-ca-trust-bundle" title="Permanent link">&para;</a></h2>
 <p><code>spec.trustedCA</code> points to <strong>one</strong> config map. If it's already set, add your CA to that
 config map. Don't point it to a new one that leaves out the existing CAs.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>oc<span class="w"> </span>get<span class="w"> </span>proxy<span class="w"> </span>cluster<span class="w"> </span>-o<span class="w"> </span>yaml
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Only if trustedCA isn't already set</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>oc<span class="w"> </span>create<span class="w"> </span>configmap<span class="w"> </span>custom-ca<span class="w"> </span>--from-file<span class="o">=</span>ca-bundle.crt<span class="o">=</span>&lt;ca.crt&gt;<span class="w"> </span>-n<span class="w"> </span>openshift-config
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>oc<span class="w"> </span>patch<span class="w"> </span>proxy/cluster<span class="w"> </span>--type<span class="o">=</span>merge<span class="w"> </span>--patch<span class="o">=</span><span class="s1">'{"spec":{"trustedCA":{"name":"custom-ca"}}}'</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Watch the nodes and operators</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>oc<span class="w"> </span>get<span class="w"> </span>nodes
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>oc<span class="w"> </span>get<span class="w"> </span>clusteroperators
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/configuring-certificates
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>oc<span class="w"> </span>get<span class="w"> </span>proxy<span class="w"> </span>cluster<span class="w"> </span>-o<span class="w"> </span>yaml
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Only if trustedCA isn't already set</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>oc<span class="w"> </span>create<span class="w"> </span>configmap<span class="w"> </span>custom-ca<span class="w"> </span>--from-file<span class="o">=</span>ca-bundle.crt<span class="o">=</span>&lt;ca.crt&gt;<span class="w"> </span>-n<span class="w"> </span>openshift-config
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>oc<span class="w"> </span>patch<span class="w"> </span>proxy/cluster<span class="w"> </span>--type<span class="o">=</span>merge<span class="w"> </span>--patch<span class="o">=</span><span class="s1">'{"spec":{"trustedCA":{"name":"custom-ca"}}}'</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Watch the nodes and operators</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>oc<span class="w"> </span>get<span class="w"> </span>nodes
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>oc<span class="w"> </span>get<span class="w"> </span>clusteroperators
 </code></pre></div>
 <h2 id="secret-management">Secret Management<a class="headerlink" href="#secret-management" title="Permanent link">&para;</a></h2>
 <p>OpenShift secrets are base64-encoded, which <strong>isn't encryption</strong>. Turn on etcd encryption
@@ -7610,20 +7602,20 @@ guide for your version. Never copy a pod's service account token into a command.
 <h2 id="image-signature-verification">Image Signature Verification<a class="headerlink" href="#image-signature-verification" title="Permanent link">&para;</a></h2>
 <p>Use <code>config.openshift.io/v1</code>. This changes settings on <strong>every node</strong>. Test the policy on
 one small scope first. If it's wrong, it can <strong>stop images from being pulled</strong>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">config.openshift.io/v1</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ClusterImagePolicy</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nt">metadata</span><span class="p">:</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">require-signed-images</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="nt">spec</span><span class="p">:</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span><span class="nt">scopes</span><span class="p">:</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">registry.example.com/my-team</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">  </span><span class="nt">policy</span><span class="p">:</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">    </span><span class="nt">rootOfTrust</span><span class="p">:</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">      </span><span class="nt">policyType</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PublicKey</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">      </span><span class="nt">publicKey</span><span class="p">:</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">        </span><span class="nt">keyData</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;base64-public-key&gt;</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">    </span><span class="nt">signedIdentity</span><span class="p">:</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="w">      </span><span class="nt">matchPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MatchRepoDigestOrExact</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">config.openshift.io/v1</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ClusterImagePolicy</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nt">metadata</span><span class="p">:</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">require-signed-images</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nt">spec</span><span class="p">:</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="nt">scopes</span><span class="p">:</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">registry.example.com/my-team</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span><span class="nt">policy</span><span class="p">:</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">    </span><span class="nt">rootOfTrust</span><span class="p">:</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">      </span><span class="nt">policyType</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PublicKey</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">      </span><span class="nt">publicKey</span><span class="p">:</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">        </span><span class="nt">keyData</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;base64-public-key&gt;</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">    </span><span class="nt">signedIdentity</span><span class="p">:</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="w">      </span><span class="nt">matchPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MatchRepoDigestOrExact</span>
 </code></pre></div>
 <ul>
 <li>Don't change the <code>openshift</code> policy, or use a name that starts with <code>openshift</code></li>
@@ -7673,7 +7665,7 @@ contact Red Hat Support.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:03:36 UTC"><span class="timeago" datetime="2026-11-30T01:03:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:03:36 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
   </span>
 
     

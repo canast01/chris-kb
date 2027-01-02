@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenShift — Deploy", "url": "https://chrisanastasiadis.com/virtualization/openshift/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to plan, install and check an OpenShift cluster, while keeping its admin files private.", "dateModified": "2026-11-30", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenShift — Deploy", "url": "https://chrisanastasiadis.com/virtualization/openshift/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to plan, install and check an OpenShift cluster, while keeping its admin files private.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -7328,8 +7328,7 @@ because the installer <strong>removes</strong> it:</p>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Save install-config.yaml in this folder, and back it up securely. Then run:</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>./openshift-install<span class="w"> </span>create<span class="w"> </span>cluster<span class="w"> </span>--dir<span class="w"> </span>&lt;installation_directory&gt;<span class="w"> </span>--log-level<span class="o">=</span>info
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_vmware_vsphere/installer-provisioned-infrastructure
-</code></pre></div>
+<p>Official help: <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_vmware_vsphere/installer-provisioned-infrastructure">Red Hat, installer provisioned infrastructure</a>.</p>
 <p>You can run <code>create cluster</code> only once for each installation. Keep the folder, because you
 need it to manage or remove the cluster. If the installation fails, <strong>save the logs and
 find out why</strong> before you delete anything or try again.</p>
@@ -7373,15 +7372,14 @@ nodes is supported, but one compute node isn't. The 4.22 release notes say to us
 <strong>all</strong> nodes. The bare-metal guide still lists RHEL compute nodes, so check with Red Hat
 before you plan any.</p>
 <h3 id="create-the-ignition-files">Create the Ignition files<a class="headerlink" href="#create-the-ignition-files" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Create install-config.yaml in this private folder first, and back it up</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>./openshift-install<span class="w"> </span>create<span class="w"> </span>manifests<span class="w"> </span>--dir<span class="w"> </span>&lt;installation_directory&gt;
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Check manifests/cluster-scheduler-02-config.yml before you continue</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>./openshift-install<span class="w"> </span>create<span class="w"> </span>ignition-configs<span class="w"> </span>--dir<span class="w"> </span>&lt;installation_directory&gt;
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>sha512sum<span class="w"> </span>&lt;installation_directory&gt;/*.ign
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create install-config.yaml in this private folder first, and back it up</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>./openshift-install<span class="w"> </span>create<span class="w"> </span>manifests<span class="w"> </span>--dir<span class="w"> </span>&lt;installation_directory&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Check manifests/cluster-scheduler-02-config.yml before you continue</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>./openshift-install<span class="w"> </span>create<span class="w"> </span>ignition-configs<span class="w"> </span>--dir<span class="w"> </span>&lt;installation_directory&gt;
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>sha512sum<span class="w"> </span>&lt;installation_directory&gt;/*.ign
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure
-</code></pre></div>
+<p>Official help: <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure">Red Hat, user provisioned infrastructure</a>.</p>
 <p><code>mastersSchedulable</code> should be <code>false</code>, unless you're installing a three-node cluster. Use
 the Ignition files <strong>within 12 hours</strong>, and never reuse this folder for another cluster.</p>
 <div class="admonition danger">
@@ -7405,30 +7403,24 @@ kubeconfig.</strong></p>
 <h3 id="install-the-machines">Install the machines<a class="headerlink" href="#install-the-machines" title="Permanent link">&para;</a></h3>
 <p>Check the device name, because this <strong>erases it</strong>. Use the matching SHA-512 value for each
 Ignition file. <code>--ignition-hash</code> is required when you use HTTP:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sudo<span class="w"> </span>coreos-installer<span class="w"> </span>install<span class="w"> </span>--ignition-url<span class="o">=</span>https://&lt;server&gt;/&lt;node-type&gt;.ign<span class="w"> </span>&lt;device&gt;<span class="w"> </span>--ignition-hash<span class="o">=</span>sha512-&lt;digest&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>coreos-installer<span class="w"> </span>install<span class="w"> </span>--ignition-url<span class="o">=</span>https://&lt;server&gt;/&lt;node-type&gt;.ign<span class="w"> </span>&lt;device&gt;<span class="w"> </span>--ignition-hash<span class="o">=</span>sha512-&lt;digest&gt;
 </code></pre></div>
 <p>If the HTTPS server uses your company's CA, add it to the live system first. Don't turn
 off certificate checks.</p>
 <h3 id="finish-the-installation">Finish the installation<a class="headerlink" href="#finish-the-installation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>./openshift-install<span class="w"> </span>--dir<span class="w"> </span>&lt;installation_directory&gt;<span class="w"> </span>wait-for<span class="w"> </span>bootstrap-complete<span class="w"> </span>--log-level<span class="o">=</span>info
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>./openshift-install<span class="w"> </span>--dir<span class="w"> </span>&lt;installation_directory&gt;<span class="w"> </span>wait-for<span class="w"> </span>bootstrap-complete<span class="w"> </span>--log-level<span class="o">=</span>info
 </code></pre></div>
 <p>When this succeeds, <strong>remove the bootstrap machine from the load balancer</strong>. Then check
 each <a href="../operations/procedures/#approve-certificate-requests">certificate request</a>.
 Client requests come first, then serving requests. Plan how to safely approve <strong>future</strong>
 serving requests as well.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">KUBECONFIG</span><span class="o">=</span>&lt;installation_directory&gt;/auth/kubeconfig
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>oc<span class="w"> </span>whoami<span class="w"> </span>--show-server
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>oc<span class="w"> </span>get<span class="w"> </span>nodes
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>oc<span class="w"> </span>get<span class="w"> </span>clusteroperators
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c1"># When the operators are ready</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>./openshift-install<span class="w"> </span>--dir<span class="w"> </span>&lt;installation_directory&gt;<span class="w"> </span>wait-for<span class="w"> </span>install-complete
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">KUBECONFIG</span><span class="o">=</span>&lt;installation_directory&gt;/auth/kubeconfig
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>oc<span class="w"> </span>whoami<span class="w"> </span>--show-server
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>oc<span class="w"> </span>get<span class="w"> </span>nodes
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>oc<span class="w"> </span>get<span class="w"> </span>clusteroperators
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># When the operators are ready</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>./openshift-install<span class="w"> </span>--dir<span class="w"> </span>&lt;installation_directory&gt;<span class="w"> </span>wait-for<span class="w"> </span>install-complete
 </code></pre></div>
 <p>Don't power the cluster off in the first 24 hours, before its certificates rotate.</p>
 <h2 id="agent-based-install">Agent-Based Install<a class="headerlink" href="#agent-based-install" title="Permanent link">&para;</a></h2>
@@ -7438,38 +7430,35 @@ For vSphere, start with
 <h2 id="air-gap-mirror-setup">Air-Gap Mirror Setup<a class="headerlink" href="#air-gap-mirror-setup" title="Permanent link">&para;</a></h2>
 <p>Use oc-mirror <strong>v2</strong>. Keep TLS checks on, and add your registry's CA. Keep registry logins
 in a protected file, not in commands.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ImageSetConfiguration</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mirror.openshift.io/v2alpha1</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="nt">mirror</span><span class="p">:</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">  </span><span class="nt">platform</span><span class="p">:</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">    </span><span class="nt">channels</span><span class="p">:</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">stable-4.22</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">      </span><span class="nt">minVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4.22.0</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">      </span><span class="nt">maxVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4.22.0</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="w">    </span><span class="nt">graph</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ImageSetConfiguration</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mirror.openshift.io/v2alpha1</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nt">mirror</span><span class="p">:</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="nt">platform</span><span class="p">:</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span><span class="nt">channels</span><span class="p">:</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">stable-4.22</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">      </span><span class="nt">minVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4.22.0</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">      </span><span class="nt">maxVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4.22.0</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">    </span><span class="nt">graph</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
 <p>Replace the example versions with the exact release you need. If this computer can reach
 <strong>both</strong> the internet and your mirror, run:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>oc<span class="w"> </span>mirror<span class="w"> </span>-c<span class="w"> </span>imageset-config.yaml<span class="w"> </span>--workspace<span class="w"> </span>file://&lt;full-path&gt;<span class="w"> </span>docker://&lt;registry&gt;<span class="w"> </span>--v2
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>ls<span class="w"> </span>&lt;full-path&gt;/working-dir/cluster-resources
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>oc<span class="w"> </span>mirror<span class="w"> </span>-c<span class="w"> </span>imageset-config.yaml<span class="w"> </span>--workspace<span class="w"> </span>file://&lt;full-path&gt;<span class="w"> </span>docker://&lt;registry&gt;<span class="w"> </span>--v2
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>ls<span class="w"> </span>&lt;full-path&gt;/working-dir/cluster-resources
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/disconnected_environments/about-installing-oc-mirror-v2
-</code></pre></div>
+<p>Official help: <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/disconnected_environments/about-installing-oc-mirror-v2">Red Hat, about installing oc mirror v2</a>.</p>
 <p>If it can't, use Red Hat's mirror-to-disk and disk-to-mirror steps. To use this mirror for
 a <strong>new</strong> installation, follow the settings in your install guide first. On an existing
 cluster, look through the files before you apply them. Some changes
 to image mirrors can <strong>drain nodes</strong>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>oc<span class="w"> </span>diff<span class="w"> </span>-f<span class="w"> </span>&lt;full-path&gt;/working-dir/cluster-resources
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>oc<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>&lt;full-path&gt;/working-dir/cluster-resources
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Only if you mirrored OpenShift release images</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>oc<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>&lt;full-path&gt;/working-dir/cluster-resources/signature-configmap.json
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>oc<span class="w"> </span>get<span class="w"> </span>imagedigestmirrorset
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>oc<span class="w"> </span>get<span class="w"> </span>imagetagmirrorset
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>oc<span class="w"> </span>get<span class="w"> </span>mcp
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/disconnected_environments/about-installing-oc-mirror-v2
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>oc<span class="w"> </span>diff<span class="w"> </span>-f<span class="w"> </span>&lt;full-path&gt;/working-dir/cluster-resources
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>oc<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>&lt;full-path&gt;/working-dir/cluster-resources
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Only if you mirrored OpenShift release images</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>oc<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>&lt;full-path&gt;/working-dir/cluster-resources/signature-configmap.json
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>oc<span class="w"> </span>get<span class="w"> </span>imagedigestmirrorset
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>oc<span class="w"> </span>get<span class="w"> </span>imagetagmirrorset
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>oc<span class="w"> </span>get<span class="w"> </span>mcp
 </code></pre></div>
 <p><code>ImageContentSourcePolicy</code> (ICSP) is <strong>deprecated, but still supported</strong>. Don't delete
 every ICSP, because some may not be from oc-mirror. Convert the ones you need with
@@ -7491,14 +7480,13 @@ every ICSP, because some may not be from oc-mirror. Convert the ones you need wi
       <a href="../operations/backup-restore/#etcd-backup-procedure">etcd backup</a></li>
 </ul>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>oc<span class="w"> </span>whoami<span class="w"> </span>--show-server
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>oc<span class="w"> </span>get<span class="w"> </span>clusterversion
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>oc<span class="w"> </span>get<span class="w"> </span>nodes
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>oc<span class="w"> </span>get<span class="w"> </span>clusteroperators
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>oc<span class="w"> </span>get<span class="w"> </span>mcp
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>oc<span class="w"> </span>whoami<span class="w"> </span>--show-server
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>oc<span class="w"> </span>get<span class="w"> </span>clusterversion
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>oc<span class="w"> </span>get<span class="w"> </span>nodes
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>oc<span class="w"> </span>get<span class="w"> </span>clusteroperators
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>oc<span class="w"> </span>get<span class="w"> </span>mcp
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/validation_and_troubleshooting/validating-an-installation
-</code></pre></div>
+<p>Official help: <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/validation_and_troubleshooting/validating-an-installation">Red Hat, validating an installation</a>.</p>
 <p>All of these must work and list everything you expect. An empty or failed result <strong>isn't a
 pass</strong>.</p>
 <hr />
@@ -7530,7 +7518,7 @@ pass</strong>.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:03:36 UTC"><span class="timeago" datetime="2026-11-30T01:03:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:03:36 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
   </span>
 
     

@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common ONTAP problems: full volumes and local tiers, NFS, SMB and iSCSI access, slow storage, failed disks, network and takeover.", "dateModified": "2026-12-29", "datePublished": "2026-05-06"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ONTAP — Common Issues", "url": "https://chrisanastasiadis.com/storage/products/netapp/ontap/troubleshooting/common-issues/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Common ONTAP problems: full volumes and local tiers, NFS, SMB and iSCSI access, slow storage, failed disks, network and takeover.", "dateModified": "2027-01-02", "datePublished": "2026-05-06"}</script>
   
 
   
@@ -8584,18 +8584,16 @@
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-status-oper<span class="w"> </span>down
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ERROR<span class="w"> </span>-time<span class="w"> </span>&gt;1d
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-health-alert-show.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/system-health-alert-show.html">NetApp, system health alert show</a>.</p>
 <p>Ask what changed today. Then use the section below that fits.</p>
 <h2 id="a-volume-is-full">A volume is full<a class="headerlink" href="#a-volume-is-full" title="Permanent link">&para;</a></h2>
 <p><strong>What you see:</strong> writes fail with "no space left", or the event <code>monitor.volume.nearlyFull</code> (95%) or <code>monitor.volume.full</code> (98%).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>volume<span class="w"> </span>show<span class="w"> </span>-percent-used<span class="w"> </span>&gt;90<span class="w"> </span>-fields<span class="w"> </span>size,used,available,percent-used,autosize-mode,max-autosize
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol1
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol1<span class="w"> </span>-fields<span class="w"> </span>files,files-used,snapshot-space-used
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>availsize,percent-used
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>volume<span class="w"> </span>show<span class="w"> </span>-percent-used<span class="w"> </span>&gt;90<span class="w"> </span>-fields<span class="w"> </span>size,used,available,percent-used,autosize-mode,max-autosize
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>volume<span class="w"> </span>snapshot<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol1
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol1<span class="w"> </span>-fields<span class="w"> </span>files,files-used,snapshot-space-used
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>availsize,percent-used
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-show.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/volume-show.html">NetApp, volume show</a>.</p>
 <table>
 <thead>
 <tr>
@@ -8623,19 +8621,17 @@
 </tbody>
 </table>
 <p>To make a volume 100 GB bigger:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>volume<span class="w"> </span>size<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol1<span class="w"> </span>-new-size<span class="w"> </span>+100GB
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>volume<span class="w"> </span>size<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol1<span class="w"> </span>-new-size<span class="w"> </span>+100GB
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-size.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/volume-size.html">NetApp, volume size</a>.</p>
 <h2 id="a-local-tier-aggregate-is-full">A local tier (aggregate) is full<a class="headerlink" href="#a-local-tier-aggregate-is-full" title="Permanent link">&para;</a></h2>
 <p><strong>This is more serious.</strong> Every volume in it can stop writing, and the tier can go offline.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>size,usedsize,availsize,percent-used
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-space
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>volume<span class="w"> </span>show<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node1<span class="w"> </span>-fields<span class="w"> </span>size,used,space-guarantee
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-spare-disks
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>size,usedsize,availsize,percent-used
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-space
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>volume<span class="w"> </span>show<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node1<span class="w"> </span>-fields<span class="w"> </span>size,used,space-guarantee
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-spare-disks
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/volumes/aggregate-fullness-overallocation-alerts-concept.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap/volumes/aggregate-fullness-overallocation-alerts-concept.html">NetApp, aggregate fullness overallocation alerts</a>.</p>
 <p>Choose <strong>one</strong> action with the storage team:</p>
 <ul>
 <li><strong>Move a volume</strong> to another tier. Users can keep working, but it adds load</li>
@@ -8645,13 +8641,12 @@
 <p>Above 95%, get help straight away. NetApp <a href="https://docs.netapp.com/us-en/ontap/volumes/aggregate-fullness-overallocation-alerts-concept.html">explains the risk at each level</a>.</p>
 <h2 id="nfs-doesnt-work">NFS doesn't work<a class="headerlink" href="#nfs-doesnt-work" title="Permanent link">&para;</a></h2>
 <p>Ask ONTAP what the server is allowed to do:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>check-access<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol1<span class="w"> </span>-client-ip<span class="w"> </span><span class="m">192</span>.0.2.50<span class="w"> </span>-authentication-method<span class="w"> </span>sys<span class="w"> </span>-protocol<span class="w"> </span>nfs3<span class="w"> </span>-access-type<span class="w"> </span>read-write
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-fields<span class="w"> </span>access,v3,v4.0,v4.1
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-fields<span class="w"> </span>junction-path,junction-active,policy
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>vserver<span class="w"> </span>export-policy<span class="w"> </span>check-access<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-volume<span class="w"> </span>vol1<span class="w"> </span>-client-ip<span class="w"> </span><span class="m">192</span>.0.2.50<span class="w"> </span>-authentication-method<span class="w"> </span>sys<span class="w"> </span>-protocol<span class="w"> </span>nfs3<span class="w"> </span>-access-type<span class="w"> </span>read-write
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>vserver<span class="w"> </span>nfs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-fields<span class="w"> </span>access,v3,v4.0,v4.1
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>volume<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-fields<span class="w"> </span>junction-path,junction-active,policy
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/vserver-export-policy-check-access.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/vserver-export-policy-check-access.html">NetApp, vserver export policy check access</a>.</p>
 <table>
 <thead>
 <tr>
@@ -8688,14 +8683,13 @@
 </table>
 <p><strong>Don't use <code>umount -f -l</code> on a busy server</strong> without its owner. Programs can lose data that they haven't written yet.</p>
 <h2 id="smb-windows-shares-doesnt-work">SMB (Windows shares) doesn't work<a class="headerlink" href="#smb-windows-shares-doesnt-work" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>svm1
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>domain<span class="w"> </span>discovered-servers<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>dns<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>svm1
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>cluster<span class="w"> </span>date<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>vserver<span class="w"> </span>cifs<span class="w"> </span>domain<span class="w"> </span>discovered-servers<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>vserver<span class="w"> </span>services<span class="w"> </span>name-service<span class="w"> </span>dns<span class="w"> </span>check<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>cluster<span class="w"> </span>date<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/vserver-cifs-check.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/vserver-cifs-check.html">NetApp, vserver cifs check</a>.</p>
 <ul>
 <li><strong>DNS and time cause most sign-in problems.</strong> The clock must be close to the domain's clock (normally within 5 minutes)</li>
 <li>Check the share's permissions <strong>and</strong> the file permissions</li>
@@ -8706,14 +8700,13 @@
 <p>If it can't join the domain again, everyone stays locked out. If an SVM is stopped, find out why before you start it: it may be a <strong>disaster recovery copy that must stay off</strong>.</p>
 </div>
 <h2 id="a-server-lost-its-iscsi-or-fc-disk">A server lost its iSCSI or FC disk<a class="headerlink" href="#a-server-lost-its-iscsi-or-fc-disk" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>lun<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-fields<span class="w"> </span>state,mapped,size
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>lun<span class="w"> </span>mapping<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>lun<span class="w"> </span>igroup<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-fields<span class="w"> </span>status-oper,curr-node,curr-port
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>session<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>lun<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-fields<span class="w"> </span>state,mapped,size
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>lun<span class="w"> </span>mapping<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>lun<span class="w"> </span>igroup<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-fields<span class="w"> </span>status-oper,curr-node,curr-port
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>vserver<span class="w"> </span>iscsi<span class="w"> </span>session<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>svm1
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/lun-show.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/lun-show.html">NetApp, lun show</a>.</p>
 <table>
 <thead>
 <tr>
@@ -8742,12 +8735,11 @@
 </table>
 <h2 id="storage-is-slow">Storage is slow<a class="headerlink" href="#storage-is-slow" title="Permanent link">&para;</a></h2>
 <p>Compare with a normal day. ONTAP shows <strong>where</strong> the time goes:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>qos<span class="w"> </span>statistics<span class="w"> </span>volume<span class="w"> </span>latency<span class="w"> </span>show<span class="w"> </span>-iterations<span class="w"> </span><span class="m">5</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>qos<span class="w"> </span>statistics<span class="w"> </span>volume<span class="w"> </span>performance<span class="w"> </span>show<span class="w"> </span>-iterations<span class="w"> </span><span class="m">5</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>volume<span class="w"> </span>move<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>qos<span class="w"> </span>statistics<span class="w"> </span>volume<span class="w"> </span>latency<span class="w"> </span>show<span class="w"> </span>-iterations<span class="w"> </span><span class="m">5</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>qos<span class="w"> </span>statistics<span class="w"> </span>volume<span class="w"> </span>performance<span class="w"> </span>show<span class="w"> </span>-iterations<span class="w"> </span><span class="m">5</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>volume<span class="w"> </span>move<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/qos-statistics-volume-latency-show.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/qos-statistics-volume-latency-show.html">NetApp, qos statistics volume latency show</a>.</p>
 <table>
 <thead>
 <tr>
@@ -8788,12 +8780,11 @@
 </table>
 <p>Look at one volume, one server and one time. Don't change several settings at once.</p>
 <h2 id="a-disk-failed">A disk failed<a class="headerlink" href="#a-disk-failed" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-broken
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-status<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node1
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-spare-disks
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>storage<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-broken
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-status<span class="w"> </span>-aggregate<span class="w"> </span>aggr1_node1
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show-spare-disks
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/disks-aggregates/remove-failed-disk-task.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap/disks-aggregates/remove-failed-disk-task.html">NetApp, remove failed disk</a>.</p>
 <p>ONTAP starts to rebuild onto a spare by itself.</p>
 <ol>
 <li>Check that a rebuild is running and that a spare is left</li>
@@ -8802,33 +8793,29 @@
 </ol>
 <p><strong>Don't use <code>storage disk unfail</code></strong> unless NetApp Support asks. If more than one disk failed in a group, <strong>stop and call NetApp Support now</strong>. Don't pull, move or assign disks.</p>
 <h2 id="an-address-is-down-or-in-the-wrong-place">An address is down or in the wrong place<a class="headerlink" href="#an-address-is-down-or-in-the-wrong-place" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-is-home<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-status-oper<span class="w"> </span>down
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>network<span class="w"> </span>port<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>link,health-status,mtu
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>network<span class="w"> </span>interface<span class="w"> </span>failover-groups<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-is-home<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-status-oper<span class="w"> </span>down
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>network<span class="w"> </span>port<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>link,health-status,mtu
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>network<span class="w"> </span>interface<span class="w"> </span>failover-groups<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/network-interface-show.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/network-interface-show.html">NetApp, network interface show</a>.</p>
 <p>Repair the port, cable or switch first. Then send the address home:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>network<span class="w"> </span>interface<span class="w"> </span>revert<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-lif<span class="w"> </span>nfs_lif1
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>network<span class="w"> </span>interface<span class="w"> </span>revert<span class="w"> </span>-vserver<span class="w"> </span>svm1<span class="w"> </span>-lif<span class="w"> </span>nfs_lif1
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/network-interface-revert.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/network-interface-revert.html">NetApp, network interface revert</a>.</p>
 <p>Moving an address can break SMB sessions for a moment, so do it at a quiet time.</p>
 <h2 id="a-node-was-taken-over">A node was taken over<a class="headerlink" href="#a-node-was-taken-over" title="Permanent link">&para;</a></h2>
 <p>Its partner now does the work of both. Users keep working, but there's <strong>no second safety net</strong>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>storage<span class="w"> </span>failover<span class="w"> </span>show
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>storage<span class="w"> </span>failover<span class="w"> </span>show-giveback
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>system<span class="w"> </span>node<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>uptime,health
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>storage<span class="w"> </span>failover<span class="w"> </span>show
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>storage<span class="w"> </span>failover<span class="w"> </span>show-giveback
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>system<span class="w"> </span>node<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>uptime,health
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/storage-failover-show.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/storage-failover-show.html">NetApp, storage failover show</a>.</p>
 <p>Find out <strong>why</strong> first, and repair it. If the state says that the node is waiting for giveback:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>storage<span class="w"> </span>failover<span class="w"> </span>giveback<span class="w"> </span>-ofnode<span class="w"> </span>node2
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>storage<span class="w"> </span>failover<span class="w"> </span>show-giveback
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>storage<span class="w"> </span>failover<span class="w"> </span>giveback<span class="w"> </span>-ofnode<span class="w"> </span>node2
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>storage<span class="w"> </span>failover<span class="w"> </span>show-giveback
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/high-availability/ha_manual_giveback.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap/high-availability/ha_manual_giveback.html">NetApp, ha manual giveback</a>.</p>
 <div class="admonition danger">
 <p class="admonition-title">If giveback refuses, don't force it</p>
 <p>ONTAP refuses for a reason. NetApp warns that <code>-override-vetoes true</code> can leave volumes <strong>offline</strong>, and users can lose data in open files. Telling ONTAP not to wait for the partner can cause a longer outage. Read the event log, fix the cause, or call Support.</p>
@@ -8836,11 +8823,10 @@
 <h2 id="snapmirror-is-late-or-broken">SnapMirror is late or broken<a class="headerlink" href="#snapmirror-is-late-or-broken" title="Permanent link">&para;</a></h2>
 <p>Use <a href="../../../snapmirror/troubleshooting/common-issues/">SnapMirror — Common Issues</a>. Keep the data at <strong>both</strong> sites until you know which copy is right.</p>
 <h2 id="autosupport-doesnt-arrive">AutoSupport doesn't arrive<a class="headerlink" href="#autosupport-doesnt-arrive" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span><span class="nb">history</span><span class="w"> </span>show<span class="w"> </span>-node<span class="w"> </span>node1
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>check<span class="w"> </span>show-details<span class="w"> </span>-node<span class="w"> </span>node1
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span><span class="nb">history</span><span class="w"> </span>show<span class="w"> </span>-node<span class="w"> </span>node1
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>system<span class="w"> </span>node<span class="w"> </span>autosupport<span class="w"> </span>check<span class="w"> </span>show-details<span class="w"> </span>-node<span class="w"> </span>node1
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-check-show.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/system-node-autosupport-check-show.html">NetApp, system node autosupport check show</a>.</p>
 <p>Check DNS, the proxy, and TCP 443 to the internet. Use HTTPS, not mail.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <ul>
@@ -8876,7 +8862,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 29, 2026 01:38:43 UTC"><span class="timeago" datetime="2026-12-29T01:38:43+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 29, 2026 01:38:43 UTC">2026-12-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
   </span>
 
     

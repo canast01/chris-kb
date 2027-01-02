@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenShift — Procedures", "url": "https://chrisanastasiadis.com/virtualization/openshift/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step tasks for nodes, machine sets, certificates, pull secrets and node settings.", "dateModified": "2026-11-30", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenShift — Procedures", "url": "https://chrisanastasiadis.com/virtualization/openshift/operations/procedures/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step tasks for nodes, machine sets, certificates, pull secrets and node settings.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -7638,15 +7638,12 @@ before a reboot. <strong>If any command fails, stop.</strong></p>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Check what would happen. This doesn't evict any pods</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>oc<span class="w"> </span>adm<span class="w"> </span>drain<span class="w"> </span>&lt;node&gt;<span class="w"> </span>--ignore-daemonsets<span class="w"> </span>--dry-run<span class="o">=</span>server
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/nodes/working-with-nodes
-</code></pre></div>
+<p>Official help: <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/nodes/working-with-nodes">Red Hat, working with nodes</a>.</p>
 <p>Check that the cordon worked. If the preview looks right, start the drain. Only continue
 if it returns <code>0</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>oc<span class="w"> </span>adm<span class="w"> </span>drain<span class="w"> </span>&lt;node&gt;<span class="w"> </span>--ignore-daemonsets<span class="w"> </span>--timeout<span class="o">=</span>10m
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Result: </span><span class="nv">$?</span><span class="s2">"</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>oc<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span>--field-selector<span class="w"> </span>spec.nodeName<span class="o">=</span>&lt;node&gt;<span class="w"> </span>-o<span class="w"> </span>wide
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/nodes/working-with-nodes
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>oc<span class="w"> </span>adm<span class="w"> </span>drain<span class="w"> </span>&lt;node&gt;<span class="w"> </span>--ignore-daemonsets<span class="w"> </span>--timeout<span class="o">=</span>10m
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Result: </span><span class="nv">$?</span><span class="s2">"</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>oc<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-A<span class="w"> </span>--field-selector<span class="w"> </span>spec.nodeName<span class="o">=</span>&lt;node&gt;<span class="w"> </span>-o<span class="w"> </span>wide
 </code></pre></div>
 <p>DaemonSet and static pods can stay on the node. Find out why any others are still there
 before maintenance.</p>
@@ -7666,11 +7663,9 @@ storage</strong>. Make sure it's powered off before you replace them, and get he
 Hat or your storage team.</p>
 </div>
 <p>After maintenance, make sure the node is <code>Ready</code> before you let pods run on it again:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>oc<span class="w"> </span>get<span class="w"> </span>node<span class="w"> </span>&lt;node&gt;
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>oc<span class="w"> </span>adm<span class="w"> </span>uncordon<span class="w"> </span>&lt;node&gt;
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>oc<span class="w"> </span>get<span class="w"> </span>node<span class="w"> </span>&lt;node&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/nodes/working-with-nodes
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>oc<span class="w"> </span>get<span class="w"> </span>node<span class="w"> </span>&lt;node&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>oc<span class="w"> </span>adm<span class="w"> </span>uncordon<span class="w"> </span>&lt;node&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>oc<span class="w"> </span>get<span class="w"> </span>node<span class="w"> </span>&lt;node&gt;
 </code></pre></div>
 <p>Check your apps, then run the health check again before you start on another node.</p>
 <h2 id="delete-a-node">Delete a node<a class="headerlink" href="#delete-a-node" title="Permanent link">&para;</a></h2>
@@ -7680,18 +7675,15 @@ plane nodes. See <a href="https://docs.redhat.com/en/documentation/openshift_con
 <h2 id="scale-workers-via-machineset">Scale Workers via MachineSet<a class="headerlink" href="#scale-workers-via-machineset" title="Permanent link">&para;</a></h2>
 <p>You can't use these steps on clusters with platform type <code>None</code>, and some UPI clusters have
 no machine sets. Check your platform first:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>oc<span class="w"> </span>get<span class="w"> </span>infrastructure<span class="w"> </span>cluster<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.platform}{"\n"}'</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>oc<span class="w"> </span>get<span class="w"> </span>machinesets.machine.openshift.io<span class="w"> </span>-n<span class="w"> </span>openshift-machine-api
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>oc<span class="w"> </span>get<span class="w"> </span>machines.machine.openshift.io<span class="w"> </span>-n<span class="w"> </span>openshift-machine-api<span class="w"> </span>-o<span class="w"> </span>wide
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>oc<span class="w"> </span>get<span class="w"> </span>infrastructure<span class="w"> </span>cluster<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.platform}{"\n"}'</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>oc<span class="w"> </span>get<span class="w"> </span>machinesets.machine.openshift.io<span class="w"> </span>-n<span class="w"> </span>openshift-machine-api
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>oc<span class="w"> </span>get<span class="w"> </span>machines.machine.openshift.io<span class="w"> </span>-n<span class="w"> </span>openshift-machine-api<span class="w"> </span>-o<span class="w"> </span>wide
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_management/manually-scaling-machineset
-</code></pre></div>
+<p>Official help: <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_management/manually-scaling-machineset">Red Hat, manually scaling machineset</a>.</p>
 <p>To scale up, check your quota, IP addresses and capacity. Add no more than <strong>25 to 50
 machines at a time</strong>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>oc<span class="w"> </span>scale<span class="w"> </span>--replicas<span class="o">=</span>&lt;number&gt;<span class="w"> </span>machinesets.machine.openshift.io<span class="w"> </span>&lt;machineset&gt;<span class="w"> </span>-n<span class="w"> </span>openshift-machine-api
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>oc<span class="w"> </span>get<span class="w"> </span>machines.machine.openshift.io<span class="w"> </span>-n<span class="w"> </span>openshift-machine-api<span class="w"> </span>-w
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_management/manually-scaling-machineset
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>oc<span class="w"> </span>scale<span class="w"> </span>--replicas<span class="o">=</span>&lt;number&gt;<span class="w"> </span>machinesets.machine.openshift.io<span class="w"> </span>&lt;machineset&gt;<span class="w"> </span>-n<span class="w"> </span>openshift-machine-api
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>oc<span class="w"> </span>get<span class="w"> </span>machines.machine.openshift.io<span class="w"> </span>-n<span class="w"> </span>openshift-machine-api<span class="w"> </span>-w
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Scaling down deletes machines</p>
@@ -7699,14 +7691,12 @@ machines at a time</strong>:</p>
 pods, local data and disruption budgets. Don't scale workers to 0 until the router
 pods have been moved. If the drain gets stuck, find out why instead of skipping it.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Mark each machine you want to delete before you scale down</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>oc<span class="w"> </span>annotate<span class="w"> </span>machines.machine.openshift.io/&lt;machine&gt;<span class="w"> </span>-n<span class="w"> </span>openshift-machine-api<span class="w"> </span>machine.openshift.io/delete-machine<span class="o">=</span><span class="s2">"true"</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>oc<span class="w"> </span>get<span class="w"> </span>machines.machine.openshift.io<span class="w"> </span>&lt;machine&gt;<span class="w"> </span>-n<span class="w"> </span>openshift-machine-api<span class="w"> </span>-o<span class="w"> </span>yaml
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># Lower the number only by how many machines you marked</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>oc<span class="w"> </span>scale<span class="w"> </span>--replicas<span class="o">=</span>&lt;number&gt;<span class="w"> </span>machinesets.machine.openshift.io<span class="w"> </span>&lt;machineset&gt;<span class="w"> </span>-n<span class="w"> </span>openshift-machine-api
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_management/manually-scaling-machineset
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Mark each machine you want to delete before you scale down</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>oc<span class="w"> </span>annotate<span class="w"> </span>machines.machine.openshift.io/&lt;machine&gt;<span class="w"> </span>-n<span class="w"> </span>openshift-machine-api<span class="w"> </span>machine.openshift.io/delete-machine<span class="o">=</span><span class="s2">"true"</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>oc<span class="w"> </span>get<span class="w"> </span>machines.machine.openshift.io<span class="w"> </span>&lt;machine&gt;<span class="w"> </span>-n<span class="w"> </span>openshift-machine-api<span class="w"> </span>-o<span class="w"> </span>yaml
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Lower the number only by how many machines you marked</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>oc<span class="w"> </span>scale<span class="w"> </span>--replicas<span class="o">=</span>&lt;number&gt;<span class="w"> </span>machinesets.machine.openshift.io<span class="w"> </span>&lt;machineset&gt;<span class="w"> </span>-n<span class="w"> </span>openshift-machine-api
 </code></pre></div>
 <h2 id="add-new-machineset">Add New MachineSet<a class="headerlink" href="#add-new-machineset" title="Permanent link">&para;</a></h2>
 <p>Use the full example for <strong>your platform</strong>. Partial examples leave out required settings.
@@ -7717,13 +7707,12 @@ make sure each component tolerates the taint <strong>before</strong> you add it.
 <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_management/creating-infrastructure-machinesets">Red Hat's infrastructure node steps</a>.
 Check which workloads your subscription allows on these nodes.</p>
 <h2 id="scale-deployment-and-rollout-management">Scale Deployment and Rollout Management<a class="headerlink" href="#scale-deployment-and-rollout-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>oc<span class="w"> </span>get<span class="w"> </span>deployment<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>oc<span class="w"> </span>scale<span class="w"> </span>deployment/&lt;name&gt;<span class="w"> </span>--replicas<span class="o">=</span>&lt;number&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>oc<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deployment/&lt;name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>oc<span class="w"> </span>rollout<span class="w"> </span><span class="nb">history</span><span class="w"> </span>deployment/&lt;name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>oc<span class="w"> </span>get<span class="w"> </span>deployment<span class="w"> </span>&lt;name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>oc<span class="w"> </span>scale<span class="w"> </span>deployment/&lt;name&gt;<span class="w"> </span>--replicas<span class="o">=</span>&lt;number&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>oc<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deployment/&lt;name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>oc<span class="w"> </span>rollout<span class="w"> </span><span class="nb">history</span><span class="w"> </span>deployment/&lt;name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
-</code></pre></div>
+<p>Official help: <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc">Red Hat, openshift cli oc</a>.</p>
 <p>Check for an autoscaler or GitOps tool first, because it might change the number back.
 Before you undo a rollout, check whether the app's data or database has changed as well.</p>
 <h2 id="emergency-etcd-member-recovery">Emergency etcd Member Recovery<a class="headerlink" href="#emergency-etcd-member-recovery" title="Permanent link">&para;</a></h2>
@@ -7735,14 +7724,13 @@ Before you undo a rollout, check whether the app's data or database has changed 
 <li>Check <strong>who sent each one</strong> and <strong>which node it's for</strong>.</li>
 <li>Approve client requests first. Then check and approve the serving requests.</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>oc<span class="w"> </span>get<span class="w"> </span>csr
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>oc<span class="w"> </span>describe<span class="w"> </span>csr<span class="w"> </span>&lt;csr-name&gt;
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Only after you've checked this request</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>oc<span class="w"> </span>adm<span class="w"> </span>certificate<span class="w"> </span>approve<span class="w"> </span>&lt;csr-name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>oc<span class="w"> </span>get<span class="w"> </span>csr
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>oc<span class="w"> </span>describe<span class="w"> </span>csr<span class="w"> </span>&lt;csr-name&gt;
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Only after you've checked this request</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>oc<span class="w"> </span>adm<span class="w"> </span>certificate<span class="w"> </span>approve<span class="w"> </span>&lt;csr-name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure
-</code></pre></div>
+<p>Official help: <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure">Red Hat, user provisioned infrastructure</a>.</p>
 <p>Wait for the right number of nodes, and make sure each one is <code>Ready</code>. Approve new machines'
 client requests <strong>within an hour</strong> of adding the machines. Otherwise, the certificates
 rotate and create more requests to check.</p>
@@ -7759,12 +7747,11 @@ check for new requests just before you run it. See
 <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/installing_on_bare_metal/user-provisioned-infrastructure">the CSR steps</a>.</p>
 </div>
 <h2 id="certificate-expiry-check">Certificate Expiry Check<a class="headerlink" href="#certificate-expiry-check" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># This checks only the certificate your browser sees</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;console-host&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;console-host&gt;<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-enddate
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>oc<span class="w"> </span>get<span class="w"> </span>clusteroperators
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># This checks only the certificate your browser sees</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;console-host&gt;:443<span class="w"> </span>-servername<span class="w"> </span>&lt;console-host&gt;<span class="w"> </span>&lt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-issuer<span class="w"> </span>-enddate
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>oc<span class="w"> </span>get<span class="w"> </span>clusteroperators
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/certificate-types-and-descriptions
-</code></pre></div>
+<p>Official help: <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/certificate-types-and-descriptions">Red Hat, certificate types and descriptions</a>.</p>
 <p>If that certificate is valid, others can still have expired. Use alerts too, and check
 <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/security_and_compliance/certificate-types-and-descriptions">what manages each certificate</a>
 before you change one.</p>
@@ -7776,21 +7763,18 @@ must reinstall the cluster.</strong> Follow
 <p><code>oc set data</code> replaces the <strong>whole</strong> pull secret file. A file with only the new login
 <strong>removes the others</strong>. Keep every registry the cluster needs, and don't print the file. Be
 careful with <code>oc registry login --auth-basic</code>, because your password will be in the command.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>oc<span class="w"> </span>get<span class="w"> </span>secret/pull-secret<span class="w"> </span>-n<span class="w"> </span>openshift-config<span class="w"> </span>--template<span class="o">=</span><span class="s1">'{{index .data ".dockerconfigjson" | base64decode}}'</span><span class="w"> </span>&gt;<span class="w"> </span>pull-secret.json
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>cp<span class="w"> </span>-p<span class="w"> </span>pull-secret.json<span class="w"> </span>pull-secret-before.json
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="c1"># Update pull-secret.json with your approved tool. This lists only the registry names</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>jq<span class="w"> </span>-e<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.auths | keys[]'</span><span class="w"> </span>pull-secret.json
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>oc<span class="w"> </span>get<span class="w"> </span>secret/pull-secret<span class="w"> </span>-n<span class="w"> </span>openshift-config<span class="w"> </span>--template<span class="o">=</span><span class="s1">'{{index .data ".dockerconfigjson" | base64decode}}'</span><span class="w"> </span>&gt;<span class="w"> </span>pull-secret.json
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>cp<span class="w"> </span>-p<span class="w"> </span>pull-secret.json<span class="w"> </span>pull-secret-before.json
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># Update pull-secret.json with your approved tool. This lists only the registry names</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>jq<span class="w"> </span>-e<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.auths | keys[]'</span><span class="w"> </span>pull-secret.json
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/images/managing-images
-</code></pre></div>
+<p>Official help: <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/images/managing-images">Red Hat, managing images</a>.</p>
 <p>Make sure every registry is listed, and test the new login separately. After approval:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>oc<span class="w"> </span><span class="nb">set</span><span class="w"> </span>data<span class="w"> </span>secret/pull-secret<span class="w"> </span>-n<span class="w"> </span>openshift-config<span class="w"> </span>--from-file<span class="o">=</span>.dockerconfigjson<span class="o">=</span>pull-secret.json
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>oc<span class="w"> </span>get<span class="w"> </span>mcp
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>oc<span class="w"> </span>get<span class="w"> </span>nodes
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/images/managing-images
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>oc<span class="w"> </span><span class="nb">set</span><span class="w"> </span>data<span class="w"> </span>secret/pull-secret<span class="w"> </span>-n<span class="w"> </span>openshift-config<span class="w"> </span>--from-file<span class="o">=</span>.dockerconfigjson<span class="o">=</span>pull-secret.json
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>oc<span class="w"> </span>get<span class="w"> </span>mcp
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>oc<span class="w"> </span>get<span class="w"> </span>nodes
 </code></pre></div>
 <p>The change goes to every node, but doesn't drain or reboot them. Test image pulls, then
 store or delete both files safely. Hosted control planes and cluster ownership changes
@@ -7842,7 +7826,7 @@ plan the reboots. For huge pages, use a <code>Tuned</code> profile and a separat
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:03:36 UTC"><span class="timeago" datetime="2026-11-30T01:03:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:03:36 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
   </span>
 
     

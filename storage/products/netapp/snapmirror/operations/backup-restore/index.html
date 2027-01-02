@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapMirror — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to restore files or a full volume from a SnapMirror destination, and where to find the failover steps.", "dateModified": "2026-12-31", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapMirror — Backup &amp; Restore", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/operations/backup-restore/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to restore files or a full volume from a SnapMirror destination, and where to find the failover steps.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -8701,8 +8701,7 @@ finish, because it keeps its parent snapshot in use.</p>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>volume<span class="w"> </span>clone<span class="w"> </span>create<span class="w"> </span>-vserver<span class="w"> </span>svm_vault<span class="w"> </span>-flexclone<span class="w"> </span>vol1_recovery<span class="w"> </span>-type<span class="w"> </span>RW<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>-parent-volume<span class="w"> </span>vol1_vault<span class="w"> </span>-parent-snapshot<span class="w"> </span>&lt;snapshot-name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/volume-clone-create.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/volume-clone-create.html">NetApp, volume clone create</a>.</p>
 <p>Give only the recovery host access to the clone. Copy the files you need, and check them
 before you delete the clone. <strong>Check the volume name twice</strong> so you don't delete the vault.</p>
 <h2 id="restore-a-full-volume-from-a-vault">Restore a full volume from a vault<a class="headerlink" href="#restore-a-full-volume-from-a-vault" title="Permanent link">&para;</a></h2>
@@ -8726,12 +8725,11 @@ ONTAP version</strong>. Use <code>snapmirror restore</code> instead.</p>
    target. Turn it back on after the restore.</li>
 <li>Run the restore on the <strong>original source</strong> cluster. Read the warning before you answer.</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Original source cluster. The FIRST path is the vault. The SECOND will be overwritten.</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>snapmirror<span class="w"> </span>restore<span class="w"> </span>-source-path<span class="w"> </span>svm_vault:vol1_vault<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-destination-path<span class="w"> </span>svm1:vol1<span class="w"> </span>-source-snapshot<span class="w"> </span>&lt;snapshot-name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Original source cluster. The FIRST path is the vault. The SECOND will be overwritten.</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>snapmirror<span class="w"> </span>restore<span class="w"> </span>-source-path<span class="w"> </span>svm_vault:vol1_vault<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>-destination-path<span class="w"> </span>svm1:vol1<span class="w"> </span>-source-snapshot<span class="w"> </span>&lt;snapshot-name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap/data-protection/restore-volume-snapvault-backup-task.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap/data-protection/restore-volume-snapvault-backup-task.html">NetApp, restore volume snapvault backup</a>.</p>
 <p>After the restore succeeds, remount the volume. Turn its quota rules back on, because the
 restore turns them off. Check the data and start the applications, then check that SnapMirror
 is still protecting the volume. These steps are for <strong>FAS, AFF and ASA systems, not ASA r2</strong>.</p>
@@ -8775,7 +8773,7 @@ is still protecting the volume. These steps are for <strong>FAS, AFF and ASA sys
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
   </span>
 
     

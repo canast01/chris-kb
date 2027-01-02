@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenShift — Access Control", "url": "https://chrisanastasiadis.com/virtualization/openshift/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to give users and service accounts only the access they need, and keep projects separate.", "dateModified": "2026-11-30", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "OpenShift — Access Control", "url": "https://chrisanastasiadis.com/virtualization/openshift/security/access-control/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "How to give users and service accounts only the access they need, and keep projects separate.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -7527,17 +7527,15 @@ project unless the person really needs the whole cluster.</p>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Who can do this?</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>who-can<span class="w"> </span>get<span class="w"> </span>secrets<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/using-rbac
-</code></pre></div>
+<p>Official help: <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/using-rbac">Red Hat, using rbac</a>.</p>
 <p><code>add-cluster-role-to-user</code> gives access across <strong>all projects</strong>. Only use it with
 <code>cluster-admin</code> for approved administrators.</p>
 <h2 id="custom-role-creation">Custom Role Creation<a class="headerlink" href="#custom-role-creation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>oc<span class="w"> </span>create<span class="w"> </span>role<span class="w"> </span>pod-reader<span class="w"> </span>--verb<span class="o">=</span>get,list,watch<span class="w"> </span>--resource<span class="o">=</span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>oc<span class="w"> </span>create<span class="w"> </span>rolebinding<span class="w"> </span>read-pods<span class="w"> </span>--role<span class="o">=</span>pod-reader<span class="w"> </span>--user<span class="o">=</span>&lt;username&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>oc<span class="w"> </span>describe<span class="w"> </span>rolebinding<span class="w"> </span>read-pods<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>oc<span class="w"> </span>create<span class="w"> </span>role<span class="w"> </span>pod-reader<span class="w"> </span>--verb<span class="o">=</span>get,list,watch<span class="w"> </span>--resource<span class="o">=</span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>oc<span class="w"> </span>create<span class="w"> </span>rolebinding<span class="w"> </span>read-pods<span class="w"> </span>--role<span class="o">=</span>pod-reader<span class="w"> </span>--user<span class="o">=</span>&lt;username&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>oc<span class="w"> </span>describe<span class="w"> </span>rolebinding<span class="w"> </span>read-pods<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc
-</code></pre></div>
+<p>Official help: <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/cli_tools/openshift-cli-oc">Red Hat, openshift cli oc</a>.</p>
 <h2 id="security-context-constraints-scc">Security Context Constraints (SCC)<a class="headerlink" href="#security-context-constraints-scc" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -7583,32 +7581,28 @@ default projects, or set the <code>openshift.io/run-level</code> label. See
 <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/managing-pod-security-policies">SCCs</a>.</p>
 <p>If a pod won't start because of its SCC, <strong>fix the image or pod settings first</strong>. Don't
 give it <code>anyuid</code> or <code>privileged</code> just to clear the error.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>oc<span class="w"> </span>get<span class="w"> </span>scc
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>oc<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>&lt;pod&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.metadata.annotations.openshift\.io/scc}{"\n"}'</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Check which SCC would allow a pod. This doesn't create it</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>oc<span class="w"> </span>policy<span class="w"> </span>scc-subject-review<span class="w"> </span>-f<span class="w"> </span>pod.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>oc<span class="w"> </span>get<span class="w"> </span>scc
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>oc<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>&lt;pod&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.metadata.annotations.openshift\.io/scc}{"\n"}'</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Check which SCC would allow a pod. This doesn't create it</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>oc<span class="w"> </span>policy<span class="w"> </span>scc-subject-review<span class="w"> </span>-f<span class="w"> </span>pod.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/managing-pod-security-policies
-</code></pre></div>
+<p>Official help: <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/managing-pod-security-policies">Red Hat, managing pod security policies</a>.</p>
 <p>If a workload really needs another SCC, use an RBAC role so the access applies only to that
 project. Assigning a user, group or service account <strong>directly</strong> to an SCC works across
 the cluster.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># After security approval. Use a separate service account</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>oc<span class="w"> </span>create<span class="w"> </span>role<span class="w"> </span>use-&lt;scc&gt;<span class="w"> </span>--verb<span class="o">=</span>use<span class="w"> </span>--resource<span class="o">=</span>scc<span class="w"> </span>--resource-name<span class="o">=</span>&lt;scc&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>oc<span class="w"> </span>create<span class="w"> </span>rolebinding<span class="w"> </span>use-&lt;scc&gt;<span class="w"> </span>--role<span class="o">=</span>use-&lt;scc&gt;<span class="w"> </span>--serviceaccount<span class="o">=</span>&lt;project&gt;:&lt;service-account&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/managing-pod-security-policies
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># After security approval. Use a separate service account</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>oc<span class="w"> </span>create<span class="w"> </span>role<span class="w"> </span>use-&lt;scc&gt;<span class="w"> </span>--verb<span class="o">=</span>use<span class="w"> </span>--resource<span class="o">=</span>scc<span class="w"> </span>--resource-name<span class="o">=</span>&lt;scc&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>oc<span class="w"> </span>create<span class="w"> </span>rolebinding<span class="w"> </span>use-&lt;scc&gt;<span class="w"> </span>--role<span class="o">=</span>use-&lt;scc&gt;<span class="w"> </span>--serviceaccount<span class="o">=</span>&lt;project&gt;:&lt;service-account&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
 </code></pre></div>
 <p>To make sure a workload uses a certain SCC, set <code>openshift.io/required-scc</code> in its <strong>pod
 template</strong>. Don't add it to a running pod.</p>
 <h2 id="service-accounts">Service Accounts<a class="headerlink" href="#service-accounts" title="Permanent link">&para;</a></h2>
 <p>Give each app its own service account. Don't add access to <code>default</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>oc<span class="w"> </span>create<span class="w"> </span>serviceaccount<span class="w"> </span>&lt;service-account&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>add-role-to-user<span class="w"> </span>view<span class="w"> </span>-z<span class="w"> </span>&lt;service-account&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>oc<span class="w"> </span>create<span class="w"> </span>serviceaccount<span class="w"> </span>&lt;service-account&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>add-role-to-user<span class="w"> </span>view<span class="w"> </span>-z<span class="w"> </span>&lt;service-account&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/using-service-accounts
-</code></pre></div>
+<p>Official help: <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/using-service-accounts">Red Hat, using service accounts</a>.</p>
 <p>See <a href="../authentication/#token-management">Token Management</a> for tokens.</p>
 <h2 id="namespace-isolation-with-networkpolicy">Namespace Isolation with NetworkPolicy<a class="headerlink" href="#namespace-isolation-with-networkpolicy" title="Permanent link">&para;</a></h2>
 <p>Follow the <a href="../hardening/#networkpolicy-defaults">NetworkPolicy steps</a>. Add the
@@ -7617,39 +7611,34 @@ on the <strong>ingress namespace</strong>, not on your app's namespace.</p>
 <h2 id="project-request-template">Project Request Template<a class="headerlink" href="#project-request-template" title="Permanent link">&para;</a></h2>
 <p>Start with OpenShift's own template. A template you write from scratch might leave out the
 access the project's creator needs.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>oc<span class="w"> </span>adm<span class="w"> </span>create-bootstrap-project-template<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span>&gt;<span class="w"> </span>template.yaml
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Edit the file and keep its existing objects. Then load it</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>oc<span class="w"> </span>create<span class="w"> </span>-f<span class="w"> </span>template.yaml<span class="w"> </span>-n<span class="w"> </span>openshift-config
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1"># Set spec.projectRequestTemplate.name to the template's name</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>oc<span class="w"> </span>edit<span class="w"> </span>project.config.openshift.io/cluster
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>oc<span class="w"> </span>adm<span class="w"> </span>create-bootstrap-project-template<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span>&gt;<span class="w"> </span>template.yaml
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Edit the file and keep its existing objects. Then load it</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>oc<span class="w"> </span>create<span class="w"> </span>-f<span class="w"> </span>template.yaml<span class="w"> </span>-n<span class="w"> </span>openshift-config
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># Set spec.projectRequestTemplate.name to the template's name</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>oc<span class="w"> </span>edit<span class="w"> </span>project.config.openshift.io/cluster
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/building_applications/projects
-</code></pre></div>
+<p>Official help: <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/building_applications/projects">Red Hat, projects</a>.</p>
 <p>Create a test project. Check its access, network, quotas and limits, because they affect
 <strong>every new project</strong>. A policy that blocks all outgoing traffic also blocks DNS and any
 other service without an allow rule.</p>
 <h3 id="stop-users-creating-projects">Stop users creating projects<a class="headerlink" href="#stop-users-creating-projects" title="Permanent link">&para;</a></h3>
 <p>Check who uses the binding first. Removing the group isn't enough on its own, because
 OpenShift can <strong>add it back</strong>. You must also turn off automatic updates for the binding:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>oc<span class="w"> </span>describe<span class="w"> </span>clusterrolebinding.rbac<span class="w"> </span>self-provisioners
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>remove-cluster-role-from-group<span class="w"> </span>self-provisioner<span class="w"> </span>system:authenticated:oauth
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>oc<span class="w"> </span>patch<span class="w"> </span>clusterrolebinding.rbac<span class="w"> </span>self-provisioners<span class="w"> </span>-p<span class="w"> </span><span class="s1">'{"metadata":{"annotations":{"rbac.authorization.kubernetes.io/autoupdate":"false"}}}'</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/building_applications/projects
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>oc<span class="w"> </span>describe<span class="w"> </span>clusterrolebinding.rbac<span class="w"> </span>self-provisioners
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>remove-cluster-role-from-group<span class="w"> </span>self-provisioner<span class="w"> </span>system:authenticated:oauth
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>oc<span class="w"> </span>patch<span class="w"> </span>clusterrolebinding.rbac<span class="w"> </span>self-provisioners<span class="w"> </span>-p<span class="w"> </span><span class="s1">'{"metadata":{"annotations":{"rbac.authorization.kubernetes.io/autoupdate":"false"}}}'</span>
 </code></pre></div>
 <p>Then test it with a normal account. See Red Hat's steps if that group is the binding's
 only member.</p>
 <h2 id="audit-logging">Audit Logging<a class="headerlink" href="#audit-logging" title="Permanent link">&para;</a></h2>
 <p>See <a href="../hardening/#audit-logging">Audit Logging</a> for profiles and logs.</p>
 <h2 id="audit-who-has-access">Audit: Who Has Access<a class="headerlink" href="#audit-who-has-access" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>oc<span class="w"> </span>get<span class="w"> </span>clusterrolebindings<span class="w"> </span>-o<span class="w"> </span>wide
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>oc<span class="w"> </span>get<span class="w"> </span>rolebindings<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;<span class="w"> </span>-o<span class="w"> </span>wide
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>oc<span class="w"> </span>auth<span class="w"> </span>can-i<span class="w"> </span>--list<span class="w"> </span>--as<span class="o">=</span>&lt;username&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>who-can<span class="w"> </span>use<span class="w"> </span>scc/privileged
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies. See: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/using-rbac
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>oc<span class="w"> </span>get<span class="w"> </span>clusterrolebindings<span class="w"> </span>-o<span class="w"> </span>wide
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>oc<span class="w"> </span>get<span class="w"> </span>rolebindings<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;<span class="w"> </span>-o<span class="w"> </span>wide
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>oc<span class="w"> </span>auth<span class="w"> </span>can-i<span class="w"> </span>--list<span class="w"> </span>--as<span class="o">=</span>&lt;username&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;project&gt;
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>oc<span class="w"> </span>adm<span class="w"> </span>policy<span class="w"> </span>who-can<span class="w"> </span>use<span class="w"> </span>scc/privileged
 </code></pre></div>
 <p><code>--as</code> checks access as another user, so you need permission to impersonate them. It might
 not include access from their groups, so check those as well. If a command fails, that
@@ -7682,7 +7671,7 @@ doesn't mean nobody has access.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 01:03:36 UTC"><span class="timeago" datetime="2026-11-30T01:03:36+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 01:03:36 UTC">2026-11-30</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
   </span>
 
     

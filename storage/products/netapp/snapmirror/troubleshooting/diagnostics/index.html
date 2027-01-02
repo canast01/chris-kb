@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapMirror — Diagnostics", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Read-only checks for SnapMirror relationships, cluster peers, network interfaces, events and the Mediator.", "dateModified": "2026-12-31", "datePublished": "2026-05-08"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SnapMirror — Diagnostics", "url": "https://chrisanastasiadis.com/storage/products/netapp/snapmirror/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Read-only checks for SnapMirror relationships, cluster peers, network interfaces, events and the Mediator.", "dateModified": "2027-01-02", "datePublished": "2026-05-08"}</script>
   
 
   
@@ -8516,44 +8516,39 @@ you know the cause.</p>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>snapmirror<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>state,status,healthy,unhealthy-reason,lag-time,last-transfer-error
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>snapmirror<span class="w"> </span>show-history
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/snapmirror-show.html">NetApp, snapmirror show</a>.</p>
 <p>If nothing is listed, that doesn't prove that everything is healthy. Compare the full list
 with your records, and check that you're on the <strong>destination</strong> cluster.</p>
 <h2 id="step-2-check-the-cluster-peer-connection">Step 2 — Check the cluster peer connection<a class="headerlink" href="#step-2-check-the-cluster-peer-connection" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On both clusters</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>cluster<span class="w"> </span>peer<span class="w"> </span>show<span class="w"> </span>-instance
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>cluster<span class="w"> </span>peer<span class="w"> </span>health<span class="w"> </span>show
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>cluster<span class="w"> </span>peer<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>auth-status-operational,encryption-protocol
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># On both clusters</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cluster<span class="w"> </span>peer<span class="w"> </span>show<span class="w"> </span>-instance
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>cluster<span class="w"> </span>peer<span class="w"> </span>health<span class="w"> </span>show
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>cluster<span class="w"> </span>peer<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>auth-status-operational,encryption-protocol
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/cluster-peer-show.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/cluster-peer-show.html">NetApp, cluster peer show</a>.</p>
 <h2 id="step-3-check-intercluster-lifs">Step 3 — Check intercluster LIFs<a class="headerlink" href="#step-3-check-intercluster-lifs" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># On both clusters</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-service-policy<span class="w"> </span>default-intercluster
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>network<span class="w"> </span>ping<span class="w"> </span>-lif<span class="w"> </span>&lt;intercluster-lif&gt;<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>-destination<span class="w"> </span>&lt;remote-intercluster-address&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On both clusters</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>network<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>-service-policy<span class="w"> </span>default-intercluster
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>network<span class="w"> </span>ping<span class="w"> </span>-lif<span class="w"> </span>&lt;intercluster-lif&gt;<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster&gt;<span class="w"> </span>-destination<span class="w"> </span>&lt;remote-intercluster-address&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/network-ping.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/network-ping.html">NetApp, network ping</a>.</p>
 <p>If you use a custom service policy, list its LIFs too. Ping doesn't test TCP ports 11104
 and 11105, so check your firewall as well. See <a href="../../architecture/ports/">Ports</a>.</p>
 <h2 id="step-4-check-events">Step 4 — Check events<a class="headerlink" href="#step-4-check-events" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># On both clusters</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>snapmirror*
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>EMERGENCY<span class="w"> </span>-time<span class="w"> </span>&gt;24h
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ALERT<span class="w"> </span>-time<span class="w"> </span>&gt;24h
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ERROR<span class="w"> </span>-time<span class="w"> </span>&gt;24h
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># On both clusters</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>snapmirror*
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>EMERGENCY<span class="w"> </span>-time<span class="w"> </span>&gt;24h
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ALERT<span class="w"> </span>-time<span class="w"> </span>&gt;24h
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-severity<span class="w"> </span>ERROR<span class="w"> </span>-time<span class="w"> </span>&gt;24h
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/event-log-show.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/event-log-show.html">NetApp, event log show</a>.</p>
 <p>These show events from the last 24 hours. Run all three, because <code>ERROR</code> alone doesn't
 include the more serious levels. NetApp's reference doesn't list a <code>critical</code> severity.</p>
 <h2 id="step-5-check-active-sync">Step 5 — Check active sync<a class="headerlink" href="#step-5-check-active-sync" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># On both clusters. Expected: connection status "connected" and quorum status "true"</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>snapmirror<span class="w"> </span>mediator<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># On both clusters. Expected: connection status "connected" and quorum status "true"</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>snapmirror<span class="w"> </span>mediator<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Output varies. See: https://docs.netapp.com/us-en/ontap-cli/snapmirror-mediator-show.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/snapmirror-mediator-show.html">NetApp, snapmirror mediator show</a>.</p>
 <p>The ONTAP Mediator uses <strong>TCP 31784</strong> by default, not 443. If it isn't connected, automatic
 failover may not work. Don't remove and add it again just to clear an error. ONTAP Cloud
 Mediator has <a href="https://docs.netapp.com/us-en/ontap/snapmirror-active-sync/cloud-mediator-requirements-concept.html">different requirements</a>.</p>
@@ -8597,7 +8592,7 @@ options such as <code>$(date)</code>, <code>tee</code> and <code>&gt; /tmp/file<
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 23:39:10 UTC"><span class="timeago" datetime="2026-12-31T23:39:10+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 23:39:10 UTC">2026-12-31</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
   </span>
 
     

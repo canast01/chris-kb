@@ -8903,9 +8903,7 @@
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Verify the aggregate is enabled for aggregate-level encryption</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>storage<span class="w"> </span>aggregate<span class="w"> </span>show<span class="w"> </span>-aggregate<span class="w"> </span>&lt;aggr_name&gt;<span class="w"> </span>-fields<span class="w"> </span>encrypt-with-aggr-key
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies; see the vendor procedure:
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>https://docs.netapp.com/us-en/ontap/encryption-at-rest/enable-aggregate-level-encryption-nve-license-task.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap/encryption-at-rest/enable-aggregate-level-encryption-nve-license-task.html">NetApp, enable aggregate level encryption nve license</a>.</p>
 <h3 id="nae-vs-nve-decision">NAE vs NVE Decision<a class="headerlink" href="#nae-vs-nve-decision" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -8946,36 +8944,36 @@
 <hr />
 <h2 id="netapp-storage-encryption-nse-self-encrypting-drives">NetApp Storage Encryption (NSE) — Self-Encrypting Drives<a class="headerlink" href="#netapp-storage-encryption-nse-self-encrypting-drives" title="Permanent link">&para;</a></h2>
 <p>NSE uses hardware-level self-encrypting drives (SEDs). Encryption happens at the drive firmware level, with no ONTAP CPU overhead. NSE is often combined with NVE (double encryption) for defense-in-depth.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Show the drives with their protection mode. "open" means: data is NOT protected</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>storage<span class="w"> </span>encryption<span class="w"> </span>disk<span class="w"> </span>show
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>storage<span class="w"> </span>encryption<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>protection-mode
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Assign authentication keys to NSE drives</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>storage<span class="w"> </span>encryption<span class="w"> </span>disk<span class="w"> </span>modify<span class="w"> </span>-disk<span class="w"> </span>&lt;disk_id&gt;<span class="w"> </span>-data-key-id<span class="w"> </span>&lt;key_id&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Show the drives with their protection mode. "open" means: data is NOT protected</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>storage<span class="w"> </span>encryption<span class="w"> </span>disk<span class="w"> </span>show
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>storage<span class="w"> </span>encryption<span class="w"> </span>disk<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>protection-mode
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Assign authentication keys to NSE drives</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>storage<span class="w"> </span>encryption<span class="w"> </span>disk<span class="w"> </span>modify<span class="w"> </span>-disk<span class="w"> </span>&lt;disk_id&gt;<span class="w"> </span>-data-key-id<span class="w"> </span>&lt;key_id&gt;
 </code></pre></div>
 <hr />
 <h2 id="key-management">Key Management<a class="headerlink" href="#key-management" title="Permanent link">&para;</a></h2>
 <h3 id="onboard-key-manager-okm">Onboard Key Manager (OKM)<a class="headerlink" href="#onboard-key-manager-okm" title="Permanent link">&para;</a></h3>
 <p>OKM is ONTAP's built-in key manager. Keys are stored within the cluster itself, protected by a cluster-wide passphrase. Suitable for single-cluster environments or where an external KMS is not available.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Configure OKM (first-time setup)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>security<span class="w"> </span>key-manager<span class="w"> </span>onboard<span class="w"> </span><span class="nb">enable</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="c1"># You will be prompted to enter and confirm a passphrase</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Back up the OKM passphrase and key hierarchy</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># CRITICAL: Store the passphrase in a secure vault (CyberArk, HashiCorp Vault, or password manager)</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Without the passphrase, encrypted data is unrecoverable after a cluster loss</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># Show configured key managers (keystores) and their state</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>security<span class="w"> </span>key-manager<span class="w"> </span>keystore<span class="w"> </span>show
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c1"># Display OKM backup information (store it securely with the passphrase)</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>security<span class="w"> </span>key-manager<span class="w"> </span>onboard<span class="w"> </span>show-backup
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="c1"># Show key IDs in the configured key managers</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>security<span class="w"> </span>key-manager<span class="w"> </span>key<span class="w"> </span>query
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="c1"># Synchronize OKM keys to a new node added to the cluster</span>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>security<span class="w"> </span>key-manager<span class="w"> </span>onboard<span class="w"> </span>sync
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Configure OKM (first-time setup)</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>security<span class="w"> </span>key-manager<span class="w"> </span>onboard<span class="w"> </span><span class="nb">enable</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># You will be prompted to enter and confirm a passphrase</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Back up the OKM passphrase and key hierarchy</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># CRITICAL: Store the passphrase in a secure vault (CyberArk, HashiCorp Vault, or password manager)</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Without the passphrase, encrypted data is unrecoverable after a cluster loss</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Show configured key managers (keystores) and their state</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>security<span class="w"> </span>key-manager<span class="w"> </span>keystore<span class="w"> </span>show
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Display OKM backup information (store it securely with the passphrase)</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>security<span class="w"> </span>key-manager<span class="w"> </span>onboard<span class="w"> </span>show-backup
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c1"># Show key IDs in the configured key managers</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>security<span class="w"> </span>key-manager<span class="w"> </span>key<span class="w"> </span>query
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="c1"># Synchronize OKM keys to a new node added to the cluster</span>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>security<span class="w"> </span>key-manager<span class="w"> </span>onboard<span class="w"> </span>sync
 </code></pre></div>
 <p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/security-key-manager-keystore-show.html">security-key-manager-keystore-show</a>, <a href="https://docs.netapp.com/us-en/ontap-cli/security-key-manager-onboard-show-backup.html">security-key-manager-onboard-show-backup</a>, <a href="https://docs.netapp.com/us-en/ontap-cli/security-key-manager-key-query.html">security-key-manager-key-query</a>.</p>
 <div class="admonition warning">
@@ -9002,54 +9000,49 @@
 <li>Compliance mandates (PCI-DSS, HIPAA, FedRAMP) requiring externally managed keys</li>
 <li>Key lifecycle policies enforced outside of ONTAP</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Install the client certificate ONTAP uses to authenticate to the KMS</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>security<span class="w"> </span>certificate<span class="w"> </span>install<span class="w"> </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;<span class="w"> </span>-type<span class="w"> </span>client-ca
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Install the KMS server CA certificate</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>security<span class="w"> </span>certificate<span class="w"> </span>install<span class="w"> </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;<span class="w"> </span>-type<span class="w"> </span>server-ca
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Enable external KMIP key manager</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span><span class="nb">enable</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">    </span>-key-servers<span class="w"> </span>&lt;kmip-server-ip&gt;:5696<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">    </span>-client-cert<span class="w"> </span>&lt;client-cert-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">    </span>-server-ca-certs<span class="w"> </span>&lt;server-ca-cert-name&gt;
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># Add a secondary KMS server for high availability</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span>add-servers<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="w">    </span>-key-servers<span class="w"> </span>&lt;secondary-kmip-server-ip&gt;:5696
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="c1"># Verify KMS connectivity</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span>show
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span>show-status
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="c1"># Show keys in the configured key managers</span>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>security<span class="w"> </span>key-manager<span class="w"> </span>key<span class="w"> </span>query
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Install the client certificate ONTAP uses to authenticate to the KMS</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>security<span class="w"> </span>certificate<span class="w"> </span>install<span class="w"> </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;<span class="w"> </span>-type<span class="w"> </span>client-ca
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Install the KMS server CA certificate</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>security<span class="w"> </span>certificate<span class="w"> </span>install<span class="w"> </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;<span class="w"> </span>-type<span class="w"> </span>server-ca
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Enable external KMIP key manager</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span><span class="nb">enable</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">    </span>-key-servers<span class="w"> </span>&lt;kmip-server-ip&gt;:5696<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">    </span>-client-cert<span class="w"> </span>&lt;client-cert-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">    </span>-server-ca-certs<span class="w"> </span>&lt;server-ca-cert-name&gt;
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="c1"># Add a secondary KMS server for high availability</span>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span>add-servers<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;admin-svm&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="w">    </span>-key-servers<span class="w"> </span>&lt;secondary-kmip-server-ip&gt;:5696
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="c1"># Verify KMS connectivity</span>
+<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span>show
+<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span>show-status
+<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>
+<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="c1"># Show keys in the configured key managers</span>
+<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>security<span class="w"> </span>key-manager<span class="w"> </span>key<span class="w"> </span>query
 </code></pre></div>
 <p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/security-key-manager-external-show-status.html">security-key-manager-external-show-status</a>, <a href="https://docs.netapp.com/us-en/ontap-cli/security-key-manager-key-query.html">security-key-manager-key-query</a>.</p>
 <h3 id="key-manager-decision">Key Manager Decision<a class="headerlink" href="#key-manager-decision" title="Permanent link">&para;</a></h3>
 <p><img alt="Key Manager Decision diagram: External key manager KMIP key servers, Onboard Key Manager, Use more than one key server Check every node can reach them" src="kroki-generated-4c2ef4dd-e68c-3f56-a461-b6781d2a4951.svg" /></p>
 <h3 id="key-manager-health-checks">Key Manager Health Checks<a class="headerlink" href="#key-manager-health-checks" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Show key IDs and whether they are restored on each node</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>security<span class="w"> </span>key-manager<span class="w"> </span>key<span class="w"> </span>query
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Show key manager (keystore) type and state</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>security<span class="w"> </span>key-manager<span class="w"> </span>keystore<span class="w"> </span>show
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># For OKM: confirm backup information is available</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>security<span class="w"> </span>key-manager<span class="w"> </span>onboard<span class="w"> </span>show-backup
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="c1"># For KMIP: server configuration and connectivity</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span>show
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span>show-status
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Show key IDs and whether they are restored on each node</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>security<span class="w"> </span>key-manager<span class="w"> </span>key<span class="w"> </span>query
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Show key manager (keystore) type and state</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>security<span class="w"> </span>key-manager<span class="w"> </span>keystore<span class="w"> </span>show
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># For OKM: confirm backup information is available</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>security<span class="w"> </span>key-manager<span class="w"> </span>onboard<span class="w"> </span>show-backup
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># For KMIP: server configuration and connectivity</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span>show
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>security<span class="w"> </span>key-manager<span class="w"> </span>external<span class="w"> </span>show-status
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Output varies; see
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>https://docs.netapp.com/us-en/ontap-cli/security-key-manager-key-query.html
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>https://docs.netapp.com/us-en/ontap-cli/security-key-manager-keystore-show.html
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>https://docs.netapp.com/us-en/ontap-cli/security-key-manager-onboard-show-backup.html
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>https://docs.netapp.com/us-en/ontap-cli/security-key-manager-external-show-status.html
-</code></pre></div>
+<p>Official help: <a href="https://docs.netapp.com/us-en/ontap-cli/security-key-manager-key-query.html">NetApp, security key manager key query</a>, <a href="https://docs.netapp.com/us-en/ontap-cli/security-key-manager-keystore-show.html">NetApp, security key manager keystore show</a>, <a href="https://docs.netapp.com/us-en/ontap-cli/security-key-manager-onboard-show-backup.html">NetApp, security key manager onboard show backup</a>, <a href="https://docs.netapp.com/us-en/ontap-cli/security-key-manager-external-show-status.html">NetApp, security key manager external show status</a>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
 <table>
@@ -9078,49 +9071,49 @@
 <hr />
 <h2 id="tls-and-ssh-hardening">TLS and SSH Hardening<a class="headerlink" href="#tls-and-ssh-hardening" title="Permanent link">&para;</a></h2>
 <h3 id="enforce-tls-12-minimum">Enforce TLS 1.2 Minimum<a class="headerlink" href="#enforce-tls-12-minimum" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Set minimum TLS version for HTTPS management</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>security<span class="w"> </span>config<span class="w"> </span>modify<span class="w"> </span>-supported-protocols<span class="w"> </span>TLSv1.3,TLSv1.2
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Show current TLS/SSL configuration</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>security<span class="w"> </span>config<span class="w"> </span>show
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># Verify TLS version from a client</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;cluster-mgmt-ip&gt;:443<span class="w"> </span>-tls1_1
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="c1"># Should fail (connection rejected) if TLS 1.2 minimum is enforced</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Set minimum TLS version for HTTPS management</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>security<span class="w"> </span>config<span class="w"> </span>modify<span class="w"> </span>-supported-protocols<span class="w"> </span>TLSv1.3,TLSv1.2
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Show current TLS/SSL configuration</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>security<span class="w"> </span>config<span class="w"> </span>show
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Verify TLS version from a client</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>&lt;cluster-mgmt-ip&gt;:443<span class="w"> </span>-tls1_1
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># Should fail (connection rejected) if TLS 1.2 minimum is enforced</span>
 </code></pre></div>
 <h3 id="restrict-ssh-ciphers-and-macs">Restrict SSH Ciphers and MACs<a class="headerlink" href="#restrict-ssh-ciphers-and-macs" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Restrict SSH to strong ciphers and MAC algorithms</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>security<span class="w"> </span>ssh<span class="w"> </span>modify<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">    </span>-ciphers<span class="w"> </span>aes256-ctr,aes192-ctr,aes128-ctr,aes256-gcm@openssh.com,aes128-gcm@openssh.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">    </span>-mac-algorithms<span class="w"> </span>hmac-sha2-256,hmac-sha2-512,hmac-sha2-256-etm@openssh.com
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Verify SSH configuration</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>security<span class="w"> </span>ssh<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># Disable weak KEX algorithms (ONTAP 9.10+)</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>security<span class="w"> </span>ssh<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="w">    </span>-key-exchange-algorithms<span class="w"> </span>ecdh-sha2-nistp256,ecdh-sha2-nistp384,diffie-hellman-group14-sha256
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Restrict SSH to strong ciphers and MAC algorithms</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>security<span class="w"> </span>ssh<span class="w"> </span>modify<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span>-ciphers<span class="w"> </span>aes256-ctr,aes192-ctr,aes128-ctr,aes256-gcm@openssh.com,aes128-gcm@openssh.com<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">    </span>-mac-algorithms<span class="w"> </span>hmac-sha2-256,hmac-sha2-512,hmac-sha2-256-etm@openssh.com
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Verify SSH configuration</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>security<span class="w"> </span>ssh<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># Disable weak KEX algorithms (ONTAP 9.10+)</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>security<span class="w"> </span>ssh<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">    </span>-key-exchange-algorithms<span class="w"> </span>ecdh-sha2-nistp256,ecdh-sha2-nistp384,diffie-hellman-group14-sha256
 </code></pre></div>
 <h3 id="disable-telnet-and-rsh">Disable Telnet and RSH<a class="headerlink" href="#disable-telnet-and-rsh" title="Permanent link">&para;</a></h3>
 <p>These protocols must not be enabled on production clusters:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Verify insecure protocols are disabled</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>security<span class="w"> </span>protocol<span class="w"> </span>show
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1"># Confirm telnet and rsh show enabled: false</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># Disable if enabled</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>security<span class="w"> </span>protocol<span class="w"> </span>modify<span class="w"> </span>-application<span class="w"> </span>telnet<span class="w"> </span>-enabled<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>security<span class="w"> </span>protocol<span class="w"> </span>modify<span class="w"> </span>-application<span class="w"> </span>rsh<span class="w"> </span>-enabled<span class="w"> </span><span class="nb">false</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Verify insecure protocols are disabled</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>security<span class="w"> </span>protocol<span class="w"> </span>show
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Confirm telnet and rsh show enabled: false</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c1"># Disable if enabled</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>security<span class="w"> </span>protocol<span class="w"> </span>modify<span class="w"> </span>-application<span class="w"> </span>telnet<span class="w"> </span>-enabled<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>security<span class="w"> </span>protocol<span class="w"> </span>modify<span class="w"> </span>-application<span class="w"> </span>rsh<span class="w"> </span>-enabled<span class="w"> </span><span class="nb">false</span>
 </code></pre></div>
 <h3 id="fips-140-2-mode">FIPS 140-2 Mode<a class="headerlink" href="#fips-140-2-mode" title="Permanent link">&para;</a></h3>
 <p>ONTAP supports a FIPS 140-2 compliance mode that restricts cryptographic algorithms to FIPS-approved ciphers and disallows non-compliant algorithms for all management interfaces.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Enable FIPS 140-2 compliance mode</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="c1"># WARNING: This will drop existing SSH sessions using non-FIPS ciphers</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># Ensure all management clients support FIPS-approved algorithms before enabling</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>security<span class="w"> </span>config<span class="w"> </span>modify<span class="w"> </span>-is-fips-enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="c1"># Verify FIPS mode is enabled</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>security<span class="w"> </span>config<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>is-fips-enabled
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Enable FIPS 140-2 compliance mode</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># WARNING: This will drop existing SSH sessions using non-FIPS ciphers</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Ensure all management clients support FIPS-approved algorithms before enabling</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>security<span class="w"> </span>config<span class="w"> </span>modify<span class="w"> </span>-is-fips-enabled<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="c1"># Verify FIPS mode is enabled</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>security<span class="w"> </span>config<span class="w"> </span>show<span class="w"> </span>-fields<span class="w"> </span>is-fips-enabled
 </code></pre></div>
 <p>FIPS mode implications:
 - SSLv3, TLSv1.0, TLSv1.1 are disabled
@@ -9130,61 +9123,61 @@
 <hr />
 <h2 id="certificate-management">Certificate Management<a class="headerlink" href="#certificate-management" title="Permanent link">&para;</a></h2>
 <h3 id="listing-and-inspecting-certificates">Listing and Inspecting Certificates<a class="headerlink" href="#listing-and-inspecting-certificates" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># List all installed certificates</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>security<span class="w"> </span>certificate<span class="w"> </span>show
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>security<span class="w"> </span>certificate<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="c1"># Show certificate details including expiration</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>security<span class="w"> </span>certificate<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-fields<span class="w"> </span>common-name,expiration,type
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="c1"># All certificates of servers, with their last day</span>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>security<span class="w"> </span>certificate<span class="w"> </span>show<span class="w"> </span>-type<span class="w"> </span>server<span class="w"> </span>-fields<span class="w"> </span>common-name,expiration
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># List all installed certificates</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>security<span class="w"> </span>certificate<span class="w"> </span>show
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>security<span class="w"> </span>certificate<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># Show certificate details including expiration</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>security<span class="w"> </span>certificate<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-fields<span class="w"> </span>common-name,expiration,type
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="c1"># All certificates of servers, with their last day</span>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>security<span class="w"> </span>certificate<span class="w"> </span>show<span class="w"> </span>-type<span class="w"> </span>server<span class="w"> </span>-fields<span class="w"> </span>common-name,expiration
 </code></pre></div>
 <h3 id="generating-a-csr-and-installing-a-signed-certificate">Generating a CSR and Installing a Signed Certificate<a class="headerlink" href="#generating-a-csr-and-installing-a-signed-certificate" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Generate a CSR (Certificate Signing Request)</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>security<span class="w"> </span>certificate<span class="w"> </span>generate-csr<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">    </span>-common-name<span class="w"> </span>&lt;cluster-fqdn&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">    </span>-size<span class="w"> </span><span class="m">2048</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="w">    </span>-country<span class="w"> </span>US<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="w">    </span>-state<span class="w"> </span><span class="s2">"New York"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="w">    </span>-locality<span class="w"> </span><span class="s2">"New York City"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="w">    </span>-organization<span class="w"> </span><span class="s2">"Example Corp"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="w">    </span>-unit<span class="w"> </span><span class="s2">"Infrastructure"</span>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="c1"># The CSR output is printed to the terminal — copy and submit to your CA</span>
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="c1"># After receiving the signed certificate from the CA, install it</span>
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>security<span class="w"> </span>certificate<span class="w"> </span>install<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-type<span class="w"> </span>server
-<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a><span class="c1"># Paste the PEM certificate when prompted</span>
-<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a>
-<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a><span class="c1"># Install the CA chain certificate</span>
-<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a>security<span class="w"> </span>certificate<span class="w"> </span>install<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-type<span class="w"> </span>server-ca
-<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a><span class="c1"># Paste the CA chain PEM when prompted</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Generate a CSR (Certificate Signing Request)</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>security<span class="w"> </span>certificate<span class="w"> </span>generate-csr<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">    </span>-common-name<span class="w"> </span>&lt;cluster-fqdn&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">    </span>-size<span class="w"> </span><span class="m">2048</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">    </span>-country<span class="w"> </span>US<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">    </span>-state<span class="w"> </span><span class="s2">"New York"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">    </span>-locality<span class="w"> </span><span class="s2">"New York City"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="w">    </span>-organization<span class="w"> </span><span class="s2">"Example Corp"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="w">    </span>-unit<span class="w"> </span><span class="s2">"Infrastructure"</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="c1"># The CSR output is printed to the terminal — copy and submit to your CA</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="c1"># After receiving the signed certificate from the CA, install it</span>
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>security<span class="w"> </span>certificate<span class="w"> </span>install<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-type<span class="w"> </span>server
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="c1"># Paste the PEM certificate when prompted</span>
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="c1"># Install the CA chain certificate</span>
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>security<span class="w"> </span>certificate<span class="w"> </span>install<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-type<span class="w"> </span>server-ca
+<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a><span class="c1"># Paste the CA chain PEM when prompted</span>
 </code></pre></div>
 <h3 id="certificate-rotation-for-system-manager-https">Certificate Rotation for System Manager (HTTPS)<a class="headerlink" href="#certificate-rotation-for-system-manager-https" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Delete the existing self-signed or expired certificate</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>security<span class="w"> </span>certificate<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-common-name<span class="w"> </span>&lt;cn&gt;<span class="w"> </span>-type<span class="w"> </span>server
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="c1"># Generate a new CSR, get it signed, and install as above</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="c1"># Activate the new certificate for HTTPS</span>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>security<span class="w"> </span>ssl<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-common-name<span class="w"> </span>&lt;new-cert-common-name&gt;<span class="w"> </span>-ca<span class="w"> </span>&lt;issuing-ca&gt;<span class="w"> </span>-serial<span class="w"> </span>&lt;serial&gt;
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="c1"># Verify the active SSL certificate</span>
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>security<span class="w"> </span>ssl<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Delete the existing self-signed or expired certificate</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>security<span class="w"> </span>certificate<span class="w"> </span>delete<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-common-name<span class="w"> </span>&lt;cn&gt;<span class="w"> </span>-type<span class="w"> </span>server
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># Generate a new CSR, get it signed, and install as above</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="c1"># Activate the new certificate for HTTPS</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>security<span class="w"> </span>ssl<span class="w"> </span>modify<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;<span class="w"> </span>-common-name<span class="w"> </span>&lt;new-cert-common-name&gt;<span class="w"> </span>-ca<span class="w"> </span>&lt;issuing-ca&gt;<span class="w"> </span>-serial<span class="w"> </span>&lt;serial&gt;
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="c1"># Verify the active SSL certificate</span>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>security<span class="w"> </span>ssl<span class="w"> </span>show<span class="w"> </span>-vserver<span class="w"> </span>&lt;svm&gt;
 </code></pre></div>
 <p>Vendor reference for this output: <a href="https://docs.netapp.com/us-en/ontap-cli/security-ssl-modify.html">security-ssl-modify</a>.</p>
 <h3 id="certificate-monitoring">Certificate Monitoring<a class="headerlink" href="#certificate-monitoring" title="Permanent link">&para;</a></h3>
 <p>Set up EMS alerting for certificate expiry:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Check if any EMS events fire for certificate expiry</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>mgmtgwd.certificate.expired
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>mgmtgwd.certificate.expiring
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="c1"># Configure email alert for certificate expiry events</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>event<span class="w"> </span>notification<span class="w"> </span>destination<span class="w"> </span>create<span class="w"> </span>-name<span class="w"> </span>cert-alerts<span class="w"> </span>-email<span class="w"> </span>ops@corp.local
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>event<span class="w"> </span>filter<span class="w"> </span>create<span class="w"> </span>-filter-name<span class="w"> </span>cert-filter
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>event<span class="w"> </span>filter<span class="w"> </span>rule<span class="w"> </span>add<span class="w"> </span>-filter-name<span class="w"> </span>cert-filter<span class="w"> </span>-type<span class="w"> </span>include<span class="w"> </span>-message-name<span class="w"> </span>mgmtgwd.certificate.*
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>event<span class="w"> </span>notification<span class="w"> </span>create<span class="w"> </span>-filter-name<span class="w"> </span>cert-filter<span class="w"> </span>-destinations<span class="w"> </span>cert-alerts
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Check if any EMS events fire for certificate expiry</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>mgmtgwd.certificate.expired
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>event<span class="w"> </span>log<span class="w"> </span>show<span class="w"> </span>-message-name<span class="w"> </span>mgmtgwd.certificate.expiring
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="c1"># Configure email alert for certificate expiry events</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>event<span class="w"> </span>notification<span class="w"> </span>destination<span class="w"> </span>create<span class="w"> </span>-name<span class="w"> </span>cert-alerts<span class="w"> </span>-email<span class="w"> </span>ops@corp.local
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>event<span class="w"> </span>filter<span class="w"> </span>create<span class="w"> </span>-filter-name<span class="w"> </span>cert-filter
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>event<span class="w"> </span>filter<span class="w"> </span>rule<span class="w"> </span>add<span class="w"> </span>-filter-name<span class="w"> </span>cert-filter<span class="w"> </span>-type<span class="w"> </span>include<span class="w"> </span>-message-name<span class="w"> </span>mgmtgwd.certificate.*
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>event<span class="w"> </span>notification<span class="w"> </span>create<span class="w"> </span>-filter-name<span class="w"> </span>cert-filter<span class="w"> </span>-destinations<span class="w"> </span>cert-alerts
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -9236,7 +9229,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 00:12:21 UTC"><span class="timeago" datetime="2027-01-02T00:12:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 00:12:21 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
   </span>
 
     

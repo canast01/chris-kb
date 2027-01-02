@@ -9264,8 +9264,7 @@
 <a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
 <a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># All tests should be green</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-</code></pre></div>
+<p>Official help: <a href="https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html">Broadcom, esxcli vsan</a>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
 <table>
@@ -9287,31 +9286,31 @@
 Cluster → Monitor → vSAN → Skyline Health — resolve any warnings before proceeding.</p>
 <h3 id="create-storage-policies">Create Storage Policies<a class="headerlink" href="#create-storage-policies" title="Permanent link">&para;</a></h3>
 <p>Create the standard policy set before provisioning any VMs:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nb">Connect-VIServer</span> <span class="p">&lt;</span><span class="n">vcenter</span><span class="p">&gt;</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="c"># FTT=1 RAID-5 (4+ nodes) — general workloads</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="nb">New-SpbmStoragePolicy</span> <span class="n">-Name</span> <span class="s2">"VSAN-T2-FTT1-RAID5"</span> <span class="p">`</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>    <span class="n">-AnyOfRuleSets</span> <span class="p">(</span><span class="nb">New-SpbmRuleSet</span> <span class="n">-AllOfRules</span> <span class="p">@(</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>    <span class="p">(</span><span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span><span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.hostFailuresToTolerate"</span><span class="p">)</span> <span class="n">-Value</span> <span class="n">1</span><span class="p">),</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>    <span class="p">(</span><span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span><span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.replicaPreference"</span><span class="p">)</span> <span class="n">-Value</span> <span class="s2">"RAID-5/6 (Erasure Coding) - Capacity"</span><span class="p">)</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="p">))</span>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="c"># FTT=2 RAID-6 (6+ nodes) — Tier-1 databases</span>
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="nb">New-SpbmStoragePolicy</span> <span class="n">-Name</span> <span class="s2">"VSAN-T1-FTT2-RAID6"</span> <span class="p">`</span>
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>    <span class="n">-AnyOfRuleSets</span> <span class="p">(</span><span class="nb">New-SpbmRuleSet</span> <span class="n">-AllOfRules</span> <span class="p">@(</span>
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>    <span class="p">(</span><span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span><span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.hostFailuresToTolerate"</span><span class="p">)</span> <span class="n">-Value</span> <span class="n">2</span><span class="p">),</span>
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>    <span class="p">(</span><span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span><span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.replicaPreference"</span><span class="p">)</span> <span class="n">-Value</span> <span class="s2">"RAID-5/6 (Erasure Coding) - Capacity"</span><span class="p">)</span>
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a><span class="p">))</span>
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a><span class="c"># FTT=1 RAID-1 (3 nodes minimum) — dev/test</span>
-<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a><span class="nb">New-SpbmStoragePolicy</span> <span class="n">-Name</span> <span class="s2">"VSAN-DEV-FTT1-RAID1"</span> <span class="p">`</span>
-<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a>    <span class="n">-AnyOfRuleSets</span> <span class="p">(</span><span class="nb">New-SpbmRuleSet</span> <span class="n">-AllOfRules</span> <span class="p">@(</span>
-<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a>    <span class="p">(</span><span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span><span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.hostFailuresToTolerate"</span><span class="p">)</span> <span class="n">-Value</span> <span class="n">1</span><span class="p">),</span>
-<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a>    <span class="p">(</span><span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span><span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.replicaPreference"</span><span class="p">)</span> <span class="n">-Value</span> <span class="s2">"RAID-1 (Mirroring) - Performance"</span><span class="p">)</span>
-<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a><span class="p">))</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">Connect-VIServer</span> <span class="p">&lt;</span><span class="n">vcenter</span><span class="p">&gt;</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c"># FTT=1 RAID-5 (4+ nodes) — general workloads</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="nb">New-SpbmStoragePolicy</span> <span class="n">-Name</span> <span class="s2">"VSAN-T2-FTT1-RAID5"</span> <span class="p">`</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>    <span class="n">-AnyOfRuleSets</span> <span class="p">(</span><span class="nb">New-SpbmRuleSet</span> <span class="n">-AllOfRules</span> <span class="p">@(</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>    <span class="p">(</span><span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span><span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.hostFailuresToTolerate"</span><span class="p">)</span> <span class="n">-Value</span> <span class="n">1</span><span class="p">),</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>    <span class="p">(</span><span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span><span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.replicaPreference"</span><span class="p">)</span> <span class="n">-Value</span> <span class="s2">"RAID-5/6 (Erasure Coding) - Capacity"</span><span class="p">)</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="p">))</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c"># FTT=2 RAID-6 (6+ nodes) — Tier-1 databases</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="nb">New-SpbmStoragePolicy</span> <span class="n">-Name</span> <span class="s2">"VSAN-T1-FTT2-RAID6"</span> <span class="p">`</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>    <span class="n">-AnyOfRuleSets</span> <span class="p">(</span><span class="nb">New-SpbmRuleSet</span> <span class="n">-AllOfRules</span> <span class="p">@(</span>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>    <span class="p">(</span><span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span><span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.hostFailuresToTolerate"</span><span class="p">)</span> <span class="n">-Value</span> <span class="n">2</span><span class="p">),</span>
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>    <span class="p">(</span><span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span><span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.replicaPreference"</span><span class="p">)</span> <span class="n">-Value</span> <span class="s2">"RAID-5/6 (Erasure Coding) - Capacity"</span><span class="p">)</span>
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="p">))</span>
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="c"># FTT=1 RAID-1 (3 nodes minimum) — dev/test</span>
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="nb">New-SpbmStoragePolicy</span> <span class="n">-Name</span> <span class="s2">"VSAN-DEV-FTT1-RAID1"</span> <span class="p">`</span>
+<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>    <span class="n">-AnyOfRuleSets</span> <span class="p">(</span><span class="nb">New-SpbmRuleSet</span> <span class="n">-AllOfRules</span> <span class="p">@(</span>
+<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>    <span class="p">(</span><span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span><span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.hostFailuresToTolerate"</span><span class="p">)</span> <span class="n">-Value</span> <span class="n">1</span><span class="p">),</span>
+<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a>    <span class="p">(</span><span class="nb">New-SpbmRule</span> <span class="n">-Capability</span> <span class="p">(</span><span class="nb">Get-SpbmCapability</span> <span class="n">-Name</span> <span class="s2">"VSAN.replicaPreference"</span><span class="p">)</span> <span class="n">-Value</span> <span class="s2">"RAID-1 (Mirroring) - Performance"</span><span class="p">)</span>
+<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a><span class="p">))</span>
 </code></pre></div>
 <h3 id="enable-vsan-performance-service">Enable vSAN Performance Service<a class="headerlink" href="#enable-vsan-performance-service" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Cluster → Configure → vSAN → Services → Performance Service → Enable
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Cluster → Configure → vSAN → Services → Performance Service → Enable
 </code></pre></div>
 <p>Without this, performance metrics are not collected and the Performance view in Monitor is empty.</p>
 <hr />
@@ -9381,30 +9380,28 @@ Cluster → Monitor → vSAN → Skyline Health — resolve any warnings before 
 <h2 id="phase-7-end-to-end-validation">Phase 7 — End-to-End Validation<a class="headerlink" href="#phase-7-end-to-end-validation" title="Permanent link">&para;</a></h2>
 <p><strong>Exit criterion:</strong> All checks in this phase pass. Sign off on the deployment and hand to operations.</p>
 <h3 id="skyline-health-all-green">Skyline Health — All Green<a class="headerlink" href="#skyline-health-all-green" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Cluster → Monitor → vSAN → Skyline Health
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>→ All categories must show green
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>→ Resolve every warning before sign-off
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Cluster → Monitor → vSAN → Skyline Health
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>→ All categories must show green
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>→ Resolve every warning before sign-off
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># CLI equivalent</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="c1"># Expected: no output (all tests pass)</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># CLI equivalent</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>health<span class="w"> </span>cluster<span class="w"> </span>list
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="c1"># Expected: no output (all tests pass)</span>
 </code></pre></div>
 <h3 id="storage-policy-compliance">Storage Policy Compliance<a class="headerlink" href="#storage-policy-compliance" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c"># No VMs should be non-compliant</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="nb">Get-SpbmEntityConfiguration</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ComplianceStatus</span> <span class="o">-ne</span> <span class="s2">"compliant"</span> <span class="p">}</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="c"># Expected: no output</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c"># No VMs should be non-compliant</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="nb">Get-SpbmEntityConfiguration</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="p">{</span> <span class="nv">$_</span><span class="p">.</span><span class="n">ComplianceStatus</span> <span class="o">-ne</span> <span class="s2">"compliant"</span> <span class="p">}</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="c"># Expected: no output</span>
 </code></pre></div>
 <h3 id="disk-group-verification">Disk Group Verification<a class="headerlink" href="#disk-group-verification" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># All disk groups healthy, all hosts member of cluster</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Disk Group|Health|State"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># All disk groups healthy, all hosts member of cluster</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>cluster<span class="w"> </span>get
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>storage<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"Disk Group|Health|State"</span>
 </code></pre></div>
 <h3 id="mtu-verification-final-check">MTU Verification (Final Check)<a class="headerlink" href="#mtu-verification-final-check" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># From every host to every other host</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;all-other-vsan-vmk-ips&gt;
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="c1"># 0% loss on all tests</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># From every host to every other host</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;all-other-vsan-vmk-ips&gt;
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="c1"># 0% loss on all tests</span>
 </code></pre></div>
 <h3 id="deploy-a-test-vm">Deploy a Test VM<a class="headerlink" href="#deploy-a-test-vm" title="Permanent link">&para;</a></h3>
 <p>Provision a test VM on the vSAN datastore using the standard storage policy:</p>
@@ -9426,18 +9423,18 @@ Cluster → Monitor → vSAN → Skyline Health — resolve any warnings before 
 <li>Exit maintenance mode.</li>
 <li>Confirm resync completes and all objects return to Healthy.</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="c1"># Monitor during simulated failure</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="s2">"esxcli vsan debug object health summary get"</span>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="c1"># After the host exits maintenance, every row except healthy should return to 0</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># Monitor during simulated failure</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>watch<span class="w"> </span>-n<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="s2">"esxcli vsan debug object health summary get"</span>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="c1"># After the host exits maintenance, every row except healthy should return to 0</span>
 </code></pre></div>
 <h3 id="performance-baseline">Performance Baseline<a class="headerlink" href="#performance-baseline" title="Permanent link">&para;</a></h3>
 <p>Run a baseline I/O test to capture initial performance figures:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c"># Enable performance service (if not already)</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="c"># Run from vCenter → Cluster → Monitor → vSAN → Performance</span>
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="c"># Record: read latency, write latency, IOPS at idle</span>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="c"># Optional: run HCIBench for a full load test</span>
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="c"># Deploy HCIBench OVA → configure test profile → run → export report</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c"># Enable performance service (if not already)</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="c"># Run from vCenter → Cluster → Monitor → vSAN → Performance</span>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="c"># Record: read latency, write latency, IOPS at idle</span>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="c"># Optional: run HCIBench for a full load test</span>
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="c"># Deploy HCIBench OVA → configure test profile → run → export report</span>
 </code></pre></div>
 <p>Store the baseline numbers in a runbook. They become the reference for future troubleshooting.</p>
 <h3 id="final-sign-off-checklist">Final Sign-Off Checklist<a class="headerlink" href="#final-sign-off-checklist" title="Permanent link">&para;</a></h3>
@@ -9493,7 +9490,7 @@ Cluster → Monitor → vSAN → Skyline Health — resolve any warnings before 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 00:12:21 UTC"><span class="timeago" datetime="2027-01-02T00:12:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 00:12:21 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
   </span>
 
     

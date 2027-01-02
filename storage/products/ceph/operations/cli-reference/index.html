@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — CLI Reference", "url": "https://chrisanastasiadis.com/storage/products/ceph/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Essential Ceph CLI commands: ceph status and health, OSD management, pool operations, PG management, RADOS object-level ops, RBD image management, radosgw-admin for S3, and cephadm orchestration.", "dateModified": "2027-01-01", "datePublished": "2026-06-07"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ceph — CLI Reference", "url": "https://chrisanastasiadis.com/storage/products/ceph/operations/cli-reference/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Essential Ceph CLI commands: ceph status and health, OSD management, pool operations, PG management, RADOS object-level ops, RBD image management, radosgw-admin for S3, and cephadm orchestration.", "dateModified": "2027-01-02", "datePublished": "2026-06-07"}</script>
   
 
   
@@ -8029,8 +8029,7 @@
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>ceph<span class="w"> </span>config<span class="w"> </span>show<span class="w"> </span>osd.0
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>ceph<span class="w"> </span>tell<span class="w"> </span>osd.0<span class="w"> </span>config<span class="w"> </span>show
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
-</code></pre></div>
+<p>Official help: <a href="https://docs.ceph.com/en/latest/man/8/ceph/">Ceph, ceph</a>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
 <table>
@@ -8049,23 +8048,21 @@
 </table>
 </div>
 <h2 id="pool-management">Pool Management<a class="headerlink" href="#pool-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>ls<span class="w"> </span>detail<span class="w">                              </span><span class="c1"># list pools with PG count, size, and flags</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>get<span class="w"> </span>&lt;pool&gt;<span class="w"> </span>all<span class="w">                         </span><span class="c1"># all pool parameters</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;pool&gt;<span class="w"> </span>size<span class="w"> </span><span class="m">3</span><span class="w">                      </span><span class="c1"># replica count</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;pool&gt;<span class="w"> </span>min_size<span class="w"> </span><span class="m">2</span><span class="w">                  </span><span class="c1"># minimum replicas for I/O</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;pool&gt;<span class="w"> </span>pg_autoscale_mode<span class="w"> </span>on<span class="w">        </span><span class="c1"># enable automatic PG scaling</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>rename<span class="w"> </span>&lt;old&gt;<span class="w"> </span>&lt;new&gt;
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Deleting a pool permanently deletes ALL of its data. Get approval and test a backup first.</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># PG count (manual — only increase; plan ahead)</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>rbd<span class="w"> </span>pg_num<span class="w"> </span><span class="m">256</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>rbd<span class="w"> </span>pgp_num<span class="w"> </span><span class="m">256</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Quotas</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>set-quota<span class="w"> </span>rbd<span class="w"> </span>max_objects<span class="w"> </span><span class="m">10000</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>set-quota<span class="w"> </span>rbd<span class="w"> </span>max_bytes<span class="w"> </span><span class="m">10737418240</span><span class="w">    </span><span class="c1"># 10 GiB</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>ls<span class="w"> </span>detail<span class="w">                              </span><span class="c1"># list pools with PG count, size, and flags</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>get<span class="w"> </span>&lt;pool&gt;<span class="w"> </span>all<span class="w">                         </span><span class="c1"># all pool parameters</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;pool&gt;<span class="w"> </span>size<span class="w"> </span><span class="m">3</span><span class="w">                      </span><span class="c1"># replica count</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;pool&gt;<span class="w"> </span>min_size<span class="w"> </span><span class="m">2</span><span class="w">                  </span><span class="c1"># minimum replicas for I/O</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;pool&gt;<span class="w"> </span>pg_autoscale_mode<span class="w"> </span>on<span class="w">        </span><span class="c1"># enable automatic PG scaling</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>rename<span class="w"> </span>&lt;old&gt;<span class="w"> </span>&lt;new&gt;
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Deleting a pool permanently deletes ALL of its data. Get approval and test a backup first.</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># PG count (manual — only increase; plan ahead)</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>rbd<span class="w"> </span>pg_num<span class="w"> </span><span class="m">256</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>rbd<span class="w"> </span>pgp_num<span class="w"> </span><span class="m">256</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Quotas</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>set-quota<span class="w"> </span>rbd<span class="w"> </span>max_objects<span class="w"> </span><span class="m">10000</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>set-quota<span class="w"> </span>rbd<span class="w"> </span>max_bytes<span class="w"> </span><span class="m">10737418240</span><span class="w">    </span><span class="c1"># 10 GiB</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8085,39 +8082,35 @@
 </table>
 </div>
 <h2 id="pg-management">PG Management<a class="headerlink" href="#pg-management" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ceph<span class="w"> </span>pg<span class="w"> </span>stat<span class="w">                                         </span><span class="c1"># PG count and state summary</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w">                                   </span><span class="c1"># list stuck/unclean PGs</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>ceph<span class="w"> </span>pg<span class="w"> </span>&lt;pgid&gt;<span class="w"> </span>query<span class="w">                                 </span><span class="c1"># detailed PG state, acting set, history</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>rados<span class="w"> </span>list-inconsistent-obj<span class="w"> </span>&lt;pgid&gt;<span class="w"> </span>--format<span class="o">=</span>json-pretty<span class="w">   </span><span class="c1"># look first: see Procedures</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>ceph<span class="w"> </span>pg<span class="w"> </span>scrub<span class="w"> </span>&lt;pgid&gt;<span class="w">                                 </span><span class="c1"># scrub specific PG on demand</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;pool&gt;<span class="w"> </span>noscrub<span class="w"> </span><span class="m">1</span><span class="w">                   </span><span class="c1"># disable scrub for pool (maintenance)</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;pool&gt;<span class="w"> </span>nodeep-scrub<span class="w"> </span><span class="m">1</span><span class="w">              </span><span class="c1"># disable deep-scrub for pool</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Cluster-wide scrub control</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>noscrub
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">unset</span><span class="w"> </span>noscrub
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>nodeep-scrub
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">unset</span><span class="w"> </span>nodeep-scrub
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="c1"># Autoscale status</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>autoscale-status
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ceph<span class="w"> </span>pg<span class="w"> </span>stat<span class="w">                                         </span><span class="c1"># PG count and state summary</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ceph<span class="w"> </span>pg<span class="w"> </span>dump_stuck<span class="w">                                   </span><span class="c1"># list stuck/unclean PGs</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ceph<span class="w"> </span>pg<span class="w"> </span>&lt;pgid&gt;<span class="w"> </span>query<span class="w">                                 </span><span class="c1"># detailed PG state, acting set, history</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>rados<span class="w"> </span>list-inconsistent-obj<span class="w"> </span>&lt;pgid&gt;<span class="w"> </span>--format<span class="o">=</span>json-pretty<span class="w">   </span><span class="c1"># look first: see Procedures</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>ceph<span class="w"> </span>pg<span class="w"> </span>scrub<span class="w"> </span>&lt;pgid&gt;<span class="w">                                 </span><span class="c1"># scrub specific PG on demand</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;pool&gt;<span class="w"> </span>noscrub<span class="w"> </span><span class="m">1</span><span class="w">                   </span><span class="c1"># disable scrub for pool (maintenance)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span><span class="nb">set</span><span class="w"> </span>&lt;pool&gt;<span class="w"> </span>nodeep-scrub<span class="w"> </span><span class="m">1</span><span class="w">              </span><span class="c1"># disable deep-scrub for pool</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Cluster-wide scrub control</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>noscrub
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">unset</span><span class="w"> </span>noscrub
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">set</span><span class="w"> </span>nodeep-scrub
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>ceph<span class="w"> </span>osd<span class="w"> </span><span class="nb">unset</span><span class="w"> </span>nodeep-scrub
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c1"># Autoscale status</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>ceph<span class="w"> </span>osd<span class="w"> </span>pool<span class="w"> </span>autoscale-status
 </code></pre></div>
 <h2 id="rados-object-level">rados (Object-Level)<a class="headerlink" href="#rados-object-level" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>rados<span class="w"> </span>ls<span class="w"> </span>-p<span class="w"> </span>&lt;pool&gt;<span class="w">                                   </span><span class="c1"># list all objects in a pool</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>rados<span class="w"> </span>stat<span class="w"> </span>-p<span class="w"> </span>&lt;pool&gt;<span class="w"> </span>&lt;object&gt;<span class="w">                        </span><span class="c1"># object metadata: size and mtime</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>rados<span class="w"> </span>get<span class="w"> </span>-p<span class="w"> </span>&lt;pool&gt;<span class="w"> </span>&lt;object&gt;<span class="w"> </span>/tmp/out<span class="w">                </span><span class="c1"># download object to file</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># rados put OVERWRITES an object that already exists. Only use it in a test pool.</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># Benchmarking</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>rados<span class="w"> </span>bench<span class="w"> </span>-p<span class="w"> </span>&lt;pool&gt;<span class="w"> </span><span class="m">30</span><span class="w"> </span>write<span class="w"> </span>--no-cleanup<span class="w">          </span><span class="c1"># write benchmark for 30 seconds</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>rados<span class="w"> </span>bench<span class="w"> </span>-p<span class="w"> </span>&lt;pool&gt;<span class="w"> </span><span class="m">30</span><span class="w"> </span>seq<span class="w">                         </span><span class="c1"># sequential read benchmark</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>rados<span class="w"> </span>bench<span class="w"> </span>-p<span class="w"> </span>&lt;pool&gt;<span class="w"> </span><span class="m">30</span><span class="w"> </span>rand<span class="w">                        </span><span class="c1"># random read benchmark</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>rados<span class="w"> </span>cleanup<span class="w"> </span>-p<span class="w"> </span>&lt;pool&gt;<span class="w">                              </span><span class="c1"># remove bench objects after testing</span>
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>rados<span class="w"> </span>ls<span class="w"> </span>-p<span class="w"> </span>&lt;pool&gt;<span class="w">                                   </span><span class="c1"># list all objects in a pool</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>rados<span class="w"> </span>stat<span class="w"> </span>-p<span class="w"> </span>&lt;pool&gt;<span class="w"> </span>&lt;object&gt;<span class="w">                        </span><span class="c1"># object metadata: size and mtime</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>rados<span class="w"> </span>get<span class="w"> </span>-p<span class="w"> </span>&lt;pool&gt;<span class="w"> </span>&lt;object&gt;<span class="w"> </span>/tmp/out<span class="w">                </span><span class="c1"># download object to file</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># rados put OVERWRITES an object that already exists. Only use it in a test pool.</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># Benchmarking</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>rados<span class="w"> </span>bench<span class="w"> </span>-p<span class="w"> </span>&lt;pool&gt;<span class="w"> </span><span class="m">30</span><span class="w"> </span>write<span class="w"> </span>--no-cleanup<span class="w">          </span><span class="c1"># write benchmark for 30 seconds</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>rados<span class="w"> </span>bench<span class="w"> </span>-p<span class="w"> </span>&lt;pool&gt;<span class="w"> </span><span class="m">30</span><span class="w"> </span>seq<span class="w">                         </span><span class="c1"># sequential read benchmark</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>rados<span class="w"> </span>bench<span class="w"> </span>-p<span class="w"> </span>&lt;pool&gt;<span class="w"> </span><span class="m">30</span><span class="w"> </span>rand<span class="w">                        </span><span class="c1"># random read benchmark</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>rados<span class="w"> </span>cleanup<span class="w"> </span>-p<span class="w"> </span>&lt;pool&gt;<span class="w">                              </span><span class="c1"># remove bench objects after testing</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8137,35 +8130,33 @@
 </table>
 </div>
 <h2 id="rbd-block-storage">RBD (Block Storage)<a class="headerlink" href="#rbd-block-storage" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>rbd<span class="w"> </span>ls<span class="w"> </span>-p<span class="w"> </span>&lt;pool&gt;<span class="w">                                     </span><span class="c1"># list RBD images in pool</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>rbd<span class="w"> </span>info<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;<span class="w">                              </span><span class="c1"># image metadata: features, size, format</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>rbd<span class="w"> </span>create<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;<span class="w"> </span>--size<span class="w"> </span>100G
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>rbd<span class="w"> </span>resize<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;<span class="w"> </span>--size<span class="w"> </span>200G
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c1"># Snapshots</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>rbd<span class="w"> </span>snap<span class="w"> </span>create<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;@&lt;snapname&gt;
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>rbd<span class="w"> </span>snap<span class="w"> </span>ls<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># A rollback OVERWRITES the image: stop all clients first, or restore to a new image.</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="c1"># Deleting a snapshot can't be undone. Check that nothing needs it first.</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="c1"># Clone (thin provision from snapshot)</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>rbd<span class="w"> </span>snap<span class="w"> </span>protect<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;@&lt;snapname&gt;
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>rbd<span class="w"> </span>clone<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;@&lt;snapname&gt;<span class="w"> </span>&lt;pool&gt;/&lt;clone&gt;
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="c1"># Export / import</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>rbd<span class="w"> </span><span class="nb">export</span><span class="w"> </span>&lt;pool&gt;/&lt;image&gt;<span class="w"> </span>/tmp/export.img
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>rbd<span class="w"> </span>export-diff<span class="w"> </span>--from-snap<span class="w"> </span>&lt;prev&gt;<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;@&lt;snap&gt;<span class="w"> </span>/tmp/diff.img
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>rbd<span class="w"> </span>import<span class="w"> </span>/tmp/export.img<span class="w"> </span>&lt;pool&gt;/&lt;new-image&gt;
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>rbd<span class="w"> </span>import-diff<span class="w"> </span>/tmp/diff.img<span class="w"> </span>&lt;pool&gt;/&lt;new-image&gt;
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a><span class="c1"># Deleting an image (rbd rm) permanently deletes its data. Get approval first.</span>
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a><span class="c1"># Map on Linux</span>
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>rbd<span class="w"> </span>map<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;<span class="w">                               </span><span class="c1"># returns /dev/rbdX</span>
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>rbd<span class="w"> </span>unmap<span class="w"> </span>/dev/rbd0
-<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a>rbd<span class="w"> </span>showmapped
-</code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Output varies. See: https://docs.ceph.com/en/latest/man/8/ceph/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>rbd<span class="w"> </span>ls<span class="w"> </span>-p<span class="w"> </span>&lt;pool&gt;<span class="w">                                     </span><span class="c1"># list RBD images in pool</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>rbd<span class="w"> </span>info<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;<span class="w">                              </span><span class="c1"># image metadata: features, size, format</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>rbd<span class="w"> </span>create<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;<span class="w"> </span>--size<span class="w"> </span>100G
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>rbd<span class="w"> </span>resize<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;<span class="w"> </span>--size<span class="w"> </span>200G
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># Snapshots</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>rbd<span class="w"> </span>snap<span class="w"> </span>create<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;@&lt;snapname&gt;
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>rbd<span class="w"> </span>snap<span class="w"> </span>ls<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># A rollback OVERWRITES the image: stop all clients first, or restore to a new image.</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Deleting a snapshot can't be undone. Check that nothing needs it first.</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1"># Clone (thin provision from snapshot)</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>rbd<span class="w"> </span>snap<span class="w"> </span>protect<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;@&lt;snapname&gt;
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>rbd<span class="w"> </span>clone<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;@&lt;snapname&gt;<span class="w"> </span>&lt;pool&gt;/&lt;clone&gt;
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="c1"># Export / import</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>rbd<span class="w"> </span><span class="nb">export</span><span class="w"> </span>&lt;pool&gt;/&lt;image&gt;<span class="w"> </span>/tmp/export.img
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>rbd<span class="w"> </span>export-diff<span class="w"> </span>--from-snap<span class="w"> </span>&lt;prev&gt;<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;@&lt;snap&gt;<span class="w"> </span>/tmp/diff.img
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>rbd<span class="w"> </span>import<span class="w"> </span>/tmp/export.img<span class="w"> </span>&lt;pool&gt;/&lt;new-image&gt;
+<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>rbd<span class="w"> </span>import-diff<span class="w"> </span>/tmp/diff.img<span class="w"> </span>&lt;pool&gt;/&lt;new-image&gt;
+<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>
+<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="c1"># Deleting an image (rbd rm) permanently deletes its data. Get approval first.</span>
+<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>
+<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="c1"># Map on Linux</span>
+<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>rbd<span class="w"> </span>map<span class="w"> </span>&lt;pool&gt;/&lt;image&gt;<span class="w">                               </span><span class="c1"># returns /dev/rbdX</span>
+<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>rbd<span class="w"> </span>unmap<span class="w"> </span>/dev/rbd0
+<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>rbd<span class="w"> </span>showmapped
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
@@ -8189,46 +8180,44 @@
 <p class="admonition-title">Commands that could show or change S3 keys removed</p>
 <p><code>radosgw-admin user info</code>, <code>user create</code> and <code>key create</code> can <strong>show S3 secret keys</strong>, even when you only want to check an account. The old block also changed storage limits. If anyone used it, ask the security team whether a key was shown or saved. If one may have been exposed, <strong>let them lead straight away</strong>. Check any accounts and limits that were changed with their owners. Only run these commands on a secure admin computer, and don't save or share the output. This is general safety guidance. Use the guide for your exact Ceph version.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># List S3 users, then one user's buckets</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>radosgw-admin<span class="w"> </span>user<span class="w"> </span>list
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>radosgw-admin<span class="w"> </span>bucket<span class="w"> </span>list<span class="w"> </span>--uid<span class="o">=</span>&lt;user&gt;
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>radosgw-admin<span class="w"> </span>bucket<span class="w"> </span>stats<span class="w"> </span>--bucket<span class="o">=</span>&lt;name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># List S3 users, then one user's buckets</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>radosgw-admin<span class="w"> </span>user<span class="w"> </span>list
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>radosgw-admin<span class="w"> </span>bucket<span class="w"> </span>list<span class="w"> </span>--uid<span class="o">=</span>&lt;user&gt;
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>radosgw-admin<span class="w"> </span>bucket<span class="w"> </span>stats<span class="w"> </span>--bucket<span class="o">=</span>&lt;name&gt;
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Output varies by system. If it is blank, incomplete or shows an error, the check failed.
-</code></pre></div>
+<p><strong>No output, or an error?</strong> Then this check hasn't passed.</p>
 <div class="admonition danger">
 <p class="admonition-title">bucket rm --purge-objects deletes all objects — irreversible</p>
 <p><code>radosgw-admin bucket rm --purge-objects</code> permanently deletes every object in the bucket before removing it. There is no recycle bin or soft-delete. Confirm the bucket name and ensure no application is actively writing to it. Verify an offsite backup or snapshot exists before running.</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>radosgw-admin<span class="w"> </span>bucket<span class="w"> </span>rm<span class="w"> </span>--bucket<span class="o">=</span>&lt;name&gt;<span class="w"> </span>--purge-objects
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>radosgw-admin<span class="w"> </span>bucket<span class="w"> </span>rm<span class="w"> </span>--bucket<span class="o">=</span>&lt;name&gt;<span class="w"> </span>--purge-objects
 </code></pre></div>
 <h2 id="cephadm-orchestration">cephadm Orchestration<a class="headerlink" href="#cephadm-orchestration" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Service management</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>ls<span class="w">                                         </span><span class="c1"># list all services</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>ceph<span class="w"> </span>orch<span class="w"> </span>ps<span class="w">                                         </span><span class="c1"># list all daemon instances</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>ceph<span class="w"> </span>orch<span class="w"> </span>apply<span class="w"> </span>osd<span class="w"> </span>--all-available-devices<span class="w">          </span><span class="c1"># deploy OSDs on all available disks</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>restart<span class="w"> </span>osd.5
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>stop<span class="w"> </span>osd.5
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>add<span class="w"> </span>osd<span class="w"> </span>&lt;hostname&gt;:/dev/sdX<span class="w">         </span><span class="c1"># add single OSD on specific device</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="c1"># Host management</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>ls
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>add<span class="w"> </span>new-node<span class="w"> </span><span class="m">10</span>.0.1.20
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>drain<span class="w"> </span>&lt;hostname&gt;<span class="w">                      </span><span class="c1"># gracefully remove all daemons from host</span>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>rm<span class="w"> </span>&lt;hostname&gt;
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="c1"># Upgrade</span>
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>status
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>start<span class="w"> </span>--image<span class="w"> </span>quay.io/ceph/ceph:v&lt;version&gt;<span class="w">   </span><span class="c1"># read its release notes first</span>
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>
-<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a><span class="c1"># Crash reports</span>
-<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>ceph<span class="w"> </span>crash<span class="w"> </span>ls<span class="w">                                        </span><span class="c1"># list recorded daemon crashes</span>
-<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a>ceph<span class="w"> </span>crash<span class="w"> </span>info<span class="w"> </span>&lt;crash-id&gt;<span class="w">                           </span><span class="c1"># full backtrace and context</span>
-<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a>ceph<span class="w"> </span>crash<span class="w"> </span>archive<span class="w"> </span>&lt;crash-id&gt;<span class="w">                        </span><span class="c1"># mark crash as acknowledged</span>
-<a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a>ceph<span class="w"> </span>crash<span class="w"> </span>archive-all<span class="w">                               </span><span class="c1"># clear all crash alerts</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Service management</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ceph<span class="w"> </span>orch<span class="w"> </span>ls<span class="w">                                         </span><span class="c1"># list all services</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>ceph<span class="w"> </span>orch<span class="w"> </span>ps<span class="w">                                         </span><span class="c1"># list all daemon instances</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>ceph<span class="w"> </span>orch<span class="w"> </span>apply<span class="w"> </span>osd<span class="w"> </span>--all-available-devices<span class="w">          </span><span class="c1"># deploy OSDs on all available disks</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>restart<span class="w"> </span>osd.5
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>stop<span class="w"> </span>osd.5
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>ceph<span class="w"> </span>orch<span class="w"> </span>daemon<span class="w"> </span>add<span class="w"> </span>osd<span class="w"> </span>&lt;hostname&gt;:/dev/sdX<span class="w">         </span><span class="c1"># add single OSD on specific device</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># Host management</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>ls
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>add<span class="w"> </span>new-node<span class="w"> </span><span class="m">10</span>.0.1.20
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>drain<span class="w"> </span>&lt;hostname&gt;<span class="w">                      </span><span class="c1"># gracefully remove all daemons from host</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>ceph<span class="w"> </span>orch<span class="w"> </span>host<span class="w"> </span>rm<span class="w"> </span>&lt;hostname&gt;
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="c1"># Upgrade</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>status
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>ceph<span class="w"> </span>orch<span class="w"> </span>upgrade<span class="w"> </span>start<span class="w"> </span>--image<span class="w"> </span>quay.io/ceph/ceph:v&lt;version&gt;<span class="w">   </span><span class="c1"># read its release notes first</span>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>
+<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="c1"># Crash reports</span>
+<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>ceph<span class="w"> </span>crash<span class="w"> </span>ls<span class="w">                                        </span><span class="c1"># list recorded daemon crashes</span>
+<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>ceph<span class="w"> </span>crash<span class="w"> </span>info<span class="w"> </span>&lt;crash-id&gt;<span class="w">                           </span><span class="c1"># full backtrace and context</span>
+<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>ceph<span class="w"> </span>crash<span class="w"> </span>archive<span class="w"> </span>&lt;crash-id&gt;<span class="w">                        </span><span class="c1"># mark crash as acknowledged</span>
+<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>ceph<span class="w"> </span>crash<span class="w"> </span>archive-all<span class="w">                               </span><span class="c1"># clear all crash alerts</span>
 </code></pre></div>
-<div class="highlight"><span class="filename">Expected output</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Output varies. See: https://docs.ceph.com/en/latest/cephadm/upgrade/
-</code></pre></div>
+<p>Official help: <a href="https://docs.ceph.com/en/latest/cephadm/upgrade/">Ceph, upgrade</a>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Common errors</p>
 <table>
@@ -8286,7 +8275,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
   </span>
 
     
