@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Why vSAN resyncs happen, how CLOM decides when and where to rebuild, what drives resync throughput and duration, and the capacity headroom requirement that makes rebuilds possible.">
+        <meta name="description" content="Why vSAN copies data again, when it starts, where the new copy goes, how much space it needs, and how long it takes.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Resync Mechanics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/resync-mechanics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Why vSAN resyncs happen, how CLOM decides when and where to rebuild, what drives resync throughput and duration, and the capacity headroom requirement that makes rebuilds possible.", "dateModified": "2027-01-01", "datePublished": "2026-06-02"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "vSAN — Resync Mechanics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/resync-mechanics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Why vSAN copies data again, when it starts, where the new copy goes, how much space it needs, and how long it takes.", "dateModified": "2027-01-02", "datePublished": "2026-06-02"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="vSAN — Resync Mechanics - Chris KB" />
-<meta property="og:description" content="Why vSAN resyncs happen, how CLOM decides when and where to rebuild, what drives resync throughput and duration, and the capacity headroom requirement that makes rebuilds possible." />
+<meta property="og:description" content="Why vSAN copies data again, when it starts, where the new copy goes, how much space it needs, and how long it takes." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/architecture/resync-mechanics.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/vsan/architecture/resync-mechanics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="vSAN — Resync Mechanics - Chris KB" />
-<meta property="twitter:description" content="Why vSAN resyncs happen, how CLOM decides when and where to rebuild, what drives resync throughput and duration, and the capacity headroom requirement that makes rebuilds possible." />
+<meta property="twitter:description" content="Why vSAN copies data again, when it starts, where the new copy goes, how much space it needs, and how long it takes." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/vsan/architecture/resync-mechanics.png" />
 </head>
   
@@ -2537,71 +2537,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#why-resync-happens" class="md-nav__link">
+  <a href="#why-it-happens" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Why Resync Happens
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Why Resync Happens">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#trigger-1-component-lost-failure-driven" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Trigger 1 — Component Lost (Failure-Driven)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#trigger-2-storage-policy-change" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Trigger 2 — Storage Policy Change
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#trigger-3-rebalance" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Trigger 3 — Rebalance
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#trigger-4-configuration-changes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Trigger 4 — Configuration Changes
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#how-clom-decides-where-to-rebuild" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        How CLOM Decides Where to Rebuild
+        Why It Happens
       
     </span>
   </a>
@@ -2609,10 +2548,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#capacity-headroom-why-30-matters" class="md-nav__link">
+  <a href="#where-the-new-copy-goes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Capacity Headroom: Why 30% Matters
+        Where the New Copy Goes
       
     </span>
   </a>
@@ -2620,71 +2559,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#resync-duration-and-throughput" class="md-nav__link">
+  <a href="#how-much-space-it-needs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Resync Duration and Throughput
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Resync Duration and Throughput">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#component-size" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Component size
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#network-bottleneck" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Network bottleneck
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#disk-write-throughput" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Disk write throughput
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#estimating-rebuild-time" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Estimating rebuild time
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#the-throttle-trading-speed-for-vm-stability" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The Throttle: Trading Speed for VM Stability
+        How Much Space It Needs
       
     </span>
   </a>
@@ -2692,49 +2570,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#delta-sync-vs-full-rebuild" class="md-nav__link">
+  <a href="#how-long-it-takes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Delta-Sync vs Full Rebuild
+        How Long It Takes
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Delta-Sync vs Full Rebuild">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#full-rebuild-degraded-component" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Full rebuild (DEGRADED component)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#delta-sync-stale-component" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Delta-sync (STALE component)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#resync-and-the-stretched-cluster" class="md-nav__link">
+  <a href="#should-i-slow-it-down" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Resync and the Stretched Cluster
+        Should I Slow It Down?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evening-out-the-disks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Evening Out the Disks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stretched-clusters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stretched Clusters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -2889,6 +2772,14 @@
       
         
           
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -9376,110 +9267,58 @@
 
 <h1 id="vsan-resync-mechanics">vSAN — Resync Mechanics<a class="headerlink" href="#vsan-resync-mechanics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Why vSAN resyncs happen, how CLOM decides when and where to rebuild, what drives resync throughput and duration, and the capacity headroom requirement that makes rebuilds possible.</p>
+<p>Why vSAN copies data again, when it starts, how much space it needs, and how long it takes.</p>
 <p><em>Applies to: vSAN 9.x (VCF/VVF 9) · vSAN 8.0 U3 (EoGS 2027-10-11)</em></p>
+<p><em>Last checked: 1 January 2027</em></p>
 </div>
-<hr />
-<p><img alt="vSAN — Resync Mechanics diagram: Copy is missing, Disk reported an error?, Build a new copy now, Wait, normally 60 minutes, Host is back?, Copy only the changes" src="kroki-generated-227c2310-28a3-38ad-ad0a-eaa3bf25c15b.svg" /></p>
-<h2 id="why-resync-happens">Why Resync Happens<a class="headerlink" href="#why-resync-happens" title="Permanent link">&para;</a></h2>
-<p>Resync is vSAN's mechanism for maintaining the data protection promises defined in storage policies. It runs whenever the current state of an object does not match its policy.</p>
-<h3 id="trigger-1-component-lost-failure-driven">Trigger 1 — Component Lost (Failure-Driven)<a class="headerlink" href="#trigger-1-component-lost-failure-driven" title="Permanent link">&para;</a></h3>
-<p>When a disk <strong>breaks</strong>, its components become DEGRADED, and the rebuild starts <strong>at once</strong>. When a host is <strong>just missing</strong>, they become ABSENT. Then vSAN waits 60 minutes, and starts the rebuild if the host is still away. See <a href="../component-states/">Component States</a>.</p>
-<p>This is the most common resync trigger. It is reactive — vSAN responds to an infrastructure failure.</p>
-<p><strong>What gets rebuilt:</strong> The missing component is created from scratch by reading data from the remaining healthy component(s) and writing it to a new location on a healthy host.</p>
-<h3 id="trigger-2-storage-policy-change">Trigger 2 — Storage Policy Change<a class="headerlink" href="#trigger-2-storage-policy-change" title="Permanent link">&para;</a></h3>
-<p>When you change a VM's storage policy (e.g. raise FTT from 1 to 2, switch from RAID-1 to RAID-5, or change stripe width), vSAN needs to create new components to satisfy the new policy and may need to move existing ones.</p>
-<p>This is policy-driven resync. It runs against VMs that are powered on and running — the VM does not pause.</p>
-<p><strong>Example:</strong> A VM with FTT=1 RAID-1 (2 components + witness) is changed to FTT=2 RAID-6. CLOM must create 6 components (a 4+2 erasure code stripe) and rebuild all existing data into that layout.</p>
-<h3 id="trigger-3-rebalance">Trigger 3 — Rebalance<a class="headerlink" href="#trigger-3-rebalance" title="Permanent link">&para;</a></h3>
-<p>When a new host is added to the cluster or the distribution of components across hosts becomes uneven, vSAN rebalances by migrating components to equalise utilisation. This is proactive and non-urgent — it runs in the background with lower priority than failure-driven rebuilds.</p>
-<p>Rebalance can also be triggered manually from PowerCLI (<code>esxcli</code> has no rebalance command):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">Start-VsanClusterRebalance</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"&lt;cluster&gt;"</span><span class="p">)</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Output varies; see the cmdlet help in VMware.VimAutomation.Storage: https://www.powershellgallery.com/packages/VMware.VimAutomation.Storage/13.5.2.25952617
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>A <strong>resync</strong> is vSAN making the copies right again. The machines keep running meanwhile.</p>
+<p><img alt="vSAN — Resync Mechanics diagram: A copy is missing, Did the disk report an error?, Build a new copy now, Wait 60 minutes, Is the host back?" src="kroki-generated-549f6163-0838-3f09-ae6f-45ae62b22efd.svg" /></p>
+<h2 id="why-it-happens">Why It Happens<a class="headerlink" href="#why-it-happens" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Cause</th>
+<th>What vSAN does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Error: Rebalance operation already in progress</code></td>
-<td>Wait for the current rebalance to complete or stop it with <code>Stop-VsanClusterRebalance -Cluster &lt;cluster&gt;</code> before starting a new one.</td>
+<td>A disk <strong>breaks</strong> (<em>degraded</em>)</td>
+<td>Builds new copies <strong>at once</strong></td>
+</tr>
+<tr>
+<td>A host or disk is <strong>gone</strong> (<em>absent</em>)</td>
+<td>Waits <strong>60 minutes</strong>, then builds new copies</td>
+</tr>
+<tr>
+<td>A host <strong>comes back</strong> in time</td>
+<td>Copies only what changed meanwhile</td>
+</tr>
+<tr>
+<td>You change a <strong>storage policy</strong></td>
+<td>Writes the data in the new layout</td>
+</tr>
+<tr>
+<td>You start <strong>full data migration</strong></td>
+<td>Moves all data off the host</td>
+</tr>
+<tr>
+<td>Disks are filled <strong>unevenly</strong></td>
+<td>Moves data from full disks to emptier ones</td>
+</tr>
+<tr>
+<td>You turn on <strong>deduplication</strong> or <strong>encryption</strong>, or some disk format upgrades</td>
+<td>Empties and formats one disk group after the other</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h3 id="trigger-4-configuration-changes">Trigger 4 — Configuration Changes<a class="headerlink" href="#trigger-4-configuration-changes" title="Permanent link">&para;</a></h3>
-<p>Certain cluster-wide changes force a full or partial resync of all objects:</p>
-<table>
-<thead>
-<tr>
-<th>Configuration change</th>
-<th>Why resync runs</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Enable deduplication + compression</td>
-<td>All data must be rewritten in deduplicated form</td>
-</tr>
-<tr>
-<td>Enable encryption at rest</td>
-<td>All data must be re-encrypted onto capacity disks</td>
-</tr>
-<tr>
-<td>On-disk format upgrade</td>
-<td>Disk groups are reformatted host-by-host; data is migrated</td>
-</tr>
-<tr>
-<td>Host enters maintenance mode (Full Migration)</td>
-<td>All components on that host are evacuated to other hosts</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="how-clom-decides-where-to-rebuild">How CLOM Decides Where to Rebuild<a class="headerlink" href="#how-clom-decides-where-to-rebuild" title="Permanent link">&para;</a></h2>
-<p>CLOM (Cluster Level Object Manager) runs on the cluster master host. It continuously monitors all objects and component states. When a rebuild is needed, CLOM follows this logic:</p>
-<ol>
-<li>
-<p><strong>Identify degraded objects</strong> — scan all objects for components that are DEGRADED, or ABSENT for more than 60 minutes.</p>
-</li>
-<li>
-<p><strong>Find a placement target</strong> — select a destination host and disk group that:</p>
-</li>
-<li>Has enough free capacity to hold the new component</li>
-<li>Is not the same host as the remaining healthy component (for FTT=1 RAID-1, the two copies must be on different hosts)</li>
-<li>Satisfies fault domain constraints (if fault domains are configured, components must span domains)</li>
-<li>
-<p>Has the lowest current utilisation among eligible targets (to balance load)</p>
-</li>
-<li>
-<p><strong>Check capacity headroom</strong> — if no eligible destination has enough free space, the rebuild is queued. The object remains DEGRADED until space is freed.</p>
-</li>
-<li>
-<p><strong>Prioritise</strong> — failure-driven rebuilds (DEGRADED) run before policy-change resyncs, which run before rebalance operations.</p>
-</li>
-<li>
-<p><strong>Stream data</strong> — CLOM instructs the DOM (Distributed Object Manager) to read from the healthy component and write to the new destination. I/O continues to the VM during the entire rebuild.</p>
-</li>
-</ol>
-<hr />
-<h2 id="capacity-headroom-why-30-matters">Capacity Headroom: Why 30% Matters<a class="headerlink" href="#capacity-headroom-why-30-matters" title="Permanent link">&para;</a></h2>
-<p>The 30% free capacity rule exists because vSAN must be able to place a <strong>complete new component</strong> before removing the failed one. This is a copy-before-delete operation — vSAN does not overwrite.</p>
-<p><strong>Scenario:</strong> A 4-host cluster, each host has 10 TB raw capacity. Total usable capacity (FTT=1 RAID-1) ≈ 20 TB.</p>
-<ul>
-<li>If 18 TB is in use (90%): there is no room to place a replacement component. Any disk failure leaves objects permanently DEGRADED.</li>
-<li>If 14 TB is in use (70%): there is 6 TB free — enough for one component rebuild. Tight but workable.</li>
-<li>If 12 TB is in use (60%): comfortable headroom for rebuilds and a full host evacuation during maintenance.</li>
-</ul>
-<p><strong>Alert thresholds:</strong></p>
-<p>vSAN works out its limits from your cluster. The <strong>lower</strong> of the two values counts (<a href="https://knowledge.broadcom.com/external/article/326889">KB 326889</a>):</p>
+<p>More about the states: <a href="../component-states/">Component States</a>.</p>
+<h2 id="where-the-new-copy-goes">Where the New Copy Goes<a class="headerlink" href="#where-the-new-copy-goes" title="Permanent link">&para;</a></h2>
+<p>Two copies never share a host. With <a href="../../operations/stretched-and-two-node/#fault-domains-for-racks">fault domains</a>, they never share a rack.</p>
+<p>So vSAN needs <strong>one more host (or rack) than the policy's minimum</strong> to repair itself. With RAID-1 and three hosts, there is no free place when one host is gone: the data stays readable, but with one copy less until the host is back.</p>
+<h2 id="how-much-space-it-needs">How Much Space It Needs<a class="headerlink" href="#how-much-space-it-needs" title="Permanent link">&para;</a></h2>
+<p>vSAN writes the new copy <strong>before</strong> it deletes the old one. No space means no repair. Keep about <strong>30% free</strong>.</p>
+<p>vSAN works out its warning limits from your cluster. The <strong>lower</strong> of the two values counts (<a href="https://knowledge.broadcom.com/external/article/326889">KB 326889</a>):</p>
 <table>
 <thead>
 <tr>
@@ -9501,116 +9340,29 @@
 </tr>
 </tbody>
 </table>
-<p>vSAN also starts to rebalance when a single disk reaches 80%.</p>
-<p>Read the real numbers in the vSphere Client: <strong>Cluster → Monitor → vSAN → Capacity</strong>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># PowerCLI capacity check with percentage</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">$u</span> <span class="p">=</span> <span class="nb">Get-VsanSpaceUsage</span> <span class="n">-Cluster</span> <span class="p">(</span><span class="nb">Get-Cluster</span> <span class="s2">"VSAN-LON-01"</span><span class="p">)</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="no">[Math]</span><span class="p">::</span><span class="n">Round</span><span class="p">(</span><span class="n">100</span> <span class="p">*</span> <span class="p">(</span><span class="n">1</span> <span class="p">-</span> <span class="nv">$u</span><span class="p">.</span><span class="n">FreeSpaceGB</span> <span class="p">/</span> <span class="nv">$u</span><span class="p">.</span><span class="n">CapacityGB</span><span class="p">),</span> <span class="n">1</span><span class="p">)</span>
-</code></pre></div>
-<hr />
-<h2 id="resync-duration-and-throughput">Resync Duration and Throughput<a class="headerlink" href="#resync-duration-and-throughput" title="Permanent link">&para;</a></h2>
-<p>How long a rebuild takes depends on three factors: component size, network bandwidth, and disk write throughput at the destination.</p>
-<h3 id="component-size">Component size<a class="headerlink" href="#component-size" title="Permanent link">&para;</a></h3>
-<p>A RAID-1 rebuild copies 100% of the object's data. A RAID-5 or RAID-6 rebuild copies only the stripe portions — typically smaller per object but more compute-intensive.</p>
-<p><strong>Rule of thumb:</strong> Expect 50–100 MB/s of resync throughput per host with 25 GbE NICs and NVMe disks. A 1 TB object takes 3–6 hours under typical production load.</p>
-<h3 id="network-bottleneck">Network bottleneck<a class="headerlink" href="#network-bottleneck" title="Permanent link">&para;</a></h3>
-<p>Resync I/O travels over the vSAN VMkernel network. On a 10 GbE cluster, available resync bandwidth (shared with VM I/O) may be as low as 500 MB/s cluster-wide. On 25 GbE clusters, this is rarely the bottleneck.</p>
-<h3 id="disk-write-throughput">Disk write throughput<a class="headerlink" href="#disk-write-throughput" title="Permanent link">&para;</a></h3>
-<p>The destination disk's sequential write throughput limits rebuild speed. NVMe SSDs (ESA or OSA all-flash) are rarely the bottleneck. Hybrid clusters (HDD capacity disks) can limit rebuild to 100–200 MB/s per disk.</p>
-<h3 id="estimating-rebuild-time">Estimating rebuild time<a class="headerlink" href="#estimating-rebuild-time" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Get current resync queue</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>summary<span class="w"> </span>get
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Shows: bytes remaining + current throughput → estimate ETA</span>
-</code></pre></div>
-<hr />
-<h2 id="the-throttle-trading-speed-for-vm-stability">The Throttle: Trading Speed for VM Stability<a class="headerlink" href="#the-throttle-trading-speed-for-vm-stability" title="Permanent link">&para;</a></h2>
-<p>The resync throttle limits the bandwidth (in Mbps) consumed by resync traffic on each host. It protects VM performance during production hours at the cost of slower recovery.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check current throttle</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>throttle<span class="w"> </span>get
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Set to 500 Mbps (valid range 0-512)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>throttle<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--level<span class="w"> </span><span class="m">500</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Remove throttle — run at full speed (0 = no throttling)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>resync<span class="w"> </span>throttle<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--level<span class="w"> </span><span class="m">0</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Output varies by release and cluster state; see https://developer.broadcom.com/xapis/esxcli-command-reference/9.0.0/namespace/esxcli_vsan.html
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unknown command or namespace vsan resync</code></td>
-<td>Verify the ESXi host is vSAN-enabled; check with <code>esxcli vsan cluster get</code>.</td>
-</tr>
-<tr>
-<td>Value rejected for <code>--level</code></td>
-<td>The level is an integer in Mbps from 0 to 512 (0 = no throttling).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Recommended schedule:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Time</th>
-<th>Throttle</th>
-<th>Rationale</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Business hours (9–17)</td>
-<td>500 Mbps</td>
-<td>Protect VM latency</td>
-</tr>
-<tr>
-<td>Off-hours / weekend</td>
-<td>0 (unlimited)</td>
-<td>Complete rebuilds before business hours</td>
-</tr>
-<tr>
-<td>During P1 (data at risk)</td>
-<td>0 regardless</td>
-<td>Fast recovery trumps performance</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Important:</strong> A throttled resync extends the window during which the cluster has reduced redundancy. A DEGRADED object under a throttle takes longer to rebuild. If another failure occurs during that window, you have a data loss event.</p>
-<p>If a disk has failed and FTT=1 objects are DEGRADED, set throttle to 0 and accept the I/O impact.</p>
-<hr />
-<h2 id="delta-sync-vs-full-rebuild">Delta-Sync vs Full Rebuild<a class="headerlink" href="#delta-sync-vs-full-rebuild" title="Permanent link">&para;</a></h2>
-<p>Not all resyncs copy the full object. vSAN distinguishes between two resync types:</p>
-<h3 id="full-rebuild-degraded-component">Full rebuild (DEGRADED component)<a class="headerlink" href="#full-rebuild-degraded-component" title="Permanent link">&para;</a></h3>
-<p>The original component is gone — the data must be copied in full from the remaining healthy copy to a new location. The entire object size is transmitted over the network.</p>
-<h3 id="delta-sync-stale-component">Delta-sync (STALE component)<a class="headerlink" href="#delta-sync-stale-component" title="Permanent link">&para;</a></h3>
-<p>The component still exists on its original disk (host was offline temporarily), but it missed some writes. Only the changed blocks need to be copied — this is significantly faster.</p>
-<p><strong>How vSAN tracks what changed:</strong> When a write is committed to a RAID-1 object, a per-block dirty bitmap is maintained for each component. When a host reconnects, CLOM uses the dirty bitmap to send only the changed blocks.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Resync list shows operation type</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Look for "type" field: DELTA vs FULL</span>
-</code></pre></div>
-<p>Delta-sync is why a host that returns from a short reboot syncs in minutes, while a replacement disk might take hours — even if the object sizes are identical.</p>
-<hr />
-<h2 id="resync-and-the-stretched-cluster">Resync and the Stretched Cluster<a class="headerlink" href="#resync-and-the-stretched-cluster" title="Permanent link">&para;</a></h2>
-<p>In a stretched cluster, resync has an additional dimension: <strong>site preference</strong>. CLOM prefers to rebuild components within the preferred site first, then the secondary site.</p>
-<p>During an inter-site network partition:
-- The preferred site + witness have quorum → VMs continue
-- Components on the isolated site become ABSENT
-- After <code>clomRepairDelay</code>, CLOM rebuilds those components on the preferred site
-- When the partition resolves, CLOM must re-synchronise the isolated site back</p>
-<p>This can trigger large resync volumes after a site partition event. Monitor inter-site bandwidth carefully — the vSAN stretched cluster replication link carries both VM write traffic and resync traffic.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Check inter-site resync specifically (stretched cluster)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>debug<span class="w"> </span>resync<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"remote\|site"</span>
-</code></pre></div>
+<p>See your numbers: Cluster → Monitor → vSAN → <strong>Capacity</strong>. How to react: <a href="../../operations/procedures/#check-the-space">Check the space</a>.</p>
+<h2 id="how-long-it-takes">How Long It Takes<a class="headerlink" href="#how-long-it-takes" title="Permanent link">&para;</a></h2>
+<p>There is no honest rule of thumb. It depends on the amount of data, the network, the disks and how busy the machines are. vSAN shows its own estimate: Cluster → Monitor → vSAN → <strong>Resyncing Objects</strong>.</p>
+<p>Is it slower than you expect? Look at the <strong>vSAN network</strong> first, then at the disks.</p>
+<h2 id="should-i-slow-it-down">Should I Slow It Down?<a class="headerlink" href="#should-i-slow-it-down" title="Permanent link">&para;</a></h2>
+<p><strong>Normally not.</strong> vSAN gives way to the machines by itself, and Broadcom recommends no manual limit (<a href="https://knowledge.broadcom.com/external/article/326963">KB 326963</a>). An older version of this page suggested a limit during office hours. Don't do that: it makes the time with fewer copies <strong>longer</strong>, every day.</p>
+<p>If a resync really hurts your machines: <a href="../../operations/procedures/#slow-down-a-resync">how to set a limit, and remove it again</a>.</p>
+<h2 id="evening-out-the-disks">Evening Out the Disks<a class="headerlink" href="#evening-out-the-disks" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Two disks differ by more than <strong>30%</strong>: vSAN moves data, when <em>Automatic Rebalance</em> is on</li>
+<li>A disk reaches <strong>80%</strong>: vSAN moves data in any case</li>
+</ul>
+<p>Settings: <a href="../../operations/disks-and-hosts/#spread-the-data-over-the-new-host">Spread the data over the new host</a>. Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-monitoring/monitor-the-vsan-cluster/about-vsan-cluster-rebalancing.html">Broadcom</a>.</p>
+<h2 id="stretched-clusters">Stretched Clusters<a class="headerlink" href="#stretched-clusters" title="Permanent link">&para;</a></h2>
+<p>When a site is away, its copies are out of date. The machines run on the other site and the witness. When the site comes back, the changes must cross the link between the sites.</p>
+<p><strong>Start all hosts of that site at about the same time</strong>, best within 10 minutes. Otherwise vSAN may copy much more than it has to (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/planning-and-deployment/working-with-virtual-san-stretched-cluster/introduction-to-stretched-clusters/vsan-stretched-cluster-best-practices.html">Broadcom</a>).</p>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../operations/procedures/">Procedures</a></li>
+<li><a href="../component-states/">Component States</a></li>
+<li><a href="../how-it-works/">How vSAN works</a></li>
+<li><a href="../../../../topics/scenarios/vsan-capacity-alarm/">vSAN capacity alarm</a></li>
+</ul>
 
 
 
@@ -9633,7 +9385,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 13:57:07 UTC"><span class="timeago" datetime="2027-01-01T13:57:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 13:57:07 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 00:30:14 UTC"><span class="timeago" datetime="2027-01-02T00:30:14+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 00:30:14 UTC">2027-01-02</span>
   </span>
 
     
