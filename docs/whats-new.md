@@ -18,6 +18,10 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — VMware health checks: one page to pick from
+
+- [Virtualization Health Checks](virtualization/vmware/operations/health-checks/index.md): which check fits today, a ten-minute routine, and where to go when something is wrong
+
 ### 2027-01-02 — Linked Mode of vCenter is on the way out
 
 - [Linked Mode](virtualization/vmware/products/vcenter/security/authentication.md#vcenter-enhanced-linked-mode-elm) still works in version 9, but it ends later. What comes instead, and what it doesn't copy
