@@ -18,6 +18,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — No connection, or a name that is not found
+
+- [Network Connectivity](networking/troubleshooting/network-connectivity/index.md): five steps that show where it stops, for Linux, Windows, Cisco and ESXi
+- [DNS Resolution](networking/troubleshooting/dns-resolution/index.md): ask twice, and you know who is wrong
+- **Corrected:** the Kerberos error `C_PRINCIPAL_UNKNOWN` means that the user name is not known. It does not come from a missing PTR record
+
 ### 2027-01-02 — Capacity, availability and encryption, corrected
 
 - **Corrected, important:** the processor example in [Capacity Planning](reference/capacity-planning/index.md) said 8 hosts for a load that needs more than 50. If you used it, work it out again

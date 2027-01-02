@@ -2,292 +2,197 @@
 tags:
   - networking
   - troubleshooting
-search:
-  boost: 1.5
-description: "Names do not resolve? Find out if the client, the DNS server, the zone or a forwarder is the reason, on Windows and Linux."
+description: "A name isn't found, or gives the wrong address? Find out if it is the computer, the DNS server, the record or the forwarder, on Windows and Linux."
 ---
 # DNS Resolution Failures
 
 <div class="kb-summary">
-Names do not resolve? Find out if the client, the DNS server, the zone or a forwarder is the reason, on Windows and Linux.
+A name isn't found, or gives the wrong address? Find out who is wrong.
+
+*Applies to: Windows Server DNS, BIND, and Linux and Windows clients*
 </div>
-
-## Before you begin
-
-- **Access:** Network admin credentials; console or SSH to devices
-- **Gather first:** recent error message text, event timestamps, and affected object names
-- **Scope:** confirm whether the issue affects a single object, host, cluster, or site
-- **Escalation:** open a vendor support ticket before running any destructive step
-- **Logging:** document each command and output — required if escalation is needed
-
----
-
-## Overview
-
-DNS failures cascade rapidly across infrastructure: Kerberos authentication breaks without PTR records, NFS mounts fail, application service discovery stops, and vMotion can fail. This guide provides structured diagnosis from failure type through to resolution across Windows DNS and BIND/named environments.
-
----
-
-## Failure Classification
-
-| Failure Type | DNS Response | Symptom | Likely Cause |
-|---|---|---|---|
-| NXDOMAIN | Name does not exist | App cannot connect; "unknown host" | Missing A/AAAA record; wrong zone |
-| SERVFAIL | Server failed | Intermittent failures; slow resolution | Forwarding loop; zone load failure |
-| Timeout (no response) | No DNS answer | Complete resolution failure | DNS server down; firewall on UDP 53 |
-| Wrong record returned | Resolves but wrong IP | App connects to wrong host; auth fails | Stale record; split-brain misconfiguration |
-| PTR missing | Reverse lookup fails | Kerberos fails; NFS mount denied; SMTP rejected | PTR not created; reverse zone missing |
-| Conditional forwarder broken | NXDOMAIN for external domain | Cross-domain trust auth fails | Forwarder IP wrong; firewall blocks |
-| Cache poisoning | Incorrect cached answer | Security incident; intermittent wrong routing | DNSSEC failure; rogue response injected |
-
----
-
-## Diagnostic Flowchart
 
 ```d2
 vars: {d2-config: {pad: 12}}
 direction: down
 *.style.font-size: 26
 (* -> *)[*].style.font-size: 24
-q: "What does\ndig answer?"
-n: "Is the zone loaded?\nThen add the record"
-q2: "Another\nerror?"
-s: "Is the service up?\nThen ask the forwarder"
-q3: "No answer\nat all?"
-t: "Is port 53 open?\nThen check the load"
-w: "Wrong address: ask\nboth servers, compare"
-q -> n: "NXDOMAIN"
-q -> q2: "else"
-q2 -> s: "SERVFAIL"
-q2 -> q3: "else"
-q3 -> t: "timeout"
-q3 -> w: "else"
+(* <-> *)[*].style.font-size: 24
+c: "Ask from\nyour computer"
+s: "Ask the DNS\nserver directly"
+l: "Your computer:\ncache, settings"
+z: "The server: record,\nzone, forwarder"
+c -> s: "wrong"
+s -> l: "right here"
+s -> z: "wrong too"
 ```
+## Before you begin
 
-### SRV Records (critical for AD/Kerberos)
+- **Write down:** the exact error, the time, from **where** to **where**, and which port
+- **Ask:** since when, and what was changed just before?
+- **Safe steps:** everything here only reads, unless it says something else
+
+## 1. Ask Twice
+
+Once the normal way, and once **directly to your DNS server**:
 
 ```bash
-# Locate Kerberos KDC for a domain
-dig _kerberos._tcp.corp.example.com SRV
-
-# Expected output:
-# _kerberos._tcp.corp.example.com. 600 IN SRV 0 100 88 dc01.corp.example.com.
-# _kerberos._tcp.corp.example.com. 600 IN SRV 0 100 88 dc02.corp.example.com.
-
-# Locate LDAP servers
-dig _ldap._tcp.corp.example.com SRV
-
-# Locate PDC emulator
-dig _kerberos._tcp.dc._msdcs.corp.example.com SRV
+# Linux
+getent hosts <name>
+dig <name> @<dns-server>
 ```
-
----
-
-## DNS Server Health Checks
-
-### Windows DNS (PowerShell)
 
 ```powershell
-# Get DNS server configuration
-Get-DnsServer -ComputerName dc01.corp.example.com | Select-Object *
-
-# List all zones
-Get-DnsServerZone -ComputerName dc01.corp.example.com |
-    Select-Object ZoneName, ZoneType, IsAutoCreated, DynamicUpdate, ReplicationScope |
-    Format-Table -AutoSize
-
-# Check zone for specific record
-Resolve-DnsName -Name app01.corp.example.com -Server dc01.corp.example.com -Type A
-
-# Check conditional forwarders
-Get-DnsServerZone -ComputerName dc01 | Where-Object {$_.ZoneType -eq 'Forwarder'} |
-    Select-Object ZoneName, MasterServers
-
-# Test DNS resolution and measure response time
-Measure-Command { Resolve-DnsName -Name app01.corp.example.com -Server dc01 }
-
-# Clear DNS server cache
-Clear-DnsServerCache -ComputerName dc01 -Force
-
-# Check DNS debug logging (enable for detailed diagnostics)
-Set-DnsServerDiagnostics -ComputerName dc01 -All $true
-# Logs to: C:\Windows\System32\dns\dns.log
+# Windows
+Resolve-DnsName <name>
+Resolve-DnsName <name> -Server <dns-server> -DnsOnly
 ```
 
-### Linux (BIND / named)
+- **Only the first is wrong:** it's [your computer](#your-computer)
+- **Both are wrong:** it's [the server](#the-server)
 
-```bash
-# Check service status
-systemctl status named
-# or
-systemctl status bind9
+Use the **full name**, such as `app01.corp.example.com`. `dig` doesn't add the end of the name by itself.
 
-# Validate configuration syntax before restart
-named-checkconf /etc/named.conf
+## 2. What Does It Say?
 
-# Validate zone file
-named-checkzone corp.example.com /var/named/corp.example.com.zone
-
-# Reload zones without restarting
-rndc reload
-
-# Flush DNS cache
-rndc flush
-
-# Check named statistics
-rndc stats
-cat /var/named/data/named_stats.txt | grep -E "queries|errors"
-
-# Live query logging (enable temporarily)
-rndc querylog on
-tail -f /var/log/named/queries.log
-```
-
----
-
-## Zone Transfer Verification
-
-```bash
-# Test if zone transfer is permitted (AXFR)
-dig AXFR corp.example.com @dc01.corp.example.com
-
-# If permitted, output shows all zone records
-# If blocked:
-# ; Transfer failed.
-# corp.example.com.  0  IN  SOA  dc01... (and no records)
-
-# Check SOA serial number matches between primary and secondary
-dig SOA corp.example.com @dc01.corp.example.com
-dig SOA corp.example.com @dc02.corp.example.com
-# Serial numbers must match after replication; mismatch = replication issue
-```
-
----
-
-## Conditional Forwarder Testing
-
-```bash
-# Test resolution through a conditional forwarder
-# Example: corp.example.com forwarder should reach 10.10.1.10
-dig @10.10.1.10 host.corp.example.com
-
-# Test forwarder for external partner domain
-dig @10.10.1.10 server.partner.com
-
-# Trace the full path (shows if forwarder is being used)
-dig +trace @dc01 server.partner.com
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `dig: couldn't get address for 'dc01': not found` | Use the full FQDN or IP address of the DNS server (e.g., `dig @dc01.corp.example.com <name>` or `dig @10.0.0.10 <name>`). |
-
----
-
-## Split-Brain DNS Verification
-
-Split-brain DNS serves different answers internally vs externally (common for public services with private back-ends).
-
-```bash
-# Compare internal resolution
-dig @dc01.corp.example.com app.example.com
-
-# Compare external resolution
-dig @8.8.8.8 app.example.com
-
-# If answers differ — this is intentional split-brain
-# Document expected internal vs external IPs
-# If they should match and don't — investigate zone records
-
-# Check which view is being served (BIND views)
-dig @nameserver app.example.com +short  # from internal IP
-dig @nameserver app.example.com +short  # from external IP (via VPN off)
-```
-
----
-
-## PTR Record Validation
-
-PTR records are mandatory for Kerberos mutual authentication and NFS access control.
-
-```bash
-# Verify PTR exists for all servers in a subnet
-for ip in 10.10.1.{50..60}; do
-    result=$(dig -x $ip +short)
-    echo "$ip -> ${result:-MISSING}"
-done
-
-# Example output:
-# 10.10.1.50 -> app01.corp.example.com.
-# 10.10.1.51 -> MISSING          ← will cause Kerberos/NFS failures
-# 10.10.1.52 -> db01.corp.example.com.
-
-# Add missing PTR (Windows DNS)
-Add-DnsServerResourceRecordPtr -ZoneName "1.10.10.in-addr.arpa" `
-    -Name "51" -PtrDomainName "app02.corp.example.com" `
-    -ComputerName dc01.corp.example.com
-```
-
----
-
-## Common Failure Scenarios
-
-| Scenario | Root Cause | Fix |
+| Answer | Meaning | Look at |
 |---|---|---|
-| Kerberos KRB5KDC_ERR_C_PRINCIPAL_UNKNOWN | Missing PTR for client IP | Add PTR record in reverse zone |
-| NFS mount fails with "access denied" | NFS server cannot reverse-resolve client | Add PTR for NFS client |
-| vMotion fails "destination host not reachable" | Hostname of destination host not resolvable | Verify A and PTR for ESXi management IP |
-| App can ping IP but not hostname | Missing or wrong A record | Check zone; correct A record |
-| Cross-forest auth fails | Conditional forwarder for partner domain broken | Re-create conditional forwarder |
-| Intermittent failures same hostname | DNS round-robin; one server down | Check all A records; remove unhealthy IP |
-| New server not resolving | Dynamic DNS registration failed | Run `ipconfig /registerdns`; check DHCP scope DNS |
-| External name resolves internally to public IP | Missing internal split-brain zone entry | Add internal zone record |
-| SMTP email rejected | PTR for mail server IP missing | Add PTR matching MX hostname |
+| `NXDOMAIN` | this name doesn't exist | typing, the record, the wrong DNS server |
+| `NOERROR`, but empty | the name exists, but not this type | you asked for A, and there's only AAAA or CNAME |
+| `SERVFAIL` | the server couldn't find out | its forwarder, DNSSEC, a zone that didn't load |
+| `REFUSED` | the server doesn't want to answer you | who may ask |
+| No answer | you don't reach it | network, firewall. Port 53, **UDP and TCP** |
+| Wrong address | an old record, or an old copy | both DNS servers, and the caches |
 
----
-
-## DNS Cache Poisoning Checks
+## Your Computer
 
 ```bash
-# Check DNSSEC validation status (Linux resolver)
-dig +dnssec corp.example.com
-
-# Look for AD (Authenticated Data) flag in response
-# ;; flags: qr rd ra ad;   ← 'ad' flag = DNSSEC validated
-
-# Check DNSSEC on Windows DNS
-Get-DnsServerDnsSecZone -ComputerName dc01
-
-# Verify response source matches expected nameserver
-dig corp.example.com | grep "SERVER:"
-# ;; SERVER: 10.10.1.10#53(10.10.1.10)
+# Linux: which DNS server does it use? Is there a fixed entry?
+resolvectl status
+cat /etc/resolv.conf
+grep -i '<name>' /etc/hosts
 ```
 
----
+```powershell
+# Windows
+Get-DnsClientServerAddress -AddressFamily IPv4
+Select-String -Path C:\Windows\System32\drivers\etc\hosts -Pattern '<name>'
+```
 
-## Escalation Criteria
+- Computers in a domain use **only** company DNS servers. A public one as second server causes errors that come and go
+- **Empty the cache** of your computer. This is harmless: `Clear-DnsClientCache` or `sudo resolvectl flush-caches`
 
-Escalate to DNS / AD team or network team when:
+## The Server
 
-- All DNS servers for a zone are unreachable simultaneously
-- Zone serial number divergence persists after 30 minutes (replication broken)
-- DNSSEC validation failures indicate potential cache poisoning or key rollover issue
-- AD-integrated DNS zone is not replicating (check AD replication health: `repadmin /replsummary`)
-- DNS resolution fails only for specific VLANs (ACL or scoped response misconfiguration)
-- Wildcard records or unexpected record changes discovered (security incident)
-- PTR record inconsistencies affect more than 20 hosts (systematic reverse zone issue)
+### Windows
 
----
+```powershell
+# Only reading
+Invoke-Command -ComputerName <dc> { Get-Service DNS }
+Get-DnsServerResourceRecord -ComputerName <dc> -ZoneName corp.example.com -Name app01
+Get-DnsServerForwarder -ComputerName <dc>
+Get-DnsServerZone -ComputerName <dc> | Select-Object ZoneName, ZoneType, IsDsIntegrated, IsPaused
+```
+
+### Linux with BIND
+
+```bash
+# Only reading
+systemctl status named
+sudo named-checkconf -z
+sudo journalctl -u named --since "1 hour ago"
+```
+
+### Are all servers the same?
+
+```bash
+dig +short SOA corp.example.com @<dns-server-1>
+dig +short SOA corp.example.com @<dns-server-2>
+dig +short <name> @<dns-server-1>
+dig +short <name> @<dns-server-2>
+```
+
+- **BIND:** the serial number must be the same on both
+- **Windows:** serial numbers **may differ**, because each domain controller counts for itself. Compare the **records**. If they differ, check the replication: `repadmin /replsummary`
+
+### Other companies and the internet
+
+```bash
+# Does the forwarder answer? This tells it the name, so ask only what it may know
+dig <name> @<forwarder>
+# Is DNSSEC the reason? If this works and the normal question doesn't: yes
+dig <name> @<dns-server> +cd
+```
+
+`dig +trace` goes around your forwarders and asks the internet itself. So it **can't** show if a forwarder works.
+
+## Active Directory
+
+Computers find their domain controllers with these records:
+
+```powershell
+# All domain controllers, and the one with the PDC role
+Resolve-DnsName _ldap._tcp.dc._msdcs.corp.example.com -Type SRV
+Resolve-DnsName _ldap._tcp.pdc._msdcs.corp.example.com -Type SRV
+```
+
+Some are missing? On that domain controller, `nltest /dsregdns` writes them again. This is a change, but a safe one.
+
+## Reverse Records (PTR)
+
+They turn an address back into a name.
+
+```bash
+dig -x <address> +short
+```
+
+| Who needs them | Without them |
+|---|---|
+| Mail servers | others refuse your mail |
+| NFS with names in its rules | access denied |
+| Linux with Kerberos | a **wrong** record can break the sign-in. `rdns = false` in `krb5.conf` turns the question off |
+| Windows with Kerberos | works without |
+
+!!! warning "Corrected"
+    An older version of this page said that `C_PRINCIPAL_UNKNOWN` comes from a missing PTR record. **It means that the user name isn't known.** See [Kerberos error codes](../../../security/troubleshooting/authentication-failures/index.md#kerberos-error-codes).
+
+## Repair
+
+**These steps change something.** Get approval first.
+
+- **Record missing or old:** change it on one server, and wait until the others have it. Write down the old value
+- **Record gone again and again:** look at scavenging, which deletes old records: `Get-DnsServerScavenging`
+- **New Windows server isn't found:** run `ipconfig /registerdns` on it
+- **Old answer stays:** it goes when its time (TTL) is over. Emptying the whole server cache also works, but then the server has to ask everything again
+
+??? info "Two answers on purpose"
+
+    Many companies give one address inside, and another one outside. That's normal (*split DNS*). Write down which one is right where.
+
+    If a name is missing inside, but works outside: the inside zone needs its own record. It hides the one outside.
+??? info "Look at every question for a short time"
+
+    Only if nothing else helps. It writes a lot, and shows who looks for what.
+
+    - **Windows:** DNS Manager → server → Properties → *Debug Logging*. Filter by one address, and set a size limit
+    - **BIND:** `sudo rndc querylog on`, and afterwards `sudo rndc querylog off`
+
+    Don't switch on everything at once. The old page did, and that can slow down a busy server.
+
+## When to Call Someone
+
+- **Security team, at once:** records changed and nobody knows why, or names lead to unknown addresses
+- **Active Directory team:** domain controllers give different answers
+- **Firewall team:** port 53 works with UDP, but not with TCP
 
 ## Verify resolution
 
-- Confirm the original symptom no longer occurs
-- Check logs for any residual errors related to the issue
-- Monitor for 10–15 minutes to confirm the fix is stable
+- Ask **each** DNS server. All give the same answer
+- The user tries the application again, not only the name
+- Logging is off again
 
 ## See also
 
-- [Network Connectivity Troubleshooting](../network-connectivity/)
+- [Network Connectivity](../network-connectivity/index.md)
+- [DNS Records](../../protocols/dns/records/index.md)
 - [Networking — Known Issues](../known-issues.md)
-- [Networking — Troubleshooting Overview](../)
