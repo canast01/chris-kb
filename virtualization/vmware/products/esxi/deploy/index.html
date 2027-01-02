@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Step-by-step guide to deploying a new ESXi host: hardware readiness, installation, network and storage configuration, vCenter join, and baseline hardening.">
+        <meta name="description" content="Install a new ESXi host step by step: check the server, install, set the network address, join vCenter, then network, storage and security.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi Host Deployment", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Step-by-step guide to deploying a new ESXi host: hardware readiness, installation, network and storage configuration, vCenter join, and baseline hardening.", "dateModified": "2027-01-02", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "ESXi Host Deployment", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/esxi/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Install a new ESXi host step by step: check the server, install, set the network address, join vCenter, then network, storage and security.", "dateModified": "2027-01-02", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="ESXi Host Deployment - Chris KB" />
-<meta property="og:description" content="Step-by-step guide to deploying a new ESXi host: hardware readiness, installation, network and storage configuration, vCenter join, and baseline hardening." />
+<meta property="og:description" content="Install a new ESXi host step by step: check the server, install, set the network address, join vCenter, then network, storage and security." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/esxi/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="ESXi Host Deployment - Chris KB" />
-<meta property="twitter:description" content="Step-by-step guide to deploying a new ESXi host: hardware readiness, installation, network and storage configuration, vCenter join, and baseline hardening." />
+<meta property="twitter:description" content="Install a new ESXi host step by step: check the server, install, set the network address, join vCenter, then network, storage and security." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/esxi/deploy/index.png" />
 </head>
   
@@ -8953,10 +8953,11 @@
 
 <h1 id="esxi-host-deployment">ESXi Host Deployment<a class="headerlink" href="#esxi-host-deployment" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Step-by-step guide to deploying a new ESXi host: hardware readiness, installation, network and storage configuration, vCenter join, and baseline hardening.</p>
+<p>From an empty server to a host in the cluster, in six steps. Each step links to the details.</p>
 <p><em>Applies to: ESX 9.x (VCF 9) · ESXi 8.0 U3 (vSphere 8, EoGS 2027-10-11)</em></p>
+<p><em>Last checked: 1 January 2027</em></p>
 </div>
-<p><img alt="ESXi Host Deployment diagram: 1. Hardware: firmware, BIOS, DNS, 2. Install ESXi, 3. Network, 4. Storage, 5. Add it to vCenter" src="kroki-generated-a9745013-9aed-3d17-931c-9af4efe118ac.svg" /></p>
+<p><img alt="ESXi Host Deployment diagram: 1. Check the server, 2. Install ESXi, 3. Address, name, time, 4. Add it to vCenter, in maintenance mode" src="kroki-generated-1b23cb28-3627-3879-a8cf-16d6f86b1470.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <!-- video-link -->
 <div class="admonition tip">
@@ -8966,491 +8967,184 @@
 <!-- /video-link -->
 
 <ul>
-<li><strong>Access:</strong> vCenter Administrator role and SSH access to VCSA/ESXi hosts</li>
-<li><strong>Environment:</strong> DNS, NTP, and network connectivity verified before starting</li>
-<li><strong>Change management:</strong> change request approved; maintenance window scheduled</li>
-<li><strong>Rollback:</strong> snapshot or backup taken immediately before deployment begins</li>
-<li><strong>Time estimate:</strong> 30–90 minutes — do not start if less than 2 hours are available</li>
+<li><strong>Access:</strong> the console of the server (iDRAC, iLO), and <em>Administrator</em> in vCenter</li>
+<li><strong>Ready:</strong> IP addresses, VLANs, switch ports, a name in DNS, and a license</li>
+<li><strong>Wrong disk, data gone:</strong> the installer erases the disk that you choose</li>
+<li><strong>Other servers:</strong> VxRail has <a href="../../../topics/scenarios/expand-vxrail-cluster/">its own way</a>. A replaced host: look at <a href="../operations/backup-restore/">backup and restore</a> first</li>
 </ul>
-<hr />
-<h2 id="phase-1-physical-host-readiness">Phase 1: Physical Host Readiness<a class="headerlink" href="#phase-1-physical-host-readiness" title="Permanent link">&para;</a></h2>
-<p>Before installing ESXi, validate the hardware platform.</p>
-<p><strong>Firmware</strong></p>
-<p>Update server BIOS, HBA, and NIC firmware to vendor-recommended minimums before ESXi install. Mismatched firmware causes unreliable driver binding and PSOD.</p>
-<p><strong>BIOS settings to verify</strong></p>
-<table>
-<thead>
-<tr>
-<th>Setting</th>
-<th>Required Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VT-x / AMD-V</td>
-<td>Enabled</td>
-</tr>
-<tr>
-<td>VT-d / IOMMU</td>
-<td>Enabled (for DirectPath I/O)</td>
-</tr>
-<tr>
-<td>Hyperthreading</td>
-<td>Enabled</td>
-</tr>
-<tr>
-<td>C-States / Power management</td>
-<td>OS Control or Performance</td>
-</tr>
-<tr>
-<td>Secure Boot</td>
-<td>Disabled during install; re-enable after</td>
-</tr>
-<tr>
-<td>Boot order</td>
-<td>ISO first, then local disk</td>
-</tr>
-</tbody>
-</table>
-<p><strong>DNS pre-creation</strong></p>
-<p>Create A and PTR records for the host FQDN before installing ESXi. ESXi registers its hostname at first boot — missing DNS causes vCenter join failures and HA agent errors.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Verify DNS resolves in both directions after record creation</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nslookup<span class="w"> </span>esxi-host-01.domain.local
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>nslookup<span class="w"> </span><span class="m">10</span>.0.0.10
-</code></pre></div>
-<p><strong>NTP reachability</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># From a jump host on the management VLAN</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ntpdate<span class="w"> </span>-q<span class="w"> </span>ntp1.domain.local
-</code></pre></div>
-<p><strong>Cabling</strong></p>
-<ul>
-<li>Dedicated NICs for management, vMotion, vSAN, and VM traffic (or LACP bond)</li>
-<li>IPMI/iDRAC configured with its own management IP for out-of-band access</li>
-</ul>
-<hr />
-<h2 id="phase-2-esxi-installation">Phase 2: ESXi Installation<a class="headerlink" href="#phase-2-esxi-installation" title="Permanent link">&para;</a></h2>
-<p><strong>Boot media options</strong></p>
-<table>
-<thead>
-<tr>
-<th>Method</th>
-<th>Command / Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>USB ISO</td>
-<td>Write ISO to USB with Rufus or <code>dd</code>; boot from USB in BIOS</td>
-</tr>
-<tr>
-<td>iDRAC/iLO virtual media</td>
-<td>Mount ISO via BMC web UI; set virtual CD first in boot order</td>
-</tr>
-<tr>
-<td>PXE (TFTP/HTTP)</td>
-<td>Requires PXE server with <code>mboot.c32</code> and ESXi boot.cfg</td>
-</tr>
-<tr>
-<td>Auto Deploy</td>
-<td>Requires vCenter + Auto Deploy service; rule-based iPXE</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Interactive installation sequence</strong></p>
-<ol>
-<li>Boot from media — <code>VMware ESXi &lt;version&gt; Installer</code> screen appears</li>
-<li>Press <strong>Enter</strong> to continue, <strong>F11</strong> to accept EULA</li>
-<li>Select install disk (local SSD/HDD — not shared storage)</li>
-<li>Select keyboard layout, set root password</li>
-<li>Confirm install — data on disk will be overwritten</li>
-<li>Reboot — remove boot media</li>
-</ol>
-<p><strong>DCUI initial configuration (F2 → Configure Management Network)</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Network Adapters:    vmnic0 (select management NIC)
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>VLAN (optional):     &lt;management VLAN ID&gt;
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>IPv4 Configuration:  Static — IP, Subnet, Gateway
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>DNS Configuration:   Primary + Secondary DNS, Hostname (FQDN)
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>Custom DNS Suffixes: domain.local
-</code></pre></div>
-<p>After saving, test connectivity:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>F12 → Test Management Network → ping gateway, DNS, hostname
-</code></pre></div>
-<p><strong>Enable SSH temporarily for configuration</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>F2 → Troubleshooting Options → Enable SSH
-</code></pre></div>
-<hr />
-<h2 id="phase-3-network-configuration">Phase 3: Network Configuration<a class="headerlink" href="#phase-3-network-configuration" title="Permanent link">&para;</a></h2>
-<p><strong>VMkernel ports required per host</strong></p>
-<table>
-<thead>
-<tr>
-<th>VMkernel</th>
-<th>Traffic</th>
-<th>VLAN</th>
-<th>MTU</th>
-<th>Required Service Tag</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>vmk0</td>
-<td>Management</td>
-<td>MGMT VLAN</td>
-<td>1500</td>
-<td>Management</td>
-</tr>
-<tr>
-<td>vmk1</td>
-<td>vMotion</td>
-<td>vMotion VLAN</td>
-<td>9000</td>
-<td>vMotion</td>
-</tr>
-<tr>
-<td>vmk2</td>
-<td>vSAN</td>
-<td>vSAN VLAN</td>
-<td>9000</td>
-<td>vSAN</td>
-</tr>
-<tr>
-<td>vmk3</td>
-<td>NFS/iSCSI</td>
-<td>Storage VLAN</td>
-<td>9000</td>
-<td>—</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Create vMotion VMkernel via esxcli</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Add VMkernel port for vMotion</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>add<span class="w"> </span>--interface-name<span class="w"> </span>vmk1<span class="w"> </span>--portgroup-name<span class="w"> </span><span class="s2">"vMotion"</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--interface-name<span class="w"> </span>vmk1<span class="w"> </span>--type<span class="w"> </span>static<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>--ipv4<span class="w"> </span><span class="m">10</span>.10.1.10<span class="w"> </span>--netmask<span class="w"> </span><span class="m">255</span>.255.255.0
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># Tag for vMotion traffic</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>esxcli<span class="w"> </span>vsan<span class="w"> </span>network<span class="w"> </span>list<span class="w">   </span><span class="c1"># verify vSAN VMk</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>tag<span class="w"> </span>add<span class="w"> </span>--interface-name<span class="w"> </span>vmk1<span class="w"> </span>--tagname<span class="w"> </span>VMotion
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: The portgroup 'vMotion' does not exist.</code></td>
-<td>Create the vMotion portgroup on the vSwitch before adding the interface using <code>esxcli network vswitch standard portgroup add --portgroup-name vMotion --vswitch-name vSwitch0</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Create vSAN VMkernel</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>add<span class="w"> </span>--interface-name<span class="w"> </span>vmk2<span class="w"> </span>--portgroup-name<span class="w"> </span><span class="s2">"vSAN"</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--interface-name<span class="w"> </span>vmk2<span class="w"> </span>--type<span class="w"> </span>static<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--ipv4<span class="w"> </span><span class="m">10</span>.20.1.10<span class="w"> </span>--netmask<span class="w"> </span><span class="m">255</span>.255.255.0
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>tag<span class="w"> </span>add<span class="w"> </span>--interface-name<span class="w"> </span>vmk2<span class="w"> </span>--tagname<span class="w"> </span>VSAN
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Set MTU to 9000 on vSwitch (or on dvSwitch from vCenter)</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>esxcli<span class="w"> </span>network<span class="w"> </span>vswitch<span class="w"> </span>standard<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--vswitch-name<span class="w"> </span>vSwitch1<span class="w"> </span>--mtu<span class="w"> </span><span class="m">9000</span>
-</code></pre></div>
-<p><strong>Verify connectivity from each VMkernel</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Ping gateway from specific VMkernel</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk1<span class="w"> </span><span class="m">10</span>.10.1.1
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span><span class="m">10</span>.20.1.1<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w">   </span><span class="c1"># 9000 MTU test (8972 = 9000 - 28 byte header)</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>PING 10.20.1.1 (10.20.1.1): 8972 data bytes ... 100% packet loss</code></td>
-<td>Confirm the gateway IP is reachable and that the MTU is set to 9000 on both the ESXi interface and upstream switch port with <code>esxcli network ip interface list</code> (shows the MTU of each VMkernel interface).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>List all VMkernel interfaces</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>list
-</code></pre></div>
-<hr />
-<h2 id="phase-4-storage-configuration">Phase 4: Storage Configuration<a class="headerlink" href="#phase-4-storage-configuration" title="Permanent link">&para;</a></h2>
-<p><strong>iSCSI software initiator</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Enable software iSCSI initiator</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>software<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="o">=</span><span class="nb">true</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Get initiator name (provide to storage team for IQN-based access)</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>adapter<span class="w"> </span>list
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Add dynamic discovery target</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>adapter<span class="w"> </span>discovery<span class="w"> </span>sendtarget<span class="w"> </span>add<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">  </span>--address<span class="w"> </span><span class="m">10</span>.30.1.10:3260<span class="w"> </span>--adapter<span class="w"> </span>vmhba65
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="c1"># Rescan to discover LUNs</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--adapter<span class="w"> </span>vmhba65
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="c1"># Verify targets</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>esxcli<span class="w"> </span>iscsi<span class="w"> </span>adapter<span class="w"> </span>target<span class="w"> </span>list
-</code></pre></div>
-<p><strong>Fibre Channel</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># List HBA WWPNs (provide to storage team for zoning)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="nb">fc</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># After zoning is confirmed, rescan</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>adapter<span class="w"> </span>rescan<span class="w"> </span>--all
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># Verify LUN visibility</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>naa
-</code></pre></div>
-<p><strong>Multipathing (PSP)</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Look first: ESXi already knows the right setting for most arrays</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>device<span class="w"> </span>list<span class="w"> </span>--device<span class="w"> </span>naa.&lt;id&gt;
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Only if the maker of the array says so</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>device<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--device<span class="w"> </span>naa.&lt;id&gt;<span class="w"> </span>--psp<span class="w"> </span>VMW_PSP_RR
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># Verify paths</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>nmp<span class="w"> </span>path<span class="w"> </span>list<span class="w"> </span>--device<span class="w"> </span>naa.&lt;id&gt;
-</code></pre></div>
-<p><strong>VAAI plugin</strong></p>
-<p>Install the array vendor's VAAI plugin via vSphere Lifecycle Manager (add it to the cluster image) if the array supports hardware acceleration (XCOPY, ATS, WriteSame). Verify:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>core<span class="w"> </span>device<span class="w"> </span>vaai<span class="w"> </span>status<span class="w"> </span>get
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unable to connect to the local hostd agent</code></td>
-<td><strong>Don't run <code>services.sh restart</code> or restart the host to fix this.</strong> That restarts every management service, and a host restart stops its VMs. If vSAN is involved, it could also make data unavailable. Check the host and its VMs in vCenter, and follow Broadcom's guide to restart <strong>one</strong> management agent, with approval. If it still fails, contact Broadcom support.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>Confirm datastores</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>esxcli<span class="w"> </span>storage<span class="w"> </span>filesystem<span class="w"> </span>list
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Could not get list of filesystems</code></td>
-<td>Run the command in the ESXi Shell/SSH session on the host; if host management is unresponsive, restart hostd (<code>/etc/init.d/hostd restart</code>, Broadcom KB 320280: https://knowledge.broadcom.com/external/article/320280).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="phase-5-add-host-to-vcenter">Phase 5: Add Host to vCenter<a class="headerlink" href="#phase-5-add-host-to-vcenter" title="Permanent link">&para;</a></h2>
-<p><strong>Via vCenter UI</strong></p>
-<ol>
-<li>Navigate to the target <strong>Datacenter</strong> or <strong>Cluster</strong></li>
-<li>Right-click → <strong>Add Host</strong></li>
-<li>Enter the host FQDN (not IP address)</li>
-<li>Accept the SSL thumbprint</li>
-<li>Enter root credentials</li>
-<li>Assign the ESXi licence</li>
-<li>Select <strong>Datacenter/Cluster placement</strong></li>
-<li>Host Profile: apply if a baseline profile exists → <strong>Remediate</strong></li>
-<li>Confirm — vCenter installs HA agent automatically</li>
-</ol>
-<p><strong>Verify host state</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># In vCenter PowerCLI</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>Connect-VIServer<span class="w"> </span>vcenter.domain.local
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>Get-VMHost<span class="w"> </span>esxi-host-01.domain.local<span class="w"> </span><span class="p">|</span><span class="w"> </span>Select-Object<span class="w"> </span>Name,<span class="w"> </span>ConnectionState,<span class="w"> </span>PowerState
-</code></pre></div>
-<p>Expected output:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Name                          ConnectionState  PowerState
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>----                          ---------------  ----------
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>esxi-host-01.domain.local     Connected        PoweredOn
-</code></pre></div>
-<p><strong>HA agent and DRS</strong></p>
-<p>Once the host is in a cluster with HA and DRS enabled, vCenter automatically:
-- Installs <code>vmware-fdm</code> HA agent
-- Adds host to DRS resource pool
-- Assigns cluster-level vSAN disk claim (if vSAN cluster)</p>
-<p><strong>Verify HA agent</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># From ESXi SSH</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>/etc/init.d/vmware-fdm<span class="w"> </span>status
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>vmware-fdm is stopped</code></td>
-<td>Check the host's vSphere HA state in the vSphere Client. ESXCLI has no HA-cluster namespace (<code>esxcli vsan cluster get</code> reports vSAN membership only).</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="phase-6-hardening-baseline">Phase 6: Hardening &amp; Baseline<a class="headerlink" href="#phase-6-hardening-baseline" title="Permanent link">&para;</a></h2>
-<p><strong>Lockdown mode</strong></p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that changed access to hosts removed</p>
-<p>The old command could turn on lockdown mode before anyone tested another way in. It also used PowerShell's reserved name <code>$host</code>, so it may have failed. <strong>No other way in was tested first.</strong> <strong>If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.</strong> Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a <strong>separate</strong> session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. <strong>If someone may have got in without permission, let the security team lead.</strong> The safety steps are general guidance, not a vendor procedure.</p>
-</div>
-<p><strong>What Broadcom says:</strong></p>
-<ul>
-<li><strong>Normal mode:</strong> the host's own console (DCUI) keeps running. Users listed in <code>DCUI.Access</code>, and Exception Users with administrator rights, can use it. People who can use it can also turn Normal mode off (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
-<li><strong>Strict mode:</strong> DCUI is stopped, and Strict mode can only be turned off from the vSphere Client (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
-<li><strong>If vCenter is lost in Strict mode:</strong> you can't access the host unless the ESXi Shell and SSH are on <strong>and</strong> Exception Users are set up. <strong>If you can't restore the vCenter connection, you must reinstall the host</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
-<li><strong>Open sessions:</strong> when lockdown mode starts, the host closes sessions for everyone except Exception Users with administrator rights (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/customizing-hosts-with-the-security-profile/lockdown-mode/lockdown-mode-behavior.html">Broadcom's vSphere 8.0 lockdown guide</a>).</li>
-<li><strong>Exception Users:</strong> this list is for service accounts, such as those used for backups. Adding administrators <strong>"defeats the purpose of lockdown mode"</strong> (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
-<li><strong><code>DCUI.Access</code>:</strong> this gives emergency DCUI access if vCenter is lost. Its users don't need administrator rights on the host (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/7-0/vsphere-single-host-management-vmware-host-client/host-management-with-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient/enabling-lockdown-mode-in-the-vmware-host-client-vSphereSingleHostManagementVMwareHostClient.html">Broadcom's vSphere 7.0 lockdown guide</a>).</li>
-</ul>
-<p>The 8.0 guide doesn't say what happens if vCenter is lost. Check Broadcom's guide for your exact version.</p>
-<p><strong>Before changing lockdown mode, SSH or the ESXi Shell:</strong></p>
-<ol>
-<li>Choose <strong>one host</strong> and check its exact vCenter, owner and version with a second person. Save its current lockdown mode, Exception Users, <code>DCUI.Access</code> users, SSH and Shell settings in approved storage.</li>
-<li>Find everything that signs in to the host directly, including backup, monitoring, hardware and support tools. <strong>Don't remove an account until its owner and the vendor agree.</strong></li>
-<li>Check that vCenter is healthy, and that its backup has been restored in a safe test. From separate sessions, test vCenter access and emergency console access. <strong>For Normal mode, confirm that an approved emergency account can use DCUI.</strong></li>
-<li>Agree how to recover, and when to stop. <strong>Don't use Strict mode</strong> until Broadcom, the security team and any hardware vendor agree on a tested recovery plan for losing vCenter. Make sure everyone accepts the reinstall risk.</li>
-<li>Get approval. Use vCenter to change <strong>one setting on one host</strong>, and keep a working vCenter session open.</li>
-<li>Test vCenter, emergency access, backups, monitoring and support tools from new sessions. <strong>If a check fails, is blank or isn't clear, stop and get help.</strong> Get separate approval before changing another setting or host.</li>
-</ol>
-<p><strong>Disable SSH and ESXi Shell post-configuration</strong></p>
-<div class="admonition danger">
-<p class="admonition-title">Commands that changed host access removed</p>
-<p>The old block could <strong>take a host out of maintenance mode</strong>, then turn off SSH and the ESXi Shell. Leaving maintenance mode could let VMs run on the host before its checks were finished. <strong>If a change may have started, keep every working vCenter, host and console session open. Don't repeat, undo or extend it.</strong> Contact the VMware and security teams and vendor support. Say which hosts may be affected, and when it happened. Don't turn lockdown mode on or off, choose "Remediate", change maintenance mode, or restart or disconnect hosts on your own. From a <strong>separate</strong> session, test approved vCenter and emergency console access. Keep the logs. If people or services have lost access, or data was lost, treat it as an emergency. <strong>If someone may have got in without permission, let the security team lead.</strong> The safety steps are general guidance, not a vendor procedure.</p>
-</div>
-<p><strong>Treat leaving maintenance mode, turning off SSH and turning off the ESXi Shell as three separate changes.</strong> Finish the host, storage, network and vSAN checks first. For SSH and the Shell, follow the one-host safety steps above.</p>
-<p><strong>NTP service</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--server<span class="w"> </span>ntp1.domain.local<span class="w"> </span>--server<span class="w"> </span>ntp2.domain.local
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="c1"># Confirm sync</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>esxcli<span class="w"> </span>system<span class="w"> </span>ntp<span class="w"> </span>get
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>ntpq<span class="w"> </span>-p
-</code></pre></div>
-<p><strong>Syslog forwarding</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Forward to Aria Operations for Logs or a syslog server</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--loghost<span class="o">=</span>udp://arialogs.domain.local:514
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>config<span class="w"> </span>get<span class="w">   </span><span class="c1"># verify</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>esxcli<span class="w"> </span>system<span class="w"> </span>syslog<span class="w"> </span>reload
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="c1"># Open firewall for syslog</span>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>ruleset<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--ruleset-id<span class="w"> </span>syslog<span class="w"> </span>--enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>esxcli<span class="w"> </span>network<span class="w"> </span>firewall<span class="w"> </span>refresh
-</code></pre></div>
-<p><strong>LCM baseline remediation</strong></p>
-<div class="admonition note">
-<p class="admonition-title">Baselines are ESXi 8.x only</p>
-<p>From vSphere 9.0, vSphere Lifecycle Manager baselines (VUM) cannot patch 9.x ESX hosts, ISO import and ISO-based upgrades are blocked, Rollup bulletins are no longer released, and new clusters and standalone hosts are image-managed (vLCM) by default. 8.x hosts in a baseline-managed cluster can still be patched to any 8.x version. Use vLCM images for ESX 9.x — see <a href="https://knowledge.broadcom.com/external/article/379388">Broadcom KB 379388</a>.</p>
-</div>
-<ol>
-<li>vCenter → <strong>Menu → Lifecycle Manager</strong></li>
-<li>Attach the cluster baseline to the host</li>
-<li><strong>Check Compliance</strong> — note missing patches</li>
-<li><strong>Stage</strong> patches during business hours; <strong>Remediate</strong> in maintenance window</li>
-<li>Host reboots automatically if kernel patches are included</li>
-</ol>
-<hr />
-<h2 id="post-deployment-checklist">Post-Deployment Checklist<a class="headerlink" href="#post-deployment-checklist" title="Permanent link">&para;</a></h2>
+<h2 id="1-check-the-server">1. Check the Server<a class="headerlink" href="#1-check-the-server" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Check</th>
-<th>Command / Location</th>
-<th>Expected</th>
+<th>Needed</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Host connected</td>
-<td>vCenter inventory</td>
-<td>Connected</td>
+<td>Server, network cards, storage controller</td>
+<td>In the <a href="https://compatibilityguide.broadcom.com/">Broadcom Compatibility Guide</a>, for <strong>this</strong> ESXi version</td>
 </tr>
 <tr>
-<td>HA agent running</td>
-<td><code>/etc/init.d/vmware-fdm status</code></td>
-<td>Running</td>
+<td>Firmware</td>
+<td>The versions that the server maker lists for this ESXi</td>
 </tr>
 <tr>
-<td>NTP synced</td>
-<td><code>esxcli system ntp get</code></td>
-<td>NTP enabled, servers listed</td>
+<td>Memory</td>
+<td>At least 8 GB, in practice much more</td>
 </tr>
 <tr>
-<td>Syslog forwarding</td>
-<td><code>esxcli system syslog config get</code></td>
-<td>loghost set</td>
+<td>Start disk</td>
+<td>At least 32 GB. Better: two mirrored SSD or M.2 disks, 128 GB or more. Only for this host</td>
 </tr>
 <tr>
-<td>SSH disabled</td>
-<td>vCenter → Security Profile</td>
-<td>Stopped</td>
-</tr>
-<tr>
-<td>Lockdown mode</td>
-<td>vCenter → Security Profile</td>
-<td>Normal</td>
-</tr>
-<tr>
-<td>Datastores visible</td>
-<td><code>esxcli storage filesystem list</code></td>
-<td>All expected datastores</td>
-</tr>
-<tr>
-<td>VMkernel pings</td>
-<td><code>vmkping -I vmk1 &lt;gateway&gt;</code></td>
-<td>0% packet loss</td>
-</tr>
-<tr>
-<td>LCM compliant</td>
-<td>vCenter → Lifecycle Manager</td>
-<td>Compliant / no critical patches</td>
-</tr>
-<tr>
-<td>Host profile</td>
-<td>vCenter → Host Profiles</td>
-<td>Compliant</td>
+<td>USB stick or SD card</td>
+<td>Don't use one for a new host</td>
 </tr>
 </tbody>
 </table>
-<hr />
+<p><strong>In the setup of the server:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start mode</td>
+<td><strong>UEFI</strong></td>
+</tr>
+<tr>
+<td>Virtualization (VT-x or AMD-V), and NX/XD</td>
+<td>On</td>
+</tr>
+<tr>
+<td>VT-d or AMD IOMMU</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Secure Boot and TPM 2.0</td>
+<td><strong>On, before you install</strong></td>
+</tr>
+<tr>
+<td>Hyper-Threading</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Power</td>
+<td><em>OS controlled</em>, or <em>Maximum performance</em></td>
+</tr>
+<tr>
+<td>Clock</td>
+<td><strong>UTC</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Secure Boot doesn't have to be off for the installation. If the installer doesn't start with it, check that the file is the original.</p>
+<p><strong>In DNS:</strong> make the name for both directions, then test it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nslookup<span class="w"> </span>esxi-01.example.com
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nslookup<span class="w"> </span><span class="m">10</span>.0.10.11
+</code></pre></div>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/esx-installation-and-setup/installing-and-setting-up-esxi/esxi-requirements/esxi-hardware-requirements.html">Broadcom, hardware</a>.</p>
+<h2 id="2-install-esxi">2. Install ESXi<a class="headerlink" href="#2-install-esxi" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Download the image <strong>of your server maker,</strong> if there is one. It has the right drivers. Compare its checksum.</li>
+<li>Attach it in the remote console as a virtual CD, and start from it.</li>
+<li>If you can, disconnect the shared storage first. Then nobody can choose the wrong disk.</li>
+<li>Press <em>Enter</em>, and accept the license with <strong>F11</strong>.</li>
+<li><strong>Choose the disk by its size and model,</strong> not by its place in the list. Press F1 for details. A disk with old data shows a warning.</li>
+<li>Choose the keyboard, and enter a long root password. Save it in the password safe.</li>
+<li>Press <strong>F11</strong>. Then remove the virtual CD, and restart.</li>
+</ol>
+<div class="admonition danger">
+<p class="admonition-title">Was this disk part of vSAN?</p>
+<p>If you choose the cache disk of an old disk group, the installer erases the whole group.</p>
+</div>
+<p>For many servers, install over the network, or with a script. Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/esx-installation-and-setup/installing-and-setting-up-esxi/installing-esxi/installing-esxi-interactively/install-esxi-interactivelly.html">Broadcom, install</a>.</p>
+<h2 id="3-address-name-and-time">3. Address, Name and Time<a class="headerlink" href="#3-address-name-and-time" title="Permanent link">&para;</a></h2>
+<p>On the yellow and grey screen, press <strong>F2</strong> → <em>Configure Management Network</em>:</p>
+<ul>
+<li><strong>Network adapters:</strong> the right card, and a second one</li>
+<li><strong>VLAN:</strong> the number, if the port isn't already in this VLAN</li>
+<li><strong>IPv4:</strong> a static address, mask and gateway</li>
+<li><strong>DNS:</strong> the servers, and the <strong>full name,</strong> such as <code>esxi-01.example.com</code></li>
+</ul>
+<p>Then choose <em>Test Management Network</em>. All answers must be <em>OK</em>.</p>
+<p>Set the <a href="../operations/host-settings/#set-the-time">time</a> <strong>before</strong> you add the host to vCenter.</p>
+<h2 id="4-add-it-to-vcenter">4. Add It to vCenter<a class="headerlink" href="#4-add-it-to-vcenter" title="Permanent link">&para;</a></h2>
+<p>Follow <a href="../../../topics/scenarios/add-esxi-host-to-cluster/">Add a host to a cluster</a>. In short:</p>
+<ol>
+<li>Cluster → <strong>Add Hosts</strong>. Use the full name, not the address.</li>
+<li>Compare the thumbprint with the one on the screen of the host.</li>
+<li>Keep the host in <strong>maintenance mode</strong> until step 6.</li>
+</ol>
+<h2 id="5-network-storage-security">5. Network, Storage, Security<a class="headerlink" href="#5-network-storage-security" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Do this</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Distributed switch, one card at a time</td>
+<td><a href="../../vcenter/operations/clusters-and-network/#make-a-distributed-switch">Move a host</a></td>
+</tr>
+<tr>
+<td>Adapters for vMotion, vSAN and storage</td>
+<td><a href="../operations/network/#add-a-vmkernel-adapter">Network tasks</a></td>
+</tr>
+<tr>
+<td>Datastores</td>
+<td><a href="../operations/storage/">Storage tasks</a></td>
+</tr>
+<tr>
+<td>Log server</td>
+<td><a href="../operations/host-settings/#send-logs-to-a-server">Send logs</a></td>
+</tr>
+<tr>
+<td>The same version as the others</td>
+<td>Cluster → Updates → <em>Check compliance</em>. <a href="../operations/install-upgrade/">Update</a></td>
+</tr>
+<tr>
+<td>SSH off, lockdown mode on</td>
+<td><a href="../operations/host-settings/#turn-on-lockdown-mode">Lockdown mode</a>. <strong>Read the warnings first</strong></td>
+</tr>
+<tr>
+<td>License</td>
+<td>vSphere Client → Administration → Licensing</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Is there a TPM?</strong> Then save the recovery key in the password safe. Without it, you can't start this installation after you replace the main board:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>esxcli<span class="w"> </span>system<span class="w"> </span>settings<span class="w"> </span>encryption<span class="w"> </span>recovery<span class="w"> </span>list
+</code></pre></div>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/securing-the-esxi-configuration/managing-a-secure-esxi-configuration/list-the-contents-of-the-secure-esxi-configuration-recovery-key.html">Broadcom, recovery key</a>.</p>
+<h2 id="6-test-then-use-it">6. Test, Then Use It<a class="headerlink" href="#6-test-then-use-it" title="Permanent link">&para;</a></h2>
+<p>Test each network to <strong>another host,</strong> not only to the gateway:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk1<span class="w"> </span>&lt;vmotion-address-of-other-host&gt;
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Only if your network uses MTU 9000</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk2<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;vsan-address-of-other-host&gt;
+</code></pre></div>
+<p>Then end maintenance mode, and move <strong>one test machine</strong> to the host and back.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The host is <em>Connected</em>, without warnings, and HA runs on it</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The time is right, and logs arrive on the log server</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> It sees the same datastores and networks as the others</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Each network still works when you unplug one cable</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The cluster shows the same image on all hosts</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> SSH is off</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Monitoring and the <a href="../operations/backup-restore/">configuration backup</a> include the host</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../architecture/how-it-works/">ESXi — How It Works</a></li>
+<li><a href="../architecture/design-standards/">ESXi — Design Standards</a></li>
 <li><a href="../operations/health-checks/">ESXi — Health Checks</a></li>
 <li><a href="../troubleshooting/common-issues/">ESXi — Common Issues</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Host connected:</strong> vSphere Client → host status shows Connected (green)</li>
-<li><strong>NTP sync:</strong> <code>esxcli system time get</code> — time within 5 seconds of authoritative source</li>
-<li><strong>Network:</strong> <code>esxcli network ip interface list</code> — vmk0 (management) shows Up</li>
-<li><strong>SSH disabled:</strong> ESXi Host Client → Host → Manage → Services shows the SSH service stopped (KB 320280 documents this view) (re-enable only when needed)</li>
 </ul>
 
 
@@ -9474,7 +9168,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 00:12:21 UTC"><span class="timeago" datetime="2027-01-02T00:12:21+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 00:12:21 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:54:02 UTC"><span class="timeago" datetime="2027-01-02T01:54:02+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:54:02 UTC">2027-01-02</span>
   </span>
 
     

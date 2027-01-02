@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="End-to-end deployment guide for VMware NSX network virtualisation.">
+        <meta name="description" content="Build NSX step by step: three managers, hosts, Edge nodes, the connection to your network, the first segment and the firewall.">
       
       
       
@@ -32,7 +32,7 @@
   
     
       
-        <title>NSX — Deploy - Chris KB</title>
+        <title>NSX Deployment - Chris KB</title>
       
     
   
@@ -79,21 +79,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX — Deploy", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/nsx/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "End-to-end deployment guide for VMware NSX network virtualisation.", "dateModified": "2027-01-02", "datePublished": "2026-06-03"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX Deployment", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/nsx/deploy/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Build NSX step by step: three managers, hosts, Edge nodes, the connection to your network, the first segment and the firewall.", "dateModified": "2027-01-02", "datePublished": "2026-06-03"}</script>
   
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="NSX — Deploy - Chris KB" />
-<meta property="og:description" content="End-to-end deployment guide for VMware NSX network virtualisation." />
+<meta property="og:title" content="NSX Deployment - Chris KB" />
+<meta property="og:description" content="Build NSX step by step: three managers, hosts, Edge nodes, the connection to your network, the first segment and the firewall." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/nsx/deploy/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/nsx/deploy/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="NSX — Deploy - Chris KB" />
-<meta property="twitter:description" content="End-to-end deployment guide for VMware NSX network virtualisation." />
+<meta property="twitter:title" content="NSX Deployment - Chris KB" />
+<meta property="twitter:description" content="Build NSX step by step: three managers, hosts, Edge nodes, the connection to your network, the first segment and the firewall." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/nsx/deploy/index.png" />
 </head>
   
@@ -114,7 +114,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#nsx-deploy" class="md-skip">
+        <a href="#nsx-deployment" class="md-skip">
           Skip to content
         </a>
       
@@ -150,7 +150,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              NSX — Deploy
+              NSX Deployment
             
           </span>
         </div>
@@ -8921,14 +8921,14 @@
       
       
       
-        <span class="md-tag">nsx</span>
+        <span class="md-tag">networking</span>
       
     
       
       
       
       
-        <span class="md-tag">nsx-4</span>
+        <span class="md-tag">nsx</span>
       
     
       
@@ -8945,13 +8945,14 @@
   
 
 
-<h1 id="nsx-deploy">NSX — Deploy<a class="headerlink" href="#nsx-deploy" title="Permanent link">&para;</a></h1>
+<h1 id="nsx-deployment">NSX Deployment<a class="headerlink" href="#nsx-deployment" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>End-to-end deployment guide for VMware NSX network virtualisation. Phases 1–2 establish prerequisites and the NSX Manager cluster; Phases 3–4 prepare transport zones, TEP profiles, and ESXi host transport nodes; Phases 5–6 deploy Edge nodes, configure T0/T1 gateways and overlay segments, then validate the full data path.</p>
+<p>Three managers first, then the hosts, then the Edge nodes and the way out. Test after each step.</p>
 <p><em>Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line</em></p>
+<p><em>Last checked: 1 January 2027</em></p>
 </div>
-<hr />
-<p><img alt="NSX — Deploy diagram: Plan, Phase 1 — Prerequisites, Phase 2 — NSX Manager Cluster, Phase 3 — Transport Zones and Profiles" src="kroki-generated-44daab74-cbf0-3bf6-a8d3-224308cc41bb.svg" /></p>
+<p><img alt="NSX Deployment diagram: 1. Addresses, MTU, 2. Three managers, 3. Hosts, 4. Edge nodes, 5. Way out with BGP, 6. First segment, 7. Firewall" src="kroki-generated-36b41f60-38bc-3d7b-b61f-77ef8973f22e.svg" /></p>
+<p><strong>With VCF,</strong> the installer makes the managers and prepares the hosts. Then start at step 4.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <!-- video-link -->
 <div class="admonition tip">
@@ -8961,536 +8962,205 @@
 <!-- /video-link -->
 
 <ul>
-<li><strong>Access:</strong> vCenter Administrator role and SSH access to VCSA/ESXi hosts</li>
-<li><strong>Environment:</strong> DNS, NTP, and network connectivity verified before starting</li>
-<li><strong>Change management:</strong> change request approved; maintenance window scheduled</li>
-<li><strong>Rollback:</strong> snapshot or backup taken immediately before deployment begins</li>
-<li><strong>Time estimate:</strong> 30–90 minutes — do not start if less than 2 hours are available</li>
+<li><strong>Access:</strong> <em>Administrator</em> in vCenter</li>
+<li><strong>Ready:</strong> hosts in a cluster with a distributed switch (VDS), and a person from the network team</li>
+<li><strong>Versions:</strong> ESXi, vCenter and NSX <a href="../architecture/design-standards/">work together</a></li>
 </ul>
-<hr />
 <div class="admonition warning">
-<p class="admonition-title">DFW enforcement change</p>
-<p>Deploying or reconfiguring NSX affects distributed firewall policy across all hosts. Test every change in a separate test area first. <strong>Don't rely on an unconfirmed "monitor mode".</strong> A misconfigured rule can block application traffic immediately.</p>
+<p class="admonition-title">A wrong firewall rule can stop every machine</p>
+<p>Build and test the network first. Make block rules last, one application at a time.</p>
 </div>
-<h2 id="phase-1-prerequisites">Phase 1 — Prerequisites<a class="headerlink" href="#phase-1-prerequisites" title="Permanent link">&para;</a></h2>
-<p><strong>Exit criterion:</strong> DNS, NTP, MTU, and vCenter connectivity confirmed on all hosts; IP allocation plan documented.</p>
-<h3 id="infrastructure-readiness">Infrastructure Readiness<a class="headerlink" href="#infrastructure-readiness" title="Permanent link">&para;</a></h3>
+<h2 id="1-addresses-and-mtu">1. Addresses and MTU<a class="headerlink" href="#1-addresses-and-mtu" title="Permanent link">&para;</a></h2>
+<p>Write this down before you start:</p>
 <table>
 <thead>
 <tr>
-<th>Check</th>
-<th>Required Value</th>
-<th>Notes</th>
+<th>For</th>
+<th>You need</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>DNS forward + reverse</td>
-<td>Resolves for all 3 Manager FQDNs + VIP</td>
-<td>Required before OVA deploy</td>
+<td>Managers</td>
+<td>Three addresses, plus one shared address (VIP). DNS in both directions</td>
 </tr>
 <tr>
-<td>NTP</td>
-<td>Same source as vCenter, drift &lt; 500 ms</td>
-<td><code>esxcli system ntp get</code></td>
+<td>Tunnels of the hosts</td>
+<td>A VLAN, and two addresses per host</td>
 </tr>
 <tr>
-<td>MTU on ToR switches</td>
-<td>9000 (all ports carrying TEP traffic)</td>
-<td>Geneve encapsulation overhead</td>
+<td>Tunnels of the Edge nodes</td>
+<td><strong>Another</strong> VLAN, and two addresses per node</td>
 </tr>
 <tr>
-<td>vCenter version</td>
-<td>Per the VCF BOM: vCenter 9.0 with NSX 9.0 (VCF 9.0); vCenter 8.0 U3a with NSX 4.2 (VCF 5.2)</td>
-<td>Verify interop matrix; see <a href="../architecture/design-standards/">Design Standards</a></td>
+<td>Connection to the routers</td>
+<td>Two VLANs, with one address per Edge node in each</td>
 </tr>
 <tr>
-<td>Host NIC firmware</td>
-<td>On NSX HCL</td>
-<td>Check Broadcom HCL portal</td>
+<td>BGP</td>
+<td>Both AS numbers, and a password</td>
 </tr>
 </tbody>
 </table>
-<h3 id="ip-allocation-plan">IP Allocation Plan<a class="headerlink" href="#ip-allocation-plan" title="Permanent link">&para;</a></h3>
-<p>Reserve before deployment (document in runbook):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>NSX Manager node 1:  10.10.0.11/24   nsx-mgr01.example.local
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>NSX Manager node 2:  10.10.0.12/24   nsx-mgr02.example.local
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>NSX Manager node 3:  10.10.0.13/24   nsx-mgr03.example.local
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>NSX Manager VIP:     10.10.0.10/24   nsx-manager.example.local  (DNS A-record → VIP)
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>TEP subnet (compute): 192.168.100.0/24   pool: .10–.254
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>TEP subnet (edge):    192.168.101.0/24   pool: .10–.30
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>Edge uplink 1:        10.10.10.1/30
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>Edge uplink 2:        10.10.10.5/30
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>BGP ASN (NSX):        65100
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>BGP ASN (ToR):        65200
-</code></pre></div>
-<h3 id="mtu-verification-pre-deploy">MTU Verification (Pre-Deploy)<a class="headerlink" href="#mtu-verification-pre-deploy" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># From each ESXi host — confirm jumbo frames to the ToR before NSX install</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>vmkping<span class="w"> </span>-I<span class="w"> </span>vmk0<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">8972</span><span class="w"> </span>&lt;tor-switch-ip&gt;
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># 0% loss = MTU 9000 path confirmed</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Any loss = fix switch port MTU before proceeding</span>
-</code></pre></div>
-<hr />
-<h2 id="phase-2-nsx-manager-cluster">Phase 2 — NSX Manager Cluster<a class="headerlink" href="#phase-2-nsx-manager-cluster" title="Permanent link">&para;</a></h2>
-<p><strong>Exit criterion:</strong> Three NSX Manager nodes deployed, clustered, VIP configured, and vCenter registered as compute manager.</p>
-<h3 id="deploy-nsx-manager-node-1">Deploy NSX Manager Node 1<a class="headerlink" href="#deploy-nsx-manager-node-1" title="Permanent link">&para;</a></h3>
-<p>In vCenter: <strong>Actions → Deploy OVF Template</strong>, select the NSX Manager OVA:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Deployment size: Medium (production) — 4 vCPU / 16 GB RAM / 200 GB disk
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Thick Eager-Zeroed provisioning for production
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Network: Management portgroup
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>Customise template:
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  Hostname:       nsx-mgr01.example.local
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  IPv4 address:   10.10.0.11
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  Netmask:        255.255.255.0
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  Gateway:        10.10.0.1
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>  DNS:            10.10.0.5, 10.10.0.6
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>  NTP:            ntp1.example.local, ntp2.example.local
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>  Admin password: &lt;20+ char, upper+lower+special+digit&gt;
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  Audit password: &lt;separate audit account password&gt;
-</code></pre></div>
-<p>Repeat for nodes 2 and 3 (10.10.0.12, 10.10.0.13).</p>
-<h3 id="form-the-cluster">Form the Cluster<a class="headerlink" href="#form-the-cluster" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># SSH to node 2, join to node 1</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>nsxcli
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Get node 1's API certificate thumbprint from node 1 first</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>get<span class="w"> </span>certificate<span class="w"> </span>api<span class="w"> </span>thumbprint
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Copy the thumbprint string</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># On node 2</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>join<span class="w"> </span>management-plane<span class="w"> </span><span class="m">10</span>.10.0.11<span class="w"> </span>username<span class="w"> </span>admin<span class="w"> </span>thumbprint<span class="w"> </span>&lt;node1-thumbprint&gt;
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># Repeat on node 3</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>join<span class="w"> </span>management-plane<span class="w"> </span><span class="m">10</span>.10.0.11<span class="w"> </span>username<span class="w"> </span>admin<span class="w"> </span>thumbprint<span class="w"> </span>&lt;node1-thumbprint&gt;
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="c1"># Verify cluster health from any node</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>get<span class="w"> </span>cluster<span class="w"> </span>status
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c1"># Expected: "STABLE" with 3 members</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p><strong>MTU:</strong> the tunnels need at least 1600. Broadcom recommends <strong>1700 or more,</strong> on the VDS and on every switch port. 9000 is best for speed, if the whole network has it.</p>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/advanced-network-management/administration-guide/transport-zones-and-transport-nodes/mtu-guidance.html">Broadcom, MTU</a>.</p>
+<h2 id="2-three-managers">2. Three Managers<a class="headerlink" href="#2-three-managers" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Size</th>
+<th>vCPU</th>
+<th>Memory</th>
+<th>Disk</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>join management-plane: Connection refused to 10.10.0.11:443</code></td>
-<td>Ensure node 1 is reachable and the NSX management service is running with <code>get services</code>.</td>
+<td>Small</td>
+<td>4</td>
+<td>16 GB</td>
+<td>300 GB</td>
+<td>Only tests</td>
+</tr>
+<tr>
+<td><strong>Medium</strong></td>
+<td>6</td>
+<td>24 GB</td>
+<td>300 GB</td>
+<td>Up to 128 hosts</td>
+</tr>
+<tr>
+<td>Large</td>
+<td>12</td>
+<td>48 GB</td>
+<td>300 GB</td>
+<td>More</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h3 id="configure-the-cluster-vip">Configure the Cluster VIP<a class="headerlink" href="#configure-the-cluster-vip" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">  </span><span class="c1"># the CA certificate that signed the appliance certificate. Never skip the check with -k</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># curl asks for the password (-u with a user name only), so it stays out of the command and history</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># From NSX Manager UI: System → Appliances → Set Virtual IP</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Or via API:</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-u<span class="w"> </span>admin<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="s2">"https://10.10.0.11/api/v1/cluster/api-virtual-ip?action=set_virtual_ip&amp;ip_address=10.10.0.10"</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Verify VIP is reachable</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>ping<span class="w"> </span><span class="m">10</span>.10.0.10
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># UI accessible at https://nsx-manager.example.local</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
+<p>Follow <a href="../operations/install-upgrade/#build-a-new-manager-cluster">Build a new manager cluster</a>. It includes vCenter, the shared address and the backup.</p>
+<p><strong>Check:</strong> <em>System → Appliances</em> shows three managers, and the cluster is <em>Stable</em>.</p>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/nsx-manager-and-host-transport-node-system-requirements.html">Broadcom, sizes</a>.</p>
+<h2 id="3-hosts">3. Hosts<a class="headerlink" href="#3-hosts" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Networking → IP Address Pools:</strong> make a pool for the tunnels of the hosts.</li>
+<li><strong>System → Fabric → Transport Zones:</strong> make one <em>overlay</em> zone, and one <em>VLAN</em> zone for the Edge nodes.</li>
+<li><strong>System → Fabric → Profiles → Uplink Profiles:</strong> enter the tunnel VLAN. Leave the MTU empty to use the one of the VDS.</li>
+<li><strong>System → Fabric → Hosts → Transport Node Profile:</strong> choose the VDS, the overlay zone, the uplink profile and the pool.</li>
+<li>On the cluster, choose <strong>Configure NSX</strong>, and the new profile. Start with a <strong>test cluster</strong>.</li>
+</ol>
+<p><strong>Check:</strong> every host shows <em>Success</em>. Then <a href="../operations/procedures/#add-a-host-to-nsx">test the tunnels</a> between the hosts.</p>
+<h2 id="4-edge-nodes">4. Edge Nodes<a class="headerlink" href="#4-edge-nodes" title="Permanent link">&para;</a></h2>
+<p>Edge nodes connect NSX with the rest of your network. You need <strong>two, on two different hosts.</strong></p>
 <table>
 <thead>
 <tr>
-<th>Error</th>
-<th>Fix</th>
+<th>Size</th>
+<th>vCPU</th>
+<th>Memory</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>curl: (60) SSL certificate problem: self signed certificate</code></td>
-<td><strong>Stop. Don't skip the certificate check.</strong> Check the address uses <code>https://</code>. Then check the address, DNS and certificate with the server's owner and the security team. If it's the right server, get its CA certificate from a trusted source and use curl's <code>--cacert</code> option. If the name or certificate is wrong, have its owner fix it.</td>
+<td>Medium</td>
+<td>4</td>
+<td>8 GB</td>
+<td>Less than 2 Gbps</td>
+</tr>
+<tr>
+<td><strong>Large</strong></td>
+<td>8</td>
+<td>32 GB</td>
+<td>2 to 10 Gbps</td>
+</tr>
+<tr>
+<td>Extra Large</td>
+<td>16</td>
+<td>64 GB</td>
+<td>More, and special firewall features</td>
 </tr>
 </tbody>
 </table>
-</div>
-<h3 id="register-vcenter-as-compute-manager">Register vCenter as Compute Manager<a class="headerlink" href="#register-vcenter-as-compute-manager" title="Permanent link">&para;</a></h3>
-<p><strong>System → Fabric → Compute Managers → Add</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Display name:  vCenter-Prod
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>FQDN:          vcenter.example.local
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Username:      administrator@vsphere.local
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Password:      &lt;password&gt;
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Accept SSL thumbprint when prompted
-</code></pre></div>
-<p>Status must reach <code>Registered</code> before proceeding.</p>
-<h3 id="configure-sftp-backup">Configure SFTP Backup<a class="headerlink" href="#configure-sftp-backup" title="Permanent link">&para;</a></h3>
-<p><strong>System → Backup &amp; Restore → Configure</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Protocol:    SFTP
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>Host:        backup-server.example.local
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>Port:        22
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>Directory:   /backups/nsx/
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>Username:    nsx-backup
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>Passphrase:  &lt;encrypt passphrase — store in vault&gt;
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>Schedule:    Daily 02:00
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>Retain:      14 copies
-</code></pre></div>
-<p>Test the connection before saving.</p>
-<hr />
-<h2 id="phase-3-transport-zones-and-profiles">Phase 3 — Transport Zones and Profiles<a class="headerlink" href="#phase-3-transport-zones-and-profiles" title="Permanent link">&para;</a></h2>
-<p><strong>Exit criterion:</strong> Overlay and VLAN transport zones created; uplink profile and TEP IP pools configured.</p>
-<h3 id="create-transport-zones">Create Transport Zones<a class="headerlink" href="#create-transport-zones" title="Permanent link">&para;</a></h3>
-<p><strong>System → Fabric → Transport Zones → Add</strong></p>
+<ol>
+<li>Make an address pool and an uplink profile for the Edge tunnels, with <strong>their own VLAN</strong>.</li>
+<li><strong>System → Fabric → Nodes → Edge Transport Nodes → Add Edge Node.</strong> Choose the size and the addresses.</li>
+<li>Add <strong>both</strong> zones: the VLAN zone, and the <strong>same overlay zone as the hosts.</strong> With another overlay zone, the machines can't reach the Edge node.</li>
+<li>Do it again for the second node, on another host.</li>
+<li><strong>Edge Clusters → Add:</strong> put both nodes in.</li>
+<li>In vCenter, make a DRS rule that keeps the two nodes apart.</li>
+</ol>
+<p><strong>Check:</strong> both nodes show <em>Success</em>, and their tunnels are up.</p>
+<p>Source: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/advanced-network-management/administration-guide/installing-nsx-edge/edge-vm-system-requirements.html">Broadcom, Edge sizes</a>.</p>
+<h2 id="5-the-way-out">5. The Way Out<a class="headerlink" href="#5-the-way-out" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Networking → Segments:</strong> make one VLAN segment for each router connection, in the VLAN zone.</li>
+<li><strong>Networking → Tier-0 Gateways → Add.</strong> Choose the Edge cluster, and the mode:<ul>
+<li><em>Active-Active:</em> more speed, but no NAT or VPN on it</li>
+<li><em>Active-Standby:</em> simple, and NAT and VPN work</li>
+</ul>
+</li>
+<li>Add an <em>external interface</em> for each Edge node and each VLAN.</li>
+<li>Set up <a href="../operations/procedures/#connect-to-the-physical-network-with-bgp">BGP</a> with the network team.</li>
+<li><strong>Route Re-distribution:</strong> choose the connected networks of Tier-1. <strong>Without this, nobody outside finds your machines.</strong></li>
+</ol>
+<p><strong>Check:</strong> on both Edge nodes, all neighbors are <code>Established</code>. Then turn off one node: the connection must go on.</p>
+<h2 id="6-the-first-segment">6. The First Segment<a class="headerlink" href="#6-the-first-segment" title="Permanent link">&para;</a></h2>
+<ol>
+<li><a href="../operations/procedures/#add-a-tier-1-gateway">Add a Tier-1 gateway</a>, connected to the Tier-0.</li>
+<li><a href="../operations/procedures/#create-a-segment">Create a segment</a>.</li>
+<li>Put two test machines on it, <strong>on different hosts</strong>.</li>
+</ol>
+<p><strong>Test in this order.</strong> The first test that fails shows you where the problem is:</p>
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Type</th>
-<th>Purpose</th>
+<th>From a test machine, ping</th>
+<th>It fails? Look at</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>tz-overlay-compute</code></td>
-<td>Overlay (Geneve)</td>
-<td>Compute workload segments</td>
+<td>Its gateway</td>
+<td>The segment and the host</td>
 </tr>
 <tr>
-<td><code>tz-vlan-edge</code></td>
-<td>VLAN</td>
-<td>Edge node uplinks to physical routers</td>
+<td>The other machine</td>
+<td>Tunnels and MTU</td>
+</tr>
+<tr>
+<td>A machine on another segment</td>
+<td>The Tier-1 gateway</td>
+</tr>
+<tr>
+<td>Something outside</td>
+<td>Route advertisement, BGP, the firewall outside</td>
 </tr>
 </tbody>
 </table>
-<h3 id="create-tep-ip-pools">Create TEP IP Pools<a class="headerlink" href="#create-tep-ip-pools" title="Permanent link">&para;</a></h3>
-<p><strong>Networking → IP Management → IP Address Pools → Add</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Compute TEP pool</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nt">Name</span><span class="p">:</span><span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">pool-tep-compute</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nt">Subnet</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">192.168.100.0/24</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="nt">Gateway</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">192.168.100.1</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="nt">Ranges</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">192.168.100.10–192.168.100.254</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Edge TEP pool</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="nt">Name</span><span class="p">:</span><span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">pool-tep-edge</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="nt">Subnet</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">192.168.101.0/24</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="nt">Gateway</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">192.168.101.1</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="nt">Ranges</span><span class="p">:</span><span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">192.168.101.10–192.168.101.30</span>
-</code></pre></div>
-<h3 id="create-uplink-profile">Create Uplink Profile<a class="headerlink" href="#create-uplink-profile" title="Permanent link">&para;</a></h3>
-<p><strong>System → Fabric → Profiles → Uplink Profiles → Add</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Name:             uplink-profile-compute
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>Active uplinks:   uplink-1, uplink-2
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>Standby uplinks:  (empty — use active/active teaming or LACP)
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>Transport VLAN:   &lt;TEP VLAN ID — e.g. 100&gt;
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>MTU:              9000
-</code></pre></div>
-<h3 id="create-host-transport-node-profile">Create Host Transport Node Profile<a class="headerlink" href="#create-host-transport-node-profile" title="Permanent link">&para;</a></h3>
-<p><strong>System → Fabric → Profiles → Host Transport Node Profiles → Add</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Name:             tn-profile-compute
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>vDS:              select production vDS
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Transport zones:  tz-overlay-compute
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Uplink profile:   uplink-profile-compute
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>IP pool:          pool-tep-compute
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>Uplink mapping:   uplink-1 → vmnic2, uplink-2 → vmnic3
-</code></pre></div>
-<hr />
-<h2 id="phase-4-host-transport-node-preparation">Phase 4 — Host Transport Node Preparation<a class="headerlink" href="#phase-4-host-transport-node-preparation" title="Permanent link">&para;</a></h2>
-<p><strong>Exit criterion:</strong> All ESXi hosts in the cluster show <code>Success</code> in the transport node config state; TEP-to-TEP pings pass between all hosts.</p>
-<h3 id="apply-transport-node-profile-to-cluster">Apply Transport Node Profile to Cluster<a class="headerlink" href="#apply-transport-node-profile-to-cluster" title="Permanent link">&para;</a></h3>
-<p><strong>System → Fabric → Hosts → [cluster] → Configure NSX</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Select: tn-profile-compute
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>Apply to entire cluster
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>Monitor: Configuration column — each host progresses from "In Progress" → "Success"
-</code></pre></div>
-<h3 id="verify-transport-nodes">Verify Transport Nodes<a class="headerlink" href="#verify-transport-nodes" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># From NSX Manager CLI</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>nsxcli
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>get<span class="w"> </span>transport-nodes<span class="w"> </span>status
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># All hosts: status UP</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="c1"># On each ESXi host (nsxcli): status of logical switch ports on this host</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>get<span class="w"> </span>logical-switch-port<span class="w"> </span>status
-</code></pre></div>
-<p>Official help: <a href="https://developer.broadcom.com/xapis/nsx-cli-guide/9.1.0/all_all_commands.html">all NSX commands</a>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Error: Unable to connect to NSX Manager</code></td>
-<td>Verify NSX Manager IP/hostname is reachable and the credentials are correct.</td>
-</tr>
-<tr>
-<td>No logical switch ports listed</td>
-<td>Ensure logical switches have been created in NSX Manager UI and at least one VM is connected to the logical switch.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="tep-to-tep-connectivity-test">TEP-to-TEP Connectivity Test<a class="headerlink" href="#tep-to-tep-connectivity-test" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># SSH to each ESXi host — ping all other TEP IPs</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># TEP vmkernel is typically vmk10 after NSX preparation</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>vmkping<span class="w"> </span>-S<span class="w"> </span>vxlan<span class="w"> </span>-I<span class="w"> </span>vmk10<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1572</span><span class="w"> </span><span class="m">192</span>.168.100.11
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>vmkping<span class="w"> </span>-S<span class="w"> </span>vxlan<span class="w"> </span>-I<span class="w"> </span>vmk10<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1572</span><span class="w"> </span><span class="m">192</span>.168.100.12
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>vmkping<span class="w"> </span>-S<span class="w"> </span>vxlan<span class="w"> </span>-I<span class="w"> </span>vmk10<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1572</span><span class="w"> </span><span class="m">192</span>.168.100.13
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="c1"># 0% loss required on all tests</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># If loss: check TEP VLAN tagging on uplink profile and switch trunk config</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Unable to locate vmkernel interface vmk10</code></td>
-<td>Confirm NSX Host Preparation has completed successfully on the ESXi host by checking NSX Manager &gt; System &gt; Fabric &gt; Hosts for a Success status before retrying.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr />
-<h2 id="phase-5-edge-cluster-and-t0-gateway">Phase 5 — Edge Cluster and T0 Gateway<a class="headerlink" href="#phase-5-edge-cluster-and-t0-gateway" title="Permanent link">&para;</a></h2>
-<p><strong>Exit criterion:</strong> Edge cluster deployed, T0 BGP sessions established with ToR switches, routes advertised.</p>
-<h3 id="deploy-edge-transport-nodes">Deploy Edge Transport Nodes<a class="headerlink" href="#deploy-edge-transport-nodes" title="Permanent link">&para;</a></h3>
-<p>Deploy Edge VMs via <strong>System → Fabric → Edge Transport Nodes → Add</strong>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Name:           edge-node-01
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Form factor:    Large (8 vCPU / 32 GB — production)
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Host:           dedicated-edge-esxi-host-01  (NOT on compute hosts)
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Management IP:  10.10.0.21/24
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>DNS:            10.10.0.5
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>NTP:            ntp1.example.local
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>Transport configuration:
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>  Overlay TZ:  tz-overlay-compute
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>  VLAN TZ:     tz-vlan-edge
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>  Uplink profile: uplink-profile-edge
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>  TEP pool:    pool-tep-edge
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>  fp-eth0 → edge-uplink portgroup 1 (ToR VLAN)
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>  fp-eth1 → edge-uplink portgroup 2 (ToR VLAN — second path)
-</code></pre></div>
-<p>Repeat for edge-node-02 on a different host.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Verify Edge transport node status (NSX Manager CLI)</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>nsxcli
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>get<span class="w"> </span>transport-nodes<span class="w"> </span>status
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Both Edge nodes: status UP</span>
-</code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Common errors</p>
-<table>
-<thead>
-<tr>
-<th>Error</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Connection refused: Unable to connect to nsx-manager-01.lab.local:443</code></td>
-<td>Verify the NSX Manager is reachable and running, and check network connectivity with <code>ping</code> and <code>curl --cacert "$CA" https://&lt;nsx-manager-ip&gt;</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="create-edge-cluster">Create Edge Cluster<a class="headerlink" href="#create-edge-cluster" title="Permanent link">&para;</a></h3>
-<p><strong>System → Fabric → Edge Clusters → Add</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Name:          edge-cluster-prod
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>Edge nodes:    edge-node-01, edge-node-02
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>BFD:           enabled (fast failure detection, 300 ms)
-</code></pre></div>
-<h3 id="create-t0-gateway">Create T0 Gateway<a class="headerlink" href="#create-t0-gateway" title="Permanent link">&para;</a></h3>
-<p><strong>Networking → Tier-0 Gateways → Add</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Name:          T0-Prod
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>HA Mode:       Active/Standby
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>Edge cluster:  edge-cluster-prod
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>Interfaces → Add:
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>  Type:         External
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>  Name:         T0-uplink-edge01
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>  IP:           10.10.10.2/30
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>  Connected to: edge-node-01 / fp-eth0 (VLAN-backed segment)
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>  Type:         External
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>  Name:         T0-uplink-edge02
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>  IP:           10.10.10.6/30
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>  Connected to: edge-node-02 / fp-eth0
-</code></pre></div>
-<h3 id="configure-bgp-on-t0">Configure BGP on T0<a class="headerlink" href="#configure-bgp-on-t0" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Networking → T0-Prod → Routing → BGP
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>  Local AS:     65100
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>  Graceful restart: Enabled
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>BGP Neighbor 1:
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>  Neighbor IP:  10.10.10.1   (ToR 1)
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>  Remote AS:    65200
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>  BFD:          Enabled
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>BGP Neighbor 2:
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>  Neighbor IP:  10.10.10.5   (ToR 2)
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>  Remote AS:    65200
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>  BFD:          Enabled
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Verify BGP from Edge node CLI</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>summary
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="c1"># Both neighbors: State = Established</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="c1"># Verify routes received from physical fabric</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>get<span class="w"> </span>route
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="c1"># Physical fabric prefixes should appear in routing table</span>
-</code></pre></div>
-<hr />
-<h2 id="phase-6-logical-networking-and-validation">Phase 6 — Logical Networking and Validation<a class="headerlink" href="#phase-6-logical-networking-and-validation" title="Permanent link">&para;</a></h2>
-<p><strong>Exit criterion:</strong> T1 gateway, overlay segment, and DFW baseline policy in place; east-west and north-south traffic tested.</p>
-<h3 id="create-t1-gateway">Create T1 Gateway<a class="headerlink" href="#create-t1-gateway" title="Permanent link">&para;</a></h3>
-<p><strong>Networking → Tier-1 Gateways → Add</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Name:          T1-Tenant-01
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>Linked T0:     T0-Prod
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>Edge cluster:  edge-cluster-prod  (required for stateful services: NAT, LB)
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>Route advertisement:
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>  Connected segments: Enabled
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>  Static routes:      Enabled (if applicable)
-</code></pre></div>
-<h3 id="create-overlay-segment">Create Overlay Segment<a class="headerlink" href="#create-overlay-segment" title="Permanent link">&para;</a></h3>
-<p><strong>Networking → Segments → Add</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>Name:          seg-web-tier
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>Transport zone: tz-overlay-compute
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>Connected gateway: T1-Tenant-01 / routed
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>Subnets:       192.168.50.1/24
-</code></pre></div>
-<p>Attach test VMs to <code>seg-web-tier</code> and verify:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># From a VM on seg-web-tier — verify gateway reachability</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>ping<span class="w"> </span><span class="m">192</span>.168.50.1
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="c1"># From NSX Manager — check segment VNI assignment</span>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>nsxcli
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>get<span class="w"> </span>logical-switch<span class="w"> </span>seg-web-tier<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>VNI
-</code></pre></div>
-<h3 id="dfw-baseline-policy">DFW Baseline Policy<a class="headerlink" href="#dfw-baseline-policy" title="Permanent link">&para;</a></h3>
-<p><strong>Security → Distributed Firewall → Add Policy</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>Category:  Infrastructure
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>Policy name: Allow-Management
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>Rules:
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>  1. Allow SSH from mgmt subnet (10.10.0.0/24) → ANY, port 22
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>  2. Allow monitoring from monitoring subnet → ANY, ICMP + ports 161, 9100
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>  3. Allow backup traffic → backup subnet, port 22
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>  4. STOP. Don't assume what the default rule does. Test and approve any block rule as a separate change
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="c1"># Verify DFW rules pushed to hosts</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="c1"># SSH to any ESXi host</span>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>summarize-dvfilter
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="c1"># Each VM vNIC should have a vmware-sfw filter listed</span>
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>vsipioctl<span class="w"> </span>getrules<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a><span class="c1"># Infrastructure allow rules should appear</span>
-</code></pre></div>
-<h3 id="end-to-end-validation">End-to-End Validation<a class="headerlink" href="#end-to-end-validation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># East-West: VM on seg-web-tier pings VM on a second segment via T1</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>ping<span class="w"> </span>&lt;vm2-ip&gt;
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># North-South: VM reaches external IP via T0 BGP path</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>ping<span class="w"> </span><span class="m">8</span>.8.8.8
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="c1"># NSX Manager route table</span>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>nsxcli
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>get<span class="w"> </span>route
-<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="c1"># Default route via T0 uplinks should be present</span>
-<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>
-<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a><span class="c1"># BGP summary from both Edge nodes</span>
-<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>summary
-<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a><span class="c1"># All peers: Established, Prefixes Received &gt; 0</span>
-</code></pre></div>
-<h3 id="post-deployment-checklist">Post-Deployment Checklist<a class="headerlink" href="#post-deployment-checklist" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Command / Location</th>
-<th>Pass Criterion</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>NSX Manager cluster</td>
-<td><code>get cluster status</code></td>
-<td>STABLE — 3 members</td>
-</tr>
-<tr>
-<td>vCenter compute manager</td>
-<td>System → Fabric → Compute Managers</td>
-<td>Status: Registered</td>
-</tr>
-<tr>
-<td>All transport nodes UP</td>
-<td><code>get transport-nodes status</code></td>
-<td>All hosts: UP</td>
-</tr>
-<tr>
-<td>TEP connectivity</td>
-<td><code>vmkping -S vxlan -I vmk10 -d -s 1572 &lt;peer-TEP&gt;</code></td>
-<td>0% loss</td>
-</tr>
-<tr>
-<td>Edge cluster health</td>
-<td><code>get edge-cluster status</code></td>
-<td>Active/Standby confirmed</td>
-</tr>
-<tr>
-<td>BGP sessions</td>
-<td><code>get bgp neighbor summary</code> (Edge CLI)</td>
-<td>All peers: Established</td>
-</tr>
-<tr>
-<td>T0 route table</td>
-<td><code>get route</code> (Edge CLI)</td>
-<td>Default + fabric routes present</td>
-</tr>
-<tr>
-<td>T1 route advertisement</td>
-<td>Networking → T1 → Route Advertisement</td>
-<td>Connected segments: Enabled</td>
-</tr>
-<tr>
-<td>Overlay segment</td>
-<td>VM ping to T1 gateway IP</td>
-<td>Reachable</td>
-</tr>
-<tr>
-<td>DFW rule push</td>
-<td><code>summarize-dvfilter</code> (ESXi host)</td>
-<td>vmware-sfw filter on all vNICs</td>
-</tr>
-<tr>
-<td>NSX backup</td>
-<td>System → Backup &amp; Restore</td>
-<td>Last backup: successful</td>
-</tr>
-</tbody>
-</table>
-<hr />
+<p><a href="../operations/procedures/#test-with-traceflow">Traceflow</a> shows the exact place.</p>
+<h2 id="7-the-firewall">7. The Firewall<a class="headerlink" href="#7-the-firewall" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Put <strong>vCenter</strong> on the exclusion list: Security → Distributed Firewall → Actions → Exclusion List. Then a wrong rule can't lock you out.</li>
+<li>Look at the last rule, the <em>default</em> rule. Check what it does today. <strong>Don't set it to block now.</strong></li>
+<li>Allow what everybody needs: DNS, time, sign-in, monitoring, backup.</li>
+<li>Then protect <a href="../operations/procedures/#add-a-firewall-rule">one application</a> after the other. Turn on logging first, and look for missing rules.</li>
+</ol>
+<p>More: <a href="../../../topics/scenarios/nsx-microsegmentation-rollout/">Roll out small firewall zones</a>.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Three managers, on three hosts, and the cluster is <em>Stable</em></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All hosts and Edge nodes show <em>Success</em></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> All four ping tests work</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The network survives the loss of one Edge node</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The first <a href="../operations/backup-restore/#set-up-backups">backup</a> is complete, and you know its password</li>
+</ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../architecture/how-it-works/">NSX — How It Works</a></li>
-<li><a href="../operations/health-checks/">NSX — Health Checks</a></li>
+<li><a href="../architecture/design-standards/">NSX — Design Standards</a></li>
+<li><a href="../operations/procedures/">NSX — Procedures</a></li>
 <li><a href="../troubleshooting/common-issues/">NSX — Common Issues</a></li>
-</ul>
-<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Manager cluster:</strong> NSX UI → System → Overview — all nodes Active, cluster Stable</li>
-<li><strong>Transport nodes:</strong> Fabric → Nodes → Host Transport Nodes — all nodes Configured/Success</li>
-<li><strong>Edge cluster:</strong> Fabric → Nodes → Edge Transport Nodes — all edges Up</li>
-<li><strong>Connectivity test:</strong> NSX UI → Tools → Traceflow — send a packet between two VMs on different segments</li>
 </ul>
 
 
@@ -9514,7 +9184,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:54:02 UTC"><span class="timeago" datetime="2027-01-02T01:54:02+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:54:02 UTC">2027-01-02</span>
   </span>
 
     

@@ -9352,7 +9352,6 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Format: tz-&lt;type&gt;-&lt;scope&gt;
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Example: tz-overlay-compute
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>         tz-vlan-edge
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>         tz-overlay-edge
 </code></pre></div>
 <table>
 <thead>
@@ -9366,12 +9365,7 @@
 <tr>
 <td>tz-overlay-compute</td>
 <td>OVERLAY</td>
-<td>All ESXi compute hosts — VM workload segments</td>
-</tr>
-<tr>
-<td>tz-overlay-edge</td>
-<td>OVERLAY</td>
-<td>Edge nodes — carries T0/T1 overlay traffic</td>
+<td>All ESXi hosts <strong>and all Edge nodes</strong>. With different zones, VMs can't reach the Edge nodes</td>
 </tr>
 <tr>
 <td>tz-vlan-edge</td>
@@ -9427,13 +9421,13 @@
 <p><strong>Dedicated TEP VLAN</strong>: All ESXi hosts and Edge nodes must use a dedicated VLAN for TEP traffic. Never share the TEP VLAN with management or VM traffic.</p>
 </li>
 <li>
-<p><strong>MTU</strong>: TEP VLAN must carry MTU 9000 (jumbo frames) end-to-end. Verify from host to physical switch upstream. Minimum viable MTU is 1600 for Geneve overhead, but 9000 is required for vSAN on the same hosts.</p>
+<p><strong>MTU</strong>: at least 1600 on every switch port of the tunnel network. Broadcom recommends 1700 or more, and 9000 for the best speed if the whole network has it (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/advanced-network-management/administration-guide/transport-zones-and-transport-nodes/mtu-guidance.html">MTU guidance</a>).</p>
 </li>
 <li>
 <p><strong>BFD</strong>: Enable BFD on T0 uplinks to detect physical path failures within seconds. BFD minimum timers: 500ms interval, 3 multiplier.</p>
 </li>
 <li>
-<p><strong>Route advertisement</strong>: T1 gateways advertise <code>TIER1_CONNECTED</code> and <code>TIER1_STATIC</code> routes upward to T0. T0 redistributes these into BGP as type-2 EVPN or connected routes depending on underlay design.</p>
+<p><strong>Route advertisement</strong>: T1 gateways advertise <code>TIER1_CONNECTED</code> and <code>TIER1_STATIC</code> routes upward to T0. The T0 sends them on with BGP only if you turn on route redistribution.</p>
 </li>
 <li>
 <p><strong>IP pools</strong>: Use separate IP pools for ESXi host TEPs and Edge TEPs. Edge TEPs may need to be in a different subnet if on separate physical switches.</p>
@@ -9561,13 +9555,8 @@
 <tbody>
 <tr>
 <td>tz-overlay-compute</td>
-<td>All vSphere cluster hosts</td>
+<td>All vSphere cluster hosts, and all Edge nodes</td>
 <td>All VM workload segments</td>
-</tr>
-<tr>
-<td>tz-overlay-edge</td>
-<td>Edge nodes + compute hosts (same overlay)</td>
-<td>Same as above</td>
 </tr>
 <tr>
 <td>tz-vlan-edge</td>
@@ -9750,7 +9739,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:31:38 UTC"><span class="timeago" datetime="2027-01-02T01:31:38+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:31:38 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 01:54:02 UTC"><span class="timeago" datetime="2027-01-02T01:54:02+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 01:54:02 UTC">2027-01-02</span>
   </span>
 
     
