@@ -79,7 +79,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware Infrastructure Glossary", "url": "https://chrisanastasiadis.com/reference/glossary/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "155+ terms covering VMware products, virtualization, networking, storage, security, Kubernetes, and observability. Use browser search (Ctrl+F) or site search to find any term quickly.", "dateModified": "2027-01-01", "datePublished": "2026-06-18"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "VMware Infrastructure Glossary", "url": "https://chrisanastasiadis.com/reference/glossary/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "155+ terms covering VMware products, virtualization, networking, storage, security, Kubernetes, and observability. Use browser search (Ctrl+F) or site search to find any term quickly.", "dateModified": "2027-01-02", "datePublished": "2026-06-18"}</script>
   
 
   
@@ -6859,7 +6859,7 @@
 <p><strong>HCX (VMware HCX)</strong> — VMware workload mobility and network extension product. Provides live vMotion-style migration and bulk migration between on-premises and cloud sites with WAN optimisation and traffic engineering.</p>
 <p><strong>Horizon</strong> — VMware VDI and published application platform. Delivers virtual desktops and RDS-published apps. Key components: Connection Server (broker), Unified Access Gateway (UAG), Replica/Security Server, Composer.</p>
 <p><strong>Host Isolation Response</strong> — vSphere HA action taken when an ESXi host loses its management network but VMs remain running. Options: Leave Powered On, Power Off, or Shut Down. Configured per cluster.</p>
-<p><strong>Host Profile</strong> — vSphere policy capturing a reference ESXi host's configuration (networking, storage, security). Applied to detect and remediate configuration drift across cluster hosts.</p>
+<p><strong>Host Profile</strong> — vSphere policy capturing a reference ESXi host's configuration (networking, storage, security). Applied to detect and remediate configuration drift across cluster hosts. Deprecated in version 9; use vSphere Configuration Profiles instead.</p>
 <hr />
 <h2 id="i">I<a class="headerlink" href="#i" title="Permanent link">&para;</a></h2>
 <p><strong>Image (vLCM)</strong> — vSphere Lifecycle Manager desired-state object combining a base ESXi version, vendor add-ons, and firmware specifications into a single cluster image. Remediation brings hosts to the image state.</p>
@@ -6937,7 +6937,7 @@
 <p><strong>SRA (Storage Replication Adapter)</strong> — SRM plugin supplied by a storage vendor (Pure Storage, NetApp, Dell) enabling SRM to discover replicated LUNs and orchestrate array-level replication during failover.</p>
 <p><strong>SRM (Site Recovery Manager)</strong> — VMware DR orchestration product managing Recovery Plans, network mapping, and IP customization for automated failover between two vCenter sites. See also: <a href="#recovery-plan">Recovery Plan</a>.</p>
 <p><strong>SSO (Single Sign-On)</strong> — vSphere identity service providing token-based authentication across vCenter, NSX, and Aria products. Backed by vCenter's embedded identity provider or an external LDAP/SAML IdP.</p>
-<p><strong>Storage I/O Control (SIOC)</strong> — vSphere feature throttling VM disk I/O shares on shared datastores during congestion. Prevents a single VM from monopolising VMFS or NFS datastore bandwidth.</p>
+<p><strong>Storage I/O Control (SIOC)</strong> — vSphere feature throttling VM disk I/O shares on shared datastores during congestion. Prevents a single VM from monopolising VMFS or NFS datastore bandwidth. Removed in version 9.0; IOPS limits stay.</p>
 <p><strong>Stretched Cluster (vSAN)</strong> — vSAN configuration spanning two sites with a witness VM at a third neutral site. Requires ≤5 ms synchronous round-trip latency between sites. Provides RPO=0 for site failure scenarios.</p>
 <p><strong>Supervisor Cluster</strong> — vSphere with Tanzu control-plane cluster enabling workload namespaces and the TKG service. Requires NSX-T or VDS-based networking and compatible storage (vSAN or NFS/FC with CNS support).</p>
 <hr />
@@ -6951,7 +6951,7 @@
 <p><strong>TKGS (Tanzu Kubernetes Grid Service)</strong> — Kubernetes embedded in vSphere via the Supervisor Cluster. Provisioned via vCenter UI or Kubernetes API using the <code>TanzuKubernetesCluster</code> CRD.</p>
 <p><strong>TLS (Transport Layer Security)</strong> — cryptographic protocol securing network connections. vSphere, NSX, Aria, and Horizon use TLS 1.2+ with certificate verification. FIPS mode restricts to approved cipher suites only.</p>
 <p><strong>TMC (Tanzu Mission Control)</strong> — SaaS platform managing multiple Kubernetes clusters (TKG, TKGS, EKS, AKS) from a single pane. Provides policy enforcement, cluster inspection, backup, and data protection.</p>
-<p><strong>TPM (Trusted Platform Module)</strong> — hardware security chip providing measured boot, attestation, and sealed key storage. ESXi 7.0+ supports TPM 2.0 for secure boot and integration with vSphere Trust Authority.</p>
+<p><strong>TPM (Trusted Platform Module)</strong> — hardware security chip providing measured boot, attestation, and sealed key storage. vCenter uses a TPM 2.0 to check that an ESXi host started cleanly, and ESXi protects its own configuration with it. (vSphere Trust Authority, which also used it, is gone in version 9.0.)</p>
 <p><strong>Transport Node</strong> — ESXi host or Edge node configured for the NSX data plane. Transport nodes have TEP (Tunnel Endpoint) VMkernel interfaces carrying Geneve-encapsulated overlay traffic. See also: <a href="#transport-zone">Transport Zone</a>.</p>
 <p><strong id="transport-zone">Transport Zone</strong> — NSX logical boundary defining which transport nodes share an overlay (Geneve) or VLAN-backed network. Segments created in a transport zone are reachable only by hosts registered to that zone.</p>
 <p><strong>Thick / Thin Provisioning</strong> — vSphere disk allocation strategies. Thick Eager Zeroed pre-allocates and zeros all blocks at creation for best performance. Thin allocates blocks on first write, conserving datastore space at the cost of potential performance variance.</p>
@@ -7008,7 +7008,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 1, 2027 00:46:12 UTC"><span class="timeago" datetime="2027-01-01T00:46:12+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 1, 2027 00:46:12 UTC">2027-01-01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 11:59:39 UTC"><span class="timeago" datetime="2027-01-02T11:59:39+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 11:59:39 UTC">2027-01-02</span>
   </span>
 
     
