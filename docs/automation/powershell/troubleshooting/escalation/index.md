@@ -191,7 +191,7 @@ Blast radius:
 
 **For WinRM / DSC / Windows-level issues** (Microsoft support):
 
-1. Open a case through your paid support channel: **Support for business** (https://support.serviceshub.microsoft.com/) or **Contact support** (https://support.microsoft.com/contactus). Windows PowerShell 5.1, WinRM, and DSC issues go through Windows support channels ([PowerShell support lifecycle](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle#support-options)).
+1. Open a case through your paid support channel: **Engage Center** (<https://engagecenter.microsoft.com/>), which replaced Services Hub in 2026, or **Contact support** (https://support.microsoft.com/contactus). Windows PowerShell 5.1, WinRM, and DSC issues go through Windows support channels ([PowerShell support lifecycle](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle#support-options)).
 2. Set the case severity to match the impact table above (for example: all remote management broken and the automation pipeline down).
 3. In the description, paste: PS version, OS version, WinRM config output, event log entries, transcript.
 4. Upload the `$outDir` folder as a ZIP.

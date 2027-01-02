@@ -4,326 +4,135 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "How to escalate PostgreSQL issues to vendor support (EDB, Percona, or Crunchy Data): what data to collect, how to capture pg_stat_activity and WAL state."
+description: "How to get help for PostgreSQL: what not to touch, what to collect, what to do when transaction IDs run out, and how to open a case."
 ---
 # PostgreSQL — Escalation
 
 <div class="kb-summary">
-How to escalate PostgreSQL issues to vendor support (EDB, Percona, or Crunchy Data): what data to collect, how to capture pg_stat_activity and WAL state, step-by-step case creation, and the escalation path when progress stalls.
+What to leave alone, what to collect, and where to get help for PostgreSQL.
 
-*Applies to: PostgreSQL 14 / 15 / 16 on RHEL / Ubuntu LTS*
+*Applies to: PostgreSQL 15 to 19 on RHEL / Ubuntu LTS. Support for 14 ended 2026-11-12*
 </div>
 
----
-
-!!! danger "Check for secrets before you share anything with support"
-    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
-
-    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
-    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
-    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
-    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
-    5. **Never put passwords or tokens in commands, cases or screenshots.**
-
-    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+s: "1. Stop changing things"
+c: "2. Collect logs\nand write the story"
+o: "3. Open the case"
+p: "Production down?\nAlso call"
+s -> c -> o -> p
+```
 
 ## Before you begin
 
-- **Access required:** `postgres` OS user or `sudo` access; PostgreSQL superuser role; vendor support account at your PostgreSQL support provider (EDB, Percona, or Crunchy Data)
-- **Do NOT restart the postmaster** when a PANIC entry is in the log without DBA guidance — a restart may overwrite shared memory state that is needed to diagnose the corruption
-- **Do NOT delete WAL files** manually — WAL files are the transaction journal; deleting them causes data loss and makes the cluster unrecoverable without a full restore
-- **Do NOT cancel long-running transactions** during a lock wait incident without DBA review — the blocking transaction may be in a state where cancellation causes a partial rollback that takes longer than the original transaction
+- **Rights:** the Linux user `postgres`, or `sudo`
+- **PostgreSQL has no maker that you can call.** You need a contract with a company, for example EDB or Percona. Without one: see [below](#no-contract)
+- **Find your last good backup now**
 
----
+!!! danger "Logs can contain secrets"
+    Logs and query lists can hold passwords, keys and customer data. Ask your security team what you may send. Use only the upload of the case, never email or chat. Was a password sent by mistake? Tell the security team at once, and change it.
 
-## When to Escalate Immediately
+## 1. Don't Make It Worse
 
-Escalate to DBA on-call and open a vendor support case without delay for any of these:
+| Don't | Do |
+|---|---|
+| **Delete files in `pg_wal`** | The data is lost if you do. Find out [why the disk is filling up](common-issues.md#the-disk-is-filling-up) |
+| Run `pg_resetwal` | Only as the **very last** step, with an expert. Afterwards, the data can be wrong ([manual](https://www.postgresql.org/docs/current/app-pgresetwal.html)) |
+| Run `VACUUM FULL` now | It locks the table, and needs space for a full copy |
+| Use `kill -9` on a process | `SELECT pg_cancel_backend(<pid>);` stops only the query |
+| Restart after `PANIC`, without a copy | Copy the log first. With damaged data, also copy the whole folder while the server is off |
 
-- **Postmaster down** — `systemctl status postgresql` shows failed; `pg_isready` returns error
-- **PANIC in error log** — indicates data corruption or unrecoverable error; do not restart without DBA
-- **Lock wait chain > 10 minutes** with application impact; applications timing out
-- **Disk > 90%** on PGDATA directory or WAL volume — writes failing or about to fail
-- **XID wraparound imminent** — log message: `database with OID XXXXX must be vacuumed within X transactions`
-- **Replication slot lag > 10 GB** — slot is retaining WAL and filling the disk
-- **Connection exhaustion** — `FATAL: remaining connection slots are reserved for non-replication superuser connections`
+### "must be vacuumed within … transactions"
 
----
+PostgreSQL is running out of transaction numbers. At the end it accepts **no more changes**. What to do, from the [manual](https://www.postgresql.org/docs/current/routine-vacuuming.html#VACUUM-FOR-WRAPAROUND):
 
-## Pre-Escalation Self-Check
+1. Find what holds it back: forgotten prepared transactions, very old sessions, and old replication slots.
 
-Run these before opening the case.
+    ```sql
+    SELECT gid, prepared, database FROM pg_prepared_xacts ORDER BY prepared;
+    SELECT pid, usename, state, age(backend_xmin) FROM pg_stat_activity
+    WHERE backend_xmin IS NOT NULL ORDER BY 4 DESC LIMIT 5;
+    SELECT slot_name, active, age(xmin), age(catalog_xmin) FROM pg_replication_slots;
+    ```
 
-| Check | Command | Expected result |
-|---|---|---|
-| PostgreSQL version | `psql -c "SELECT version();"` | Note full version |
-| Service status | `systemctl status postgresql` or `pg_isready` | Running / accepting connections |
-| Active connections | `psql -c "SELECT count(*) FROM pg_stat_activity;"` | Below `max_connections` |
-| Lock waits | `psql -c "SELECT count(*) FROM pg_locks WHERE NOT granted;"` | Zero |
-| Replication lag | `psql -c "SELECT * FROM pg_stat_replication;"` | `sent_lsn` close to `write_lsn` |
-| Disk space | `df -h $PGDATA` | Below 80% used |
-| WAL volume | `df -h` on pg_wal or pg_xlog partition | Below 80% used |
-| Autovacuum running | `psql -c "SELECT count(*) FROM pg_stat_activity WHERE query LIKE 'autovacuum%';"` | > 0 (autovacuum active) |
-| Error log recent | `tail -50 /var/log/postgresql/postgresql-*.log` | No PANIC or FATAL entries |
+2. End them, after you asked the owner. Delete a slot only if nobody needs it any more.
+3. As a superuser, in the database from the message, run a **plain** `VACUUM`:
 
----
+    ```sql
+    VACUUM;
+    ```
 
-## Step-by-Step Data Collection
+4. Look if the number goes down:
 
-### 1. Get the PostgreSQL version and configuration
+    ```sql
+    SELECT datname, age(datfrozenxid) FROM pg_database ORDER BY 2 DESC;
+    ```
 
-```bash
-# Version
-psql -U postgres -c "SELECT version();"
+**Don't use** `VACUUM FULL` or `VACUUM FREEZE` here. The first one fails, and the second one does more work than needed. You also don't need to stop the server.
 
-# Key configuration parameters
-psql -U postgres -c "SHOW ALL;" > /tmp/pg-config-$(date +%Y%m%d).txt
+## 2. Collect
 
-# Data directory and log path
-psql -U postgres -c "SHOW data_directory; SHOW log_directory;"
-```
-
-### 2. Save the PostgreSQL error log
+These commands only read. Run them as `postgres`:
 
 ```bash
-# Log directory (varies by distribution)
-# RHEL: /var/lib/pgsql/<version>/data/log/ or /var/log/postgresql/
-# Ubuntu: /var/log/postgresql/postgresql-<version>-main.log
-
-# Save last 500 lines
-sudo tail -500 /var/log/postgresql/postgresql-*.log > /tmp/pg-error-$(date +%Y%m%d%H%M).log
-
-# Search for PANIC and FATAL entries (the critical ones)
-grep -E "PANIC|FATAL|ERROR" /tmp/pg-error-$(date +%Y%m%d%H%M).log | tail -100
+mkdir -p /tmp/case && chmod 700 /tmp/case && cd /tmp/case
+psql -c "SELECT version();" > version.txt
+psql -c "SELECT name, setting FROM pg_settings WHERE source <> 'default';" > settings.txt
+# Where is the log? On Ubuntu, mostly /var/log/postgresql
+psql -c "SHOW data_directory;" -c "SHOW log_directory;"
+# Who is working, and who blocks whom?
+psql -x -c "SELECT pid, state, now() - query_start AS runs_for, wait_event_type, pg_blocking_pids(pid) AS blocked_by, left(query, 200) AS query FROM pg_stat_activity WHERE state <> 'idle';" > sessions.txt
+# Replicas and slots
+psql -x -c "SELECT * FROM pg_stat_replication;" -c "SELECT * FROM pg_replication_slots;" > replication.txt
+df -h > disk.txt
 ```
 
-### 3. Capture active sessions and lock waits
+Add the log from the time of the problem.
 
-```bash
-# Active sessions with duration and query
-psql -U postgres << 'SQL' > /tmp/pg-activity-$(date +%Y%m%d%H%M).txt
-SELECT pid, usename, application_name, client_addr, state,
-       now() - query_start AS query_duration,
-       wait_event_type, wait_event,
-       LEFT(query, 200) AS query_text
-FROM pg_stat_activity
-WHERE state != 'idle'
-ORDER BY query_duration DESC NULLS LAST;
-SQL
-
-# Lock waits (sessions blocked waiting for a lock)
-psql -U postgres << 'SQL' >> /tmp/pg-activity-$(date +%Y%m%d%H%M).txt
-SELECT blocked.pid AS blocked_pid,
-       blocked.query AS blocked_query,
-       blocking.pid AS blocking_pid,
-       blocking.query AS blocking_query,
-       now() - blocked.query_start AS wait_duration
-FROM pg_stat_activity AS blocked
-JOIN pg_stat_activity AS blocking
-  ON blocking.pid = ANY(pg_blocking_pids(blocked.pid))
-WHERE NOT blocked.granted;
-SQL
-```
-
-### 4. Capture replication state (if primary with replicas)
-
-```bash
-# On the primary server
-psql -U postgres << 'SQL' > /tmp/pg-replication-$(date +%Y%m%d%H%M).txt
-SELECT client_addr, state, sent_lsn, write_lsn, flush_lsn, replay_lsn,
-       pg_wal_lsn_diff(sent_lsn, replay_lsn) AS lag_bytes,
-       sync_state
-FROM pg_stat_replication;
-
--- Replication slots (check for stuck slots filling WAL)
-SELECT slot_name, plugin, slot_type, active, restart_lsn,
-       pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn) AS lag_bytes
-FROM pg_replication_slots;
-SQL
-```
-
-### 5. Capture disk usage and vacuum state
-
-```bash
-# Disk space on PGDATA and WAL
-df -h $PGDATA
-df -h  # full disk picture
-
-# Autovacuum status (tables with high dead tuple counts)
-psql -U postgres << 'SQL' > /tmp/pg-vacuum-$(date +%Y%m%d).txt
-SELECT schemaname, relname, n_live_tup, n_dead_tup,
-       round(n_dead_tup::numeric / NULLIF(n_live_tup + n_dead_tup, 0) * 100, 1) AS dead_pct,
-       last_autovacuum, last_autoanalyze
-FROM pg_stat_user_tables
-ORDER BY n_dead_tup DESC
-LIMIT 20;
-SQL
-
-# XID wraparound distance (tables needing freeze)
-psql -U postgres << 'SQL' >> /tmp/pg-vacuum-$(date +%Y%m%d).txt
-SELECT datname, age(datfrozenxid) AS xid_age,
-       2147483647 - age(datfrozenxid) AS xids_remaining
-FROM pg_database
-ORDER BY age(datfrozenxid) DESC;
-SQL
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Disk space on PGDATA is critically low (>95% used)` | Add storage and find what is using the space (WAL, replication slots, temporary files or logs). Do not run `VACUUM FULL`: it needs space for a full copy of each table and blocks access. Never delete WAL files by hand. |
-
-### 6. Write the timeline
+**Write down the story.** This saves the most time:
 
 ```text
-PostgreSQL version: 16.2 (Ubuntu 16.2-1.pgdg22.04+1)
-Host: db-prod-01.corp.local (Ubuntu 22.04, 64 GB RAM)
-Role: Primary; 2 streaming replicas (db-prod-02 standby, db-prod-03 standby)
-PGDATA: /var/lib/postgresql/16/main/
-Issue first observed: 2026-06-14 12:00 UTC
-Last confirmed healthy: 2026-06-14 10:00 UTC
-Changes in 24h before the issue:
-  - 10:00: nightly maintenance job ran; included ALTER TABLE orders ADD COLUMN
-  - 12:00: application reports connection timeouts from app servers
-  - 12:05: pg_stat_activity: 150 sessions in state "idle in transaction" for > 30 min
-  - 12:10: pg_locks: 80 sessions blocked waiting for lock on "orders" table
-Steps already taken:
-  - Identified head blocker: PID 12345, idle in transaction since 10:00 UTC
-  - Did NOT cancel the blocking session (awaiting DBA review)
-  - Did NOT restart PostgreSQL
-Blast radius: All writes to "orders" table blocked; e-commerce checkout halted; 500 users affected
+Product and exact version:
+Problem, in one sentence:
+Started at (with time zone):
+Last time it worked:
+What changed in the 24 hours before:
+What we tried, and what happened:
+Who and what is affected:
 ```
 
----
+## 3. Open the Case
 
-## How to Open the Case
+| Company | Where |
+|---|---|
+| EDB | [techsupport.enterprisedb.com](https://techsupport.enterprisedb.com/) |
+| Percona | [my.percona.com](https://my.percona.com/) |
+| Crunchy Data | Now part of Snowflake. Use the address from your contract |
+| Red Hat, Ubuntu | If you have PostgreSQL from there, and support for it |
+| Cloud (RDS, Azure, Google) | In the console of the cloud |
 
-### EDB (EnterpriseDB) — EDB Postgres Advanced Server / EDB community support
+1. Title: what is broken, and for how many. Example: *PostgreSQL 16: no writes to table orders, checkout is down*
+2. Choose the severity, and paste your story. Upload the files.
+3. **Production is down?** Choose the highest severity, and also call. The number and the answer times are in your contract.
 
-1. Go to **support.enterprisedb.com** and sign in with your EDB customer account.
-2. Click **Open a Case** → select **PostgreSQL** or **EDB Postgres Advanced Server**.
-3. Set severity based on impact (Critical/High/Medium/Low).
-4. Attach: error log, pg_stat_activity output, replication state, timeline.
-5. For Critical: call EDB support — phone number is in your contract portal.
+### No Contract?
 
-### Percona — PostgreSQL support
-
-1. Go to **customers.percona.com** and sign in.
-2. Click **Open a Ticket** → select **PostgreSQL**.
-3. Set severity: P1 (down), P2 (degraded), P3 (non-critical).
-4. Attach: error log, pg_stat_activity output, replication state, timeline.
-5. For P1: Percona provides 24×7 response.
-
-### Crunchy Data — PostgreSQL support
-
-1. Go to **access.crunchydata.com** and sign in with your Crunchy customer account.
-2. Open a support ticket under **PostgreSQL**.
-3. Attach diagnostic data and timeline.
-
-In all cases, include in the description:
-- Full `SELECT version()` output
-- OS version (`uname -a`, `cat /etc/os-release`)
-- Replication topology (primary/replica count, streaming vs. logical)
-- Disk state (df -h output)
-- Recent changes (schema changes, upgrades, load spikes)
-
----
-
-## Escalation Path
-
-1. Open the case with the vendor, and add the data you collected above.
-2. Say how bad it is: what's down, since when, how many people, and whether data is at risk.
-3. Agree on the time of the next answer, and write it down.
-4. No progress by then? Ask **in the case** for a higher level of support, or for the manager on duty.
-5. Tell your own team leader, and keep the timeline up to date.
-
----
-
-## What NOT to Do
-
-| Do NOT do this | Why | What to do instead |
-|---|---|---|
-| Restart the postmaster when PANIC is in the log without DBA | PANIC indicates an unrecoverable state; a restart may overwrite shared memory state needed to diagnose the corruption | Preserve the current state; take a filesystem snapshot if possible; contact DBA before restart |
-| Delete WAL files manually | WAL files are the transaction journal; manual deletion causes data loss and leaves the cluster unrecoverable without a full restore from backup | If WAL is filling the disk due to a stuck replication slot, confirm with the replica's owner that the slot is no longer needed, then drop it: `SELECT pg_drop_replication_slot('<slot>');` |
-| Cancel long-running transactions without DBA review | The blocking transaction may be managing a large batch operation; cancellation triggers a partial rollback that could take longer than the original transaction | Report the PID to DBA; wait for DBA direction before running `SELECT pg_cancel_backend(<pid>)` |
-| Run `VACUUM FULL` on large tables during a live incident | VACUUM FULL acquires an exclusive lock and rewrites the table; on large tables it can take hours, needs space for a full copy and blocks all reads and writes | For dead tuple cleanup, use regular `VACUUM ANALYZE` which is non-blocking; only use VACUUM FULL with DBA guidance |
-| Manually modify files in PGDATA | PGDATA is a tightly controlled binary format; any file-level modification corrupts the cluster | All recovery operations must go through PostgreSQL tools (`pg_resetwal`, `pg_filedump`) with vendor guidance |
-| Set `maintenance_work_mem` very high for VACUUM FREEZE without DBA | Can cause OOM if multiple autovacuum workers are running simultaneously | Let autovacuum manage the freeze; only manually tune with DBA review of memory constraints |
-
----
-
-## Useful Commands for Case Updates
-
-```bash
-# Before you share this output, check for secrets first, then use the secure upload (as postgres user or with sudo)
-
-# Service status
-systemctl status postgresql
-
-# Active session count and states
-psql -U postgres -c "SELECT state, count(*) FROM pg_stat_activity GROUP BY state;"
-
-# Lock waits (non-zero = blocking occurring)
-psql -U postgres -c "SELECT count(*) FROM pg_locks WHERE NOT granted;"
-
-# Replication lag (run on primary)
-psql -U postgres -c "SELECT client_addr, state, pg_wal_lsn_diff(sent_lsn, replay_lsn) AS lag_bytes FROM pg_stat_replication;"
-
-# XID wraparound distance (run on each DB)
-psql -U postgres -c "SELECT datname, age(datfrozenxid) FROM pg_database ORDER BY age DESC;"
-
-# Disk space on PGDATA and WAL
-df -h $PGDATA
-
-# Error log recent entries
-tail -100 /var/log/postgresql/postgresql-*.log | grep -E "PANIC|FATAL|ERROR"
-```
-
----
-
-## Wraparound Emergency Procedure
-
-If the PostgreSQL log shows "must be vacuumed within X transactions":
-
-```bash
-# Emergency VACUUM FREEZE to prevent wraparound shutdown
-# Run on the AFFECTED DATABASE as postgres superuser
-vacuumdb --all --freeze --analyze --echo 2>&1 | tee /tmp/vacuum-freeze-$(date +%Y%m%d).log
-
-# Or targeted at a specific database
-vacuumdb --dbname=app_prod --freeze --analyze --echo
-
-# Monitor progress
-psql -U postgres -c "SELECT datname, age(datfrozenxid) FROM pg_database ORDER BY age DESC;"
-```
-
----
-
-## Support SLA Reference
-
-| Severity | Definition | Initial Response SLA |
-|---|---|---|
-| P1 / Critical | Postmaster down; PANIC in log; data loss; wraparound imminent | EDB/Percona: < 1 hr (24×7) |
-| P2 / High | Replication broken; lock chain; disk > 90%; partial availability | EDB/Percona: < 4 hr (24×7) |
-| P3 / Medium | Non-critical issue; performance degradation; workaround available | Business hours |
-| P4 / Low | How-to, planning, non-urgent configuration review | Next business day |
-
----
-
-## See also
-
-- [PostgreSQL — Diagnostics](../diagnostics/)
-- [PostgreSQL — Common Issues](../common-issues/)
-
----
+Ask on the mailing list [pgsql-general](https://www.postgresql.org/list/), or find a [company](https://www.postgresql.org/support/professional_support/). **The list is public:** remove all names, addresses and data first.
 
 ## Verify resolution
 
-- Run `systemctl status postgresql` and confirm the service is `active (running)`
-- Run `SELECT count(*) FROM pg_locks WHERE NOT granted;` and confirm zero lock waits
-- Run `SELECT state, count(*) FROM pg_stat_activity GROUP BY state;` and confirm no large number of sessions in `idle in transaction`
-- Run `SELECT datname, age(datfrozenxid) FROM pg_database ORDER BY age DESC;` and confirm XID age is safely below the wraparound limit
-- Run `df -h $PGDATA` and confirm disk usage is below 80%
-- On each replica: run `SELECT * FROM pg_stat_replication;` on the primary and confirm lag is near zero
-- Test the previously failing application operation and confirm it succeeds
-- Monitor `pg_stat_activity` for 15 minutes to confirm lock waits do not re-form
+- [ ] `pg_isready` says *accepting connections*
+- [ ] No session waits for a lock for long
+- [ ] All replicas are back, and no slot is left over
+- [ ] The disk has more than 20% free
+- [ ] A **new backup** exists, and the program works
+- [ ] The cause is written down, and who prevents it next time
+
+## See also
+
+- [PostgreSQL — Diagnostics](diagnostics.md)
+- [PostgreSQL — Common Issues](common-issues.md)

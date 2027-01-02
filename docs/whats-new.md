@@ -18,6 +18,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-01 — Support pages for databases and Active Directory
+
+- [PostgreSQL](compute/linux/postgresql/troubleshooting/escalation.md): **corrected:** when transaction numbers run out, run a plain `VACUUM`. The old page said `VACUUM FREEZE`, and the PostgreSQL manual says not to
+- [MySQL / MariaDB](compute/linux/mysql/troubleshooting/escalation.md): how to save the data when InnoDB does not start. The command that shows who blocks whom is corrected
+- [SQL Server](compute/windows-server/sql-server/troubleshooting/escalation.md): what to check before you force a failover
+- [Active Directory](compute/windows-server/active-directory/troubleshooting/escalation.md): what to collect with the tool from Microsoft
+- Microsoft cases are now opened in **Engage Center**. Invented answer times are gone
+
 ### 2027-01-01 — Five more vSphere pages cut to half
 
 - [Cluster Services](virtualization/vmware/internals/cluster-services/index.md): one table shows what HA, DRS and Fault Tolerance do when something fails

@@ -4,282 +4,139 @@ tags:
   - troubleshooting
 search:
   boost: 1.5
-description: "How to escalate MySQL and MariaDB issues to Oracle MySQL support or Percona support: what data to collect, how to capture InnoDB status and replication state."
+description: "How to get help for MySQL and MariaDB: what not to touch when InnoDB is damaged, what to collect, and how to open a case."
 ---
 # MySQL / MariaDB — Escalation
 
 <div class="kb-summary">
-How to escalate MySQL and MariaDB issues to Oracle MySQL support or Percona support: what data to collect, how to capture InnoDB status and replication state, step-by-step case creation, and the escalation path when progress stalls.
+What to leave alone, what to collect, and where to get help for MySQL and MariaDB.
 
-*Applies to: MySQL 8.x / MariaDB 10.x on RHEL / Ubuntu LTS*
+*Applies to: MySQL 8.x · MariaDB 10.6 / 10.11 / 11.x on RHEL / Ubuntu LTS*
 </div>
 
-
----
-
-!!! danger "Check for secrets before you share anything with support"
-    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
-
-    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
-    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
-    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
-    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
-    5. **Never put passwords or tokens in commands, cases or screenshots.**
-
-    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+s: "1. Stop changing things"
+c: "2. Collect logs\nand write the story"
+o: "3. Open the case"
+p: "Production down?\nAlso call"
+s -> c -> o -> p
+```
 
 ## Before you begin
 
-- **Access required:** MySQL `root` user or an account with `SUPER`, `REPLICATION CLIENT`, and `PROCESS` privileges; root or `sudo` on the Linux host; Oracle My Oracle Support (MOS) account (for Oracle MySQL Enterprise) or Percona account (for Percona support)
-- **Do NOT restart mysqld repeatedly** when InnoDB crash recovery is looping — each failed restart attempt may make corruption worse; take a filesystem snapshot or `rsync` of the data directory first
-- **Do NOT set `innodb_force_recovery` above 3** without explicit DBA or vendor guidance — levels 4–6 permanently disable redo log processing and can destroy data
-- **Do NOT delete `.ibd` files** during a crash recovery — InnoDB tablespace files contain the actual table data; deleting them causes permanent data loss
+- **Rights:** `root` in the database, and `sudo` on Linux
+- **A support contract** with Oracle, MariaDB or Percona, and a login that works
+- **Find your last good backup now**
 
----
+!!! danger "Logs can contain secrets"
+    Logs and query lists can hold passwords, keys and customer data. Ask your security team what you may send. Use only the upload of the case, never email or chat. Was a password sent by mistake? Tell the security team at once, and change it.
 
-## When to Escalate Immediately
+## 1. Don't Make It Worse
 
-Escalate to the DBA or vendor support without delay for any of these:
+| Don't | Do |
+|---|---|
+| Start it again and again, when it always crashes | Stop it, and **copy the whole data folder**. Then look for the cause |
+| Delete `.ibd`, `ibdata1` or redo log files | This is your data |
+| Delete binary logs (`PURGE`) | You need them to go back to a point in time |
+| **Skip** a replication error, such as 1062 or 1032 | The replica is different from the source. Skipping hides it. Find out why, or build the replica again |
+| Use `innodb_force_recovery` with **4 or more** | Read the next part |
 
-- **MySQL unreachable** — `systemctl status mysqld` shows failed; all connections refused
-- **InnoDB crash recovery loop** — mysqld restarts repeatedly with InnoDB recovery errors
-- **Replication stopped with `Errno != 0`** and the error cannot be skipped safely (data mismatch)
-- **Disk full on data or log directory** — writes failing; data directory at 100%
-- **OOM kill** — `dmesg | grep -i "Out of memory"` shows mysqld killed
-- **Data corruption suspected** — `SHOW ENGINE INNODB STATUS` shows corruption errors; tables return incomplete data
-- **`Seconds_Behind_Source` > 1 hour sustained** with no long-running transactions to explain it
+### InnoDB Doesn't Start
 
----
+`innodb_force_recovery` starts a damaged server, so that you can **save the data**. It's not a repair.
 
-## Pre-Escalation Self-Check
+1. Copy the data folder, while the server is off.
+2. Set it to **1** in the configuration, and start. If that fails, try 2, then 3.
+3. Save everything with `mysqldump`.
+4. Build a new, empty server, and load the data there. Remove the setting.
 
-Run these before opening the case.
+| Value | Risk |
+|---|---|
+| 1 to 3 | Quite safe. Only data on damaged pages is lost |
+| **4 to 6** | **Can damage the data for ever.** Only on a copy, and with an expert |
 
-| Check | Command | Expected result |
-|---|---|---|
-| MySQL service status | `systemctl status mysqld` or `mysqld_safe` | Active (running) |
-| MySQL version | `mysqld --version` or `SELECT version()` | Note full version |
-| Replication status | `SHOW REPLICA STATUS\G` | `Replica_SQL_Running: Yes`; `Last_Errno: 0` |
-| Replication lag | `SHOW REPLICA STATUS\G` → `Seconds_Behind_Source` | Close to 0 |
-| InnoDB status | `SHOW ENGINE INNODB STATUS\G` | No deadlock section; no corruption messages |
-| Disk space | `df -h /var/lib/mysql` | Below 80% used |
-| Active connections | `SHOW PROCESSLIST` | No sessions stuck in `Waiting for lock` > 60 sec |
-| Error log recent | `tail -50 /var/log/mysqld.log` | No `[ERROR]` entries in the last hour |
+Sources: [MySQL](https://dev.mysql.com/doc/refman/8.4/en/forcing-innodb-recovery.html), [MariaDB](https://mariadb.com/docs/server/server-usage/storage-engines/innodb/innodb-troubleshooting/innodb-recovery-modes).
 
----
+## 2. Collect
 
-## Step-by-Step Data Collection
-
-### 1. Get the MySQL version and configuration
+These commands only read. They ask for the password each time:
 
 ```bash
-# MySQL/MariaDB version
-mysqld --version
-mysql -u root -p -e "SELECT VERSION(), @@datadir, @@innodb_buffer_pool_size, @@max_connections;"
-
-# Key variables
-mysql -u root -p -e "SHOW GLOBAL VARIABLES LIKE 'innodb%';" > /tmp/innodb-vars.txt
-mysql -u root -p -e "SHOW GLOBAL STATUS;" > /tmp/global-status.txt
+mkdir -p /tmp/case && chmod 700 /tmp/case && cd /tmp/case
+mysql -u root -p -e "SELECT VERSION(); SHOW GLOBAL VARIABLES;" > settings.txt
+mysql -u root -p -e "SHOW ENGINE INNODB STATUS\G" > innodb.txt
+mysql -u root -p -e "SHOW FULL PROCESSLIST;" > sessions.txt
+# On a replica. MariaDB before 10.5: SHOW SLAVE STATUS
+mysql -u root -p -e "SHOW REPLICA STATUS\G" > replica.txt
+# Where is the error log?
+mysql -u root -p -e "SHOW VARIABLES LIKE 'log_error';"
+# Did Linux stop it, because the memory was full?
+sudo dmesg -T | grep -i "out of memory" > memory.txt
+df -h > disk.txt
 ```
 
-### 2. Save the error log
+**Who blocks whom?**
 
-```bash
-# Error log path varies by distribution
-# RHEL/CentOS: /var/log/mysqld.log
-# Ubuntu/Debian: /var/log/mysql/error.log
-# or check: mysql -u root -p -e "SHOW VARIABLES LIKE 'log_error';"
+=== "MySQL 8"
 
-sudo tail -500 /var/log/mysqld.log > /tmp/mysql-error-$(date +%Y%m%d%H%M).log
+    ```sql
+    SELECT wait_age, waiting_pid, waiting_query, blocking_pid, blocking_query
+    FROM sys.innodb_lock_waits;
+    ```
 
-# Check for OOM kill in system log
-sudo dmesg | grep -i "out of memory\|kill process\|mysqld" > /tmp/dmesg-mysql.txt
-sudo grep -i "mysqld\|mysql\|oom" /var/log/messages 2>/dev/null | tail -100 >> /tmp/dmesg-mysql.txt
-```
+=== "MariaDB"
 
-### 3. Capture InnoDB status (critical for crash and lock issues)
+    ```sql
+    SELECT r.trx_mysql_thread_id AS waiting_pid, r.trx_query AS waiting_query,
+           b.trx_mysql_thread_id AS blocking_pid, b.trx_started AS blocker_started
+    FROM information_schema.INNODB_LOCK_WAITS w
+    JOIN information_schema.INNODB_TRX r ON r.trx_id = w.requesting_trx_id
+    JOIN information_schema.INNODB_TRX b ON b.trx_id = w.blocking_trx_id;
+    ```
 
-```bash
-mysql -u root -p -e "SHOW ENGINE INNODB STATUS\G" > /tmp/innodb-status-$(date +%Y%m%d%H%M).txt
+Add the error log from the time of the problem.
 
-# Look for:
-# - LATEST DETECTED DEADLOCK section
-# - FILE I/O section for errors
-# - BUFFER POOL AND MEMORY section
-# - TRANSACTIONS section for long-running transactions
-```
-
-### 4. Capture replication status (if replica)
-
-```bash
-# On the replica server
-mysql -u root -p -e "SHOW REPLICA STATUS\G" > /tmp/replica-status-$(date +%Y%m%d%H%M).txt
-
-# On the primary: check binary log position (MySQL 8.0: SHOW MASTER STATUS)
-mysql -u root -p -e "SHOW BINARY LOG STATUS\G" > /tmp/binlog-status.txt
-
-# Binary log list
-mysql -u root -p -e "SHOW BINARY LOGS;" > /tmp/binlog-list.txt
-```
-
-### 5. Capture active process list and blocking
-
-```bash
-# Full process list
-mysql -u root -p -e "SHOW FULL PROCESSLIST;" > /tmp/processlist.txt
-
-# Sessions waiting for locks
-mysql -u root -p << 'SQL' > /tmp/lock-waits.txt
-SELECT r.trx_id AS waiting_trx,
-       r.trx_query AS waiting_query,
-       b.trx_id AS blocking_trx,
-       b.trx_query AS blocking_query,
-       b.trx_started
-FROM information_schema.INNODB_TRX b
-JOIN information_schema.INNODB_TRX r
-  ON r.trx_wait_started IS NOT NULL;
-SQL
-```
-
-### 6. Write the timeline
+**Write down the story.** This saves the most time:
 
 ```text
-MySQL version: 8.0.36 (Community) / MariaDB 10.11.7 (Enterprise)
-Host: db-prod-01.corp.local (RHEL 8.9, 32 GB RAM)
-Role: Primary (db-prod-01) with 2 replicas (db-prod-02, db-prod-03)
-Issue first observed: 2026-06-14 07:00 UTC
-Last confirmed replication sync: 2026-06-14 06:30 UTC
-Changes in 24h before the issue:
-  - 06:00: MySQL 8.0.35 to 8.0.36 upgrade applied; service restarted
-  - 06:30: db-prod-02 replica: Seconds_Behind_Source starts increasing
-  - 07:00: db-prod-02: SHOW REPLICA STATUS shows Last_Errno 1062 (duplicate key)
-  - 07:05: db-prod-02 SQL thread stopped; Seconds_Behind_Source: NULL
-Steps already taken:
-  - SHOW REPLICA STATUS: Last_Error = "Duplicate entry '12345' for key 'orders.PRIMARY'"
-  - Did NOT run SET GLOBAL SQL_SLAVE_SKIP_COUNTER or SKIP (data integrity risk)
-  - Did NOT restart mysqld on primary
-Blast radius: db-prod-02 out of sync since 06:30 UTC; RPO window: 30 minutes if primary fails
+Product and exact version:
+Problem, in one sentence:
+Started at (with time zone):
+Last time it worked:
+What changed in the 24 hours before:
+What we tried, and what happened:
+Who and what is affected:
 ```
 
----
+## 3. Open the Case
 
-## How to Open the Case
-
-### Oracle MySQL Enterprise Support (My Oracle Support)
-
-1. Go to **support.oracle.com** and sign in with your Oracle account linked to your MySQL Enterprise support contract.
-
-2. Click **Create Service Request**.
-
-3. Under **Product**, select **MySQL Server** and your version.
-
-4. Under **Severity**, select:
-   - **Severity 1**: MySQL completely down; data loss occurring; crash recovery looping; no workaround
-   - **Severity 2**: Replication stopped; significant performance degradation; partial availability
-   - **Severity 3**: Non-critical issue; workaround exists
-   - **Severity 4**: How-to, pre-upgrade planning, non-urgent question
-
-5. In the **Summary** field: symptom + scope. Example: `MySQL 8.0.36 — replica stopped with errno 1062 after upgrade 8.0.35→8.0.36, 30-minute RPO gap, primary still running`.
-
-6. Under **Attachments**, upload: error log, InnoDB status output, replication status output.
-
-7. Click **Submit**. **Sev 1**: also call Oracle Support — phone number listed in your MOS account.
-
-### Percona Support (MySQL / MariaDB / Percona Server)
-
-1. Go to **customers.percona.com** and sign in with your Percona customer account.
-
-2. Click **Open a Ticket**.
-
-3. Select the product (MySQL / MariaDB / Percona Server) and version.
-
-4. Set severity (P1/P2/P3) based on production impact.
-
-5. Attach: error log, InnoDB status, replication status, slow query log.
-
-6. Submit. For P1, Percona provides 24×7 response.
-
----
-
-## Escalation Path
-
-1. Open the case with the vendor, and add the data you collected above.
-2. Say how bad it is: what's down, since when, how many people, and whether data is at risk.
-3. Agree on the time of the next answer, and write it down.
-4. No progress by then? Ask **in the case** for a higher level of support, or for the manager on duty.
-5. Tell your own team leader, and keep the timeline up to date.
-
----
-
-## What NOT to Do
-
-| Do NOT do this | Why | What to do instead |
+| Company | Where | First answer, when production is down |
 |---|---|---|
-| Restart mysqld repeatedly during InnoDB crash recovery loop | Each failed restart attempt may extend the corruption into additional pages | Take a snapshot or `rsync` of the data directory first; contact the DBA; let them guide the recovery |
-| Set `innodb_force_recovery` above 3 without DBA/vendor guidance | Levels 4–6 permanently disable redo log processing; redo-based recovery is no longer possible after this | Use levels 1–3 incrementally (1, then 2, then 3) only under DBA supervision; document each attempt |
-| Delete `.ibd` files or tablespace files during recovery | `.ibd` files contain the actual table data; deletion = permanent data loss | Never delete `.ibd` files; only rename them as a last resort under vendor guidance |
-| Skip replication errors with `SQL_SLAVE_SKIP_COUNTER` for data integrity errors (errno 1062, 1032) | Skipping these errors causes the replica to diverge from the primary; data will differ between servers | Investigate why the duplicate key or missing row error occurred; contact the DBA before skipping any replication error |
-| Flush or purge binary logs before capture | Binary logs are needed for point-in-time recovery and to diagnose the replication issue | Copy binary log files to a safe location before any purge operations |
-| Run `myisamchk` or `mysqlcheck` on live InnoDB tables | `myisamchk` is for MyISAM only; running it on InnoDB tables can corrupt them | Use `mysqlcheck --innodb-optimize-only` or `OPTIMIZE TABLE` for InnoDB; check with DBA first |
+| Oracle (MySQL) | [support.oracle.com](https://support.oracle.com/) | About 1 hour |
+| MariaDB | [support.mariadb.com](https://support.mariadb.com/) | 15 or 30 minutes |
+| Percona | [my.percona.com](https://my.percona.com/) | In your contract |
 
----
+1. Title: what is broken, and for how many. Example: *MySQL 8.4: server does not start after a disk error, shop is down*
+2. Choose the severity, and paste your story. Upload the files.
+3. **Production is down?** Choose severity 1, and also call. Somebody on your side must be reachable all the time.
 
-## Useful Commands for Case Updates
-
-```bash
-# Before you share this output, check for secrets first, then use the secure upload (as root on the MySQL host)
-
-# MySQL version
-mysql -u root -p -e "SELECT VERSION(), @@hostname;"
-
-# Service status
-systemctl status mysqld
-
-# Error log recent entries
-sudo tail -100 /var/log/mysqld.log
-
-# InnoDB status (deadlocks, locks, crash info)
-mysql -u root -p -e "SHOW ENGINE INNODB STATUS\G"
-
-# Replication status
-mysql -u root -p -e "SHOW REPLICA STATUS\G"
-
-# Active sessions (lock waits)
-mysql -u root -p -e "SHOW FULL PROCESSLIST;"
-
-# Disk space on data directory
-df -h /var/lib/mysql
-
-# OOM kill check
-dmesg | grep -i "kill process\|out of memory" | grep -i mysql | tail -20
-```
-
----
-
-## Support SLA Reference
-
-| Severity | Definition | Initial Response SLA |
-|---|---|---|
-| Sev 1 / P1 | MySQL down; crash recovery looping; data loss; no workaround | Oracle: < 1 hr (24×7); Percona: < 1 hr (24×7) |
-| Sev 2 / P2 | Replication down; performance degraded; partial availability | Oracle: < 4 hr (24×7); Percona: < 4 hr (24×7) |
-| Sev 3 / P3 | Non-critical issue; workaround exists | Oracle/Percona: < 24 hr (business hours) |
-| Sev 4 / P4 | How-to, planning, non-urgent question | Next business day |
-
----
-
-## See also
-
-- [MySQL — Diagnostics](../diagnostics/)
-- [MySQL — Common Issues](../common-issues/)
-
----
+Sources: [Oracle](https://www.oracle.com/a/ocom/docs/support-process-guide-hardware-software-120319.pdf), [MariaDB](https://mariadb.com/wp-content/uploads/2026/10/MariaDB_Support_Policy_2026-11-03.pdf). The times are for the first answer, not for the repair.
 
 ## Verify resolution
 
-- Run `systemctl status mysqld` and confirm the service is `active (running)`
-- Run `SHOW ENGINE INNODB STATUS\G` and confirm no deadlock or corruption section in the output
-- Run `SHOW REPLICA STATUS\G` on each replica and confirm `Replica_SQL_Running: Yes`, `Last_Errno: 0`, and `Seconds_Behind_Source` close to 0
-- Run `df -h /var/lib/mysql` and confirm disk usage is below 80%
-- Run `SHOW FULL PROCESSLIST` and confirm no sessions stuck in `Waiting for lock` for more than 10 seconds
-- Test the previously failing application operation and confirm it succeeds
-- Monitor `Seconds_Behind_Source` for 15 minutes on each replica to confirm lag is not growing
+- [ ] The server runs for an hour without a restart
+- [ ] `innodb_force_recovery` is **gone** from the configuration
+- [ ] On each replica, both threads say `Yes`, and the delay is near 0
+- [ ] The disk has more than 20% free
+- [ ] A **new backup** exists, and the program works
+- [ ] The cause is written down, and who prevents it next time
+
+## See also
+
+- [MySQL — Diagnostics](diagnostics.md)
+- [MySQL — Common Issues](common-issues.md)

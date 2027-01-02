@@ -4,269 +4,126 @@ tags:
   - windows
 search:
   boost: 1.5
-description: "How to escalate Active Directory issues to Microsoft support: what data to collect, how to run dcdiag and repadmin, step-by-step case creation on support.microsoft.com."
+description: "How to get help from Microsoft for Active Directory: what not to touch, what to collect with TSS, dcdiag and repadmin, and how to open the case."
 ---
 # Active Directory — Escalation
 
 <div class="kb-summary">
-How to escalate Active Directory issues to Microsoft support: what data to collect, how to run dcdiag and repadmin, step-by-step case creation on support.microsoft.com, and the escalation path when progress stalls.
+What to leave alone, what to collect, and how to open a case for Active Directory.
 
-*Applies to: Windows Server 2019 / 2022 Active Directory Domain Services*
+*Applies to: Windows Server 2019 / 2022 / 2025*
 </div>
 
----
-
-!!! danger "Check for secrets before you share anything with support"
-    Command output, logs, screenshots and support bundles can contain **passwords, tokens, keys, customer data and details about your systems**.
-
-    1. Only collect what support asks for. Save it somewhere private, and check **all** of it before you share it.
-    2. If you find a secret, **don't send the file, or copy or share the secret. Contact the security team straight away.** Keep the original private, and let them decide how to make a safe copy. A search can miss secrets, so a clean result doesn't prove that a file is safe.
-    3. Some support bundles can't be checked or edited safely. Ask the security team and the vendor what they contain **before** you send one.
-    4. Get approval to share it. Only use the vendor's **official secure upload**, and check that you have the right case. Don't use email, chat or public links.
-    5. **Never put passwords or tokens in commands, cases or screenshots.**
-
-    **If a secret has already been shared, contact the security team straight away.** Ask them and the vendor to restrict or remove it. **Deleting it doesn't make it safe again**, so let the security team lead on replacing it. This is general safety guidance.
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+s: "1. Stop changing things"
+c: "2. Collect logs\nand write the story"
+o: "3. Open the case"
+p: "Production down?\nAlso call"
+s -> c -> o -> p
+```
 
 ## Before you begin
 
-- **Access required:** Domain Admin or Enterprise Admin credentials; Local Administrator on each affected DC; Microsoft support account at support.microsoft.com with a Microsoft Unified or Premier Support contract
-- **Do NOT seize FSMO roles** without Microsoft CSS direction — seizing an FSMO role that is still reachable creates a USN conflict that can cascade into a forest-wide replication failure
-- **Do NOT run metadata cleanup** (`ntdsutil` metadata cleanup) without CSS guidance — removing a DC's metadata while the DC is still partially reachable creates orphaned objects that cause replication failures
-- **Do NOT restart all DCs simultaneously** — losing all DCs at once removes all authentication capability and may interrupt any in-progress replication that could be key diagnostic data
+- **Rights:** Domain Admin, and for the whole forest Enterprise Admin
+- **A login** for Microsoft support that is linked to your contract. Test it before you need it
+- **Is a break-in possible?** Call your security team **first**. Don't clean up anything
 
----
+!!! danger "Logs can contain secrets"
+    Logs and query lists can hold passwords, keys and customer data. Ask your security team what you may send. Use only the upload of the case, never email or chat. Was a password sent by mistake? Tell the security team at once, and change it.
 
-## Pre-Escalation Self-Check
+## 1. Don't Make It Worse
 
-Run these on every affected DC before opening the case.
+| Don't | Do |
+|---|---|
+| **Seize a role** (FSMO) while its server can come back | Repair the server, or *transfer* the role. Seize only if the old server **never** returns ([Microsoft](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/transfer-or-seize-operation-master-roles-in-ad-ds)) |
+| Go back to a **VM snapshot** of a domain controller | Restore a real backup, or install a new one |
+| Use a very old backup | It must be younger than the *tombstone lifetime*: 180 days, or 60 in old forests |
+| Restart all domain controllers together | One at a time |
+| Remove a server from the directory (*metadata cleanup*) that still runs | First make sure it's gone for ever |
+| Change Group Policy while replication fails | Wait until it works again |
 
-| Check | Command | Expected result |
-|---|---|---|
-| DC services | `dcdiag /test:services` | All services PASS |
-| Replication health | `repadmin /replsummary` | No failures listed |
-| FSMO holders | `netdom query fsmo` | All 5 roles assigned to live DCs |
-| Sysvol replication | `dcdiag /test:sysvolcheck` | PASS |
-| Kerberos / secure channel | `nltest /sc_verify:<domain>` | Successful secure channel |
-| DNS resolution | `nslookup <domain> <dc-ip>` | Returns DC IPs |
-| Time sync | `w32tm /query /status` | Offset < 5 minutes vs. PDC Emulator |
-| AD replication lag | `repadmin /showrepl * /errorsonly` | No errors listed |
+## 2. Collect
 
----
-
-## Step-by-Step Data Collection
-
-### 1. Run dcdiag on all affected DCs
+**The best way is Microsoft's own tool, TSS.** Download it from [Microsoft](https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-tss/introduction-to-troubleshootingscript-toolset-tss). For replication, run it on **both** servers at the same time, and make the error happen:
 
 ```powershell
-# Run on EACH affected DC — the /v flag gives full verbose output
-dcdiag /v /f:C:\temp\dcdiag-$(hostname).txt
-
-# Additional specific tests
-dcdiag /test:Replications /v
-dcdiag /test:DFSREvent /v
-dcdiag /test:SysVolCheck /v
-
-# From any DC: test all DCs in the domain
-dcdiag /a /v /f:C:\temp\dcdiag-allDCs.txt
+.\TSS.ps1 -Scenario ADS_Auth
 ```
 
-### 2. Capture replication status
+Source: [TSS for Active Directory](https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-tss/collect-data-analyze-troubleshoot-active-directory-scenarios).
+
+**No time for that?** These commands only read:
 
 ```powershell
-# Full replication status — all DCs, all NCs
-repadmin /showrepl * /csv > C:\temp\replication-$(Get-Date -Format 'yyyyMMddHHmm').csv
-
-# Failed replications only
+New-Item -ItemType Directory C:\temp -Force | Out-Null
+# All domain controllers of the domain
+dcdiag /a /v /f:C:\temp\dcdiag.txt
+# Replication: who fails, and since when
 repadmin /replsummary
-
-# Replication errors across the forest
-repadmin /showrepl * /errorsonly
-
-# Replication partners and last replication time
-repadmin /showrepl
-
-# FSMO role holders
+repadmin /showrepl * /csv > C:\temp\replication.csv
+# Who has the five roles?
 netdom query fsmo
+# Time. More than 5 minutes wrong, and Kerberos fails
+w32tm /query /status
+# Logs, on each server with problems
+wevtutil epl System C:\temp\System.evtx
+wevtutil epl "Directory Service" C:\temp\DirectoryService.evtx
 ```
 
-### 3. Export Security and System Event logs
+**Sign-in problems?** Turn on the Netlogon log, make the error happen, and copy `C:\Windows\debug\netlogon.log`. **Then turn it off again** ([Microsoft](https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-security/enable-debug-logging-netlogon-service)):
 
 ```powershell
-# Export Windows Security event log (last 72 hours)
-wevtutil epl Security C:\temp\Security-$(hostname)-$(Get-Date -Format 'yyyyMMdd').evtx
-
-# Export System event log
-wevtutil epl System C:\temp\System-$(hostname)-$(Get-Date -Format 'yyyyMMdd').evtx
-
-# Export Directory Service event log (AD-specific events)
-wevtutil epl "Directory Service" C:\temp\DS-$(hostname)-$(Get-Date -Format 'yyyyMMdd').evtx
-
-# Repeat on EACH affected DC
-```
-
-### 4. Collect the Netlogon log
-
-```powershell
-# Netlogon log is in %SystemRoot%\debug\netlogon.log
-# Enable if not already active
 nltest /dbflag:0x2080ffff
-
-# Copy the log
-Copy-Item "$env:SystemRoot\debug\netlogon.log" C:\temp\netlogon-$(hostname).log
-Copy-Item "$env:SystemRoot\debug\netlogon.bak" C:\temp\netlogon-backup-$(hostname).log
+nltest /dbflag:0x0
 ```
 
-### 5. Collect AD domain and forest info
-
-```powershell
-# Domain and forest functional levels
-Get-ADDomain | Select-Object DNSRoot, DomainMode, PDCEmulator
-Get-ADForest | Select-Object Name, ForestMode, SchemaMaster
-
-# All DCs in the domain
-Get-ADDomainController -Filter * | Select-Object Name, IPv4Address, IsGlobalCatalog, OperationMasterRoles
-
-# Sites and subnets
-Get-ADReplicationSite -Filter * | Select-Object Name, Description
-Get-ADReplicationSubnet -Filter * | Select-Object Name, Site
-
-# Network config on this DC
-ipconfig /all
-```
-
-### 6. Write the timeline
+**Write down the story.** This saves the most time:
 
 ```text
-Domain: corp.local
-Forest functional level: Windows Server 2016
-DCs: dc01.corp.local, dc02.corp.local, dc03.corp.local (3 DCs, 2 sites)
-FSMO holders: PDC Emulator and RID Master on dc01; Schema and Domain Naming on dc01
-Issue first observed: 2026-06-14 09:00 UTC
-Last confirmed authentication: 2026-06-14 08:30 UTC
-Changes in 24h before the issue:
-  - 08:00: dc01 rebooted for Windows Update
-  - 08:30: Users in Site B (dc03) report Kerberos errors (KDC_ERR_C_PRINCIPAL_UNKNOWN)
-  - 09:00: dc03 replication to dc01 shows error 8453 (replication access denied)
-Steps already taken:
-  - repadmin /replsummary: dc03 shows 2 failures, dc01 shows 0
-  - dcdiag on dc03: Replications test FAIL (error 8453)
-  - netlogon.log on dc03: "NO_CLIENT_SITE" messages + KDC errors
-  - Did NOT seize FSMO roles or run metadata cleanup
-Blast radius: Users in Site B cannot authenticate; dc03 out of sync with dc01
+Product and exact version:
+Problem, in one sentence:
+Started at (with time zone):
+Last time it worked:
+What changed in the 24 hours before:
+What we tried, and what happened:
+Who and what is affected:
 ```
 
----
+## 3. Open the Case
 
-## How to Open the Case on support.microsoft.com
+1. Sign in at [engagecenter.microsoft.com](https://engagecenter.microsoft.com/). It replaced Services Hub in 2026 ([Microsoft](https://learn.microsoft.com/en-us/services-hub/support/faq)).
+2. Choose the product: **Windows Server, Active Directory**. Describe the problem, and choose **Create support request**.
+3. Title: what is broken, and for how many. Example: *DC03 does not replicate with DC01, error 8453. 200 people in Lyon cannot sign in*
+4. Choose the severity, and write **why**. Paste your story.
+5. Upload the files in the case.
 
-1. Go to **support.microsoft.com** and sign in with your Microsoft account associated with your support contract.
+**No contract?** You can buy help for one case there. That works only with a personal Microsoft account ([Microsoft](https://learn.microsoft.com/en-us/partner-center/benefits/mpn-benefits-technical-support)).
 
-2. Click **Create a support request** (or navigate via the Microsoft 365 Admin Center → Support → New service request).
+**How fast do they answer?** That depends on your contract. Look it up **now**, and write it in your emergency plan, with the phone number.
 
-3. Under **Product**, select **Windows Server** → **Active Directory Domain Services**.
+**Production is down?** Choose the highest severity, and also [call](https://support.microsoft.com/help/4051701/global-customer-service-phone-numbers). Somebody on your side must be reachable all the time.
 
-4. Under **Severity**, select:
-   - **Severity A — Critical**: Authentication is completely down for a significant portion of users; DC replication has split-brain or USN rollback; FSMO roles are lost; no workaround; business operations halted
-   - **Severity B — High**: Replication failing between specific DCs; some authentication failures; DC joined the domain but not fully functional; workaround exists but incomplete
-   - **Severity C — Moderate**: Single DC health issue; specific AD operation failing; workaround available; no significant user impact
-   - **Severity D — Low**: How-to question, pre-migration planning, documentation request
+## 4. It Goes Too Slowly
 
-5. In the **Summary** field: symptom + scope. Example: `Active Directory — dc03 replication to dc01 failing error 8453, Site B users cannot authenticate via Kerberos`.
-
-6. In the **Description** field, paste:
-   - Domain and forest functional levels from Step 5
-   - FSMO role holders from Step 5
-   - The repadmin error from Step 2
-   - The timeline from Step 6
-
-7. Under **Attachments**, upload:
-   - dcdiag output from all affected DCs (Step 1)
-   - The replication CSV from Step 2
-   - Event logs (Security, System, Directory Service) from affected DCs (Step 3)
-   - Netlogon logs from affected DCs (Step 4)
-
-8. Click **Submit**. You receive a case number immediately.
-
-9. **Severity A only:** call Microsoft CSS after submission. The call-back phone number and direct phone support line are listed in your Microsoft Unified Support or Premier Support contract portal. State "Severity A — Active Directory authentication down, replication split-brain, case number XXXXXXXX" when connected.
-
----
-
-## Escalation Path
-
-1. Open the case with the vendor, and add the data you collected above.
-2. Say how bad it is: what's down, since when, how many people, and whether data is at risk.
-3. Agree on the time of the next answer, and write it down.
-4. No progress by then? Ask **in the case** for a higher level of support, or for the manager on duty.
-5. Tell your own team leader, and keep the timeline up to date.
-
----
-
-## What NOT to Do
-
-| Do NOT do this | Why | What to do instead |
-|---|---|---|
-| Seize FSMO roles without CSS guidance | Seizing a role that is still held by a live DC creates a USN conflict; two DCs with the same role cause forest-wide replication corruption | Verify the FSMO holder is truly unreachable; only seize after CSS confirms the holder cannot be recovered |
-| Run `ntdsutil` metadata cleanup without CSS | Removing DC metadata while the DC is partially reachable creates orphaned AD objects and disrupts replication | Let CSS confirm the DC is permanently removed and cannot come back before any metadata cleanup |
-| Tombstone-reactivate a DC (restore from backup past tombstone lifetime) | Reactivating a DC with objects that are beyond the tombstone lifetime causes a replication storm | Restore from a backup taken within the tombstone lifetime (180 days); or decommission and rebuild |
-| Restart all DCs simultaneously | Removes all authentication and replication; may interrupt an in-progress replication that is diagnostic data | Restart one DC at a time; always leave at least one DC per site fully running |
-| Apply Group Policy changes during a replication failure | GP changes replicate via AD and SYSVOL; applying changes to a broken replication may cause inconsistent policy across DCs | Freeze all GP changes until replication is restored and CSS advises it is safe to proceed |
-| Run `dcpromo /forceremoval` on a live DC without CSS direction | Force-removes the DC from the domain without proper cleanup; leaves orphaned metadata and broken replication links | Only use force removal if CSS has confirmed the DC cannot be properly demoted |
-
----
-
-## Useful Commands for Case Updates
-
-```powershell
-# Before you share this output, check for secrets first, then use the secure upload
-
-# Replication summary (errors)
-repadmin /replsummary
-
-# Replication failures only
-repadmin /showrepl * /errorsonly
-
-# FSMO role holders (confirm all 5 are reachable)
-netdom query fsmo
-
-# DC services status
-dcdiag /test:services
-
-# Time sync status (Kerberos requires < 5 min skew)
-w32tm /query /status
-
-# Secure channel to domain
-nltest /sc_verify:<domain-fqdn>
-
-# Sysvol replication status
-dfsrdiag ReplicationState /member:* 2>&1
-```
-
----
-
-## Support SLA Reference
-
-| Severity | Definition | Initial Response SLA |
-|---|---|---|
-| Sev A — Critical | Auth down; replication split-brain; FSMO lost; no workaround | < 2 hours callback (Unified/Premier) |
-| Sev B — High | Replication failing; partial auth issues; DC not fully functional | < 4 hours (business hours) |
-| Sev C — Moderate | Single DC issue; specific AD operation failing; workaround available | < 8 hours (business hours) |
-| Sev D — Low | How-to, planning, documentation, non-urgent question | Next business day |
-
----
-
-## See also
-
-- [Active Directory — Diagnostics](../diagnostics/)
-- [Active Directory — Common Issues](../common-issues/)
-
----
+- Write in the case what the delay costs: people, orders, money
+- Did it get worse? Ask for a higher severity
+- With a Unified contract, call your Customer Success Account Manager
 
 ## Verify resolution
 
-- Run `repadmin /replsummary` and confirm no failures listed for any DC
-- Run `dcdiag /v` on each previously affected DC and confirm all tests PASS
-- Run `netdom query fsmo` and confirm all 5 FSMO roles are assigned to live, reachable DCs
-- Verify user authentication: have a user in the affected site log in and confirm Kerberos ticket is issued (run `klist` — confirm TGT present, no error)
-- Check `netlogon.log` on previously affected DCs: no new KDC errors or auth failures in the last 10 minutes
-- Run `w32tm /query /status` on all DCs and confirm time offset is within 5 minutes of the PDC Emulator
-- Monitor for 30 minutes to confirm replication stays healthy across all DCs
+- [ ] `repadmin /replsummary` shows 0 failures
+- [ ] `dcdiag` shows no failed tests
+- [ ] `netdom query fsmo` shows five servers that run
+- [ ] People at **each** site can sign in
+- [ ] The Netlogon log is off
+- [ ] The cause is written down, and who prevents it next time
+
+## See also
+
+- [Active Directory — Diagnostics](diagnostics.md)
+- [Active Directory — Common Issues](common-issues.md)
