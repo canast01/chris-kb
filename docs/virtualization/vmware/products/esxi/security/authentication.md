@@ -57,6 +57,7 @@ The default allows **7 characters**. That's short. Broadcom's security baseline 
 | `Security.AccountUnlockTime` | 900 seconds | 900 seconds |
 
 - **Test it with your other products.** Broadcom warns that some installers don't expect this rule
+- **Each new try starts the 15 minutes again.** Is the password lost? See [Forgotten Root Password](../../../topics/scenarios/forgotten-root-password.md)
 - **The lock also hits `root`**, and works for SSH and the API. The console in front of the host doesn't lock. So a tool with an old password can lock `root` again and again
 - Old passwords stay as they are. The rule counts for the next change
 
@@ -67,6 +68,10 @@ esxcli system settings advanced list -o /Security/AccountLockFailures
 ```
 
 Sources: [Passwords and lockout](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/general-security-recommendations/esxi-passwords-and-lockout.html), [Security baseline](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/understanding-vsphere-hardening-and-compliance/understanding-vsphere-security-configuration-guide/esxi-security-controls-reference.html).
+
+??? info "Did you use the old rule from this page?"
+
+    The old text said 12 characters, but its command allowed **7**. Check `Security.PasswordQualityControl` on your hosts.
 
 ## SSH Settings
 
@@ -128,6 +133,8 @@ There are **two** settings. Ask your legal team for the text.
 |---|---|
 | `Config.Etc.issue` | SSH |
 | `Annotations.WelcomeMessage` | the host's console and its web page |
+
+On the console, the text **hides the IP address** and the line about F2 and F12. So write the address into the text.
 
 ## Watch for These
 

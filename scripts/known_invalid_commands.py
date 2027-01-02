@@ -4907,4 +4907,8 @@ RULES = [{'pattern': '\\bget tunnel (?:status|endpoints)\\b',
  # support mnu1, 2027-01-01
  # support mnu2, 2027-01-01
  # support pwd1, 2027-01-01
+ # support sgn1, 2027-01-01
+ {'scope': 'virtualization/', 'pattern': 'cross-vCenter vMotion supported \\(requires same SSO domain\\)', 'wrong': 'cross-vCenter vMotion supported \\(requires same SSO domain\\)', 'right': 'Since 7.0 U1c, vMotion between vCenters works with different SSO domains', 'source': 'https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-and-host-management-8-0.html'},
+ {'scope': 'virtualization/vmware/products/esxi/', 'pattern': 'Managed via `chage` in ESXi Shell', 'wrong': 'Managed via `chage` in ESXi Shell', 'right': 'ESXi has no chage. Use Security.PasswordMaxDays', 'source': 'https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/securing-esxi-hosts/general-security-recommendations/advanced-system-settings.html'},
+ {'scope': 'virtualization/', 'pattern': 'Integrated Windows Authentication.{0,30}Deprecated (since|in)( vSphere)? 8\\.0', 'wrong': 'Integrated Windows Authentication.{0,30}Deprecated (since|in)( vSphere)? 8\\.0', 'right': 'IWA is deprecated since 7.0 and removed in 9.0', 'source': 'https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/release-notes/vmware-cloud-foundation-90-release-notes/platform-product-support-notes.html'},
 ]

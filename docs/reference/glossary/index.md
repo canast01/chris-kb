@@ -169,7 +169,7 @@ Jump: [A](#a) [B](#b) [C](#c) [D](#d) [E](#e) [F](#f) [G](#g) [H](#h) [I](#i) [J
 
 **Host Isolation Response** — vSphere HA action taken when an ESXi host loses its management network but VMs remain running. Options: Leave Powered On, Power Off, or Shut Down. Configured per cluster.
 
-**Host Profile** — vSphere policy capturing a reference ESXi host's configuration (networking, storage, security). Applied to detect and remediate configuration drift across cluster hosts.
+**Host Profile** — vSphere policy capturing a reference ESXi host's configuration (networking, storage, security). Applied to detect and remediate configuration drift across cluster hosts. Deprecated in version 9; use vSphere Configuration Profiles instead.
 
 ---
 
@@ -325,7 +325,7 @@ Jump: [A](#a) [B](#b) [C](#c) [D](#d) [E](#e) [F](#f) [G](#g) [H](#h) [I](#i) [J
 
 **SSO (Single Sign-On)** — vSphere identity service providing token-based authentication across vCenter, NSX, and Aria products. Backed by vCenter's embedded identity provider or an external LDAP/SAML IdP.
 
-**Storage I/O Control (SIOC)** — vSphere feature throttling VM disk I/O shares on shared datastores during congestion. Prevents a single VM from monopolising VMFS or NFS datastore bandwidth.
+**Storage I/O Control (SIOC)** — vSphere feature throttling VM disk I/O shares on shared datastores during congestion. Prevents a single VM from monopolising VMFS or NFS datastore bandwidth. Removed in version 9.0; IOPS limits stay.
 
 **Stretched Cluster (vSAN)** — vSAN configuration spanning two sites with a witness VM at a third neutral site. Requires ≤5 ms synchronous round-trip latency between sites. Provides RPO=0 for site failure scenarios.
 
@@ -353,7 +353,7 @@ Jump: [A](#a) [B](#b) [C](#c) [D](#d) [E](#e) [F](#f) [G](#g) [H](#h) [I](#i) [J
 
 **TMC (Tanzu Mission Control)** — SaaS platform managing multiple Kubernetes clusters (TKG, TKGS, EKS, AKS) from a single pane. Provides policy enforcement, cluster inspection, backup, and data protection.
 
-**TPM (Trusted Platform Module)** — hardware security chip providing measured boot, attestation, and sealed key storage. ESXi 7.0+ supports TPM 2.0 for secure boot and integration with vSphere Trust Authority.
+**TPM (Trusted Platform Module)** — hardware security chip providing measured boot, attestation, and sealed key storage. vCenter uses a TPM 2.0 to check that an ESXi host started cleanly, and ESXi protects its own configuration with it. (vSphere Trust Authority, which also used it, is gone in version 9.0.)
 
 **Transport Node** — ESXi host or Edge node configured for the NSX data plane. Transport nodes have TEP (Tunnel Endpoint) VMkernel interfaces carrying Geneve-encapsulated overlay traffic. See also: [Transport Zone](#transport-zone).
 

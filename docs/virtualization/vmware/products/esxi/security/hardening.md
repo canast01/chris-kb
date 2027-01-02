@@ -75,7 +75,7 @@ esxcli system settings encryption get
 4. Start the host, and run the first command again
 
 !!! danger "No more password reset"
-    With Secure Boot and a TPM you can't reset a lost root password. Keep the passwords and recovery keys safe, **outside** this host.
+    With Secure Boot and a TPM you can't reset a lost root password on the host itself. Only [vCenter can help](../../../topics/scenarios/forgotten-root-password.md) then. Keep the passwords and recovery keys safe, **outside** this host.
 
 **Check in vCenter:** data center or cluster → *Monitor → Security → Attestation*. Did it fail? Find out what changed, for example a firmware update, **before** you trust the host again.
 

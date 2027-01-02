@@ -79,15 +79,22 @@ After that, give permissions to groups, not to single users.
 
 ## vCenter Enhanced Linked Mode (ELM)
 
-Enhanced Linked Mode connects multiple vCenter instances to a shared SSO domain, providing single-pane-of-glass management across sites.
+Up to 15 vCenters share one sign-in domain. You sign in once, and see them all.
 
-| Feature | Linked Mode |
-|---|---|
-| Single login | Yes — authenticate once, manage all vCenters |
-| Shared roles | Yes — roles defined on one vCenter are visible on others |
-| Shared permissions | Partially — global permissions apply to all; local permissions are per-vCenter |
-| Shared inventory | Yes — view VMs and hosts across all vCenters |
-| vMotion across vCenters | Yes — cross-vCenter vMotion supported (requires same SSO domain) |
+!!! warning "On the way out"
+    In version 9.0, Linked Mode still works, but it's [deprecated](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/release-notes/vmware-cloud-foundation-90-release-notes/platform-product-support-notes.html). Don't start with it now.
+
+| | Linked Mode | vCenter linking in VCF Operations |
+|---|---|---|
+| vCenter | the same version on all | 9.0 or later, versions may differ |
+| See all in one window | yes | yes |
+| Roles, tags and global permissions | copied to all | **not** copied. Set them on each one |
+| Permissions on folders and machines | per vCenter | per vCenter |
+| Most vCenters in a group | 15 | 15 |
+
+- **You can't use both.** Leave Linked Mode first, and also before you use [VCF Single Sign-On](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/fleet-management/what-is/points-to-consider-while-setting-up-vmware-cloud-foundation-sso.html)
+- **Before any change,** back up all linked vCenters, or make snapshots while **all** of them are switched off. One old snapshot can damage the whole group
+- **Moving machines between vCenters** doesn't need Linked Mode. Since 7.0 U1c, the sign-in domains may differ
 
 ```powershell
 # Connect to multiple vCenters simultaneously

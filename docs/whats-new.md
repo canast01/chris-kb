@@ -18,6 +18,12 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — Linked Mode of vCenter is on the way out
+
+- [Linked Mode](virtualization/vmware/products/vcenter/security/authentication.md#vcenter-enhanced-linked-mode-elm) still works in version 9, but it ends later. What comes instead, and what it doesn't copy
+- Moving machines between vCenters does **not** need it
+- [ESXi passwords](virtualization/vmware/products/esxi/security/authentication.md#passwords): the old rule from this site allowed **7** characters, not 12. Check your hosts
+
 ### 2027-01-02 — New: what to do when a root password is lost
 
 - [vCenter and ESXi](virtualization/vmware/topics/scenarios/forgotten-root-password.md): often without a restart. Only an ESXi host outside vCenter needs a new installation

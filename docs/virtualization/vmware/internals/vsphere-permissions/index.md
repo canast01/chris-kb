@@ -129,7 +129,7 @@ Source: [Global permissions](https://techdocs.broadcom.com/us/en/vmware-cis/vsph
 | **Federation** (Entra ID, Okta, AD FS, PingFederate) | **Yes.** Best for a second factor: [how](../vsphere-security/index.md#identity-federation) |
 | **Active Directory over LDAPS** | Yes |
 | OpenLDAP | For other directories |
-| Integrated Windows Authentication | **No.** Deprecated since 8.0. Plan to leave it |
+| Integrated Windows Authentication | **No.** Deprecated since 7.0, and gone in 9.0. Leave it before you upgrade |
 | `vsphere.local` | Only emergencies, and vCenter itself |
 
 For the account that connects to AD: read-only, LDAPS on port 636, and a **reminder before its password ends**. After that day, nobody from AD can sign in. Watch the certificate of the domain controllers too.
