@@ -2,177 +2,147 @@
 tags:
   - operations
   - security
-description: "How to renew a TLS certificate before it expires, with approval, timing and impact."
+search:
+  boost: 1.5
+description: "Renew a TLS certificate without an outage: a checklist from finding every place it is used, to testing it from another computer, and the way back."
 ---
 # Certificate Renewal Runbook
 
 <div class="kb-summary">
-How to renew a TLS certificate before it expires, with approval, timing and impact.
-</div>
+Renew a certificate without an outage. A checklist, with links to the exact commands.
 
-| Field | Value |
-|---|---|
-| Risk | Medium |
-| Approval | Standard change for planned renewals; emergency change if < 7 days to expiry |
-| Estimated time | 30–60 minutes |
-| Impact | Brief service interruption during hot-swap (seconds); expired cert causes full outage |
+*Applies to: Any TLS certificate for a server, from your own CA or a public one*
+</div>
 
 ```d2
 vars: {d2-config: {pad: 12}}
 direction: down
 *.style.font-size: 26
 (* -> *)[*].style.font-size: 24
-a: "Write down names\nand end date"
-b: "Create new key\nand request"
-c: "CA signs it"
-d: "Install with\nthe full chain"
-e: "Test from\nanother computer"
-a -> b -> c -> d -> e
+(* <-> *)[*].style.font-size: 24
+a: "1. Where is\nit used?"
+b: "2. New key\nand request"
+c: "3. Check what\nthe CA sent"
+e: "4. Save the old one,\nthen install"
+f: "5. Test from\nanother computer"
+a -> b -> c -> e -> f
 ```
+!!! danger "Already expired?"
+    Go to [It has expired. What now?](../../../../networking/protocols/tls/expiration/index.md#it-has-expired-what-now) Don't tell people to click the warning away.
 
 ## Before you begin
 
-- **Access:** use your own account, with only the access you need
-- **Timing:** some steps can interrupt service or change data. Read each one to the end, check what it affects, and use an approved window for changes
-- **Not at the same time:** no upgrade or data move is running on the same systems
-- **Notes:** save what you see before and after
+- [ ] Change is approved. Installing can interrupt the service for a moment
+- [ ] You know who owns the system, and who can test it
+- [ ] You have a way in **without** this certificate, such as SSH or a console
 
----
+**When to start:** when a third of its time is left. Public certificates get shorter and shorter:
 
-## Renewal Timeline
+| Made from | Valid at most |
+|---|---|
+| now | 200 days |
+| 15 March 2027 | 100 days |
+| 15 March 2029 | 47 days |
 
-**Capture:** CN, SANs, issuing CA, expiry date, key algorithm.
+Let's Encrypt: **64 days from 10 February 2027**. So let a program renew them: [Automatic renewal](../../../../networking/protocols/tls/expiration/index.md#automatic-renewal).
 
-## Step 2 — Generate Private Key and CSR
+## 1. Where Is It Used?
 
-```bash
-# RSA 2048 (minimum); prefer RSA 4096 or ECDSA P-256 for new certs
-openssl req -new -newkey rsa:4096 -nodes \
-    -keyout <hostname>.key \
-    -out <hostname>.csr \
-    -subj "/CN=<hostname>/O=<org>/C=GB"
+This is the step that people forget. The same certificate can be on several servers **and** on the load balancer.
 
-# With SANs (required for modern browsers)
-openssl req -new -newkey rsa:4096 -nodes \
-    -keyout <hostname>.key \
-    -out <hostname>.csr \
-    -config <(cat /etc/ssl/openssl.cnf <(printf "\n[SAN]\nsubjectAltName=DNS:<hostname>,DNS:<alias>")) \
-    -reqexts SAN
-```
-
-## Step 3 — Submit to CA
-
-**Internal (ADCS):**
-```powershell
-# Submit CSR via PowerShell
-certreq -submit -attrib "CertificateTemplate:<TemplateName>" <hostname>.csr <hostname>.cer
-```
-
-**Venafi:**
-- Upload CSR in Aperture → Request Certificate → Paste CSR
-
-**External / Let's Encrypt (ACME):**
-```bash
-certbot certonly --manual --preferred-challenges dns -d <hostname>
-```
-
-## Step 4 — Install Certificate
-
-**Linux (nginx / apache):**
-```bash
-cp <hostname>.crt /etc/ssl/certs/<hostname>.crt
-cp <hostname>.key /etc/ssl/private/<hostname>.key
-cp <ca-chain>.pem /etc/ssl/certs/<ca-chain>.pem
-
-# Test config before reload
-nginx -t
-systemctl reload nginx
-```
-
-**VMware vCenter:**
-- vSphere Client → Administration → Certificate Management → Replace Certificate
-
-**NetApp ONTAP:**
-```bash
-security certificate install -vserver <svm> -type server
-```
-
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `Error: A certificate of type 'server' already exists on this vserver` | **Don't delete, remove or force anything to clear this error.** It may be in use, or hold the only copy of some data. Find out what it is, who owns it and what uses it. Keep it if it's the right one, or use a different name or setting if that's safe. Before you update or delete it, get the owner's approval and make sure you can recover it. |
-
-**Windows IIS:**
-```powershell
-Import-PfxCertificate -FilePath <cert.pfx> -CertStoreLocation Cert:\LocalMachine\My
-# Then bind in IIS Manager → Site → Bindings → Edit → Select new cert
-```
-
-## Step 5 — Post-Renewal Validation
+Look at the one in use now, and write down the result:
 
 ```bash
-# Confirm new expiry date is live
-echo | openssl s_client -connect <hostname>:443 -servername <hostname> 2>/dev/null \
-    | openssl x509 -noout -dates
-
-# Verify chain is valid
-openssl verify -CAfile <ca-chain.pem> <hostname>.crt
-
-# Test from client
-curl -sv https://<hostname>/ 2>&1 | grep -i "SSL\|expire\|valid"
+openssl s_client -connect <server>:443 -servername <name> </dev/null 2>/dev/null |
+  openssl x509 -noout -subject -issuer -dates -ext subjectAltName
 ```
 
-!!! warning "Common errors"
-    | Error | Fix |
-    |---|---|
-    | `curl: (60) SSL certificate problem: self signed certificate` | **Stop. Don't skip the certificate check.** Get the CA certificate that signed the server certificate and pass it with `--cacert`. |
+- [ ] Every server, load balancer and backup server with this certificate
+- [ ] **All** names in it. A missing one breaks that address
+- [ ] Who made it: your own CA or a public one
+- [ ] Does another system have this certificate saved? It needs the new one **first**
 
-Expected: `notAfter` should show the new expiry date (typically 1–2 years out).
+## 2. New Key and Request
 
-## Rollback
-
-Keep the old certificate and key until the new cert is confirmed working:
+Make a **new** key each time. With OpenSSL 1.1.1 or later:
 
 ```bash
-# Restore old cert if new cert causes issues
-cp <hostname>.crt.bak /etc/ssl/certs/<hostname>.crt
-cp <hostname>.key.bak /etc/ssl/private/<hostname>.key
-systemctl reload nginx
+umask 077
+openssl req -new -newkey rsa:3072 -nodes \
+  -keyout <name>.key -out <name>.csr \
+  -subj "/CN=<name>" \
+  -addext "subjectAltName=DNS:<name>,DNS:<second-name>"
+# Are all names in it?
+openssl req -in <name>.csr -noout -text | grep -A1 "Subject Alternative"
 ```
 
-## Common Issues
+`umask 077` makes sure that only you can read the key. Send the **`.csr`** to the CA, and **never the key**.
 
-| Issue | Check | Action |
-|---|---|---|
-| Certificate chain incomplete | Intermediate CA missing | Include full chain in cert file |
-| CN / SAN mismatch | `openssl x509 -noout -text` | Reissue with correct SANs |
-| Private key mismatch | Compare the public keys: `openssl x509 -in <cert> -noout -pubkey` and `openssl pkey -in <key> -pubout`. **Both must work**, and their output must match. | Find the right key. If it's lost, create a new key and CSR, then get a new certificate |
-| Service still showing old cert | Service not reloaded | Reload / restart service; check if cert path is correct in config |
-| Browser shows warning after install | Intermediate CA not installed | Append CA chain to cert file |
+Windows, and how to send it to your own CA: [Request a certificate](../../../certificates/operations/procedures/index.md#request-a-certificate-on-windows).
 
-## Checklist
+## 3. Check What the CA Sent
 
-- [ ] Expiry date and service confirmed
-- [ ] CN and SANs documented
-- [ ] New private key and CSR generated
-- [ ] CSR submitted to correct CA
-- [ ] Signed cert and chain downloaded
-- [ ] Old cert backed up
-- [ ] New cert installed
-- [ ] Service reloaded
-- [ ] New expiry date confirmed via openssl
-- [ ] Cert inventory updated (Venafi / spreadsheet)
-- [ ] Ticket closed
+```bash
+openssl x509 -in <name>.crt -noout -issuer -dates -ext subjectAltName
+# Certificate and key belong together if both lines are the same
+openssl x509 -in <name>.crt -noout -pubkey | openssl sha256
+openssl pkey -in <name>.key -pubout | openssl sha256
+```
 
----
+- [ ] All names are there, and the end date is right
+- [ ] Both lines are the same
+- [ ] The CA also sent its **intermediate** certificate
+
+## 4. Save the Old One, Then Install
+
+```bash
+# Example for nginx. First the copy, so that you can go back
+sudo cp -p <cert-file> <cert-file>.old
+sudo cp -p <key-file> <key-file>.old
+```
+
+| System | Steps |
+|---|---|
+| nginx, Linux | [Install on Linux](../../../certificates/operations/procedures/index.md#install-it-on-a-linux-web-server) |
+| Windows IIS | [Install on IIS](../../../certificates/operations/procedures/index.md#install-it-on-iis) |
+| vCenter | [Machine SSL certificate](../../../../virtualization/vmware/products/vcenter/security/encryption.md#renew-the-machine-ssl-certificate) |
+| NetApp ONTAP | [Change the web certificate](../../../../storage/products/netapp/ontap/security/encryption.md#change-the-web-certificate) |
+| Domain controller | [LDAPS certificates](../../../../compute/windows-server/active-directory/security/encryption.md#ldaps-certificates) |
+
+**One server first.** Test it, and then do the others.
+
+## 5. Test From Another Computer
+
+[Check the real server](../../../certificates/operations/procedures/index.md#check-the-real-server), for **every** server behind a load balancer. And let somebody use the application.
+
+## Way Back
+
+Something is wrong, and the old certificate is still valid?
+
+1. Put both `.old` files back, **certificate and key**
+2. Test the settings: `sudo nginx -t`
+3. Reload: `sudo systemctl reload nginx`
+
+## Often Seen
+
+| You see | Reason |
+|---|---|
+| Still the old end date | not reloaded, or another server answers |
+| Works in the browser, not in programs | the intermediate certificate is missing |
+| *Key values mismatch* | key and certificate don't belong together |
+| Name doesn't match | the name isn't in the list of names |
+
+**Never switch off the certificate check** to make an error go away.
 
 ## Verify
 
-- Every server that uses the certificate shows the **new** one, with the right names and end date
-- Clients connect without a warning
-- Monitoring knows the new end date
+- [ ] Every place from step 1 shows the **new** end date
+- [ ] Programs that connect to it work, not only the browser
+- [ ] Monitoring knows the new date
+- [ ] After some days: old key and `.old` files deleted
 
 ## See also
 
-- [Account Unlock](../account-unlock/)
-- [Chris Kb — Overview](../)
+- [Certificate procedures](../../../certificates/operations/procedures/index.md)
+- [Certificate troubleshooting](../../../certificates/troubleshooting/index.md)
+- [Account Unlock](../account-unlock/index.md)

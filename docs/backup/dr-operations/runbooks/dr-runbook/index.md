@@ -1,177 +1,148 @@
 ---
 tags:
   - dr
-description: "Template for a disaster recovery runbook: when to declare a disaster, whom to tell, five phases with owners, checks after recovery, and the way back."
+description: "A template for a disaster recovery: who decides, whom to call, five phases with checks, and the way back. Names and times are examples."
 ---
 # Disaster Recovery Runbook
 
 <div class="kb-summary">
-A template for running a disaster recovery, from the decision to the way back. Names, times and limits are **examples**. Replace them with your own, and test them.
+A template for a disaster, from the decision to the way back. Put in your own names and times, print it, and **test it**.
+
+*Applies to: any company with a second site or backups*
 </div>
 
-!!! danger "Before any failover or failback, confirm which copy is correct"
-    Make sure the copy you're leaving is stopped, or fully cut off from users and storage. Losing contact with it **doesn't prove** it's off. For ransomware or corruption, have security check **both** copies before anyone fails over. Read the [failover](../failover/index.md) or [failback](../failback/index.md) page first. If you aren't sure, stop and get help. This is a general safety rule, not a vendor procedure.
-
 ```d2
+vars: {d2-config: {pad: 12}}
 direction: down
-
-declare: "Declare the incident and get the team together" {shape: rectangle}
-protect: "Protect the data at both sites" {shape: rectangle}
-safe: "Is the old site stopped or cut off,\nand is the DR copy checked and approved?" {shape: diamond}
-help: "Don't fail over\nGet help from the incident lead and vendor" {shape: rectangle}
-recover: "Follow the approved recovery steps" {shape: rectangle}
-check: "Have the owners check the apps and data" {shape: rectangle}
-
-declare -> protect -> safe
-safe -> help: "No or not sure"
-help -> safe: "Check again with their help"
-safe -> recover: "Yes"
-recover -> check
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "0. Decide, and\nget the team"
+b: "1. Is the old site off?\nIs the copy clean?"
+c: "2. Network, sign-in,\nmanagement"
+e: "3. Storage and data"
+f: "4. Servers and apps"
+g: "5. Work from there,\nplan the way back"
+a -> b -> c -> e -> f -> g
 ```
+!!! danger "Two rules before you switch anything"
+    1. **The old site must be off or cut off.** Losing contact **doesn't prove** that. If both sites write, you lose data
+    2. **Ransomware?** Security checks **both** copies first. Switching can spread the attack. Use the [isolated environment](../../ire/index.md)
 
-## Overview
+**When to use this:** a whole site or many systems are gone. One broken server is a normal incident.
 
-Use this for the loss of a site or of many systems. For one failed system, use the normal incident process. For ransomware, contain the attack first, then use the [isolated recovery environment](../../ire/index.md). **Failing over can spread it.**
+## Before you begin
 
-The example times add up to about five hours. If your recovery target is shorter, do steps at the same time or prepare more in advance. Only a [test](../../recovery-testing/index.md) shows the real time.
+Fill this in **today**, not in the emergency. Keep a copy on paper, outside the company.
 
----
-
-## Activation Criteria
-
-| Situation | Example | Who decides |
+| Role | Name and phone | Deputy |
 |---|---|---|
-| **Site lost** | Fire, flood, long power failure, storage that can't be repaired | Head of IT or deputy |
-| **Site cut off** | Network outage with no end in sight | Head of infrastructure |
-| **One service lost** | An application can't be repaired in place | Service owner with the infrastructure lead |
-| **Cyberattack** | Ransomware or an active intruder | Security lead and head of IT **together** |
+| Leads, and decides | ___ | ___ |
+| Network | ___ | ___ |
+| Storage and backup | ___ | ___ |
+| Servers and VMware | ___ | ___ |
+| Security | ___ | ___ |
+| Talks to staff and customers | ___ | ___ |
 
-Use the recovery targets that were agreed for each service, not one target for everything. See [DR Design](../../dr-design/index.md).
+- [ ] A way to talk **without** your own network, e-mail and sign-in
+- [ ] Passwords for the emergency, in a real safe
+- [ ] Support numbers and contract numbers of the vendors
+- [ ] The order in which systems must start
+- [ ] For each system: how long may it be down (RTO), how much data may be lost (RPO)? See [DR Design](../../dr-design/index.md)
 
-> Before declaring a DR event, confirm: (1) the fault is not resolvable within normal incident process, (2) the DR site / backup infrastructure is healthy, and (3) relevant stakeholders have been engaged.
+## 0. Decide
 
----
+| What happened | Who decides |
+|---|---|
+| Site is gone: fire, water, long power failure | head of IT, or the deputy |
+| Site is cut off, with no end in sight | head of IT, or the deputy |
+| One service can't be repaired | its owner, with IT |
+| Attack | security **and** head of IT, together |
 
-## Communication Tree
+1. Write down the time and the decision
+2. Call the team. One person leads, one writes everything down
+3. Tell management and the owners of the applications
+4. Say when the next news comes, for example every 30 minutes. Keep to it, **also without news**
 
-Every role needs a deputy. Keep the list, and a way to talk that **doesn't depend on your own network, mail or sign-in**. During a cyberattack, assume that the attacker reads your mail and chat.
+## 1. Is It Safe?
 
-| Phase | Who to Notify | Method | Owner |
-|---|---|---|---|
-| **Declaration** | CTO, CISO, VP Infrastructure | Phone call | Incident Commander |
-| **Declaration** | Platform Engineering team | Incident call and agreed chat channel | Infrastructure Director |
-| **Declaration** | Application owners | Email + phone | Incident Commander |
-| **Execution start** | All staff | Prepared message, by a channel that still works | Communications lead |
-| **Execution start** | Key customers / SLA holders | Account Manager outreach | Customer Success lead |
-| **Progress (every 30 min)** | Stakeholder group | Incident bridge status update | Incident Commander |
-| **Recovery complete** | All notified parties | Written update via email | Incident Commander |
-| **Post-DR review** | Platform Engineering + Management | Scheduled meeting (48 hrs post-recovery) | Infrastructure Director |
+- [ ] Old site is off, or fully cut off from users **and** storage. Who checked it, and how?
+- [ ] The copy at the second site is clean
+- [ ] How old is the copy? This data will be lost. **The owner knows and agrees**
+- [ ] Write access is only on one side
 
----
+**Not sure? Stop**, and call the vendor.
 
-## Phased Recovery Procedure
+## 2. Network, Sign-In, Management
 
-### Phase 0 — Declare and Mobilise (T+0 to T+30 min)
+In this order. Nothing else works without it:
 
-| Step | Action | Owner | Est. Time |
-|---|---|---|---|
-| 0.1 | Confirm activation criteria met; declare DR event formally | Incident Commander | 5 min |
-| 0.2 | Open the incident call and the agreed chat channel | Incident Commander | 5 min |
-| 0.3 | Notify communication tree (Declaration phase — see above) | Incident Commander | 10 min |
-| 0.4 | Confirm DR site / recovery infrastructure is available and healthy | Lead Platform Engineer | 10 min |
-| 0.5 | Assign roles: Network lead, Storage lead, Compute lead, App lead | Infrastructure Director | 5 min |
+- [ ] Network and firewall rules at the second site
+- [ ] **Time, DNS, and a domain controller**
+- [ ] vCenter, and NSX if you use it
+- [ ] The backup and recovery programs
 
-### Phase 1 — Network and Management Plane (T+30 to T+90 min)
+## 3. Storage and Data
 
-| Step | Action | Owner | Est. Time |
-|---|---|---|---|
-| 1.1 | Confirm DR site network segments are active; verify firewall rules | Network lead | 15 min |
-| 1.2 | Validate DNS resolution at DR site (internal + external) | Network lead | 10 min |
-| 1.3 | Power on / verify management infrastructure: vCenter and NSX Manager | Compute lead | 20 min |
-| 1.4 | Confirm backup/DR management plane reachable (SRM, Veeam, NetBackup) | Storage lead | 15 min |
+- [ ] Two people compare the plan with the real names and numbers
+- [ ] Do the vendor's steps: [Failover](../failover/index.md)
+- [ ] The hosts see all disks. ESXi sees a datastore as a *copy*? **Don't force it**, while the original could come back
+- [ ] Restore from backup what isn't replicated
 
-### Phase 2 — Storage and Data Recovery (T+90 to T+180 min)
+## 4. Servers and Applications
 
-| Step | Action | Owner | Est. Time |
-|---|---|---|---|
-| 2.1 | Confirm that the primary site is **stopped or fully cut off**, and the DR copy is **clean and approved**. Record what data will be lost. **If you aren't sure, stop** | Storage lead + Incident Commander | Until confirmed |
-| 2.2 | After step 2.1 is approved, have two people check the exact plan. Then follow the vendor's steps | Storage lead | Varies |
-| 2.3 | Verify datastore mounts at DR site; if ESXi sees a volume as a copy, follow the vendor's steps. **Don't force-mount it** while the original could still be reachable | Storage lead | 15 min |
-| 2.4 | Run Veeam / NetBackup restore for any systems not covered by replication | Storage lead | Variable |
+- [ ] Start in the order of your list: **databases, then the programs in the middle, then the websites**
+- [ ] The owners test, not only IT
+- [ ] Only then: send users and customers there, with DNS or the load balancer
 
-### Phase 3 — Compute and Application Recovery (T+180 to T+300 min)
+## Does It Really Work?
 
-| Step | Action | Owner | Est. Time |
-|---|---|---|---|
-| 3.1 | Power on VMs in dependency order: domain controllers and DNS → databases → middleware → applications | Compute lead | 30 min |
-| 3.2 | Confirm AD replication and DNS are functioning at DR site | Network lead | 15 min |
-| 3.3 | Application owners validate each application tier (see Validation Checklist) | App leads | 60 min |
-| 3.4 | Redirect external traffic (DNS failover, load balancer cutover) | Network lead | 15 min |
-| 3.5 | Confirm monitoring agents reporting to DR-site monitoring stack | Platform Eng | 15 min |
+Write down who checked it, and when.
 
-### Phase 4 — Stabilise and Operate from DR (T+300 min onward)
+| What | How |
+|---|---|
+| Sign-in | `nltest /dsgetdc:<domain> /force` shows a server at the second site |
+| DNS | `nslookup <name> <dns-server>` gives the new address |
+| vCenter | you can sign in, and all hosts are connected |
+| Storage | every disk has all its paths |
+| Database | the **newest entry** has the time that you expect |
+| Application | the owner does a real task |
+| From outside | try it with a phone, without the company Wi-Fi |
+| Backup | **one new backup has finished** |
+| Monitoring | a test alarm arrives |
 
-| Step | Action | Owner | Est. Time |
-|---|---|---|---|
-| 4.1 | Brief all application teams: DR site is now production | Incident Commander | 30 min |
-| 4.2 | Confirm backup jobs are running against DR-site workloads | Storage lead | 15 min |
-| 4.3 | Check that the old site is still stopped or cut off. **Don't change or reverse replication** without approval and the vendor's steps | Storage lead | Varies |
-| 4.4 | Begin 30-minute status update cadence until primary site recovery is scoped | Incident Commander | Ongoing |
+## 5. Work From There
 
----
+- [ ] Backups and monitoring run at the second site
+- [ ] The old site is still off. **If power comes back, its servers must not start alone**
+- [ ] Nobody turns replication around without approval
+- [ ] People get rest. Plan shifts for more than one day
 
-## Validation Checklist
+## The Way Back
 
-Run all checks after Phase 3 is complete. Record pass/fail and the name of the engineer who validated each item.
+This is a **planned** change, days or weeks later. No hurry.
 
-| System / Service | Validation Command / Test | Pass Criteria |
-|---|---|---|
-| Active Directory | `nltest /dsgetdc:<domain> /force` on a domain member | Returns a DC at the DR site; no LDAP errors |
-| DNS resolution | `nslookup <internal-fqdn> <dr-dc-ip>` | Returns the address at the DR site |
-| vCenter availability | Browse `https://<dr-vcenter>/ui` | Login succeeds; all hosts visible and green |
-| NSX Manager | Browse `https://<dr-nsx-manager>` | All transport nodes connected |
-| Storage paths | `esxcli storage nmp device list` on DR ESXi host | All expected LUNs present with Active (I/O) paths |
-| Veeam VBR | VBR console → Home → Jobs | No jobs in error; proxy/repo infrastructure green |
-| NetBackup | `bpps -a` on the primary server | All core daemons running: such as bprd and bpdbm |
-| Primary application | HTTP GET `https://<app-url>/health` | HTTP 200; response body confirms healthy |
-| Database tier | Application-specific query or `SELECT 1` via DBA | Returns a result, and the newest record has the expected time |
-| External DNS | `dig @8.8.8.8 <public-fqdn>` | Resolves to DR-site public IP |
-| TLS certificates | `openssl s_client -connect <app-fqdn>:443 -servername <app-fqdn> </dev/null` | `Verify return code: 0 (ok)` |
-| Monitoring | Grafana / monitoring UI | DR-site dashboards active; alert routing confirmed |
-| Backup jobs | Veeam / NetBackup job history | At least one successful backup since cutover |
+1. The old site is repaired **and tested**
+2. Decide which copy is the right one. Protect both. **Turning replication around overwrites the old site**
+3. Let it copy, until both are the same
+4. Tell everybody the time
+5. **Stop all work** at the second site. Wait until the last copy has succeeded
+6. Do the vendor's steps: [Failback](../failback/index.md)
+7. Do all the checks above again
+8. Backups and monitoring back to normal
 
----
+## Afterwards
 
-## Return-to-Normal Checklist (Failback)
+Meet within a few days:
 
-Only begin failback after the primary site is confirmed healthy and capacity has been validated.
+- How long did it take, and how much data was lost? Was that as planned?
+- What was missing in this runbook? **Change it now**
+- Who does what until when?
 
-| Step | Action | Owner | Notes |
-|---|---|---|---|
-| F.1 | Confirm primary site infrastructure is fully restored and tested | Infrastructure Director | Do not failback to an untested site |
-| F.2 | Work out which copy is correct, protect both, and get approval **before** reversing replication | Storage lead + data owner | Reversing replication can overwrite data at the primary site |
-| F.3 | Let replication catch up and check it for errors | Storage lead | A short lag **doesn't prove** that the latest changes were copied |
-| F.4 | Schedule failback window; notify all application owners and stakeholders | Incident Commander | Treat as a planned maintenance event |
-| F.5 | Stop **all** access to DR and keep it stopped. Follow the vendor's failback steps in order | Storage lead | Check that the final copy **succeeded** before switching. If not, stop |
-| F.6 | Validate all services at primary site using the Validation Checklist above | App leads | Run full checklist — do not assume success |
-| F.7 | Redirect traffic back to primary site (DNS, load balancers) | Network lead | Verify external resolution before closing the event |
-| F.8 | Re-enable standard backup schedules targeting primary site storage | Storage lead | Confirm first backup job completes successfully |
-| F.9 | Restore monitoring to primary-site configuration; decommission DR-site monitoring overrides | Platform Eng | Verify alerting is routing correctly |
-| F.10 | Hold post-DR review meeting within 48 hours | Infrastructure Director | Document timeline, gaps, action items — update this runbook |
-
-### Post-DR Review Agenda
-
-- Timeline reconstruction: when was the incident detected, declared, and resolved?
-- RPO and RTO actuals vs targets — did we meet them?
-- What went well and what failed?
-- Action items with owners and due dates
-- Runbook updates required based on lessons learned
-
-> Update this runbook after every DR event and every annual DR test. Version-control all changes via git.
+And test it once a year: [Recovery Testing](../../recovery-testing/index.md). Only a test shows the real time.
 
 ## See also
 
-- [DR Runbooks](../index.md)
 - [Failover](../failover/index.md)
 - [Failback](../failback/index.md)
 - [DR Design](../../dr-design/index.md)

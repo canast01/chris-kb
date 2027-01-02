@@ -2,103 +2,71 @@
 tags:
   - operations
   - security
-description: "Security operational runbooks — certificate renewal, PAM credential rotation, firewall rule review, access recertification, and hardening check schedule."
+description: "Security runbooks for daily work: unlock an account, renew a certificate, and a simple calendar for regular security checks."
 ---
 # Security — Operational Runbooks
 
 <div class="kb-summary">
-Security operational runbooks — certificate renewal, PAM credential rotation, firewall rule review, access recertification, and hardening check schedule.
+Steps for common security tasks, and a calendar for the regular checks.
+
+*Applies to: any company, as a starting point*
 </div>
 
 <div class="kb-grid kb-grid-2">
-<a class="kb-card" href="account-unlock/"><strong>Account Unlock</strong><span>Account unlock runbook for AD and CyberArk PAM accounts — verification, unlock steps, and audit trail.</span></a>
-<a class="kb-card" href="certificate-renewal/"><strong>Certificate Renewal</strong><span>Certificate renewal runbook — expiry scanning, CSR generation, CA submission, and deployment validation.</span></a>
+<a class="kb-card" href="account-unlock/"><strong>Account Unlock</strong><span>Check who is asking, find what locked it, then unlock.</span></a>
+<a class="kb-card" href="certificate-renewal/"><strong>Certificate Renewal</strong><span>Renew without an outage, with a way back.</span></a>
 </div>
 
-```plantuml
-@startuml
-skinparam sequenceArrowThickness 1.5
-skinparam roundcorner 5
-
-actor "Responder" as A
-participant "Runbooks System" as B
-participant "Dependent System" as C
-
-A -> B: Certificate Renewal Runbook
-B --> A: OK
-A -> B: CyberArk Password Rotation Check
-B --> A: OK
-A -> B: Monthly Access Recertification
-B --> A: OK
-A -> B: Weekly Firewall Rule Review
-B --> A: OK
-A -> B: Hardening Check Schedule
-B --> A: OK
-
-@enduml
+```d2
+vars: {d2-config: {pad: 12}}
+direction: down
+*.style.font-size: 26
+(* -> *)[*].style.font-size: 24
+(* <-> *)[*].style.font-size: 24
+a: "Every day:\nalerts"
+b: "Every month:\naccounts, updates"
+c: "Every quarter:\nadmins, firewall, restore"
+e: "Every year:\nplan and outside test"
+a -> b -> c -> e
 ```
+## How to Use This
 
-## Certificate Renewal Runbook
+- These times are a **suggestion**. Your rules or your auditor may want something else
+- Checks only look. For each change, get approval first
+- Give every line an owner. A check without a name doesn't happen
 
-```bash
-# 1. Check expiry of all monitored certs (30-day advance warning)
-for host in host1.corp host2.corp; do
-  echo -n "$host: "
-  echo | openssl s_client -connect $host:443 2>/dev/null | \
-    openssl x509 -noout -enddate
-done
+## Calendar
 
-# 2. Generate new CSR
-openssl req -new -key /etc/ssl/private/server.key \
-  -out /etc/ssl/certs/server.csr \
-  -subj "/CN=host.corp.local/O=Corp/C=AU"
+### Every Day
 
-# 3. Submit to CA (internal PKI or public CA)
+- Look at alerts for admin and emergency accounts
+- Look for many wrong sign-ins, or many locked accounts
 
-# 4. Install new cert
-cp new-cert.crt /etc/ssl/certs/server.crt
-systemctl restart nginx   # or haproxy, apache
+### Every Month
 
-# 5. Verify
-openssl s_client -connect host.corp.local:443 2>/dev/null | \
-  openssl x509 -noout -enddate
-```
+- **Accounts:** who left, and who hasn't signed in for 90 days? Ask before you disable: [Access Review](../../access-review/operations/index.md)
+- **Updates:** which systems are behind? [Patch Compliance](../../patch-compliance/operations/index.md)
+- **Passwords in CyberArk:** which accounts failed? [Health Checks](../../products/cyberark/operations/health-checks/index.md)
+- **Certificates:** which ones end soon? [Find all certificates](../../../networking/protocols/tls/expiration/index.md#find-all-certificates)
 
-**Expected output (step 5):** `notAfter` shows the new expiry date (≥ 1 year from today). Service responds normally — test with `curl -s --cacert "$CA" https://host.corp.local/health` returning HTTP 200.
+### Every Quarter
 
-## CyberArk Password Rotation Check
+- **Admin groups:** does each person still need it?
+- **Firewall rules:** rules with *any*, rules without an owner, rules that nobody uses
+- **Restore:** get something back from a backup, and look at it
+- **Security settings:** compare some servers with your standard
 
-```bash
-# Verify CPM rotation completed successfully
-# In CyberArk PVWA: Policies → Safe Management → select safe
-# Check Last Modified date for each account matches expected rotation interval
+### Every Year
 
-# Test that rotated credential works
-mysql -u app_user -p$(cyberark-cli get-password --safe AppSafe --account AppDB)
-```
+- A security test by somebody from **outside**
+- Practice an emergency: who calls whom, and how, if e-mail doesn't work?
+- Read these runbooks. Are the names and steps still right?
 
-## Monthly Access Recertification
+!!! note "Commands removed"
+    The old page had a `cyberark-cli` command that isn't in CyberArk's documentation. Their tool for scripts is [CLIPasswordSDK](https://docs.cyberark.com/credential-providers/latest/en/content/cp%20and%20ascp/cli-application-password-sdk-egssyntax.htm). The old command also put a password on the command line, where other users of the server can see it.
 
-1. Export user list from AD: `Get-ADGroupMember -Identity "SQL_DBA" | Select Name, SamAccountName`
-2. Cross-reference against HR offboarding list
-3. Identify accounts not logged in for 90 days: `Search-ADAccount -AccountInactive -TimeSpan 90`
-4. Disable dormant accounts; schedule for removal after 30 days
+## See also
 
-## Weekly Firewall Rule Review
-
-```bash
-# Review recently added rules (last 7 days from change log)
-# Check for any "any any" or overly broad rules
-iptables -L -n -v | grep -v "state RELATED,ESTABLISHED"  # Linux
-Get-NetFirewallRule | Where-Object { $_.Enabled -eq 'True' -and $_.Direction -eq 'Inbound' } | Format-Table
-```
-
-## Hardening Check Schedule
-
-| Frequency | Check | Tool |
-|---|---|---|
-| Daily | Privileged account login review | SIEM/CyberArk audit |
-| Weekly | Failed auth events > threshold | SIEM alert |
-| Monthly | CIS benchmark scan | Lynis / CIS-CAT |
-| Quarterly | Penetration test (internal) | Internal red team |
-| Annually | Full security audit | External assessor |
+- [Access Review](../../access-review/index.md)
+- [Log Retention](../log-retention/index.md)
+- [Security operations](../index.md)

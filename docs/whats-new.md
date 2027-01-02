@@ -18,6 +18,14 @@ Subscribe via <a href="../feed_rss_updated.xml">RSS</a> to get updates outside t
 
 ## January 2027
 
+### 2027-01-02 — Runbooks for a bad day, shorter and clearer
+
+- [Renew a certificate](security/operations/runbooks/certificate-renewal/index.md): a checklist that saves the old one **before** you install the new one
+- [Disaster recovery](backup/dr-operations/runbooks/dr-runbook/index.md): a template to fill in, readable on a phone
+- [Security calendar](security/operations/runbooks/index.md): what to check every day, month, quarter and year
+- [Network design](networking/network-design/index.md): jumbo frames are a choice, not a must, and new speeds for cloud lines
+- **Remember:** Let's Encrypt certificates last only 64 days from 10 February 2027
+
 ### 2027-01-02 — Make a disk bigger, and keep data long enough
 
 - [Make a disk bigger](storage/runbooks/volume-expansion/index.md): four steps for Linux, Windows and VMware

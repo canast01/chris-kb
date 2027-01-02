@@ -1,25 +1,15 @@
 ---
 tags:
   - networking
-description: "Enterprise network design: the hierarchical model, VLANs, routing, redundancy, firewall zones and load balancers."
+description: "Plan a data center network in simple steps: two of everything, zones and firewalls, VLANs, jumbo frames, and private lines to AWS and Azure."
 ---
 # Network Design
 
 <div class="kb-summary">
-Enterprise network design: the hierarchical model, VLANs, routing, redundancy, firewall zones and load balancers.
+Plan a network for a data center: two of everything, separate zones, and the right packet size.
+
+*Applies to: any vendor. Cloud speeds checked in January 2027*
 </div>
-
-## Overview
-
-Enterprise network design establishes the framework for how compute, storage, users, and external services communicate reliably, securely, and at scale. A well-architected network is deterministic in its behavior, resilient to single and double failures, segmented by trust zone, and observable at every layer.
-
-This guide covers the hierarchical design model, VLAN segmentation strategy, routing architecture, redundancy patterns, firewall zoning, load balancer placement, cloud connectivity, and storage network considerations applicable to VMware-based data centre environments with Cisco switching infrastructure.
-
----
-
-## Enterprise Network Tier Model
-
-The three-tier (core / distribution / access) model remains the reference architecture for large data centres. Smaller environments may collapse distribution into the core (two-tier / spine-leaf), but the design principles are identical.
 
 ```d2
 vars: {d2-config: {pad: 12}}
@@ -28,139 +18,112 @@ direction: down
 (* -> *)[*].style.font-size: 24
 (* <-> *)[*].style.font-size: 24
 i: "Internet, WAN"
-f: "Firewall pair"
-c: "Core: switches\nA and B"
-d: "Distribution:\nswitches A and B"
-a: "Access: switches\nA and B"
-h: "Servers, connected\nto both"
-i -> f -> c -> d -> a -> h
+f: "Two firewalls"
+c: "Two core or\nspine switches"
+a: "Two switches\nin each rack"
+h: "Each server:\none cable to each"
+i -> f -> c -> a -> h
+```
+## The Short Version
+
+1. **Two of everything**, and test it: switch one off, and see if all still works
+2. **Zones** with a firewall between them. Start with *deny all*
+3. Management is never reachable from the internet
+4. Storage has its own VLANs
+5. Same packet size (MTU) on the **whole** way
+
+## Which Shape?
+
+| Shape | Good for |
+|---|---|
+| **Two layers:** core and access | small sites |
+| **Three layers:** core, distribution, access | campus, older data centers |
+| **Spine and leaf:** each rack switch connects to each spine | new data centers, much traffic between servers |
+
+With spine and leaf, each server is the same distance from every other one. You grow by adding a switch.
+
+## Zones
+
+| Zone | What's in it | Who may come in |
+|---|---|---|
+| Internet | everybody else | |
+| DMZ | websites, reverse proxy | internet, only the published ports |
+| Production | applications, databases | DMZ and users, only needed ports |
+| Management | vCenter, hosts, switches | admins, through a VPN or jump server |
+| Storage | arrays | only the servers that need them |
+| Backup | backup servers | nobody, if possible. **They fetch the data themselves** |
+
+Protect backup the most. An attacker who has production **must not** reach it.
+
+## VLANs
+
+- One purpose per VLAN, with an owner and a list of addresses
+- Carry only the VLANs that are needed on each trunk
+- Don't use VLAN 1 for your data
+- iSCSI: two VLANs, one for each path
+
+## Load Balancers
+
+- For visitors from outside: in the DMZ. For traffic inside: in production
+- Always a **pair**
+- The health check should test the application, not only the port
+- If users must stay on one server, use a cookie. Many users can share one address
+
+## Jumbo Frames
+
+A normal packet carries 1,500 bytes, a jumbo frame about 9,000. That saves work for the CPU. It's **not required** for storage or vMotion. Broadcom leaves the [choice for vSAN](https://techdocs.broadcom.com/us/en/vmware-cis/vsan/vsan/8-0/vsan-network-design/ip-network-transport-configuration/jumbo-frames.html) to you, and recommends them for new VCF 9 networks.
+
+!!! warning "All or nothing"
+    One device with a smaller size is enough to cause trouble: small tests work, and **large copies hang**. Set the switches first, and the servers last.
+
+| Traffic | Size |
+|---|---|
+| Management, normal VMs | 1,500 |
+| vMotion, vSAN, iSCSI, NFS | 1,500, or 9,000 on the whole way |
+| NSX between hosts (overlay) | at least 1,600 |
+| Lines to other sites and the cloud | ask the provider, and test |
+
+On switches, set the highest value that the vendor offers, often 9,216. Then test from a host. The `-d` forbids splitting:
+
+```bash
+vmkping -I <vmk> -d -s 8972 <other-host>
 ```
 
+8,972 bytes plus 28 bytes of headers are 9,000. Linux and Windows: [Test jumbo frames](../protocols/iscsi/troubleshooting/index.md#test-jumbo-frames).
 
-**Zone definitions:**
+## Private Lines to the Cloud
 
-| Zone | Description | Default Inbound Policy |
-|------|-------------|----------------------|
-| Untrust (Internet) | Public internet, untrusted external | Block all; explicit allow only |
-| DMZ | Reverse proxies, public-facing APIs | Allow from Untrust on published ports only |
-| Production | Application and database servers | Allow from DMZ on specific ports; deny internet direct |
-| Management | ESXi management, vCenter, jump hosts | Allow only from authorised admin subnets / VPN |
-| Storage | Storage arrays, NAS heads | Allow only from Production and Backup; deny all others |
-| Backup | Backup repositories, media servers | Allow from Production (agent traffic); deny internet |
+| Line | Speed |
+|---|---|
+| AWS Direct Connect, your own port | 1, 10, 100 or 400 Gbps |
+| AWS Direct Connect, through a partner | 50 Mbps to 25 Gbps |
+| Azure ExpressRoute, through a partner | 50 Mbps to 10 Gbps |
+| Azure ExpressRoute Direct | 10, 100 or 400 Gbps (400 only in some places) |
 
----
+- **One line isn't enough.** Take two, in two buildings, or a VPN as a second way. Test the switch
+- The line is private, but that **doesn't mean encrypted**. Ask for MACsec, or use a VPN on top
+- **AWS:** partner lines drop what goes over the limit. Jumbo frames are possible
+- **Azure:** don't plan with jumbo frames on ExpressRoute
+- Only announce the networks that the cloud needs. A default route sends **all** its internet traffic through you
+- **Azure Premium** reaches other parts of the world. *Global Reach* is something else: it connects your own sites with each other
 
-## Load Balancer Placement
+## Before You Go Live
 
-```d2
-vars: {d2-config: {pad: 12}}
-direction: down
-*.style.font-size: 26
-(* -> *)[*].style.font-size: 24
-(* <-> *)[*].style.font-size: 24
-c: "Client"
-e: "Outer load balancer\nand web firewall (DMZ)"
-a: "App servers"
-i: "Inner load\nbalancer"
-d: "Database servers"
-c -> e -> a -> i -> d
-```
+- [ ] Switch off each switch, firewall and line, one at a time. All still works
+- [ ] Each server is connected to two switches
+- [ ] Nothing is allowed with *any to any*
+- [ ] From a normal PC, you **can't** reach the management network
+- [ ] The packet size test works between all hosts
+- [ ] Alerts arrive when a line is down or a port has errors
+- [ ] The drawing and the address list are right, and you can read them **when the network is down**
 
-- Place external LBs in the DMZ with VIPs on the DMZ subnet; real servers in the production zone
-- Place internal LBs within the production zone for service-to-service load distribution
-- Use NSX Advanced Load Balancer (Avi) for VMware-native environments — it integrates with vCenter and NSX for automatic pool member discovery
-- Enable connection persistence (source IP or cookie-based) for stateful applications
-- Configure health monitors that verify application-layer health, not just TCP handshake
+## Sources
 
----
+- AWS: [Direct Connect speeds](https://docs.aws.amazon.com/directconnect/latest/UserGuide/connection_options.html)
+- Microsoft: [ExpressRoute Direct](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-erdirect-about), [ExpressRoute FAQ](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-faqs)
 
-## Cloud Connectivity
+## See also
 
-### AWS Direct Connect
-
-| Option | Bandwidth | Use Case | Notes |
-|--------|-----------|----------|-------|
-| Dedicated Connection | 1, 10, 100 Gbps | Production workloads, large data transfer | Ordered directly with AWS; months lead time |
-| Hosted Connection | 50 Mbps – 10 Gbps | Smaller workloads, quicker provisioning | Ordered via Direct Connect Partner |
-| Transit Gateway | Aggregates multiple VPCs | Hub-and-spoke multi-VPC | Use with Direct Connect Gateway for multi-region |
-
-### Azure ExpressRoute
-
-| SKU | Bandwidth | Peering Options |
-|-----|-----------|----------------|
-| Standard | 50 Mbps – 10 Gbps | Azure public + private peering |
-| Premium | 50 Mbps – 10 Gbps | Global reach; all regions via one circuit |
-| ExpressRoute Direct | 10 or 100 Gbps | Port-level allocation; no partner needed |
-
-**Routing from on-premises to cloud:**
-- Advertise on-premises prefixes to cloud via BGP over Direct Connect / ExpressRoute
-- Do not advertise a default route from on-premises unless intentionally forcing cloud egress through on-premises (hair-pin routing); this has latency and bandwidth implications
-- Use Route Server (Azure) or Transit Gateway (AWS) to simplify route management when connecting multiple on-premises sites
-
----
-
-## MTU and Jumbo Frame Considerations
-
-Jumbo frames (MTU 9000) are mandatory for storage and vMotion networks. Mismatched MTU is a leading cause of intermittent performance degradation and difficult-to-diagnose connectivity issues.
-
-| Network | Recommended MTU | Justification |
-|---------|----------------|---------------|
-| Production VMs | 1500 | Internet compatibility; avoid fragmentation at WAN edge |
-| vMotion | 9000 | Large memory transfer; reduces CPU overhead and improves throughput |
-| vSAN / iSCSI | 9000 | Reduces per-I/O overhead; improves storage throughput |
-| NFS | 9000 | Same as iSCSI; jumbo reduces NFS overhead at high I/O |
-| FT Logging | 9000 | Continuous memory mirroring; bandwidth-sensitive |
-| Replication (SRDF, RecoverPoint) | 9000 | Inter-site bulk data transfer |
-| Management | 1500 | Compatibility; management traffic is low-bandwidth |
-
-**MTU validation procedure:**
-1. Enable jumbo frames on all switch interfaces in the storage VLAN (`mtu 9216` on Nexus NX-OS — note: switch MTU must be set to 9216 to pass 9000-byte frames with headers)
-2. Configure MTU 9000 on all VMkernel ports (vMotion, vSAN, iSCSI) in vCenter
-3. Validate with `ping` with DF-bit set: `vmkping -I vmk2 -d -s 8972 <target_IP>` (8972 = 9000 − 28 bytes IP+ICMP header)
-4. A successful ping at 8972 bytes confirms end-to-end 9000 MTU; any failure indicates a switch or NIC misconfiguration
-
----
-
-## Network Design Validation Checklist
-
-### Physical Layer
-- [ ] All host NICs dual-homed to independent ToR switches
-- [ ] LACP port-channels confirmed active on both host and switch (show port-channel summary)
-- [ ] vPC/MLAG peer-link operational; peer-keepalive reachable
-- [ ] Uplink capacity verified: ToR-to-distribution and distribution-to-core bandwidth meets calculated demand
-
-### VLAN and Trunking
-- [ ] All VLANs defined in IPAM with owner and purpose
-- [ ] VLAN pruning applied — trunk ports carry only required VLANs
-- [ ] VLAN 1 not used for any production traffic
-- [ ] Private VLANs configured in DMZ to prevent lateral movement
-
-### Routing
-- [ ] OSPF neighbour relationships verified on all transit links
-- [ ] BFD enabled on all OSPF and BGP sessions on production links
-- [ ] BGP sessions to WAN/cloud providers established and route counts validated
-- [ ] Route summarisation applied at OSPF area boundaries
-- [ ] No default route leaking from WAN into OSPF without explicit policy intent
-
-### Security / Firewall
-- [ ] Zone model implemented; inter-zone deny-by-default verified
-- [ ] Firewall rule audit completed; no "any/any" permit rules in production zones
-- [ ] Management zone accessible only via jump host or VPN
-- [ ] VLAN 900 (OOB/BMC) has no routing to production or internet
-
-### Storage Network
-- [ ] Jumbo frames (MTU 9000) enabled on all storage VLANs end-to-end
-- [ ] MTU validated with vmkping DF-bit test from each ESXi host
-- [ ] Storage VLANs carry no non-storage traffic
-- [ ] Dedicated uplinks assigned to vSAN / iSCSI VMkernel ports (not shared with VM traffic)
-
-### Cloud Connectivity
-- [ ] Direct Connect / ExpressRoute circuits active and BGP sessions established
-- [ ] Advertised prefixes verified — no unintended routes propagated to cloud
-- [ ] Failover path (internet VPN) tested for continuity if private circuit fails
-
-### Documentation
-- [ ] Network diagram current and stored in version control
-- [ ] IPAM records complete for all subnets and VLANs
-- [ ] Change process defined for VLAN additions / firewall rule changes
-- [ ] Monitoring configured for interface errors, BGP session state, and bandwidth utilisation
+- [Switching and Routing](../switching-routing/index.md)
+- [iSCSI troubleshooting](../protocols/iscsi/troubleshooting/index.md)
+- [Networking](../index.md)
