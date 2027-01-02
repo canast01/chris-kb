@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Find out why a network connection in NSX fails: Traceflow, managers, tunnels between hosts, firewall rules, Edge routing and packet capture.">
+        <meta name="description" content="Find out where a packet gets lost in NSX: Traceflow, manager, tunnels, firewall and edge, with the right commands.">
       
       
       
@@ -79,13 +79,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <meta property="og:site_name" content="Chris KB">
   
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/nsx/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find out why a network connection in NSX fails: Traceflow, managers, tunnels between hosts, firewall rules, Edge routing and packet capture.", "dateModified": "2027-01-02", "datePublished": "2026-05-05"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "NSX — Diagnostics", "url": "https://chrisanastasiadis.com/virtualization/vmware/products/nsx/troubleshooting/diagnostics/", "isPartOf": {"@type": "WebSite", "name": "Chris KB", "url": "https://chrisanastasiadis.com/"}, "description": "Find out where a packet gets lost in NSX: Traceflow, manager, tunnels, firewall and edge, with the right commands.", "dateModified": "2027-01-02", "datePublished": "2026-05-05"}</script>
   
 
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="NSX — Diagnostics - Chris KB" />
-<meta property="og:description" content="Find out why a network connection in NSX fails: Traceflow, managers, tunnels between hosts, firewall rules, Edge routing and packet capture." />
+<meta property="og:description" content="Find out where a packet gets lost in NSX: Traceflow, manager, tunnels, firewall and edge, with the right commands." />
 <meta property="og:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/nsx/troubleshooting/diagnostics.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -93,7 +93,7 @@
 <meta property="og:url" content="https://chrisanastasiadis.com/virtualization/vmware/products/nsx/troubleshooting/diagnostics/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="NSX — Diagnostics - Chris KB" />
-<meta property="twitter:description" content="Find out why a network connection in NSX fails: Traceflow, managers, tunnels between hosts, firewall rules, Edge routing and packet capture." />
+<meta property="twitter:description" content="Find out where a packet gets lost in NSX: Traceflow, manager, tunnels, firewall and edge, with the right commands." />
 <meta property="twitter:image" content="https://chrisanastasiadis.com/assets/images/social/virtualization/vmware/products/nsx/troubleshooting/diagnostics.png" />
 </head>
   
@@ -2329,10 +2329,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-managers-and-alarms" class="md-nav__link">
+  <a href="#2-nsx-manager" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Managers and Alarms
+        2. NSX Manager
       
     </span>
   </a>
@@ -2351,10 +2351,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-firewall-rules" class="md-nav__link">
+  <a href="#4-firewall-on-the-host" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Firewall Rules
+        4. Firewall on the Host
       
     </span>
   </a>
@@ -2384,10 +2384,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-logs-for-support" class="md-nav__link">
+  <a href="#logs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Logs for Support
+        Logs
       
     </span>
   </a>
@@ -9221,248 +9221,130 @@
 
 <h1 id="nsx-diagnostics">NSX — Diagnostics<a class="headerlink" href="#nsx-diagnostics" title="Permanent link">&para;</a></h1>
 <div class="kb-summary">
-<p>Start with Traceflow. It shows where a packet stops. Then look at that place.</p>
-<p><em>Applies to: VMware NSX 9.x (VCF 9); NSX 4.2.x is the VCF 5.x line</em></p>
-<p><em>Last checked: 1 January 2027</em></p>
+<p>A VM can't reach something? Start with Traceflow. It shows where the packet gets lost.</p>
+<p><em>Applies to: NSX 9.x and NSX 4.2</em></p>
+<p><em>Last checked: 2 January 2027</em></p>
 </div>
-<p><img alt="NSX — Diagnostics diagram: 1. Traceflow: where does it stop?, Then look there, Firewall: the rule, Between hosts: the tunnel, At the Edge: BGP" src="kroki-generated-2f0e0101-8706-3638-9881-ccf470595519.svg" /></p>
-<table>
-<thead>
-<tr>
-<th>You see</th>
-<th>Start with</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>One machine can't reach another</td>
-<td><a href="#1-traceflow">1. Traceflow</a></td>
-</tr>
-<tr>
-<td>The NSX page is slow, or shows errors</td>
-<td><a href="#2-managers-and-alarms">2. Managers</a></td>
-</tr>
-<tr>
-<td>It works on the same host, but not between hosts</td>
-<td><a href="#3-tunnels-between-hosts">3. Tunnels</a></td>
-</tr>
-<tr>
-<td>Traceflow says <em>Dropped by firewall</em></td>
-<td><a href="#4-firewall-rules">4. Firewall</a></td>
-</tr>
-<tr>
-<td>Nobody gets in or out of NSX</td>
-<td><a href="#5-edge-and-bgp">5. Edge</a></td>
-</tr>
-</tbody>
-</table>
-<p><strong>The managers are down?</strong> Traffic that works goes on working. Only changes are impossible.</p>
+<p><img alt="NSX — Diagnostics diagram: Traceflow, Dropped by the firewall, Lost between two hosts, Lost at the edge" src="kroki-generated-ccf11224-b94c-3f7c-92ba-1e0675e944a6.svg" /></p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Sign-in:</strong> NSX Manager, SSH to the managers and Edges as <code>admin</code>, SSH to ESXi as <code>root</code></li>
-<li><strong>Write down:</strong> both addresses, the port, the time it started, and what changed last</li>
-<li>These commands only read. Captures write a file, so look at the free space</li>
+<li><strong>Access:</strong> NSX Manager. For the commands, SSH as <code>admin</code> to a manager or an edge, and as root to ESXi</li>
+<li><strong>Ask:</strong> one VM, one segment, or all? Since when? Who changed something?</li>
+<li>All commands here <strong>only read</strong>, apart from the capture, which writes a file</li>
 </ul>
 <h2 id="1-traceflow">1. Traceflow<a class="headerlink" href="#1-traceflow" title="Permanent link">&para;</a></h2>
-<p>NSX Manager → <strong>Plan &amp; Troubleshoot → Traceflow</strong>.</p>
-<ol>
-<li>Choose the source and target machine.</li>
-<li>Choose the <strong>real</strong> port, such as TCP 443. A ping can work while the port is blocked.</li>
-<li>Look at the last line:</li>
-</ol>
+<p><strong>Plan &amp; Troubleshoot → Traffic Analysis → Traceflow</strong>. Choose the VM, the target and the port, then start.</p>
 <table>
 <thead>
 <tr>
-<th>Last line</th>
-<th>Meaning</th>
+<th>Result</th>
+<th>Go to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Delivered</strong></td>
-<td>NSX is fine. Look at the firewall <strong>inside</strong> the machine, or at the program</td>
+<td><em>Dropped</em> by the firewall, with a rule number</td>
+<td><a href="#4-firewall-on-the-host">Firewall</a></td>
 </tr>
 <tr>
-<td><strong>Dropped</strong>, with a rule number</td>
-<td>This rule blocks it. Go to <a href="#4-firewall-rules">4</a></td>
+<td>Ends between two hosts</td>
+<td><a href="#3-tunnels-between-hosts">Tunnels</a></td>
 </tr>
 <tr>
-<td>It ends between two hosts</td>
-<td>Go to <a href="#3-tunnels-between-hosts">3</a></td>
+<td>Ends at Tier-0 or the edge</td>
+<td><a href="#5-edge-and-bgp">Edge</a></td>
 </tr>
 <tr>
-<td>It ends at the Edge</td>
-<td>Go to <a href="#5-edge-and-bgp">5</a></td>
+<td><em>Delivered</em>, and it still doesn't work</td>
+<td>firewall <strong>in</strong> the VM, or the program</td>
 </tr>
 </tbody>
 </table>
-<details class="info">
-<summary>The same with the API</summary>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">CA</span><span class="o">=</span>/path/to/nsx-ca.pem<span class="w">   </span><span class="c1"># the CA that signed the certificate. Never skip this check</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">read</span><span class="w"> </span>-rsp<span class="w"> </span><span class="s1">'admin password: '</span><span class="w"> </span>PW<span class="p">;</span><span class="w"> </span><span class="nb">echo</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>api<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>--cacert<span class="w"> </span><span class="s2">"</span><span class="nv">$CA</span><span class="s2">"</span><span class="w"> </span>-K<span class="w"> </span>&lt;<span class="o">(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'user = "admin:%s"\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PW</span><span class="s2">"</span><span class="o">)</span><span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># 1. Start it</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>api<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="s1">  "segment_port_path": "/infra/segments/&lt;segment-id&gt;/ports/&lt;port-id&gt;",</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="s1">  "packet": {</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s1">    "resource_type": "FieldsPacketData",</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s1">    "transport_type": "UNICAST",</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="s1">    "eth_header": {"src_mac": "&lt;source-mac&gt;", "dst_mac": "&lt;gateway-or-target-mac&gt;"},</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="s1">    "ip_header": {"src_ip": "10.0.1.10", "dst_ip": "10.0.2.20", "ttl": 64, "protocol": 1},</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="s1">    "transport_header": {"icmp_echo_request_header": {"id": 1, "sequence": 1}}</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="s1">  }</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="s1">}'</span><span class="w"> </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/traceflows/&lt;name&gt;"</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># 2. Read the result</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>api<span class="w"> </span><span class="s2">"https://&lt;nsx-manager&gt;/policy/api/v1/infra/traceflows/&lt;name&gt;/observations"</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nb">unset</span><span class="w"> </span>PW
+<h2 id="2-nsx-manager">2. NSX Manager<a class="headerlink" href="#2-nsx-manager" title="Permanent link">&para;</a></h2>
+<p>Managers are down? <strong>The traffic goes on.</strong> Only changes don't work.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>get<span class="w"> </span>cluster<span class="w"> </span>status
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>get<span class="w"> </span>managers
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>get<span class="w"> </span>services
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>get<span class="w"> </span>filesystem-stats
 </code></pre></div>
-</details>
-<h2 id="2-managers-and-alarms">2. Managers and Alarms<a class="headerlink" href="#2-managers-and-alarms" title="Permanent link">&para;</a></h2>
-<p>Look at <strong>Home → Alarms</strong> first. Then, on one manager by SSH:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>get cluster status
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>get services
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>get filesystem-stats
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>get transport-nodes status
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Answer</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>STABLE</code></td>
-<td>All good</td>
-</tr>
-<tr>
-<td><code>DEGRADED</code></td>
-<td>One manager is missing. NSX works, but repair it soon</td>
-</tr>
-<tr>
-<td><code>UNAVAILABLE</code></td>
-<td>Two are missing. No changes possible. Don't delete anything, and open a <a href="../escalation/">case</a></td>
-</tr>
-</tbody>
-</table>
-<p>A full disk is a common cause. <strong>Never delete files in <code>/config</code> or <code>/nonconfig</code>:</strong> the database is there (<a href="https://knowledge.broadcom.com/external/article/317683">KB 317683</a>).</p>
+<p>Cluster and groups must be <code>STABLE</code>. Is a disk full, or a manager down? Repair that one first. <strong>Never delete a manager while another is down.</strong></p>
+<p>Also look at <strong>Home → Alarms</strong>. NSX often names the reason there.</p>
 <h2 id="3-tunnels-between-hosts">3. Tunnels Between Hosts<a class="headerlink" href="#3-tunnels-between-hosts" title="Permanent link">&para;</a></h2>
-<p>Hosts wrap the traffic in Geneve packets and send them from tunnel adapter to tunnel adapter (TEP). That needs larger packets in the <strong>whole</strong> physical network.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># On an ESXi host: which adapter and address is the TEP? Mostly vmk10</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span>get
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># A small packet to the TEP of the other host</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>vmkping<span class="w"> </span>++netstack<span class="o">=</span>vxlan<span class="w"> </span>-I<span class="w"> </span>vmk10<span class="w"> </span>&lt;other-tep&gt;
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># A large one that may not be split</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>vmkping<span class="w"> </span>++netstack<span class="o">=</span>vxlan<span class="w"> </span>-I<span class="w"> </span>vmk10<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1572</span><span class="w"> </span>&lt;other-tep&gt;
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Small</th>
-<th>Large</th>
-<th>Cause</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Works</td>
-<td>Works</td>
-<td>The tunnel is fine</td>
-</tr>
-<tr>
-<td>Works</td>
-<td><strong>Fails</strong></td>
-<td>A switch or router on the way has an MTU that is too small</td>
-</tr>
-<tr>
-<td><strong>Fails</strong></td>
-<td>Fails</td>
-<td>VLAN, route, or a firewall that blocks UDP 6081</td>
-</tr>
-</tbody>
-</table>
-<p><strong>MTU:</strong> 1600 is the minimum, Broadcom recommends 1700, and 9000 is faster. Sources: <a href="https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/installation-guide/transport-zones-and-transport-nodes/mtu-guidance.html">MTU guide</a>, <a href="https://knowledge.broadcom.com/external/article/381235">KB 381235</a>.</p>
-<p>On an Edge, <code>get bfd-sessions</code> shows its tunnels. All should be up. Sessions to hosts without machines on this network can be missing.</p>
-<h2 id="4-firewall-rules">4. Firewall Rules<a class="headerlink" href="#4-firewall-rules" title="Permanent link">&para;</a></h2>
-<p>Traceflow gave you the rule number. Search for it under <strong>Security → Distributed Firewall</strong>. To see what the host really does:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># On the host of the machine: find the name of the filter</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>summarize-dvfilter<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A<span class="w"> </span><span class="m">8</span><span class="w"> </span>&lt;vm-name&gt;
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># The rules, then the same with counters</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>vsipioctl<span class="w"> </span>getrules<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>vsipioctl<span class="w"> </span>getrules<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;<span class="w"> </span>-s
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Which addresses are in the groups?</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>vsipioctl<span class="w"> </span>getaddrsets<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Blocked traffic, if logging is on for this rule</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>tail<span class="w"> </span>-f<span class="w"> </span>/var/log/dfwpktlogs.log
+<p>On ESXi:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Addresses of the tunnel cards (TEP), often vmk10 and vmk11</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>esxcli<span class="w"> </span>network<span class="w"> </span>ip<span class="w"> </span>interface<span class="w"> </span>ipv4<span class="w"> </span>get
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Small packet</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>vmkping<span class="w"> </span>-S<span class="w"> </span>vxlan<span class="w"> </span>-I<span class="w"> </span>vmk10<span class="w"> </span>&lt;tunnel-address-of-another-host&gt;
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Large packet: the least that NSX needs is MTU 1600, on the whole way</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>vmkping<span class="w"> </span>-S<span class="w"> </span>vxlan<span class="w"> </span>-I<span class="w"> </span>vmk10<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span><span class="m">1572</span><span class="w"> </span>&lt;tunnel-address-of-another-host&gt;
 </code></pre></div>
 <ul>
-<li><strong>The rule is right, but the address is missing in the group:</strong> look at the tag, and whether NSX knows the address of the machine</li>
-<li><strong>Nobody knows the rule:</strong> look at the last one. It applies when no other fits</li>
+<li><strong>The small one fails:</strong> VLAN, cable or routing</li>
+<li><strong>Only the large one fails:</strong> MTU is too small on a switch. Ping works, but web pages hang. Broadcom recommends <a href="https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2/installation-guide/transport-zones-and-transport-nodes/mtu-guidance.html">1700 or 9000</a></li>
 </ul>
-<p>Don't switch off the firewall to test. Put <strong>one</strong> allow rule with logging above it, and remove it later.</p>
+<p>On an edge: <code>get tunnel-ports</code> and <code>get bfd-sessions</code>. All must be <em>up</em>. A tunnel between hosts without VMs of the same segment can be down. That's normal.</p>
+<h2 id="4-firewall-on-the-host">4. Firewall on the Host<a class="headerlink" href="#4-firewall-on-the-host" title="Permanent link">&para;</a></h2>
+<p>On the ESXi host where the VM runs:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Find the filter of the VM. Its name ends with vmware-sfw.2</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>summarize-dvfilter<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A<span class="w"> </span><span class="m">10</span><span class="w"> </span>&lt;vm-name&gt;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>vsipioctl<span class="w"> </span>getrules<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># With counters: does the one that blocks go up?</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>vsipioctl<span class="w"> </span>getrules<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;<span class="w"> </span>-s
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># Which addresses are in the groups?</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>vsipioctl<span class="w"> </span>getaddrsets<span class="w"> </span>-f<span class="w"> </span>&lt;filter-name&gt;
+</code></pre></div>
+<p><strong>Often it's the group:</strong> the VM doesn't have the tag, or NSX doesn't know its address because VMware Tools isn't running.</p>
 <h2 id="5-edge-and-bgp">5. Edge and BGP<a class="headerlink" href="#5-edge-and-bgp" title="Permanent link">&para;</a></h2>
-<p>On the Edge, by SSH as <code>admin</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>get logical-routers
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>vrf &lt;number-of-the-tier-0&gt;
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>get bgp neighbor summary
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>get route
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>exit
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>get high-availability status
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>get interfaces
+<p>On the edge:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>get<span class="w"> </span>logical-routers
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Use the number of the Tier-0 service router</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>vrf<span class="w"> </span>&lt;number&gt;
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>get<span class="w"> </span>bgp<span class="w"> </span>neighbor<span class="w"> </span>summary
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>get<span class="w"> </span>route
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">exit</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>get<span class="w"> </span>high-availability<span class="w"> </span>status
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>get<span class="w"> </span>physical-port<span class="w"> </span>fp-eth0<span class="w"> </span>stats
 </code></pre></div>
 <table>
 <thead>
 <tr>
-<th>State of BGP</th>
-<th>Look at</th>
+<th>BGP says</th>
+<th>Often the reason</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Established</code></td>
-<td>It works. Are the right routes there?</td>
+<td><em>Established</em>, but no route</td>
+<td>a filter on one of the two sides</td>
 </tr>
 <tr>
-<td><code>Active</code> or <code>Connect</code></td>
-<td>No connection. VLAN, address, or a firewall on TCP 179</td>
+<td><em>Active</em> or <em>Connect</em></td>
+<td>no connection: VLAN, address, or a firewall blocks TCP 179</td>
 </tr>
 <tr>
-<td><code>Idle</code></td>
-<td>The neighbor is switched off, or there's no route to it</td>
-</tr>
-<tr>
-<td>Comes and goes</td>
-<td>Timers, BFD, or a bad line</td>
+<td><em>Idle</em></td>
+<td>wrong AS number, or switched off</td>
 </tr>
 </tbody>
 </table>
-<p>Which routes come in, and which go out:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>get bgp neighbor &lt;address&gt; routes
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>get bgp neighbor &lt;address&gt; advertised-routes
-</code></pre></div>
+<p>Is the password (MD5) the same on both sides?</p>
 <h2 id="6-capture-packets">6. Capture Packets<a class="headerlink" href="#6-capture-packets" title="Permanent link">&para;</a></h2>
-<p>Only when the steps before didn't help.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># On ESXi: find the port of the machine, then capture 200 packets</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>net-stats<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;vm-name&gt;
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>pktcap-uw<span class="w"> </span>--capture<span class="w"> </span>VmVnic<span class="w"> </span>--switchport<span class="w"> </span>&lt;port&gt;<span class="w"> </span>--outfile<span class="w"> </span>/tmp/vm.pcap<span class="w"> </span>--count<span class="w"> </span><span class="m">200</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a># On the Edge: only BGP with one neighbor
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>start capture interface fp-eth0 direction dual file edge.pcap count 1000 expression ip &lt;address&gt; port 179
-</code></pre></div>
-<p>Open the files with Wireshark, and delete them afterwards. They can hold private data.</p>
-<h2 id="7-logs-for-support">7. Logs for Support<a class="headerlink" href="#7-logs-for-support" title="Permanent link">&para;</a></h2>
-<p>NSX Manager → <strong>System → Support Bundle</strong>. Choose the managers, the Edges and the hosts <strong>in question</strong>, and a few days only.</p>
 <div class="admonition warning">
-<p class="admonition-title">Core files and audit logs</p>
-<p>They can contain passwords and keys. Only switch them on if support asks for them (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere-supervisor/8-0/installing-and-configuring-vsphere-supervisor/troubleshooting-networking/troubleshooting-nsx.html">Broadcom</a>).</p>
+<p class="admonition-title">A capture holds real data</p>
+<p>Only write a few packets. Keep the file safe, and delete it afterwards.</p>
 </div>
-<p>The page doesn't open? On each manager and Edge: <code>get support-bundle file &lt;name&gt;.tgz log-age 2</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># On the edge: only BGP, and stop after 1000 packets</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>start<span class="w"> </span>capture<span class="w"> </span>interface<span class="w"> </span>fp-eth0<span class="w"> </span>direction<span class="w"> </span>dual<span class="w"> </span>file<span class="w"> </span>edge.pcap<span class="w"> </span>count<span class="w"> </span><span class="m">1000</span><span class="w"> </span>expression<span class="w"> </span>port<span class="w"> </span><span class="m">179</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># On ESXi: first find the port number of the VM</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>net-stats<span class="w"> </span>-l<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;vm-name&gt;
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>pktcap-uw<span class="w"> </span>--switchport<span class="w"> </span>&lt;number&gt;<span class="w"> </span>--capture<span class="w"> </span>VnicTx,VnicRx<span class="w"> </span>-c<span class="w"> </span><span class="m">500</span><span class="w"> </span>-o<span class="w"> </span>/vmfs/volumes/&lt;datastore&gt;/vm.pcap
+</code></pre></div>
+<h2 id="logs">Logs<a class="headerlink" href="#logs" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Where</th>
-<th>Log</th>
+<th>File or command</th>
 </tr>
 </thead>
 <tbody>
@@ -9471,34 +9353,30 @@
 <td><code>/var/log/proton/nsxapi.log</code>, <code>/var/log/syslog</code></td>
 </tr>
 <tr>
-<td>Manager: who changed what</td>
+<td>Who changed what?</td>
 <td><code>/var/log/nsx-audit.log</code></td>
 </tr>
 <tr>
 <td>Edge</td>
-<td><code>/var/log/syslog</code>, routing in <code>/var/log/frr</code></td>
+<td><code>get log-file syslog</code></td>
 </tr>
 <tr>
 <td>ESXi</td>
-<td><code>/var/log/nsx-syslog.log</code>, firewall in <code>/var/log/dfwpktlogs.log</code></td>
+<td><code>/var/log/nsx-syslog.log</code></td>
 </tr>
 </tbody>
 </table>
-<p>Source: <a href="https://knowledge.broadcom.com/external/article/317683">KB 317683</a>.</p>
+<p><strong>For support:</strong> <strong>System → Support Bundle</strong>. See <a href="../escalation/">Escalation</a>.</p>
 <h2 id="verify-resolution">Verify resolution<a class="headerlink" href="#verify-resolution" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Traceflow ends with <em>Delivered</em>, with the real port</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> The person with the problem has tested it</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> <code>get cluster status</code> shows <code>STABLE</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> BGP is <code>Established</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Test rules are gone, and no alarm is left</li>
+<ul>
+<li>Traceflow shows <em>Delivered</em></li>
+<li>The program works too, not only ping</li>
+<li>No open critical alarm</li>
 </ul>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../common-issues/">NSX — Common Issues</a></li>
 <li><a href="../escalation/">NSX — Escalation</a></li>
-<li><a href="../../../../topics/scenarios/nsx-dfw-blocking-application-traffic/">Firewall Blocks an Application</a></li>
-<li><a href="../../../../topics/scenarios/nsx-edge-failure-bgp-down/">Edge Failure, BGP Down</a></li>
 </ul>
 
 
@@ -9522,7 +9400,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 04:58:47 UTC"><span class="timeago" datetime="2027-01-02T04:58:47+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 04:58:47 UTC">2027-01-02</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="January 2, 2027 08:04:59 UTC"><span class="timeago" datetime="2027-01-02T08:04:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="January 2, 2027 08:04:59 UTC">2027-01-02</span>
   </span>
 
     
